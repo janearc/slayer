@@ -30,6 +30,7 @@ import (
 	"time"
 
 	"github.com/janearc/slayer/interfaces/file"
+	"github.com/janearc/slayer/interfaces/gif"
 	"github.com/janearc/slayer/interfaces/movie"
 	"github.com/janearc/slayer/job"
 	scenes "github.com/janearc/slayer/scene/named"
@@ -197,6 +198,7 @@ type mapping struct {
 	built scenes.Mapper
 	book  *ledger // nil where the job writes no frames
 	reel  reel    // nil until the first frame, and where no movie
+	gif   *gif.Writer
 }
 
 // mappedFilm draws each frame's maps in order. A cancelled context or a
@@ -279,6 +281,9 @@ func (going *mapping) write(maps []scenes.Map) error {
 // encode hands the shown map to the movie, opening it at the first.
 func (going *mapping) encode(index, frames int, picture *image.RGBA) error {
 	run := going.run
+	if err := writeGIF(run, &going.gif, index, picture); err != nil {
+		return err
+	}
 	if run.at.movie == "" {
 		return nil
 	}
@@ -304,6 +309,9 @@ func (going *mapping) encode(index, frames int, picture *image.RGBA) error {
 
 // abort throws the movie away and gives the reason it stopped.
 func (going *mapping) abort(reason error) error {
+	if going.gif != nil {
+		reason = errors.Join(reason, going.gif.Abort())
+	}
 	if going.reel == nil {
 		return reason
 	}
@@ -316,8 +324,17 @@ func (going *mapping) finish(frames int) error {
 	var lines []string
 	if going.reel != nil {
 		if err := going.reel.Close(); err != nil {
+			if going.gif != nil {
+				return errors.Join(err, going.gif.Abort())
+			}
 			return err
 		}
+	}
+	if going.gif != nil {
+		if err := going.gif.Close(); err != nil {
+			return err
+		}
+		lines = append(lines, fmt.Sprintf("wrote %s, of the %s map", run.at.gif, going.built.Shows()))
 	}
 	if going.book != nil {
 		line, err := going.mapsLine(frames)
@@ -360,5 +377,5 @@ func (going *mapping) mapsLine(frames int) (string, error) {
 		return "", fmt.Errorf("%s: the working maps are removed and the "+
 			"folder is not: %w", book.folder, err)
 	}
-	return "removed the working maps, the movie being written", nil
+	return "removed the working maps, the " + run.at.animationLabel() + " being written", nil
 }

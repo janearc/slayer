@@ -23,12 +23,12 @@ func TestNativeShadowsKeepPrimaryHitsAndAgreeWithSoftware(t *testing.T) {
 func compareNativeFrame(t *testing.T, world *thing.World, eye maths.Subspace) {
 	t.Helper()
 	const width, height = 48, 36
-	software, _, err := sampledTimed(world, nil, eye, film.Pinhole{}, 0,
+	software, _, err := sampledTimed(world, eye, film.Pinhole{}, 0,
 		width, height, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
-	native, spent, err := sampledBackend(world, nil, eye, film.Pinhole{}, 0,
+	native, spent, err := sampledBackend(world, eye, film.Pinhole{}, 0,
 		width, height, 2, nativeShadowTraversal)
 	if err != nil {
 		t.Fatal(err)

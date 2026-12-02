@@ -18,7 +18,7 @@ import (
 
 // proveWidowSet is widow, a set of a world and no ground, which stages
 // with no shelf of sources.
-const proveWidowSet = "../sets/widow.yaml"
+const proveWidowSet = "testdata/widow.yaml"
 
 // The numbers the proof tests pick.
 const (

@@ -1,0 +1,95 @@
+version: 1
+name: x-31
+paint: [0.72,0.75,0.8]
+trim: [0.17,0.21,0.308]
+mounts:
+  installation/engine: {at: [0,1.13,3.72]}
+  propulsion/chin-inlet-centre: {"at":[0,0.77,-1.4531]}
+  propulsion/tail-duct-centre: {"at":[0,1.13,6.2087]}
+power-units:
+  - {kind: ge-f404-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: ge-f404-display, guest-mount: case-datum, min: [-0.41,-0.4,-1.19], max: [0.41,0.4,1.19], wall: 0.035, clearance: 0.012, display-scale: 0.53}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 12}
+    fit-opening: [4,7]
+    sections:
+      - [-6.605,0.0187,1.225,1.24]
+      - [-6.0766,0.2125,1.12,1.345]
+      - [-4.7556,0.544,0.85,1.555]
+      - [-2.9062,0.799,0.505,1.855]
+      - [-1.0568,0.85,0.43,1.93]
+      - [2.9062,0.7905,0.505,1.78]
+      - [5.0198,0.6545,0.595,1.6]
+      - [6.605,0.204,0.865,1.285]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-4.2272,0.051,1.51,1.608]
+      - [-3.6988,0.3672,1.51,2.2744]
+      - [-3.01188,0.51,1.51,2.49]
+      - [-2.32496,0.4386,1.51,2.0294]
+      - [-1.5852,0.0612,1.51,1.5884]
+  - name: airframe/noseboom
+    shape: beam
+    radius: 0.025
+    finish: metal
+    points:
+      - [0,1.58,-6.35]
+      - [0,1.58,-8.25]
+  - name: surfaces/delta
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [0.5445,1.25,-1.9815,7.7939,0.24]
+      - [1.815,1.19,0,5.6803,0.17]
+      - [3.63,1.26,3.1704,1.8494,0.08]
+  - name: surfaces/foreplanes
+    shape: foil
+    panels: {along: 3, around: 8}
+    mirror: true
+    sections:
+      - [0.2904,1.6,-2.7741,2.17965,0.125]
+      - [1.8876,1.66,-2.2457,1.34742,0.068]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [0,1.62,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,1.321,5.1519,0.26]
+      - [1.49,0,2.642,3.3025,0.138]
+      - [2.65,0,3.72522,1.80977,0.1]
+  - name: propulsion/chin-inlet
+    shape: duct
+    at: [0,0.77,-1.4531]
+    size: [0.62,0.5,2.2]
+    count: 16
+  - name: propulsion/tail-duct
+    shape: duct
+    fit-cover: true
+    at: [0,1.13,6.2087]
+    size: [0.6,0.48,1.22]
+    count: 0
+    finish: dark
+  - name: propulsion/vectoring-paddles
+    shape: foil
+    mirror: true
+    finish: dark
+    at: [0,1.13,6.0]
+    sections:
+      - [0.18,0,-0.06,0.72,0.09]
+      - [0.64,0,0.04,0.46,0.07]
+  - name: propulsion/vectoring-paddle-bottom
+    shape: foil
+    finish: dark
+    at: [0,0.76,6.0]
+    turn-deg: [180,0,0]
+    sections:
+      - [0.18,0,-0.06,0.72,0.09]
+      - [0.64,0,0.04,0.46,0.07]

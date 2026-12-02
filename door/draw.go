@@ -18,7 +18,10 @@ const drawHelp = `# draw
 
 slayer draw JOB draws a job here and writes what it asks for. JOB is a
 job file (job-v1), a sequence plan (sequence-v1), or a set file, which is
-drawn as a still with the set's own defaults.
+drawn as a still with the set's own defaults. A self-contained .yaz
+draws the complete embedded space set at its authored epoch.
+Give --camera with a Vaults view name. Vaults anchors, dependencies,
+pins and generators remain catalogue metadata for this draw.
 
 The flags stand over the job: --out, --width, --height, --region, --rays, --spp, --at,
 --camera, --renderer and --quality, and the job's flags and shortcuts,
@@ -54,6 +57,10 @@ a working folder, frames/TEAM under the cache home (SLAYER_CACHE,
 refused by name where not set; frames/ alone where SLAYER_TEAM is not
 set), while it draws, resumes from them, and removes them once the movie is written;
 --keep-frames keeps them there.
+
+A film can write a looping GIF with outputs.gif or --out FILE.gif.
+With a cache configured, a GIF alone resumes and removes its working
+frames in the same way. Use outputs.frames to keep a PNG sequence.
 
 A still drawn under the renders home is not drawn over one another job
 drew in the same folder unless --replace is given.
@@ -102,6 +109,21 @@ func (drawer drawing) draw(call pzm.Call) error {
 	if err != nil {
 		return err
 	}
+	run.keepFrames = call.On(keepFlag)
+	if run.keepFrames && run.at.gif != "" && run.at.frames == "" {
+		return errors.New("--keep-frames with GIF output needs outputs.frames or SLAYER_CACHE")
+	}
+	if run.wanted.BundledSet() {
+		if err := refuseVaultOverwrite(run); err != nil {
+			return err
+		}
+		camera, _ := run.wanted.Camera()
+		name, _ := camera.Name()
+		if _, err := fmt.Fprintf(call.Out(), "Vaults view %q uses set camera %q in the complete embedded scene\n",
+			call.Value("camera"), name); err != nil {
+			return err
+		}
+	}
 	if call.DryRun() {
 		return dryDraw(call.Out(), run, way, tends)
 	}
@@ -113,7 +135,7 @@ func (drawer drawing) draw(call pzm.Call) error {
 			return err
 		}
 	}
-	run.replace, run.keepFrames = call.On(replaceFlag), call.On(keepFlag)
+	run.replace = call.On(replaceFlag)
 	run.fresh = call.On(freshFlag)
 	_, run.keeps = drawer.shop.(pieces)
 	return run.draw()
@@ -134,7 +156,7 @@ func dryDraw(out io.Writer, run runner, way tendWay, tends bool) error {
 // declareDraw adds draw to the tool: it writes the job's outputs, and
 // the places table and the shelf where it is asked to; the shelf is
 // fetched to from outside the machine.
-func declareDraw(made *pzm.Tool, drawer drawing) {
+func declareDraw(made verbDeclarations, drawer drawing) {
 	writes := verb.WritesTo("the job's outputs, and its folder and " +
 		"note under the renders home, with --places the places " +
 		"table, and with --fetch-terrain or --refresh-terrain the shelf")
@@ -147,7 +169,7 @@ func declareDraw(made *pzm.Tool, drawer drawing) {
 		pzm.Switch(replaceFlag, verb.NoShort,
 			"draw a still over one another job drew"),
 		pzm.Switch(keepFlag, verb.NoShort,
-			"keep a movie's working frames once it is written"),
+			"keep a movie or GIF's working frames once it is written"),
 		pzm.Switch(freshFlag, verb.NoShort, "draw a still even where "+
 			"the cache holds its picture or its rows"),
 		pzm.Value(placesFlag, verb.NoShort, "write where each thing "+
@@ -211,7 +233,13 @@ func (drawer drawing) job(call pzm.Call, given string, regionFlag bool) (job.Job
 	error) {
 	var wanted job.Job
 	var err error
-	if regionFlag && call.Given("source-path") {
+	var camera string
+	if isVaultDocument(given) {
+		if !regionFlag {
+			return job.Job{}, errors.New("Vaults documents are supported by draw")
+		}
+		wanted, camera, err = vaultStill(given, call)
+	} else if regionFlag && call.Given("source-path") {
 		original := call.Value("source-path")
 		if original == "" {
 			return job.Job{}, errors.New("--source-path needs the original document path")
@@ -226,7 +254,7 @@ func (drawer drawing) job(call pzm.Call, given string, regionFlag bool) (job.Job
 	if err != nil {
 		return job.Job{}, err
 	}
-	laid, err := overridesOf(call, drawer.env.directory)
+	laid, err := overridesOf(call, drawer.env.directory, camera)
 	if err == nil && regionFlag && call.Given("region") {
 		value := call.List("region")
 		made, ok := region(value)
@@ -253,7 +281,7 @@ func refused(wanted job.Job, at places) error {
 		return errors.New("the job writes a movie and says no rate; " +
 			"say fps, or a film preset that gives one")
 	}
-	return nil
+	return checkGIF(wanted, at)
 }
 
 // dryRun says the job as it will be drawn, as YAML, and each file it

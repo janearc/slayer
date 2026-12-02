@@ -1,0 +1,98 @@
+version: 1
+name: f-22
+paint: [0.43,0.47,0.52]
+trim: [0.33,0.36,0.4]
+mounts:
+  installation/engine-left: {at: [-1.02,1.17,5.24]}
+  installation/engine-right: {at: [1.02,1.17,5.24]}
+  propulsion/side-intakes-left: {"at":[-1.15,1.14,-1.1352]}
+  propulsion/side-intakes-right: {"at":[1.15,1.14,-1.1352]}
+power-units:
+  - {kind: f119-power-unit, count: 2}
+bays:
+  - {name: engine-left, host-mount: installation/engine-left, guest: f119-power-unit, guest-mount: mount, min: [-0.59,-0.57,-1.72], max: [0.59,0.57,1.72], wall: 0.035, clearance: 0.012, display-scale: 0.56}
+  - {name: engine-right, host-mount: installation/engine-right, guest: f119-power-unit, guest-mount: mount, min: [-0.59,-0.57,-1.72], max: [0.59,0.57,1.72], wall: 0.035, clearance: 0.012, display-scale: 0.56}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 12}
+    count: 8
+    sections:
+      - [-9.46,0.03036,1.4745,1.491]
+      - [-8.7032,0.345,1.359,1.6065]
+      - [-6.8112,0.8832,1.062,1.8375]
+      - [-4.1624,1.2972,0.6825,2.1675]
+      - [-1.5136,1.38,0.6,2.25]
+      - [4.1624,1.2834,0.6825,2.085]
+      - [7.1896,1.0626,0.7815,1.887]
+      - [9.46,0.3312,1.0785,1.5405]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-6.86796,0.054,1.79,1.887]
+      - [-5.98629,0.3888,1.79,2.5466]
+      - [-4.84011,0.54,1.79,2.76]
+      - [-3.69394,0.4644,1.79,2.3914]
+      - [-2.4596,0.0648,1.79,1.8676]
+  - name: surfaces/chines
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [0.1356,1.45,-7.9464,9.2708,0.19]
+      - [2.9154,1.46,-2.838,5.676,0.19]
+  - name: surfaces/trapezoids
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [1.2204,1.44,-2.6488,9.0816,0.45]
+      - [3.5256,1.46,-0.15136,6.2436,0.32]
+      - [6.78,1.53,2.5542,3.10288,0.12]
+  - name: surfaces/tailplanes
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [1.4238,1.41,4.69216,4.5408,0.3]
+      - [4.4748,1.46,6.94364,2.02444,0.15]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [1.56,1.54,0]
+    turn-deg: [0,0,68]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,2.61096,5.4868,0.32]
+      - [1.43,0,4.31376,4.08672,0.201]
+      - [2.78,0,5.94088,2.04336,0.12]
+  - name: propulsion/side-intakes
+    shape: duct-loft
+    at: [1.15,1.14,-1.1352]
+    mirror: true
+    sections:
+      - [-1.8,0,0.56,0.72,0.46,0.18,0.045,-23]
+      - [-1.35,0,0.52,0.75,0.46,0.19,0.05,-18]
+      - [-0.45,-0.02,0.43,0.65,0.42,0.18,0.055,-6]
+      - [0.9,-0.04,0.29,0.56,0.37,0.14,0.055,0]
+      - [1.8,-0.05,0.18,0.5,0.34,0.12,0.05,0]
+  - name: propulsion/nozzle-fairings
+    shape: body
+    fit-cover: true
+    at: [0.79,1.19,0]
+    mirror: true
+    count: 8
+    finish: trim
+    sections:
+      - [2.5,0.53,-0.54,0.54]
+      - [6.9,0.62,-0.45,0.43]
+      - [8.45,0.55,-0.32,0.3]
+      - [9.5,0.48,-0.25,0.23]
+  - name: propulsion/squared-exits
+    shape: box
+    at: [0.79,1.19,9.51]
+    size: [0.81,0.31,0.12]
+    mirror: true
+    finish: dark

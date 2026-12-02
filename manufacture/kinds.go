@@ -136,29 +136,7 @@ func table() map[string]maker {
 	rows["new-horizons"] = newHorizons{}
 	rows["new-horizons-vtad"] = newHorizonsVTAD{}
 	rows["human-scale-2m"] = scaleHuman{}
-	rows["adult-human-neutral"] = adultHumanStudy{}
-	rows["adult-human-reaching"] = adultHumanStudy{reaching: true}
-	rows["adult-human-reach-clip"] = adultHumanReachClip{}
-	rows["adult-human-male-study"] = adultHumanStudy{male: true}
-	rows["adult-human-details"] = adultHumanStudy{bareScalp: true, skinMarks: true}
-	rows["adult-human-cheek-scar"] = adultHumanStudy{bareScalp: true, skinMarks: true, scarRake: true}
-	rows["adult-human-thin-skin"] = adultHumanStudy{bareScalp: true, skinMarks: true, thinSkin: true}
-	rows["adult-human-auricle"] = adultHumanStudy{bareScalp: true, skinMarks: true, auricles: true}
-	rows["adult-human-auricle-thin-skin"] = adultHumanStudy{
-		bareScalp: true, skinMarks: true, thinSkin: true, auricles: true,
-	}
-	rows["adult-human-groom-fibre"] = adultHumanStudy{fibreScalp: true}
-	rows["adult-human-groom-medium"] = adultHumanStudy{fibreScalp: true, mediumScalp: true}
-	rows["adult-human-groom-medium-layered"] = adultHumanStudy{fibreScalp: true, mediumScalp: true, crownLift: .9}
-	rows["adult-human-groom-medium-field"] = adultHumanStudy{fibreScalp: true, mediumScalp: true, scalpField: true}
-	rows["adult-human-groom-medium-field-wisps"] = adultHumanStudy{fibreScalp: true, mediumScalp: true, scalpField: true, fieldWisps: true}
-	rows["adult-human-body-hair"] = adultHumanStudy{bareScalp: true, bodyHair: true}
-	rows["adult-human-facial-hair"] = adultHumanStudy{bareScalp: true, skinMarks: true, facialHair: true}
-	rows["adult-human-vellus-study"] = adultHumanStudy{bareScalp: true, skinMarks: true, vellusHair: true}
-	rows["adult-human-wider-stance"] = adultHumanStudy{bareScalp: true, widerStance: true}
-	maps.Copy(rows, adultIrisRows())
-	maps.Copy(rows, chestMaterialRows())
-	maps.Copy(rows, chestFormRows())
+	maps.Copy(rows, adultHumanRows())
 	maps.Copy(rows, tissueStudyRows())
 	rows["yurt"] = yurtRow{}
 	rows["winnebago"] = winnebagoRow{}
@@ -201,11 +179,15 @@ func table() map[string]maker {
 	maps.Copy(rows, summitRows())
 	maps.Copy(rows, stageRows())
 	maps.Copy(rows, truckRows())
+	maps.Copy(rows, vehicleRows())
+
 	maps.Copy(rows, saucerRows())
 	maps.Copy(rows, stackRows())
 	maps.Copy(rows, lunarRows())
 	maps.Copy(rows, veneraRows())
 	maps.Copy(rows, j58Rows())
+	maps.Copy(rows, jetDisplayRows())
+	maps.Copy(rows, gadgetEngineRows())
 	maps.Copy(rows, alfaRows())
 	maps.Copy(rows, boatRows())
 	maps.Copy(rows, bubblesRows())
@@ -217,6 +199,25 @@ func table() map[string]maker {
 	rows["city-clustered-green-10000"] = clusteredCityMaker{greenClusteredCity(false)}
 	rows["city-clustered-night-10000"] = clusteredCityMaker{greenClusteredCity(true)}
 	rows["griffith"] = civicObservatory{}
+	rows["yoshino-cherry"] = yoshinoCherry{}
+	rows["american-elm"] = americanElm{}
+	rows["american-elm-autumn"] = americanElm{autumn: true}
+	rows["yoshino-cherry-autumn"] = yoshinoCherry{autumn: true}
+	rows["yoshino-cherry-bare"] = yoshinoCherry{bare: true}
+	rows["american-elm-bare"] = americanElm{bare: true}
+	rows["basin-meadow"] = basinMeadow{}
+	rows[FineTurfKind] = basinFineTurf{}
+	rows["yoshino-blossom"] = yoshinoBlossom{}
+	rows["fallen-cherry-petals"] = fallenCherryPetals{}
+	rows["jacaranda"] = jacaranda
+	rows["japanese-wisteria"] = wisteria
+	rows["southern-indian-azalea"] = azalea
+	rows["brugmansia"] = brugmansia
+	rows["star-magnolia"] = starMagnolia
+	rows["jefferson-memorial"] = tidalMemorial{}
+	rows["mlk-memorial"] = tidalMemorial{king: true}
+	rows["washington-monument"] = washingtonMonument{}
+	rows["washington-monument-lit"] = washingtonMonument{lit: true}
 	rows["space-observatory"] = rows["spitzer"]
 	maps.Copy(rows, groundRows())
 	return rows

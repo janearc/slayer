@@ -21,6 +21,11 @@ failed. A failed required stage produces exit status 1.
    a fresh Game config and no local source shelf. The local Go build
    cache is reused. The same image checker runs in the GitHub workflow.
 
+## The sets folder
+
+Set `SLAYER_SETS` to a folder holding the slayer-sets checkout. The script
+refuses to run when it is unset or does not name a folder.
+
 ## Optional GitHub runner
 
 `game run ship-ready -- --runner OWNER/REPOSITORY-dryrun` also runs the

@@ -39,7 +39,7 @@ func TestRestirTiming(t *testing.T) {
 		frames = 6
 	}
 	for _, count := range counts {
-		raw, err := os.ReadFile("../sets/restir-crowd-" + count + ".yaml")
+		raw, err := os.ReadFile("testdata/restir-crowd-" + count + ".yaml")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -154,7 +154,7 @@ func TestRestirBias(t *testing.T) {
 	if count == "" {
 		count = "1k"
 	}
-	raw, err := os.ReadFile("../sets/restir-crowd-" + count + ".yaml")
+	raw, err := os.ReadFile("testdata/restir-crowd-" + count + ".yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -19,7 +19,7 @@ import (
 	"github.com/janearc/slayer/session/placement"
 )
 
-const surveyedSceneFixture = "../../../../sets/futian-night-authoring.yaml"
+const surveyedSceneFixture = "../../../../sets/futian-shore.yaml"
 
 func TestAuthoredMapMovesGroundPlacementWithoutStaging(t *testing.T) {
 	work := playWorkspace(t)

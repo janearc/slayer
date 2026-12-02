@@ -13,7 +13,8 @@ If macOS blocks a copy you trust, open **System Settings** and check
 ## Open a scene
 
 Ferruccio opens the **Larson playground** scene. Use the **Examples** menu
-to choose **Oakland Larson study**, or **Open…** to choose your own Slayer
+to choose **Larson camp**, **Oakland Larson study** or one of the golden
+sets, or **Open…** to choose your own Slayer
 set YAML. Use **Save** to keep your changes. The disk image's
 `Ferruccio Quick Start.pdf` walks through the first edit and render.
 
@@ -27,8 +28,8 @@ folder containing `queue.db` under **Settings** → **Render queue**.
 
 Choose **Show in Finder** below the image to select the finished PNG. Its
 `receipt.json` is in the same folder. **Settings** → **Render output** shows
-where new render folders go. The per-user fallback is
-`~/Library/Application Support/Ferruccio/Renders`.
+where new render folders go. It is the folder `SLAYER_RENDERS` names when
+that is set, and otherwise `~/slayer/renders`.
 
 ## Open a scene that uses external data
 
@@ -36,8 +37,10 @@ If the working view cannot stage, open **View details…** to see the
 producer's error, including the dataset and path it looked for when a
 pinned file is missing. In **Settings…**, choose **Source shelf** for
 datasets pinned in `sources.yaml`, or **Scene data** for scene resources
-such as the `beachsurvey` folder. Settings shows the active value and
-where it came from. A command-line flag overrides the environment, and
+such as the `beachsurvey` folder. The source shelf is the folder
+`SLAYER_SHELF` names when that is set, and otherwise `~/slayer/data/sources`.
+Scene data is the folder `SLAYER_DATA` names, and otherwise `~/slayer/data`.
+Settings shows the active value and where it came from. A command-line flag overrides the environment, and
 the environment overrides the saved setting.
 
 If you need to populate a shelf, use the original scene's data-provider

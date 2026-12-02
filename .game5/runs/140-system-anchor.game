@@ -1,1 +1,1 @@
-system-anchor . :: go run ./cmd/system-anchor
+system-anchor . :: go run ./cmd/slayer system-anchor

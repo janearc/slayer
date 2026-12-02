@@ -79,12 +79,12 @@ func TestKeptTreesGiveTheInputsAFullEncodeGives(t *testing.T) {
 	keeper := newKeptTrees()
 	for index := range zappyFrames {
 		world, at := zappyAt(t, built, index)
-		want, err := encodeGrown(world, nil, built.Eye(), nil, at,
+		want, err := encodeCells(world, built.Eye(), nil, at,
 			zappyAcross, zappyDown)
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, err := encodeKept(world, nil, built.Eye(), nil, at,
+		got, err := encodeKept(world, built.Eye(), nil, at,
 			zappyAcross, zappyDown, keeper)
 		if err != nil {
 			t.Fatal(err)
@@ -109,7 +109,7 @@ func TestAWrongKeptTreeIsSeen(t *testing.T) {
 	built := smallZappy(t)
 	keeper := newKeptTrees()
 	world, at := zappyAt(t, built, 0)
-	if _, err := encodeKept(world, nil, built.Eye(), nil, at,
+	if _, err := encodeKept(world, built.Eye(), nil, at,
 		zappyAcross, zappyDown, keeper); err != nil {
 		t.Fatal(err)
 	}
@@ -124,12 +124,12 @@ func TestAWrongKeptTreeIsSeen(t *testing.T) {
 	keeper.kept[meshes[0]] = keeper.kept[meshes[1]]
 	// the pool is let go, so the frame packs its faces from the trees
 	keeper.pool = nil
-	want, err := encodeGrown(world, nil, built.Eye(), nil, at, zappyAcross,
+	want, err := encodeCells(world, built.Eye(), nil, at, zappyAcross,
 		zappyDown)
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := encodeKept(world, nil, built.Eye(), nil, at, zappyAcross,
+	got, err := encodeKept(world, built.Eye(), nil, at, zappyAcross,
 		zappyDown, keeper)
 	if err != nil {
 		t.Fatal(err)
@@ -152,7 +152,7 @@ func TestAKeeperHoldsOnlyTheLastFrame(t *testing.T) {
 	most := 0
 	for index := range zappyFrames {
 		world, at := zappyAt(t, built, index)
-		encoded, err := encodeKept(world, nil, built.Eye(), nil, at,
+		encoded, err := encodeKept(world, built.Eye(), nil, at,
 			zappyAcross, zappyDown, keeper)
 		if err != nil {
 			t.Fatal(err)

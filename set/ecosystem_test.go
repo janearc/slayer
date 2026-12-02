@@ -230,10 +230,10 @@ func TestEcosystemSchemaRefusesHalfSaidPieces(t *testing.T) {
 	}
 }
 
-// declared is a set from sets/, as written, opting into the schema.
-func declared(t *testing.T, name string) string {
+// declared is a set file, as written, opting into the schema.
+func declared(t *testing.T, path string) string {
 	t.Helper()
-	raw, err := os.ReadFile("../sets/" + name + ".yaml")
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -244,12 +244,14 @@ func declared(t *testing.T, name string) string {
 // the schema: the world sets, which are space and no terrain, and the
 // ground sets, so the schema is held to what scenes really say.
 func TestEcosystemSchemaTakesTheSetsAsWritten(t *testing.T) {
-	for _, name := range []string{"shoebox", "widow", "widow-smoke",
-		"widow-tail", "fizz", "kilauea-iki", "melancholia",
-		"planetary-turbidity"} {
-		raw := []byte(declared(t, name))
-		if _, err := set.Read("../sets/"+name+".yaml", raw); err != nil {
-			t.Errorf("%s: %v", name, err)
+	for _, path := range []string{"testdata/shoebox-house.yaml",
+		"testdata/widow.yaml", "testdata/widow-smoke.yaml",
+		"testdata/widow-tail.yaml", "testdata/fizz.yaml",
+		"testdata/kilauea-iki.yaml", "../sets/melancholia.yaml",
+		"testdata/planetary-turbidity.yaml"} {
+		raw := []byte(declared(t, path))
+		if _, err := set.Read(path, raw); err != nil {
+			t.Errorf("%s: %v", path, err)
 		}
 	}
 }
@@ -270,7 +272,7 @@ func TestEcosystemSchemaRefusesAWorldHalfSaid(t *testing.T) {
 			"required"},
 		{"        ease: linear\n", "", "required"},
 	} {
-		raw := declared(t, "widow")
+		raw := declared(t, "testdata/widow.yaml")
 		changed := strings.Replace(raw, change.from, change.to, 1)
 		if changed == raw {
 			t.Fatalf("ineffective change to %q", change.to)
@@ -295,7 +297,7 @@ func TestEcosystemSchemaRefusesAPlanetHalfSaid(t *testing.T) {
 		{"methane: 0.49", "sodium: 0.49", "propertyNames"},
 		{"ice: 0.6", "granite: 0.6", "propertyNames"},
 	} {
-		raw := declared(t, "planetary-turbidity")
+		raw := declared(t, "testdata/planetary-turbidity.yaml")
 		changed := strings.Replace(raw, change.from, change.to, 1)
 		if changed == raw {
 			t.Fatalf("ineffective change to %q", change.to)

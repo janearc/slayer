@@ -21,6 +21,7 @@ import (
 // with the window laid round it in local metres, and optionally a detail,
 // which asks for ground finer than the map's, made from a seed.
 type Terrain struct {
+	catalogue          []byte
 	from, file         string
 	west, north        float64
 	across, down, step float64
@@ -352,6 +353,7 @@ func (made Sun) Where() (azimuth, altitude float64) {
 // what the scene means and says so.
 type Thing struct {
 	name, kind, standsIn string
+	body                 string
 	recipe, complexity   string
 	seed                 float64
 	east, north          float64
@@ -360,6 +362,7 @@ type Thing struct {
 	heading              *float64
 	scale                *float64
 	partSpin             *PartSpin
+	surface              *SurfaceFrame
 	alight               bool
 	space                spaceThing
 	cluster              clusterAsk
@@ -368,6 +371,17 @@ type Thing struct {
 
 // Name is the thing's name, which cameras use to find it.
 func (made Thing) Name() string { return made.name }
+
+// Body is the fixed world body anchoring this thing, if authored.
+func (made Thing) Body() string { return made.body }
+
+// SurfaceFrame is the optional fixed-epoch tangent basis of an attached city.
+func (made Thing) SurfaceFrame() (SurfaceFrame, bool) {
+	if made.surface == nil {
+		return SurfaceFrame{}, false
+	}
+	return *made.surface, true
+}
 
 // Kind is the manufactory's kind it is made as.
 func (made Thing) Kind() string { return made.kind }
@@ -834,9 +848,11 @@ func (reading reader) things(_, value *yaml.Node) error {
 	return reading.each(value, func(name, block *yaml.Node) error {
 		made := Thing{name: name.Value}
 		steps := reading.with(map[string]step{
-			"recipe":     reading.text(&made.recipe),
-			"complexity": reading.placedComplexity(&made.complexity),
-			"kind":       reading.kind,
+			"body":          reading.onlyTwo(reading.text(&made.body)),
+			"surface-frame": reading.onlyTwo(reading.surfaceFrame(&made.surface)),
+			"recipe":        reading.text(&made.recipe),
+			"complexity":    reading.placedComplexity(&made.complexity),
+			"kind":          reading.kind,
 			"seed": reading.whole(&made.seed,
 				sceneScalarZero, mostSeed),
 			"east":      reading.number(&made.east, least, most),
@@ -864,6 +880,13 @@ func (reading reader) things(_, value *yaml.Node) error {
 				leastCrowding, mostCrowding),
 		}, reading.spaceThing(&made))
 		err := reading.keys(block, steps, nil)
+		made.kind = valueOf(block, "kind")
+		if err == nil && made.surface != nil && (made.body == "" || !made.IsAttachmentCity()) {
+			err = reading.refuse(block, "thing %s: surface-frame requires a body-attached city", made.name)
+		}
+		if err == nil && made.body != "" {
+			err = reading.attachedActor(block, made)
+		}
 		if err == nil && made.position != nil {
 			for _, key := range []string{"east", "north", "height", "place", "orbit", "around"} {
 				if says(block, key) {
@@ -873,7 +896,6 @@ func (reading reader) things(_, value *yaml.Node) error {
 				}
 			}
 		}
-		made.kind = valueOf(block, "kind")
 		made.superblock.habit = valueOf(block, "habit")
 		made.superblock.drawn = made.superblock.drawn || !says(block,
 			"accretion")
@@ -1085,3 +1107,45 @@ func (reading reader) yes(target *bool) step {
 		return nil
 	}
 }
+
+// attachedActor admits only the authored inputs supported by the fixed
+// body-relative static animal and city routes.
+func (reading reader) attachedActor(block *yaml.Node, made Thing) error {
+	city := made.IsAttachmentCity()
+	if !reading.spaceCoordinates || made.recipe == "" && !city {
+		return reading.refuse(block, "thing %s: body attachment requires a space animal recipe or direct clustered city kind", made.name)
+	}
+	for i := firstKey; i+valueAfter < len(block.Content); i += pairWidth {
+		key := block.Content[i]
+		switch key.Value {
+		case "kind", "complexity":
+			if !city || (made.complexity != "" && made.complexity != "quick") {
+				return reading.refuse(key, "thing %s: attached city requires the direct clustered kind at quick detail", made.name)
+			}
+		case "body", "recipe", "seed", "east", "north", "height", "position", "heading", "scale", "surface-frame":
+		default:
+			return reading.refuse(key, "thing %s: body attachment does not support %s", made.name, key.Value)
+		}
+	}
+	return nil
+}
+
+// IsAttachmentCity reports the direct city kind supported by the
+// body-attachment route.
+func (made Thing) IsAttachmentCity() bool {
+	return made.kind == "city-clustered-10000" && made.recipe == ""
+}
+
+// WithTerrainCatalogue attaches a frozen source catalogue to the terrain's
+// bundle snapshot, with no dependency on its unpacked location.
+func (made Set) WithTerrainCatalogue(raw []byte) Set {
+	if made.terrain != nil {
+		ground := *made.terrain
+		ground.catalogue = append([]byte(nil), raw...)
+		made.terrain = &ground
+	}
+	return made
+}
+
+// Catalogue is the bundled source catalogue, if present.
+func (ground Terrain) Catalogue() []byte { return append([]byte(nil), ground.catalogue...) }

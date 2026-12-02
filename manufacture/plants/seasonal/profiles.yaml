@@ -1,5 +1,9 @@
 # Authored architectures and physical foliage, not measured growth data.
 # Algorithm references and qualitative botanical sources are in doc/model/vegetation/vegetation-families.md.
+# species, where a row has it, is the binomial its kind or common name
+# names without doubt; season: by-date asks gophernology by it. A row whose
+# name is a genus or a habit (alder, poplar, manzanita, chaparral brush), or
+# a common name two species share (joshua tree), has none.
 ---
 profiles:
 - status: picked
@@ -56,6 +60,7 @@ profiles:
   rosette-leaves: 0
   rosette-angle: 70
   kind: valley-oak
+  species: Quercus lobata
 - status: picked
   by: vegetation scenery study
   date: '2026-11-08'
@@ -401,6 +406,7 @@ profiles:
     tip: 0.5
     spread: 0.07
   kind: kandelia-obovata
+  species: Kandelia obovata
 - status: picked
   by: mangrove study, 2026-11-20; heights and leaf sizes recalled from
     memory, not looked up and not measured; the base is picked, the brief
@@ -470,6 +476,7 @@ profiles:
     tip: 0.5
     spread: 0.05
   kind: aegiceras-corniculatum
+  species: Aegiceras corniculatum
 - status: picked
   by: mangrove study, 2026-11-20; heights, leaf sizes, pencil root heights
     and thickness recalled from memory, not looked up and not measured; the
@@ -541,6 +548,7 @@ profiles:
     tip: 0.6
     spread: 0.4
   kind: avicennia-marina
+  species: Avicennia marina
 - status: picked
   by: mangrove study, 2026-11-20; heights, leaf sizes and root habit recalled
     from memory, not looked up and not measured; the rest picked
@@ -611,6 +619,7 @@ profiles:
     tip: 0.45
     spread: 0.1
   kind: bruguiera-gymnorhiza
+  species: Bruguiera gymnorhiza
 - status: picked
   by: mangrove study, 2026-11-20; height, leaf sizes and root habit recalled
     from memory, not looked up and not measured; cone height and the field
@@ -683,6 +692,7 @@ profiles:
     tip: 0.15
     spread: 0.2
   kind: sonneratia-apetala
+  species: Sonneratia apetala
 # Native kinds of the island and coast sets below. Each row's source is the
 # comment over it, and what was read from that source is quoted beside the
 # number it set; a number with no quotation is picked. A tree's scale is not
@@ -768,6 +778,7 @@ profiles:
     tip: 0.6
     spread: 0.12
   kind: pandanus-tectorius
+  species: Pandanus tectorius
 # scaevola taccada, naupaka kahakai. "Indigenous", "Shrub, Medium, 6 to 10"
 # feet, "grows to widths of 15 feet or more", leaves "about 2 to 9 inches
 # long" and "oval-shaped", "Light Green" and "Medium Green", "somewhat to
@@ -833,6 +844,7 @@ profiles:
   rosette-leaves: 0
   rosette-angle: 70
   kind: scaevola-taccada
+  species: Scaevola taccada
 # metrosideros polymorpha, ohia lehua. "Endemic", "Shrub" and "Tree", the
 # largest "Tree, Large, Greater than 50" feet, "Leaves range beween a half
 # and 3 inches long", "Dark Green", "Light Green" and "Medium Green", found
@@ -901,6 +913,7 @@ profiles:
   rosette-leaves: 0
   rosette-angle: 70
   kind: metrosideros-polymorpha
+  species: Metrosideros polymorpha
 # barringtonia asiatica, utu. "Native; Land, lowlands - mountains (+++)
 # (mid-elev.)" in the Cook Islands, "A large low-branching tree to 20m",
 # leaves "very large, green with pale veins; long-oval with broad, rounded
@@ -968,6 +981,7 @@ profiles:
   rosette-leaves: 0
   rosette-angle: 70
   kind: barringtonia-asiatica
+  species: Barringtonia asiatica
 # quercus ilex, holm oak. "can grow up to 25 m", "The crown is broad, domed,
 # with ascending branches and often with low stems", "The bark is
 # brownish-black", "the leaf is generally lanceolate to oval, 3-7 cm long",
@@ -1040,6 +1054,7 @@ profiles:
   rosette-leaves: 0
   rosette-angle: 70
   kind: quercus-ilex
+  species: Quercus ilex
 # erica arborea, tree heath. On the promontory, with the holm oak,
 # "lentisco, Pistacia lentiscus, tino, Viburnum tinus, erica, Erica arborea",
 # and "le foglie delle piante sono piuttosto piccole (erica e pini) per
@@ -1103,6 +1118,7 @@ profiles:
   rosette-leaves: 0
   rosette-angle: 70
   kind: erica-arborea
+  species: Erica arborea
 # salix alba, white willow. "oorspronkelijk inheems" in the Netherlands,
 # growing "Langs wegen, waterkanten (o.a. langs sloten in weiland en langs
 # rivieren)", "6,00-20,00 m.", "De langwerpige, 5 tot 10 cm lange bladeren
@@ -1169,3 +1185,4 @@ profiles:
   rosette-leaves: 0
   rosette-angle: 70
   kind: salix-alba
+  species: Salix alba

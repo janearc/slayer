@@ -30,6 +30,7 @@ func queueTool(ctx context.Context) *pzm.Tool {
 	gpuJobs := pzm.Value("gpu-jobs", verb.NoShort, "maximum concurrent GPU attempts, 1 through 64 (default 4)")
 	made.Verb("tune", verb.NoShort, "change running queue admission", "# tune\n\nApply durable live controls without restarting. Reducing concurrency lets active jobs finish.\n", "Example_queueTune", changes, previewMutation("tune", app.tune), root,
 		pzm.Value("gpu-jobs", verb.NoShort, "live concurrent GPU jobs, 1 through 64"),
+		pzm.Value("cpu-jobs", verb.NoShort, "maximum concurrent CPU attempts, 1 through 64"),
 		pzm.Value("gpu-start-seconds", verb.NoShort, "seconds between GPU starts, 1 through 3600"),
 		pzm.Value("pressure-policy", verb.NoShort, "stop or observe memory pressure"),
 		pzm.Switch("reset", verb.NoShort, "restore worker defaults; use alone"))
@@ -84,7 +85,7 @@ func (app queueApplication) tune(call pzm.Call) error {
 	for _, option := range []struct {
 		name   string
 		target *int
-	}{{"gpu-jobs", &change.GPUJobs}, {"gpu-start-seconds", &change.GPUStartSeconds}} {
+	}{{"cpu-jobs", &change.CPUJobs}, {"gpu-jobs", &change.GPUJobs}, {"gpu-start-seconds", &change.GPUStartSeconds}} {
 		if value := call.Value(option.name); value != "" {
 			*option.target, err = strconv.Atoi(value)
 			if err != nil || *option.target < 1 {

@@ -214,7 +214,7 @@ func askedOf(call pzm.Call) string {
 }
 
 // declareProve adds prove to the tool: it writes the proof's sheet.
-func declareProve(made *pzm.Tool, env Env, shop workshop) {
+func declareProve(made verbDeclarations, env Env, shop workshop) {
 	writes := verb.WritesTo("the proof's sheet, at --proof or beside " +
 		"the raw")
 	proves := verb.NewFacts(writes, verb.Changes, verb.ThisMachine,

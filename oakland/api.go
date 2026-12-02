@@ -3,6 +3,7 @@ package oakland
 
 import (
 	"errors"
+	"io"
 
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
@@ -34,6 +35,7 @@ func DefaultLimits() Limits {
 // normalization for one asset read.
 type Policy struct {
 	Root         string
+	Open         func(string) (io.ReadCloser, error)
 	Scene        *int
 	TargetHeight float64
 	HeightUnit   string

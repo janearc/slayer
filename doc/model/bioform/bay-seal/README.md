@@ -31,7 +31,7 @@ not a measured individual.
 
 ## Using it in a set
 
-`sets/bioforms/bay-seal.yaml` places one seal at the origin with seed 407,
+`bay-seal.yaml` (in the slayer-sets repository) places one seal at the origin with seed 407,
 under authored studio light, with two cameras: `side` and `face`. The film
 uses a 39 degree lens. Each set supplies its own studio, cameras and light.
 
@@ -43,7 +43,7 @@ loft skeleton counts. The earlier
 `bay-nose-map` and `bay-face-map` comparisons are documented in the
 [material study](../../../../study/harbor-seal-four-pass/BAY-MATERIAL-COMPARISON.md).
 
-For a set alongside `sets/bioforms/bay-seal.yaml`, the recipe is:
+For a set alongside `bay-seal.yaml`, the recipe is:
 
 ```yaml
 recipes:
@@ -57,12 +57,6 @@ recipes:
 
 The file path is relative to the set. A study cannot be combined with a pose
 or representation; see [animal profile recipes](../../../animal-profile-recipes.md).
-
-To draw it from the repository root:
-
-```sh
-bin/slayer draw sets/bioforms/bay-seal.yaml --camera side --out bay-seal.png
-```
 
 ## Known faults and unfinished parts
 

@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/hatzegopteryx"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pterosaurs"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/shape"
@@ -353,7 +353,7 @@ func TestPterosaurCageRigComesFromProfile(t *testing.T) {
 	}
 	a, _ := first.book.Get("hatzegopteryx")
 	b, _ := second.book.Get("hatzegopteryx")
-	if reflect.DeepEqual(hatzegopteryx.CageLegRig(a, .5, 1), hatzegopteryx.CageLegRig(b, .5, 1)) {
+	if reflect.DeepEqual(pterosaurs.CageLegRig(a, .5, 1), pterosaurs.CageLegRig(b, .5, 1)) {
 		t.Fatal("cage leg ignored its profile")
 	}
 }

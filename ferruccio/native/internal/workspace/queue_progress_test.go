@@ -412,16 +412,16 @@ func TestQueueCurrentBackgroundMissStillLooksAround(t *testing.T) {
 	}
 }
 
-func TestQueueCatalogueRequiresItsAppropriateBackend(t *testing.T) {
+func TestQueueCatalogueRequiresSlayerToRunItsVerb(t *testing.T) {
 	work := cameraWorkspace(t)
 	work.options.Evidence = t.TempDir()
-	work.options.Tools = preview.Tools{Azazel: "azazel", Queue: "/queue", Slayer: "slayer"}
+	work.options.Tools = preview.Tools{Azazel: "azazel", Queue: "/queue"}
 	if work.rendererConfigured() {
-		t.Fatal("catalogue accepted the unrelated scene backend")
+		t.Fatal("queue backend accepted with no Slayer to run the catalogue verb")
 	}
-	work.options.Tools.Catalogue = "catalogue"
+	work.options.Tools.Slayer = "slayer"
 	if !work.rendererConfigured() {
-		t.Fatal("configured queue catalogue backend was refused")
+		t.Fatal("configured queue backend was refused")
 	}
 }
 

@@ -71,11 +71,11 @@ func noon() time.Time {
 	return at
 }
 
-// widow is sets/widow.yaml, absolute: a set of a world and no ground,
-// which stages with no shelf.
+// widow is testdata/widow.yaml, absolute: a set of a world and no
+// ground, which stages with no shelf.
 func widow(t *testing.T) string {
 	t.Helper()
-	path, err := filepath.Abs("../sets/widow.yaml")
+	path, err := filepath.Abs("testdata/widow.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

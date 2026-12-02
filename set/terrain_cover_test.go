@@ -154,12 +154,12 @@ func TestCoverRefusesALevelThatIsNotTheTerrainsSea(t *testing.T) {
 // honopuSet is a set file that says a cover and an ocean, as it is on disk.
 func honopuSet(t *testing.T, change func(string) string) error {
 	t.Helper()
-	text, err := os.ReadFile("../sets/honopu.yaml")
+	text, err := os.ReadFile("testdata/honopu.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
 	changed := change(string(text))
-	_, err = set.Read("honopu.yaml", []byte(changed))
+	_, err = set.Read("testdata/honopu.yaml", []byte(changed))
 	return err
 }
 

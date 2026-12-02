@@ -41,6 +41,7 @@ func (session *Session) frame(ctx context.Context, index int,
 	}
 	keeping := session.keeping(ctx, ask)
 	given.keeping = &keeping
+	given.frameContext = ctx
 	if given.onGPU {
 		// the gpu stops on the context between bands, and says its rows
 		// where the ask says, as the processor's still says its own
@@ -201,6 +202,9 @@ func (still stillFramer) inspect(at time.Duration) (*thing.World, error) {
 // camera path where it says one: the steps light takes before drawing.
 func (still stillFramer) eyed(at time.Duration, given asked) (asked,
 	error) {
+	if given.faceFitted && (at != still.given.at || given.width != still.given.width || given.height != still.given.height) {
+		return asked{}, fmt.Errorf("face camera requires the staged time and raster dimensions")
+	}
 	given.at = at
 	err := still.plan.exposing(&given, at)
 	return given, err

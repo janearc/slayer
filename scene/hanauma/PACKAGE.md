@@ -1,0 +1,15 @@
+# scene/hanauma
+
+rg search terms: Hanauma Bay, Oahu, NOAA CUDEM, cove, wet, terrain window,
+reef bay, New, hawaii topobathy
+
+**What it is.** The Hanauma Bay terrain and its scene materials, as an
+`arid.Cove` from `New(wet)`. A resampled subsection of NOAA's Hawaii CUDEM
+topography and bathymetry, held as gzipped binary files beside the code.
+
+**Where it sits.** Used by `scene/named` only. Leans on `arid`, `terrain`,
+`oceantex`, `scene/shape`, `scene/thing`, `maths/noise`. Not to be confused
+with `scene/honopu`, another Hawaii coast, which nothing imports.
+
+**Start reading at.** `README.md` for the source and checksum; `cove.go`;
+`ground.go`.

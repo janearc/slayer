@@ -12,7 +12,6 @@ only what they do not put up front.
 - PACKAGES.md: package responsibilities and import boundaries.
 - doc/developing.md: the Game workflow this file summarises.
 - EXAMPLES.md: scenes and application flags.
-- DEBT.md: the remaining style migration.
 
 `doc/` mixes implemented interfaces with historical design notes; proposed
 syntax and archived commands there are not live API. Package exports and
@@ -23,7 +22,7 @@ current command help define the live interface.
 Development runs through Game, driven by `.game5/` in the repo root:
 
 - `game build` builds and stamps binaries into `bin/`. It runs a pre-build
-  source verification (`go run ./cmd/sources verify`), which reads `shelf/`
+  source verification (`go run ./cmd/slayer sources verify`), which reads `shelf/`
   unless `SLAYER_SHELF` names another; required sources must be present.
 - `game run <name>` runs the named runs declared in `.game5/` (hillside,
   smoke-one, observatory, ...). Application runs use the `bin/`
@@ -31,8 +30,8 @@ Development runs through Game, driven by `.game5/` in the repo root:
 - `game check` runs formatting, vet and tests. `game lint`, `game cover`
   and `game sweep` are the other gates.
 - Application flags follow `--` (for example `game run hillside -- -night`),
-  which needs a Game build with the argument-forwarding fix (Game issue 2).
-  Older Game builds silently discard those words.
+  which needs a Game build that forwards arguments. Older Game builds
+  silently discard those words.
 
 The source shelf holds the papers and datasets pinned in `sources.yaml`.
 It is `shelf/` in the tree unless `SLAYER_SHELF` (an absolute path, set in
@@ -82,7 +81,7 @@ serial:
 
 ## Renderer map
 
-`trace` is the CPU tracer used by `slayer`, `ring` and `swarm`. The old
+`trace` is the CPU tracer used by `slayer` and `ring`. The old
 `render/trace` is gone. `gpu` supplies Metal software/native traversal,
 retained frames and explicit lighting shortcuts. `session` connects jobs
 to scene sessions; Omnipositor also exposes separate surface/volume passes.

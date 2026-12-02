@@ -25,7 +25,7 @@ func TestLowRetentionMemoryExperiment(t *testing.T) {
 		world.Add(thing.Thing{Shape: solid, Motion: local})
 	}
 	keeper := newKeptTrees()
-	made, err := encodeKept(world, nil, maths.Local(), nil, time.Duration(0), 64, 64, keeper)
+	made, err := encodeKept(world, maths.Local(), nil, time.Duration(0), 64, 64, keeper)
 	if err != nil {
 		t.Fatal(err)
 	}

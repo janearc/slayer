@@ -49,7 +49,7 @@ func sized(width, height int) []string {
 
 // sessionWidow is a set of a world and no ground, which stages with no
 // shelf of sources.
-const sessionWidow = "../sets/widow.yaml"
+const sessionWidow = "testdata/widow.yaml"
 
 // sessionSide is a second camera for widow, off to its east, written
 // before its own so that it is the first.

@@ -1,0 +1,41 @@
+version: gadget-assembly/v1
+name: ge-t64-sea-dragon-display
+title: "GE T64 family, MH-53E Sea Dragon"
+sources:
+  - "https://www.navair.navy.mil/product/MH-53E-Sea-Dragon"
+geometry-notes: "Exterior casing and symbolic rotating discs. The layout, dimensions, display drives and visible rotor geometry are authored for illustration."
+libraries: [libraries/display-power-units.yaml]
+mounts:
+  stand: {at: [0, -0.37072, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  demonstrator-a: {hz: 0.37}
+  demonstrator-b: {hz: 0.61}
+parts:
+  - id: casing
+    parts:
+      - {id: forward-case, at: [0, 0, -0.57687], cover: true, explode: [0.19198, 0.11585, 0], solid: {kind: ring, finish: casting, radius: 0.331, bore: 0.30452, length: 0.7638, sweep-deg: 250}}
+      - {id: mid-case, at: [0, 0, 0.05628], cover: true, explode: [0.19198, 0.11585, 0], solid: {kind: ring, finish: casting, radius: 0.27804, bore: 0.2558, length: 0.47235, sweep-deg: 250}}
+      - {id: aft-case, at: [0, 0, 0.59094], cover: true, explode: [0.19198, 0.11585, 0], solid: {kind: ring, finish: casting, radius: 0.2648, bore: 0.24362, length: 0.5829, sweep-deg: 250}}
+      - {id: lip, at: [0, 0, -0.9849], solid: {kind: ring, finish: fin, radius: 0.32935, bore: 0.28301, length: 0.07638}}
+      - {id: case-join, at: [0, 0, -0.23316], solid: {kind: ring, finish: fin, radius: 0.31346, bore: 0.28433, length: 0.05025}}
+      - {id: aft-join, at: [0, 0, 0.3618], solid: {kind: ring, finish: fin, radius: 0.2701, bore: 0.23038, length: 0.07035}}
+      - {id: end-collar, at: [0, 0, 0.90852], solid: {kind: ring, finish: hot, radius: 0.24097, bore: 0.1986, length: 0.2412}}
+      - {id: service-housing, at: [0, -0.29293, -0.33165], solid: {kind: box, finish: dark, size: [0.12578, 0.10261, 0.5427]}}
+      - {id: case-fastener, at: [0, 0.30253, -0.2613], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.0139, length: 0.09246}}
+      - {id: stand-saddle, at: [0, -0.27142, 0.16683], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.15226, bore: 0.0993, length: 0.09268}}
+      - {id: display-output-stub, at: [0, 0, 1.0452], solid: {kind: cylinder, finish: steel, radius: 0.0609, length: 0.4623}}
+      - {id: reduction-case, at: [0, 0, 0.8442], solid: {kind: box, finish: casting, size: [0.31114, 0.27473, 0.2814]}}
+      - {id: inspection-carrier, at: [0, 0, -0.08442], solid: {kind: cylinder, finish: dark, radius: 0.034755, length: 1.7286}}
+      - {id: forward-flange, at: [0, 0, -0.84822], solid: {kind: ring, finish: fin, radius: 0.337951, bore: 0.316767, length: 0.04422}}
+      - {id: service-clamp, at: [0, 0, 0.13065], solid: {kind: ring, finish: dark, radius: 0.291108, bore: 0.267753, length: 0.04221}}
+      - {id: aft-flange-fastener, at: [0, 0.251825, 0.38592], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.011254, length: 0.07437}}
+      - {id: external-service-run, at: [-0.234944,-0.126508,0.04221], solid: {kind: cylinder, finish: fin, radius: 0.01324, length: 0.7236}}
+      - {id: ancillary-bracket, at: [-0.240306,-0.13571,0.01407], solid: {kind: box, finish: dark, size: [0.06951,0.07944,0.201]}}
+      - {id: service-line-coupler, at: [-0.234944,-0.126508,-0.2613], solid: {kind: cylinder, finish: steel, radius: 0.020522, length: 0.03618}}
+  - id: rotating-display
+    explode: [0, 0, 0.804]
+    parts:
+      - {id: disc-1, at: [0, 0, -0.81807], use: display-disc, scale: 0.32107, bind-drives: {wheel: demonstrator-a}}
+      - {id: disc-2, at: [0, 0, -0.17286], use: display-disc, scale: 0.24468, bind-drives: {wheel: demonstrator-b}}
+      - {id: aft-disc, at: [0, 0, 0.6231], use: display-disc, scale: 0.23302, bind-drives: {wheel: demonstrator-b}}

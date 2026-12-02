@@ -31,11 +31,8 @@ var nativeSets = []string{
 	"doc/space-hubble.yaml",
 	"doc/space-spitzer.yaml",
 	"doc/space-webb.yaml",
-	"sets/golden-hour-summit.yaml",
-	"sets/kilauea-iki-forest.yaml",
 	"sets/melancholia.yaml",
 	"sets/moonlake.yaml",
-	"sets/moonlit-summit.yaml",
 }
 
 // nativeTwins are sets that say renderer: gpu-native and are the same
@@ -48,9 +45,9 @@ var nativeTwins = map[string]string{}
 // the session does not draw yet: it refuses them by name before staging,
 // whatever the renderer. Each is listed with the refusal the session says.
 var nativeRefused = map[string]string{
-	"doc/corona.yaml":                     "../doc/corona.yaml:23:9: thing.kind: star is read and not yet drawn",
+	"doc/corona.yaml":                     "../doc/corona.yaml:26:9: thing.star: sun is read and not yet drawn",
 	"set/testdata/keyhole-to-ground.yaml": "../set/testdata/keyhole-to-ground.yaml:34:3: scene.anchor is read and not yet drawn",
-	"doc/orbital-and-lantern.yaml":        "../doc/orbital-and-lantern.yaml:24:9: thing.kind: lantern is read and not yet drawn",
+	"doc/orbital-and-lantern.yaml":        "../doc/orbital-and-lantern.yaml:29:9: thing.panels: baseline is read and not yet drawn",
 	"set/testdata/webb-looking-out.yaml":  "../set/testdata/webb-looking-out.yaml:21:3: scene.frame is read and not yet drawn",
 }
 

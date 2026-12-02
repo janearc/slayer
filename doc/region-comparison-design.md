@@ -91,6 +91,5 @@ Draw the reference at increasing sampling and repeat it to measure both
 convergence and run-to-run variation. Record the samples, differences and
 identities; a higher count alone does not prove convergence.
 
-see [the street region measurements](region-work-in-progress.md)
-for cases where different measures did and did not follow sampling
-changes.
+different measures can follow sampling changes differently, so report
+each one separately.

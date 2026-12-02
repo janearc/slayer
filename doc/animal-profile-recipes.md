@@ -1,7 +1,7 @@
 # An animal from a profile book
 
 an animal recipe reads a named species from a checked book. the path is
-relative to the set. see [the seal set](../sets/bioforms/bay-seal.yaml) for
+relative to the set. see the seal set (bay-seal.yaml, in the slayer-sets repository) for
 a complete recipe with a placement and camera. the recipe and its source
 bytes are retained with the job,
 so changing or removing the file after reading cannot change an already
@@ -80,7 +80,7 @@ stations, eye details and pattern. Measurements, sources and modelling choices
 are described in the profile book; fossil soft tissues are speculative.
 
 sauropod profiles also make static specimens. see the
-[Brachiosaurus set](../sets/bioforms/sauropod-review/brachiosaurus-altithorax.yaml)
+Brachiosaurus set (sauropod-review/brachiosaurus-altithorax.yaml)
 for the recipe and its separate full-body and head views.
 
 Whales accept the time-dependent `swim` pose (the default) or a static

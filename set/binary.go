@@ -89,6 +89,7 @@ type pairSaid struct {
 type dropSaid struct {
 	mass, heat, age, distance, phase float64
 	madeUp, saidMadeUp               bool
+	surface                          string
 }
 
 // pairs reads each pair of stars, by its name.
@@ -202,6 +203,7 @@ func (reading reader) pairKeys(said *pairSaid) map[string]step {
 			"age":      reading.number(&said.drop.age, 0, oldest),
 			"distance": reading.number(&said.drop.distance, 0, widestPair),
 			"phase":    reading.number(&said.drop.phase, -360, 360),
+			"surface":  reading.text(&said.drop.surface),
 			"made_up": reading.said(&said.drop.madeUp,
 				&said.drop.saidMadeUp)}),
 	}
@@ -209,7 +211,7 @@ func (reading reader) pairKeys(said *pairSaid) map[string]step {
 
 // generated is the Drop a set's numbers say, in the units it is made in.
 func (said dropSaid) generated() *generate.Drop {
-	return &generate.Drop{Name: "the lava drop",
+	return &generate.Drop{Name: "the lava drop", Surface: said.surface,
 		Mass:        measure.SolarMasses(said.mass),
 		Temperature: measure.Kelvin(said.heat), Age: generate.Years(said.age),
 		Distance: measure.Metres(said.distance * generate.AstronomicalUnit),

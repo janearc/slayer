@@ -15,8 +15,7 @@ import (
 )
 
 // The seeded construction API exposes kinds, seeds, generated objects, and
-// attached light descriptions. Older conifer exports remain as reference
-// implementations for kernel checks.
+// attached light descriptions.
 //
 // Kind and AttachedLight name opaque recipe and light values. Generated
 // specimen types remain private.

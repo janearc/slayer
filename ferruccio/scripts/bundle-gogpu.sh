@@ -10,7 +10,7 @@ case "$game" in
 esac
 slayer=${FERRUCCIO_SLAYER:-}
 if [ -z "$slayer" ] && [ -n "${HOME:-}" ]; then
-    slayer="$HOME/mesh/the-vorrh/renders/applications/slayer/bin/slayer"
+    slayer="${SLAYER_RENDERS:-$HOME/slayer/renders}/applications/slayer/bin/slayer"
 fi
 if [ -z "$slayer" ] || [ ! -x "$slayer" ]; then
     echo "Set FERRUCCIO_SLAYER to the external shared Slayer executable" >&2
@@ -59,7 +59,6 @@ for file in larson-camp-visitor.glb larson-camp-visitor-LICENSE.txt; do
 done
 mkdir -p "$bundle/Resources/examples/library"
 cp sets/*.yaml "$bundle/Resources/examples/library/"
-rm -f "$bundle/Resources/examples/library/ferruccio-playground.yaml"
 cp sources.yaml "$bundle/Resources/examples/sources.yaml"
 cp "$starter/source.yaml" "$starter/preview.png" "$starter/receipt.json" "$bundle/Resources/starter/"
 # shell_word prints its argument quoted for sh, one backslash before every
@@ -100,7 +99,7 @@ absolute_path() {
 }
 evidence=${FERRUCCIO_EVIDENCE:-}
 if [ -z "$evidence" ] && [ -n "${HOME:-}" ]; then
-    evidence="$HOME/mesh/the-vorrh/renders/frames"
+    evidence="${SLAYER_RENDERS:-$HOME/slayer/renders}/frames"
 fi
 if [ -n "$evidence" ]; then evidence=$(absolute_path "$evidence"); fi
 {
@@ -114,7 +113,7 @@ if [ -n "$evidence" ]; then evidence=$(absolute_path "$evidence"); fi
 } > "$bundle/MacOS/launch"
 cat >> "$bundle/MacOS/launch" <<'LAUNCH'
 runtime="$(dirname "$0")/../Resources"
-exec "$(dirname "$0")/ferruccio" open --display "${FERRUCCIO_DISPLAY:-wire}" --preview-transport azazel --azazel "${FERRUCCIO_AZAZEL:-$azazel_default}" --azazel-queue "${FERRUCCIO_AZAZEL_QUEUE:-$queue_default}" --starter "$runtime/starter" --evidence "${FERRUCCIO_EVIDENCE:-$evidence_default}" --agent "${FERRUCCIO_AGENT:-$agent_default}" --game "$runtime/engine/game5" --slayer "${FERRUCCIO_SLAYER:-$slayer_default}" --game-home "$runtime/engine/gamehome" --examples "$runtime/examples" --cache "${FERRUCCIO_CACHE:-$cache_default}" --shelf "${FERRUCCIO_SHELF:-$HOME/mesh/the-vorrh/data/slayer/sources}" "$@"
+exec "$(dirname "$0")/ferruccio" open --display "${FERRUCCIO_DISPLAY:-wire}" --preview-transport azazel --azazel "${FERRUCCIO_AZAZEL:-$azazel_default}" --azazel-queue "${FERRUCCIO_AZAZEL_QUEUE:-$queue_default}" --starter "$runtime/starter" --evidence "${FERRUCCIO_EVIDENCE:-$evidence_default}" --agent "${FERRUCCIO_AGENT:-$agent_default}" --game "$runtime/engine/game5" --slayer "${FERRUCCIO_SLAYER:-$slayer_default}" --game-home "$runtime/engine/gamehome" --examples "$runtime/examples" --cache "${FERRUCCIO_CACHE:-$cache_default}" --shelf "${FERRUCCIO_SHELF:-${SLAYER_SHELF:-$HOME/slayer/data/sources}}" "$@"
 LAUNCH
 chmod 755 "$bundle/MacOS/launch"
 cat > "$bundle/Info.plist" <<'PLIST'

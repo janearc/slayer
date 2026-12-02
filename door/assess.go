@@ -380,7 +380,7 @@ func (held assessing) smokeWords(call pzm.Call) []string {
 
 // declareAssess adds assess to the tool: it writes only when it judges
 // or counts.
-func declareAssess(made *pzm.Tool, env Env, shop workshop) {
+func declareAssess(made verbDeclarations, env Env, shop workshop) {
 	writes := verb.WritesTo("with --judge or --smokes, the pictures " +
 		"and verdicts, in --out and the smoke cache, and with --census " +
 		"the census, and with --places the places table")

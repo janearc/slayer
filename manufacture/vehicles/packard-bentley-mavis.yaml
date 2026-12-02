@@ -1,0 +1,183 @@
+version: 1
+name: packard-bentley-mavis
+paint: [0.104,0.162,0.129]
+trim: [0.25,0.174,0.093]
+mounts:
+  installation/engine: {at: [0,0.68,-0.69]}
+  power/front-left: {"at":[-0.33,0.67,-1.72]}
+  power/front-right: {"at":[0.33,0.67,-1.72]}
+  power/rear-left: {"at":[-0.33,0.67,0.54]}
+  power/rear-right: {"at":[0.33,0.67,0.54]}
+  power/input: {"at":[0,0.67,0.54],"turn-deg":[0,180,0]}
+power-units:
+  - {kind: packard-mavis-v12-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: packard-mavis-v12-display, guest-mount: case-datum, min: [-0.48,-0.23,-0.69], max: [0.48,0.59,0.69], wall: 0.035, clearance: 0.012, display-scale: 0.56}
+parts:
+  - name: chassis/steel-crossmembers
+    shape: box
+    at: [0,0.403,-1.42]
+    size: [0.88,0.095,0.126]
+    finish: dark
+    repeat: 5
+    step: [0,0,0.75]
+  - name: chassis/long-rails
+    shape: beam
+    radius: 0.052
+    mirror: true
+    finish: dark
+    points:
+      - [0.4,0.43,-2.32]
+      - [0.449,0.402,-1.68]
+      - [0.454,0.407,0.67]
+      - [0.449,0.436,1.74]
+      - [0.39,0.48,2.28]
+  - name: body/long-bonnet
+    shape: body
+    fit-cover: true
+    panels: {along: 2, around: 10}
+    count: 16
+    sections:
+      - [-2.385,0.38,0.48,1.26]
+      - [-2.23,0.43,0.49,1.39]
+      - [-1.93,0.445,0.49,1.46]
+      - [-0.79,0.438,0.505,1.51]
+      - [0.5,0.452,0.49,1.52]
+      - [0.72,0.422,0.48,1.49]
+  - name: body/radiator-shell
+    shape: body
+    finish: metal
+    count: 12
+    sections:
+      - [-2.411,0.258,0.597,1.316]
+      - [-2.405,0.352,0.546,1.426]
+      - [-2.36,0.383,0.53,1.459]
+  - name: body/radiator-mesh
+    shape: body
+    finish: dark
+    count: 12
+    sections:
+      - [-2.422,0.261,0.598,1.315]
+      - [-2.413,0.292,0.588,1.358]
+  - name: body/bonnet-louvres
+    shape: box
+    fit-cover: true
+    at: [0.409,1.154,-1.83]
+    size: [0.042,0.29,0.032]
+    mirror: true
+    repeat: 14
+    step: [0,0,0.138]
+    finish: dark
+  - name: cockpit/tub
+    shape: tub
+    sections:
+      - [0.69,0.33,0.522,1.44,0.205,0.73]
+      - [0.91,0.33,0.524,1.29,0.205,0.73]
+      - [1.41,0.35,0.517,1.24,0.215,0.74]
+      - [1.77,0.32,0.55,1.2,0.2,0.763]
+  - name: body/tail
+    shape: body
+    panels: {along: 2, around: 10}
+    count: 12
+    sections:
+      - [1.71,0.438,0.54,1.27]
+      - [1.98,0.422,0.553,1.188]
+      - [2.307,0.273,0.642,1.02]
+  - name: cockpit/aeroscreen
+    shape: body
+    finish: glass
+    count: 12
+    sections:
+      - [0.73,0.25,1.44,1.52]
+      - [0.84,0.295,1.43,1.57]
+      - [0.93,0.264,1.46,1.54]
+  - name: cockpit/bench
+    shape: box
+    at: [0,1.16,1.19]
+    size: [0.687,0.129,0.57]
+    finish: trim
+  - name: cockpit/bench-back
+    shape: box
+    at: [0,1.36,1.406]
+    size: [0.638,0.321,0.096]
+    finish: trim
+    turn-deg: [12,0,0]
+  - name: cockpit/steering-column
+    shape: beam
+    radius: 0.027
+    finish: metal
+    points:
+      - [0.191,1.05,0.49]
+      - [0.194,1.6,0.904]
+  - name: cockpit/steering-wheel
+    shape: wheel
+    at: [0.194,1.601,0.904]
+    size: [0.194,0.031,0]
+    count: 4
+    turn-deg: [-17,-90,0]
+    rate-hz: 0
+  - name: power/exhaust-stubs
+    shape: beam
+    radius: 0.043
+    mirror: true
+    finish: exhaust
+    points:
+      - [0.367,1.105,-1.705]
+      - [0.482,1.08,-1.655]
+      - [0.566,0.958,-1.6]
+      - [0.56,0.908,-1.46]
+  - name: power/twelve-external-headers
+    shape: beam
+    radius: 0.044
+    repeat: 5
+    step: [0,0,0.315]
+    mirror: true
+    finish: exhaust
+    points:
+      - [0.371,1.1,-1.37]
+      - [0.495,1.08,-1.32]
+      - [0.565,0.94,-1.21]
+      - [0.555,0.865,-1.08]
+  - name: power/outboard-pipes
+    shape: beam
+    radius: 0.07
+    mirror: true
+    finish: metal
+    points:
+      - [0.545,0.87,-1.5]
+      - [0.572,0.849,-0.59]
+      - [0.575,0.647,0.28]
+      - [0.555,0.613,1.25]
+      - [0.515,0.631,2.05]
+  - name: chassis/front-leaf-springs
+    shape: beam
+    radius: 0.045
+    mirror: true
+    finish: metal
+    points:
+      - [0.397,0.5,-2.17]
+      - [0.466,0.43,-1.63]
+      - [0.431,0.51,-1.11]
+  - name: chassis/rear-leaf-springs
+    shape: beam
+    radius: 0.04
+    mirror: true
+    finish: metal
+    points:
+      - [0.39,0.513,1.15]
+      - [0.465,0.462,1.66]
+      - [0.402,0.499,2.14]
+  - name: chassis/front-wheels
+    shape: wheel
+    at: [0.77,0.458,-1.632]
+    size: [0.458,0.195,0]
+    count: 30
+    mirror: true
+    finish: metal
+  - name: chassis/rear-wheels
+    shape: wheel
+    at: [0.775,0.476,1.658]
+    size: [0.476,0.212,0]
+    count: 34
+    mirror: true
+    finish: metal

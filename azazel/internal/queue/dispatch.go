@@ -13,13 +13,15 @@ import (
 
 // Capacity names the sampled GPU counter and keeps host admission separate.
 type Capacity struct {
-	Cause    budget.StopCause
-	Pressure string
-	Ready    bool
-	Stop     bool
-	Reason   string
-	GPU      int
-	GPUKnown bool
+	Cause     budget.StopCause
+	Pressure  string
+	Ready     bool
+	Stop      bool
+	Reason    string
+	GPU       int
+	GPUKnown  bool
+	Load      float64
+	LoadKnown bool
 }
 
 // CapacityProbe supplies current host pressure and device utilization.
@@ -37,13 +39,25 @@ type Scheduling struct {
 	GPUActive  int       `json:"gpu_active"`
 	GPULimit   int       `json:"gpu_limit"`
 	CPUActive  int       `json:"cpu_active"`
+	CPULimit   int       `json:"cpu_limit"`
+	Load       float64   `json:"load"`
+	LoadKnown  bool      `json:"load_known"`
 	Held       string    `json:"held,omitempty"`
 }
 
 // These bounds limit in-flight staging while pressure measurements catch up.
 const maximumGPUJobs = 64
 const defaultGPUJobs = 4
-const maximumCPUJobs = 2
+const maximumCPUJobs = 2 // the unchanged default CPU ceiling
+const maximumTunableCPUJobs = 64
+const defaultCPUJobs = maximumCPUJobs
+
+// Additional starts are provisional and opt-in: allow time for host load
+// to react before claiming another CPU job. GPU 70 is a conservative
+// initial policy, not an observed hardware saturation point.
+const cpuAdmissionInterval = 10 * time.Second
+const extraCPULoadCeiling = 14.0
+const extraCPUGPUBusyCeiling = 70
 const gpuAdmissionInterval = 5 * time.Second
 const renderLeaseDuration = 30 * time.Second
 
@@ -105,7 +119,7 @@ func (s Store) dispatch(ctx context.Context, executor Executor, probe CapacityPr
 	runCtx, cancel := context.WithCancel(ctx)
 	var workers sync.WaitGroup
 	defer func() { cancel(); workers.Wait() }()
-	finished := make(chan dispatched, maximumGPUJobs+maximumCPUJobs)
+	finished := make(chan dispatched, maximumGPUJobs+maximumTunableCPUJobs)
 	owned := map[uint64]bool{}
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
@@ -256,7 +270,7 @@ func (s Store) claimMode(ctx context.Context, owner string, sample Capacity, now
 			return ErrPaused
 		}
 		gpu, cpu, waiting, relevant := 0, 0, 0, 0
-		var lastGPU time.Time
+		var lastGPU, lastCPU time.Time
 		for _, job := range state.Jobs {
 			if (job.State == Queued || job.State == Running) && (mode != gpuWork || mode.accepts(job)) {
 				relevant++
@@ -265,6 +279,9 @@ func (s Store) claimMode(ctx context.Context, owner string, sample Capacity, now
 			// stepped back; it is long enough ago, not an hour ahead.
 			if job.Request.Lane == "gpu" && job.Started.After(lastGPU) && !job.Started.After(now) {
 				lastGPU = job.Started
+			}
+			if job.Request.Lane != "gpu" && job.Started.After(lastCPU) && !job.Started.After(now) {
+				lastCPU = job.Started
 			}
 			if job.State == Queued {
 				waiting++
@@ -287,6 +304,12 @@ func (s Store) claimMode(ctx context.Context, owner string, sample Capacity, now
 			interval = time.Duration(state.Tuning.GPUStartSeconds) * time.Second
 		}
 		state.Scheduling.GPULimit = limit
+		cpuLimit := defaultCPUJobs
+		if state.Tuning.CPUJobs > 0 {
+			cpuLimit = state.Tuning.CPUJobs
+		}
+		state.Scheduling.CPULimit = cpuLimit
+		state.Scheduling.Load, state.Scheduling.LoadKnown = sample.Load, sample.LoadKnown
 		if relevant == 0 {
 			decision = ErrEmpty
 			return nil
@@ -295,12 +318,36 @@ func (s Store) claimMode(ctx context.Context, owner string, sample Capacity, now
 			return nil
 		}
 		gpuRoom := sample.GPUKnown && sample.GPU >= 0 && sample.GPU < 100 && gpu < limit && now.Sub(lastGPU) >= interval
+		cpuRoom := cpu < cpuLimit
+		cpuReason := ""
+		if !cpuRoom {
+			cpuReason = "CPU attempt limit reached"
+		}
+		if cpuRoom && cpu >= defaultCPUJobs {
+			switch {
+			case !sample.LoadKnown:
+				cpuReason = "CPU load unavailable"
+			case sample.Load >= extraCPULoadCeiling:
+				cpuReason = "CPU load at or above 14"
+			case !sample.GPUKnown:
+				cpuReason = "GPU utilization unavailable"
+			case sample.GPU >= extraCPUGPUBusyCeiling:
+				cpuReason = "GPU busy at or above 70%"
+			case now.Sub(lastCPU) < cpuAdmissionInterval:
+				cpuReason = "waiting between CPU starts"
+			}
+			cpuRoom = cpuReason == ""
+		}
+		cpuWaiting := false
 		for i := range state.Jobs {
 			job := &state.Jobs[i]
 			if job.State != Queued || !mode.accepts(*job) {
 				continue
 			}
-			if job.Request.Lane == "gpu" && !gpuRoom || job.Request.Lane != "gpu" && cpu >= maximumCPUJobs {
+			if job.Request.Lane == "gpu" && !gpuRoom || job.Request.Lane != "gpu" && !cpuRoom {
+				if job.Request.Lane != "gpu" {
+					cpuWaiting = true
+				}
 				continue
 			}
 			job.State, job.Worker, job.Started = Running, owner, now.UTC()
@@ -317,7 +364,11 @@ func (s Store) claimMode(ctx context.Context, owner string, sample Capacity, now
 			return nil
 		}
 		if waiting > 0 {
-			state.Scheduling.Held = "waiting for GPU utilization, staging interval, or free CPU/GPU slots"
+			if cpuWaiting && cpuReason != "" {
+				state.Scheduling.Held = cpuReason
+			} else {
+				state.Scheduling.Held = "waiting for GPU utilization, staging interval, or free CPU/GPU slots"
+			}
 		}
 		return nil
 	})

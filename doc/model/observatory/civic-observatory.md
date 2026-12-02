@@ -5,7 +5,7 @@ a wide terrace, two wings, a tall central rotunda, a low planetarium behind
 it and an instrument dome on each end. The family is available as
 kind: griffith through both scene readers and the catalogue:
 
-    game run catalogue -- render griffith --out out/griffith
+    game run slayer -- catalogue render griffith --out out/griffith
 
 The [official visitor map](https://griffithobservatory.org/wp-content/uploads/2021/03/GOMap_03112021.pdf),
 main level, supplies those building and instrument roles. The map was read

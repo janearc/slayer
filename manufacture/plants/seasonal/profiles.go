@@ -53,6 +53,11 @@ type Profile struct {
 	RosetteLeaves                                 int     `yaml:"rosette-leaves"`
 	RosetteAngle                                  float64 `yaml:"rosette-angle"`
 	Roots                                         *Roots
+
+	// Species is the binomial a phenology knows the plant by, such as
+	// Quercus lobata. It is empty where the row does not say which one
+	// species it is, and nothing in the plant's shape reads it.
+	Species string
 }
 
 // Book is a checked book of species profiles. Its data is private

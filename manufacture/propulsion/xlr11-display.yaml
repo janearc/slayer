@@ -1,0 +1,18 @@
+version: gadget-assembly/v1
+name: xlr11-display
+title: "Reaction Motors XLR11 exhibit"
+sources:
+  - "https://airandspace.si.edu/collection-objects/bell-x-1-glamorous-glennis/nasm_A19510007000"
+geometry-notes: "Inert museum-style casing and bell silhouettes. Authored display proportions."
+drives:
+  museum: {hz: 0.2}
+parts:
+  - {id: stand, at: [0, -0.495, 0], solid: {kind: box, finish: dark, size: [1.341, 0.126, 0.6075]}}
+  - {id: outer-manifold, at: [0, 0, -0.234], solid: {kind: box, finish: casting, size: [1.008, 1.0125, 0.162]}}
+  - id: display-bells
+    at: [0, 0.378, 0]
+    repeat: {count: 4, turn-deg: 90}
+    parts:
+      - {id: lip, at: [0, 0, 0.27], solid: {kind: ring, finish: hot, radius: 0.234, bore: 0.2025, length: 0.0855}}
+      - {id: shell, at: [0, 0, 0.135], solid: {kind: ring, finish: casting, radius: 0.20475, bore: 0.1665, length: 0.2025}}
+      - {id: inert-plug, at: [0, 0, 0.018], solid: {kind: cylinder, finish: dark, radius: 0.1755, length: 0.063}}

@@ -1,0 +1,10 @@
+version: 1
+name: daf-xf
+base-truck: daf-xf
+mounts:
+  installation/engine: {at: [0,1.16,1.82]}
+power-units:
+  - {kind: paccar-mx13-display, count: 1}
+bays:
+  - {name: engine-bay, host-mount: installation/engine, guest: paccar-mx13-display, guest-mount: case-datum, min: [-0.55,-0.31,-0.74], max: [0.55,0.66,0.74], wall: 0.045, clearance: 0.018}
+parts: []

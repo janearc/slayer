@@ -9,9 +9,8 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// zappy as the orbital's far view had it in code before it was named:
-// the numbers zappy.yaml must give back, copied from scene/named's
-// farView at 71cc0446
+// farView is zappy as the orbital's far view has it: the numbers
+// zappy.yaml must give back.
 var farView = lantern.Beamed{Radius: 9, Kelvin: 9000, Green: 6000,
 	Orbits: 12, Panels: 4, Turn: time.Minute,
 	Fastest: 15 * time.Second, Tumble: 40 * time.Second, Wide: 9,

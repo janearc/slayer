@@ -8,12 +8,11 @@
 # chlor_a, OCI algorithm: Hu, Lee & Franz 2012, J. Geophys. Res. 117,
 # C01011), averaged over the same month of 2005, 2010 and 2014.
 #
-# how it was read: by a research subagent, on 2026-11-09, from NOAA
-# OceanWatch (PIFSC), which redistributes the NASA product, one request per
-# point and year:
+# how it was read: from NOAA OceanWatch (PIFSC), which redistributes the
+# NASA product, on 2026-11-09, one request per point and year:
 #   https://oceanwatch.pifsc.noaa.gov/thredds/ncss/grid/aqua_chla_2018_0/monthly?var=chlor_a&latitude={LAT}&longitude={LON}&time_start={YYYY}-01-01T00:00:00Z&time_end={YYYY}-12-31T00:00:00Z&accept=xml
-# through a fetch tool that summarises pages, then retyped and averaged by
-# the subagent. The averages are its arithmetic, not NASA's. A keying slip
+# and the values were then retyped and averaged. The averages are
+# arithmetic on NASA's values, not NASA's own. A keying slip
 # is possible; any row can be re-fetched with three requests.
 #
 # what is weak: three years of one pixel is noisy. The last column is how

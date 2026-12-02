@@ -8,7 +8,7 @@ import (
 // outputForms remembers whether each output was written without a directory.
 // Resolution makes both bare and absolute sibling paths absolute, so this
 // information must be captured before resolution.
-type outputForms struct{ picture, raw, frames, movie bool }
+type outputForms struct{ picture, raw, frames, movie, gif bool }
 
 // formsOf records, for each output, whether it was named without a directory.
 func formsOf(wire *outputsWire) outputForms {
@@ -16,7 +16,8 @@ func formsOf(wire *outputsWire) outputForms {
 		return outputForms{}
 	}
 	bare := func(path string) bool { return path != "" && filepath.Base(path) == path }
-	return outputForms{picture: bare(wire.Picture), raw: bare(wire.Raw), frames: bare(wire.Frames), movie: bare(wire.Movie)}
+	return outputForms{picture: bare(wire.Picture), raw: bare(wire.Raw), frames: bare(wire.Frames),
+		movie: bare(wire.Movie), gif: bare(wire.GIF)}
 }
 
 // Outputs is what the job writes, by role, each an absolute path. A job
@@ -46,6 +47,9 @@ func (out Outputs) FramesBare() bool { return out.forms.frames }
 // MovieBare reports whether the movie was named without a directory.
 func (out Outputs) MovieBare() bool { return out.forms.movie }
 
+// GIFBare reports whether the GIF was named without a directory.
+func (out Outputs) GIFBare() bool { return out.forms.gif }
+
 // path is a path and whether the job said it.
 func path(said string) (string, bool) { return said, said != "" }
 
@@ -62,6 +66,9 @@ func (out Outputs) Frames() (string, bool) { return path(out.wire.Frames) }
 // Movie is the film as an .mp4 with its sound, and whether the job says
 // one.
 func (out Outputs) Movie() (string, bool) { return path(out.wire.Movie) }
+
+// GIF is the film as a looping animation, and whether the job says one.
+func (out Outputs) GIF() (string, bool) { return path(out.wire.GIF) }
 
 // Note is the job's one line for the renders page, as written, and
 // whether the job says one. It is words, not a path.

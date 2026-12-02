@@ -16,6 +16,16 @@ const BuiltinProfileBook = "@builtin"
 
 // profileFile snapshots a bounded book relative to the set that names it.
 func (reading reader) profileFile(file string) (string, []byte, error) {
+	if reading.profileAsset != nil {
+		path, data, err := reading.profileAsset(file)
+		if err != nil {
+			return "", nil, fmt.Errorf("%s: profile: %w", reading.file, err)
+		}
+		if len(data) > 1<<20 {
+			return "", nil, fmt.Errorf("%s: profile exceeds 1 MiB", path)
+		}
+		return path, data, nil
+	}
 	path := file
 	if !filepath.IsAbs(path) {
 		path = filepath.Join(filepath.Dir(reading.file), path)
@@ -51,11 +61,11 @@ func (reading reader) animalRecipe(name, block *yaml.Node) error {
 	if err := reading.keys(block, map[string]step{
 		"pose-clip": reading.poseClip(&clip),
 		"animal": reading.block(map[string]step{
-			"family": reading.word(&family, "fish", "bird", "theropod", "pinniped", "squid", "whale", "reptile", "snake", "sauropod"),
+			"family": reading.word(&family, animalFamilies...),
 			"file":   reading.text(&file), "species": reading.text(&species),
-			"pose":           reading.word(&pose, "swim", "glide", "bones", "standing", "gliding", "outline", "hauled", "hauled-out", "lying", "swimming", "spy-hop"),
-			"count":          reading.integer(&count, 0, 5000),
-			"representation": reading.word(&representation, "skin", "bones", "volumes"),
+			"pose":           reading.word(&pose, parameterNamed(animalParameters, "pose").Words...),
+			"count":          reading.declaredInteger(&count, parameterNamed(animalParameters, "count")),
+			"representation": reading.word(&representation, parameterNamed(animalParameters, "representation").Words...),
 			"study": func(name, value *yaml.Node) error {
 				if value.Kind != yaml.ScalarNode || value.Tag != "!!str" {
 					return reading.refuse(value, "%s takes a study name", name.Value)
@@ -66,13 +76,15 @@ func (reading reader) animalRecipe(name, block *yaml.Node) error {
 				if value.Kind != yaml.ScalarNode || (value.Tag != "!!int" && value.Tag != "!!float") {
 					return reading.refuse(value, "%s takes a number", name.Value)
 				}
-				return reading.number(&phase, -100000, 100000)(name, value)
+				limit := parameterNamed(animalParameters, "phase")
+				return reading.number(&phase, limit.Least, limit.Most)(name, value)
 			},
 			"seconds": func(name, value *yaml.Node) error {
 				if value.Kind != yaml.ScalarNode || (value.Tag != "!!int" && value.Tag != "!!float") {
 					return reading.refuse(value, "%s takes a number", name.Value)
 				}
-				return reading.number(&seconds, -100000, 100000)(name, value)
+				limit := parameterNamed(animalParameters, "seconds")
+				return reading.number(&seconds, limit.Least, limit.Most)(name, value)
 			},
 		}),
 	}, nil); err != nil {
@@ -138,7 +150,7 @@ func (reading reader) animalRecipe(name, block *yaml.Node) error {
 	if builtin != "" {
 		profilePath = ""
 	}
-	reading.set.recipes[name.Value] = Recipe{kind: "animal-profile", profileFamily: family, profileSpecies: species,
+	reading.set.recipes[name.Value] = Recipe{kind: "animal-profile", profileFamily: family, profileSpecies: species, animalSchoolCount: count,
 		profileKind: &row, profileDigest: sha256.Sum256(raw), profilePath: profilePath, profileBuiltin: builtin,
 		poseClip: hasClip}
 	return nil

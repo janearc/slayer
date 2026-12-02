@@ -24,6 +24,9 @@ func (plan sequencePlan) withCamera(given *asked,
 		given.eye = eye
 	}
 	if plan.zoom != nil {
+		if given.shotOptics.Projection() != "" {
+			return fmt.Errorf("named camera optics fix the field of view; omit the job's zoom")
+		}
 		wide, err := plan.zoom.At(elapsed)
 		if err != nil {
 			return fmt.Errorf("sequence: %w", err)

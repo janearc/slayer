@@ -60,7 +60,7 @@ func TestMetalMoonPropellerInterleavingMatchesCPU(t *testing.T) {
 			if b.B <= 0 {
 				t.Fatal("mixed lunar source was not invoked")
 			}
-			encoded, err := encodeKeptWithInitialMedia(world, nil, eye, film.Pinhole{}, 0, 1, 1, nil, initial)
+			encoded, err := encodeKeptWithInitialMedia(world, eye, film.Pinhole{}, 0, 1, 1, nil, initial)
 			if err != nil {
 				t.Fatal(err)
 			}

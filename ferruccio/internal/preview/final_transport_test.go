@@ -109,13 +109,9 @@ func TestReceiptUsesVerifiedProducerAndAcknowledgementNotConfiguredGame(t *testi
 					t.Fatal(err)
 				}
 				t.Cleanup(func() { _ = plan.Close(); _ = os.RemoveAll(plan.Directory) })
-				tools.Slayer = ""
 			}
 			tools.Game = "/configured-but-unused-game-sentinel"
 			expected := tools.Slayer
-			if kind == "catalogue" {
-				expected = tools.Catalogue
-			}
 			runner := NewMockRunner(gomock.NewController(t))
 			var request queueRequest
 			submit := runner.EXPECT().Run(gomock.Any(), gomock.Any()).DoAndReturn(func(_ context.Context, call invocation) ([]byte, error) {

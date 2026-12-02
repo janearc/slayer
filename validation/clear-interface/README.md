@@ -32,10 +32,10 @@ Submit any new draw through [Azazel](../../doc/azazel.md).
 - Assess: Game5 `511afb9`, with `GOMAXPROCS=2`, `GOFLAGS=-p=1`,
   `GAME_HOME` set to a scratch profile home for the run, `GAME_ROAD` set to
   the slayer road root and `SLAYER_CACHE=$SLAYER_RENDERS/cache`:
-  `game5 lane tests -- /private/tmp/slayer-clear-interface-validation/bin/slayer assess $SLAYER_RENDERS/frames/2026-11-16-studio-clear-interface-validation/job.yaml`.
+  `game5 lane tests -- bin/slayer assess $SLAYER_RENDERS/frames/clear-interface-validation/job.yaml`.
   It staged as a still and drew nothing.
 - Still: same Game5 environment and tests lane, command:
-  `game5 lane tests -- /private/tmp/slayer-clear-interface-validation/bin/slayer draw $SLAYER_RENDERS/frames/2026-11-16-studio-clear-interface-validation/job.yaml --fresh`.
+  `game5 lane tests -- bin/slayer draw $SLAYER_RENDERS/frames/clear-interface-validation/job.yaml --fresh`.
   The job says `renderer: cpu`, 160 × 90, one ray per pixel. No GPU lane or
   window was used.
 - The generated Slayer binary was an unstamped `game run heard-build` build,

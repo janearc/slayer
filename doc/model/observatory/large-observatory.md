@@ -36,7 +36,7 @@ the same physical envelope and installed segment inventory while changing
 the surrounding mesh detail.
 
 ```sh
-game run catalogue -- render elt --out out/elt
+game run slayer -- catalogue render elt --out out/elt
 ```
 
 For an exposed instrument study, set `cutaway: true` in a catalogue plan.

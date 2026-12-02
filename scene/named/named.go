@@ -10,6 +10,7 @@
 package named
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"slices"
@@ -20,6 +21,7 @@ import (
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/render/colour"
 	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/section"
 )
 
 // Renderer is a way of drawing a scene, by the name a job gives it.
@@ -166,6 +168,7 @@ func (made Defaults) Tone() colour.Tone { return made.tone }
 // where the scene has lamps that keep their own time, their clock, or
 // where its light changes with time, what to tell it.
 type Built struct {
+	frame   func(context.Context, time.Duration, section.FrameObservation) (*thing.World, error)
 	advance func(time.Duration) (maths.Subspace, error)
 	wide    func(time.Duration) float64
 	world   *thing.World
@@ -178,6 +181,18 @@ type Built struct {
 
 // World is what is in the scene.
 func (made *Built) World() *thing.World { return made.world }
+
+// StagesForCamera reports whether each frame needs its own world assembled.
+func (made *Built) StagesForCamera() bool { return made.frame != nil }
+
+// FrameWorld assembles a complete frame for camera-dependent scenes. Other
+// scenes return their existing world.
+func (made *Built) FrameWorld(ctx context.Context, at time.Duration, observation section.FrameObservation) (*thing.World, error) {
+	if made.frame == nil {
+		return made.world, nil
+	}
+	return made.frame(ctx, at, observation)
+}
 
 // Eye is where the scene is seen from, as its command sees it.
 func (made *Built) Eye() maths.Subspace { return made.eye }
@@ -276,7 +291,7 @@ func names() []string {
 // and Get hand out copies.
 var registry = []Scene{
 	swarmScene(), zappyScene(), orbitalScene(),
-	ringScene(), moonriseScene(), magnetarScene(),
+	ringScene(), moonriseScene(), magnetarScene(), oceanSchoolScene(),
 }
 
 // the counts a scene's parts are made of, each defined

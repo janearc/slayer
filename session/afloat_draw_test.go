@@ -319,8 +319,7 @@ func TestASetAfloatRefusesWhatItDoesNotDraw(t *testing.T) {
 // A thing in space of a kind no stage builds is refused by its kind's
 // name, before anything is staged.
 func TestACraftOfAKindNotBuiltIsRefusedByName(t *testing.T) {
-	for _, kind := range []string{"star", "lantern", "point", "nebula",
-		"culture-orbital"} {
+	for _, kind := range []string{"point", "nebula", "culture-orbital"} {
 		given := smallAsked()
 		given.set = afloatSet(t, "kind: can", "kind: "+kind)
 		_, _, _, err := staged(given)
@@ -348,11 +347,11 @@ func TestTheSunAfloatFollowsTheExposure(t *testing.T) {
 	}
 }
 
-// sets/webb-at-l2.yaml stages what smoke 50 builds: Webb at the origin,
+// testdata/webb-at-l2.yaml stages what smoke 50 builds: Webb at the origin,
 // the Larson at (0, 12, -12), the eye at (-10, 4, -30), the sun from due
 // south and 45 degrees below level, and the Larson's own lamps lit.
 func TestWebbAtL2StagesWhatSmokeFiftyBuilds(t *testing.T) {
-	given := smallSetAsked(filepath.Join("..", "sets", "webb-at-l2.yaml"))
+	given := smallSetAsked(filepath.Join("testdata", "webb-at-l2.yaml"))
 	world, made, given, err := staged(given)
 	if err != nil {
 		t.Fatal(err)

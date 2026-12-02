@@ -19,8 +19,8 @@ import (
 // The scenes the gpu tests draw, each one the gpu draws whole: widow
 // has a volume lit by a beam, and smoke 1 a floor, which it does not.
 const (
-	gpuSet   = "../sets/shoebox.yaml" // defined: a world the gpu draws
-	gpuSmoke = 16                     // defined: the rocks, likewise
+	gpuSet   = "testdata/shoebox.yaml" // defined: a world the gpu draws
+	gpuSmoke = 16                      // defined: the rocks, likewise
 )
 
 // drawnOrSkipped is the first frame of a job's session, or the test

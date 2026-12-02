@@ -11,14 +11,14 @@ comment beside each number.
 ## Profile and sets
 
 - `swim`: the animal in an authored three-second swim loop, driven
-  by scene time. Set: `sets/bioforms/orca-clean-05.yaml`, cameras `side`,
+  by scene time. Set: `orca-clean-05.yaml` (in the slayer-sets repository), cameras `side`,
   `quarter` and `close` (the head's skin).
 - `bones`: the skeleton alone, at rest. Set:
-  `sets/bioforms/orca-clean-05-bones.yaml`, cameras `side`, `quarter` and
+  `orca-clean-05-bones.yaml`, cameras `side`, `quarter` and
   `hand` (the right flipper).
 - `spy-hop`: the skin upright with the head raised and the
-  flippers out. Set: `sets/bioforms/orca-clean-05-spy-hop.yaml`.
-  `sets/bioforms/orca-clean-05-sea.yaml` places the same pose in an open sea,
+  flippers out. Set: `orca-clean-05-spy-hop.yaml`.
+  `orca-clean-05-sea.yaml` places the same pose in an open sea,
   the animal standing 0.2 m down so the eye is about 0.95 m above the water.
 
 These sets select the `orca` species from the whale profile book. Its checked
@@ -81,12 +81,7 @@ material gives a wet sheen.
 ## Using it in a set
 
 Place the kind as a thing with a seed, an east and a north, as the sets above
-do. Each set supplies its own studio, light and cameras. To draw one:
-
-```sh
-bin/slayer draw sets/bioforms/orca-clean-05.yaml --camera side --out orca.png
-```
-
+do. Each set supplies its own studio, light and cameras.
 Deforming sets need CPU rendering and refuse shutters, lens rigs, cached
 lighting, close-glow masks, and stand or ecosystem exclusions. The scene-clock
 ocean path does not support regular terrain and things together. The swim

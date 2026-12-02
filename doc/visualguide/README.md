@@ -75,9 +75,11 @@ Iki, the large dataset on the shelf. each set names the file it reads,
 `unpacked/kil_2019dem/kil_2019dem.tif` under the shelf. the trees and stones
 are grown by slayer's manufactory from a seed. no image files go in.
 
-put the sets inside the checkout, for example in `sets/guide/`: slayer looks
-for `sources.yaml` from the YAML's own folder upward. start with step 1,
-then copy and edit its file as you go. step 8 includes a complete set and job.
+you write steps 1 to 7 yourself. make a new folder `sets/guide/` inside the
+checkout and put them there: slayer looks for `sources.yaml` from the YAML's
+own folder upward. start with step 1, then copy and edit its file as you go.
+step 8 is a complete set and job, `guide/step-8.yaml` and
+`guide/step-8-job.yaml` in the slayer-sets repository.
 
 ### step 1: ground and sky
 
@@ -374,8 +376,8 @@ Project 705 "Lira", a titanium attack submarine 81.4 m long, from below,
 approved underwater control's: a dark boat against faint blue-green water,
 with the gas from its screw behind it.
 
-the whole set is `sets/guide/step-8.yaml` and the job that draws it is
-`sets/guide/step-8-job.yaml`; the pieces that matter are here.
+the whole set is `guide/step-8.yaml` and the job that draws it is
+`guide/step-8-job.yaml`; the pieces that matter are here.
 
 the set is version 2, and `setting: space` means no ground and no air of
 its own. the moon is the only light:
@@ -448,11 +450,7 @@ and the camera, which stands in the water:
       initial-media: [seawater]
 ```
 
-the file in `sets/guide/` holds every key and every digit, so draw that one:
-
-```sh
-game run slayer -- draw sets/guide/step-8-job.yaml
-```
+the file in `guide/` (in the slayer-sets repository) holds every key and every digit.
 
 ![The Alfa as a dark silhouette seen from below against faint blue-green water, a pale trail of gas at its stern.](images/yaml-step-8.jpg)
 

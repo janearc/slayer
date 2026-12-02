@@ -1,0 +1,75 @@
+version: 1
+name: x-1
+paint: [0.82,0.184,0.033]
+trim: [0.92,0.32,0.055]
+mounts:
+  installation/engine: {at: [0,1.09,3.76]}
+power-units:
+  - {kind: xlr11-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: xlr11-display, guest-mount: mount, min: [-0.414,-0.39,-0.29], max: [0.414,0.39,0.29], wall: 0.035, clearance: 0.012, display-scale: 0.53, omit: ["stand"]}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 12}
+    fit-opening: [6,8]
+    sections:
+      - [-4.71,0.10,1.02,1.23]
+      - [-4.42,0.274,0.88,1.48]
+      - [-4.0506,0.39,0.7604,1.52]
+      - [-3.0144,0.572,0.4564,1.7484]
+      - [-1.3188,0.715,0.35,1.87]
+      - [1.5072,0.7007,0.35,1.8548]
+      - [2.9202,0.60775,0.4412,1.7788]
+      - [4.4274,0.36465,0.654,1.5356]
+      - [4.71,0.30745,0.7148,1.4748]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-2.9202,0.043,1.5,1.54]
+      - [-2.59992,0.3096,1.5,1.812]
+      - [-2.18356,0.43,1.5,1.9]
+      - [-1.76719,0.3698,1.5,1.744]
+      - [-1.3188,0.0516,1.5,1.532]
+  - name: surfaces/straight-wing
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [0.5118,1.07,-0.72534,2.4963,0.22]
+      - [2.6443,1.15,-0.53694,1.71444,0.16]
+      - [4.265,1.25,-0.34854,1.06446,0.087]
+  - name: surfaces/tailplane
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [0.12795,1.8,2.7318,1.884,0.12]
+      - [1.5354,2.13,3.2028,1.11156,0.072]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [0,1.42,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,2.355,2.2608,0.22]
+      - [0.81,0,3.0144,1.5072,0.14]
+      - [1.56,0,3.4854,0.78186,0.073]
+  - name: propulsion/rocket-face-upper
+    shape: duct
+    fit-cover: true
+    at: [0.17,1.26,4.69]
+    size: [0.13,0.105,0.22]
+    count: 0
+    mirror: true
+    finish: metal
+  - name: propulsion/rocket-face-lower
+    shape: duct
+    fit-cover: true
+    at: [0.17,0.96,4.69]
+    size: [0.13,0.105,0.22]
+    count: 0
+    mirror: true
+    finish: metal

@@ -276,7 +276,7 @@ func namesOnly(names []string) []listed {
 }
 
 // declareList adds list to the tool: it reads, and writes nothing.
-func declareList(made *pzm.Tool) {
+func declareList(made verbDeclarations) {
 	reads := verb.NewFacts(verb.WritesNothing, verb.LeavesAlone,
 		verb.ThisMachine, verb.NoOne, verb.Light)
 	made.Verb("list", verb.NoShort, "say what there is to draw and to "+

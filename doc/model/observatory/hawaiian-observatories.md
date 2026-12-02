@@ -68,7 +68,7 @@ between surface details useful; tracking and mount motion are separate.
 
 For a local specimen book:
 
-    game run catalogue -- render cfht gemini-north jcmt sma-array dkist \
+    game run slayer -- catalogue render cfht gemini-north jcmt sma-array dkist \
       --out out/hawaiian-observatories
 
 The four details change circular tessellation. Each retains its declared

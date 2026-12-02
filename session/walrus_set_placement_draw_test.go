@@ -12,7 +12,7 @@ import (
 // Exercise the actual authored-set stage, including retained native attachments.
 func TestWalrusSetStageKeepsNativeAttachments(t *testing.T) {
 	given := mustParse(t)
-	given.set = "../sets/bioforms/walrus-fresh-5.yaml"
+	given.set = "testdata/walrus-fresh-5.yaml"
 	world, _, _, err := staged(given)
 	if err != nil {
 		t.Fatal(err)

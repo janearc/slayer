@@ -30,7 +30,7 @@ type fieldKernel interface {
 type fieldOperations struct {
 	seeds  func(*scene, fieldSeedInput) bool
 	rows   int
-	encode func(*thing.World, []grown, maths.Subspace, film.Sensor, time.Duration, int, int, ...int) (*scene, error)
+	encode func(*thing.World, maths.Subspace, film.Sensor, time.Duration, int, int, ...int) (*scene, error)
 	bake   func(*scene) (time.Duration, error)
 	open   func(string, string) (fieldKernel, error)
 }
@@ -47,7 +47,7 @@ type fieldSeedInput struct {
 
 // fieldDefaults binds transport stages to their production implementations.
 func fieldDefaults() fieldOperations {
-	return fieldOperations{seeds: fieldSeeds, rows: 16, encode: encodeGrown, bake: (*scene).bakeAll,
+	return fieldOperations{seeds: fieldSeeds, rows: 16, encode: encodeCells, bake: (*scene).bakeAll,
 		open: func(source, name string) (fieldKernel, error) { return metal.Open(source, name) }}
 }
 
@@ -92,7 +92,7 @@ func fieldSampledUsing(world *thing.World, eye maths.Subspace, lens film.Sensor,
 	start := time.Now()
 	// Field transport supplies its own ray tape below. Avoid generating a
 	// custom lens's ordinary ray tape only to discard it immediately.
-	encoded, err := ops.encode(world, nil, eye, nil, at, w, h, cells...)
+	encoded, err := ops.encode(world, eye, nil, at, w, h, cells...)
 	if err != nil {
 		return nil, spent, err
 	}

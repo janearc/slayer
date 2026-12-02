@@ -658,7 +658,7 @@ func TestABuiltWorldsMistakesAreRefused(t *testing.T) {
 		{"    floods:", "    flood:",
 			"flood is not a key here; this block takes [beams binaries bodies boxes " +
 				"channels cloud-decks fizzes floods griffith-basin imports lamp-fields lamps " +
-				"materials motions ocean sky spheres spots suns unit " +
+				"materials motions ocean relief-patches sky spheres spots suns unit " +
 				"vapor-cavities " +
 				"weathering wisps]"},
 		{"      top: 8", "      top: 0.5",

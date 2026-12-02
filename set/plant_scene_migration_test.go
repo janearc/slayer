@@ -12,19 +12,13 @@ import (
 // individual trees in each stand. Every placement now resolves a checked book.
 func TestMigratedPlantScenesReadTheirProfiles(t *testing.T) {
 	for name, want := range map[string]int{
-		"futian-shore-gpu-nobeam.yaml": 49, "futian-shore-gpu.yaml": 49,
-		"futian-shore-nobeam.yaml": 49, "futian-shore.yaml": 49,
-		"golden-hour-summit.yaml": 2, "groningen.yaml": 4,
-		"honopu.yaml": 6, "kilauea-iki-forest.yaml": 3,
-		"kilauea-iki-moonrise.yaml": 10, "kilauea-iki-noon.yaml": 4,
-		"kilauea-iki.yaml": 4, "mangrove-shore.yaml": 13,
-		"mangrove-study.yaml": 12, "melancholia.yaml": 11,
-		"moonlake.yaml": 23, "moonlit-summit.yaml": 2,
-		"native-flora-study.yaml": 7, "portofino.yaml": 5,
-		"rarotonga.yaml": 4,
+		"../sets/futian-shore.yaml": 49, "testdata/honopu.yaml": 6,
+		"testdata/mangrove-shore.yaml": 13,
+		"testdata/mangrove-study.yaml": 12,
+		"../sets/melancholia.yaml":     11, "../sets/moonlake.yaml": 23,
 	} {
 		t.Run(name, func(t *testing.T) {
-			path := filepath.Join("..", "sets", name)
+			path := name
 			raw, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
@@ -57,7 +51,7 @@ func TestMigratedPlantScenesReadTheirProfiles(t *testing.T) {
 }
 
 func TestMigratedMangroveStandKeepsItsPlacement(t *testing.T) {
-	path := filepath.Join("..", "sets", "mangrove-shore.yaml")
+	path := filepath.Join("testdata", "mangrove-shore.yaml")
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

@@ -1,0 +1,169 @@
+# Metres and display-time hertz. See gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
+version: gadget-assembly/v1
+name: pwc-pw127g
+title: "Pratt & Whitney Canada PW127G (Airbus C295)"
+sources:
+  - "https://www.airbus.com/en/products-services/defence/military-aircraft/c295"
+  - "https://www.rtx.com/en/prattwhitney/products/regional-aviation-engines/pw100-150"
+  - "https://www.easa.europa.eu/en/downloads/7725/en"
+geometry-notes: "C295 PW127G family with independent LP and HP centrifugal stages and two-stage free turbine. Documented stage counts and shaft groupings. Blade and vane silhouettes, row blade counts, layout proportions, couplings and slow display rates are authored.  The accessory modules and control-oil hardware are sectional display mechanisms, with illustrative placement and gearing."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  fuel-feed: {at: [0, 0, -0.0263208], on: accessory-drive/fuel-feed-union}
+  propeller-control-oil: {at: [0, 0, 0.0221095], on: propeller-control/oil-feed-flange}
+  propeller-output: {at: [0, 0, -0.039474], on: output-coupling/output/flange, rotate-deg: [0, 180, 0]}
+  isolator-2: {at: [0, -0.05805, 0], on: fixture/isolator-2, rotate-deg: [90, 0, 0]}
+  isolator-3: {at: [0, -0.05805, 0], on: fixture/isolator-3, rotate-deg: [90, 0, 0]}
+  isolator-4: {at: [0, -0.05805, 0], on: fixture/isolator-4, rotate-deg: [90, 0, 0]}
+  isolator-5: {at: [0, -0.05805, 0], on: fixture/isolator-5, rotate-deg: [90, 0, 0]}
+drives:
+  lp-spool: {hz: 1}
+  hp-spool: {hz: 1.5}
+  power-turbine: {hz: 2}
+parts:
+  - id: external-casing
+    explode: [0.3225, 0.1935, 0]
+    parts:
+      - {id: compressor-outer-shell, at: [0, 0, -0.3564], cover: true, solid: {kind: ring, finish: casting, radius: 0.4429, bore: 0.42355, length: 0.6696, sweep-deg: 205}, rotate-deg: [0, 0, -19]}
+      - {id: compressor-lower-shell, at: [0, 0, -0.3564], rotate-deg: [0, 0, 188], solid: {kind: ring, finish: casting, radius: 0.4429, bore: 0.42355, length: 0.6696, sweep-deg: 120}}
+      - {id: turbine-outer-shell, at: [0, 0, 0.5616], cover: true, solid: {kind: ring, finish: casting, radius: 0.456187, bore: 0.4362565, length: 0.5184, sweep-deg: 205}, rotate-deg: [0, 0, -19]}
+      - {id: turbine-lower-shell, at: [0, 0, 0.5616], rotate-deg: [0, 0, 188], solid: {kind: ring, finish: casting, radius: 0.456187, bore: 0.4362565, length: 0.5184, sweep-deg: 120}}
+  - id: stationary-flow-path
+    explode: [0, -0.215, 0]
+    parts:
+      - id: compressor-stage-1
+        at: [0, 0, -0.369792]
+        parts:
+          - {id: carrier, at: [0, 0, 0], solid: {kind: ring, finish: casting, radius: 0.460272, bore: 0.42312, length: 0.0387, sweep-deg: 260}}
+          - {id: vane, at: [0, 0.264192, 0], rotate-deg: [0, -50, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.014448, 0.16512, 0.0645], taper: 0.9}}
+      - id: compressor-stage-2
+        at: [0, 0, -0.034992]
+        parts:
+          - {id: carrier, at: [0, 0, 0], solid: {kind: ring, finish: casting, radius: 0.354793, bore: 0.326155, length: 0.0387, sweep-deg: 260}}
+          - {id: vane, at: [0, 0.203648, 0], rotate-deg: [0, -50, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.011137, 0.12728, 0.0645], taper: 0.9}}
+      - id: turbine-stage-1
+        at: [0, 0, 0.426816]
+        parts:
+          - {id: carrier, at: [0, 0, 0], solid: {kind: ring, finish: casting, radius: 0.2924645, bore: 0.2688575, length: 0.033696, sweep-deg: 260}}
+          - {id: vane, at: [0, 0.167872, 0], rotate-deg: [0, -34, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.0091805, 0.10492, 0.028512], taper: 0.9}}
+      - id: turbine-stage-2
+        at: [0, 0, 0.556416]
+        parts:
+          - {id: carrier, at: [0, 0, 0], solid: {kind: ring, finish: casting, radius: 0.33241867, bore: 0.30558667, length: 0.033696, sweep-deg: 260}}
+          - {id: vane, at: [0, 0.19080533, 0], rotate-deg: [0, -34, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.010434667, 0.11925333, 0.028512], taper: 0.9}}
+      - id: turbine-stage-3
+        at: [0, 0, 0.686016]
+        parts:
+          - {id: carrier, at: [0, 0, 0], solid: {kind: ring, finish: casting, radius: 0.37237283, bore: 0.34231583, length: 0.033696, sweep-deg: 260}}
+          - {id: vane, at: [0, 0.21373867, 0], rotate-deg: [0, -34, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.011688833, 0.13358667, 0.028512], taper: 0.9}}
+      - id: turbine-stage-4
+        at: [0, 0, 0.815616]
+        parts:
+          - {id: carrier, at: [0, 0, 0], solid: {kind: ring, finish: casting, radius: 0.412327, bore: 0.379045, length: 0.033696, sweep-deg: 260}}
+          - {id: vane, at: [0, 0.236672, 0], rotate-deg: [0, -34, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.012943, 0.14792, 0.028512], taper: 0.9}}
+  - id: combustion-section
+    explode: [-0.3913, 0, 0]
+    parts:
+      - {id: combustor-outer-liner, at: [0, 0, 0.1404], solid: {kind: ring, finish: hot, radius: 0.3784, bore: 0.3655, length: 0.27432, sweep-deg: 254}}
+      - {id: combustor-inner-liner, at: [0, 0, 0.1404], solid: {kind: ring, finish: hot, radius: 0.1763, bore: 0.1634, length: 0.27432, sweep-deg: 254}}
+      - {id: fuel-nozzle, at: [0, 0.3096, 0.03672], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: brass, radius: 0.01634, length: 0.07128}}
+  - id: flanges-and-collectors
+    parts:
+      - {id: compressor-case-flange-1, at: [0, 0, -0.5238], solid: {kind: ring, finish: steel, radius: 0.478848, bore: 0.45011712, length: 0.06048, sweep-deg: 265}}
+      - {id: compressor-case-flange-2, at: [0, 0, -0.189], solid: {kind: ring, finish: steel, radius: 0.3913, bore: 0.367822, length: 0.06048, sweep-deg: 265}}
+      - {id: turbine-case-flange-1, at: [0, 0, 0.3672], solid: {kind: ring, finish: steel, radius: 0.4429, bore: 0.416326, length: 0.06048, sweep-deg: 265}}
+      - {id: turbine-case-flange-2, at: [0, 0, 0.4968], solid: {kind: ring, finish: steel, radius: 0.4429, bore: 0.416326, length: 0.06048, sweep-deg: 265}}
+      - {id: turbine-case-flange-3, at: [0, 0, 0.6264], solid: {kind: ring, finish: steel, radius: 0.4429, bore: 0.416326, length: 0.06048, sweep-deg: 265}}
+      - {id: turbine-case-flange-4, at: [0, 0, 0.756], solid: {kind: ring, finish: steel, radius: 0.4429, bore: 0.416326, length: 0.06048, sweep-deg: 265}}
+      - {id: combustor-case, at: [0, 0, 0.1404], cover: true, solid: {kind: ring, finish: casting, radius: 0.43, bore: 0.4128, length: 0.32616, sweep-deg: 342}}
+      - {id: inlet-bell, at: [0, 0, -0.81], solid: {kind: ring, finish: casting, radius: 0.43, bore: 0.3913, length: 0.216, sweep-deg: 284}}
+      - {id: exhaust-collector, at: [0, 0, 0.91368], solid: {kind: ring, finish: hot, radius: 0.43, bore: 0.387, length: 0.20304, sweep-deg: 295}}
+  - id: lp-spool
+    joint: {kind: spin, drive: lp-spool, ratio: 1}
+    explode: [-0.1419, 0.43, 0]
+    parts:
+      - {id: drive-shaft, at: [0, 0, -0.0675], solid: {kind: ring, finish: steel, radius: 0.05934, bore: 0.04429, length: 1.1286}}
+      - id: compressor-stage-1
+        at: [0, 0, -0.5238]
+        parts:
+          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: steel, radius: 0.18576, length: 0.06835968, bore: 0.0584499}}
+          - {id: blade, at: [0, 0.1848312, 0], rotate-deg: [0, 50, 0], repeat: {count: 19, turn-deg: 18.947368}, solid: {kind: blade, finish: steel, size: [0.0156864, 0.2279688, 0.094944], taper: 0.8}}
+      - id: turbine-stage-2
+        at: [0, 0, 0.4968]
+        parts:
+          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: hot, radius: 0.13416, length: 0.04292352, bore: 0.0584499}}
+          - {id: blade, at: [0, 0.1334892, 0], rotate-deg: [0, 34, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: hot, size: [0.011329067, 0.16464413, 0.059616], taper: 0.8}}
+  - id: hp-spool
+    joint: {kind: spin, drive: hp-spool, ratio: 1}
+    explode: [0, 0.6407, 0]
+    parts:
+      - {id: drive-shaft, at: [0, 0, 0.0351], solid: {kind: ring, finish: steel, radius: 0.0774, bore: 0.06235, length: 0.6642}}
+      - id: compressor-stage-2
+        at: [0, 0, -0.189]
+        parts:
+          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: steel, radius: 0.14319, length: 0.05269392, bore: 0.076239}}
+          - {id: blade, at: [0, 0.14247405, 0], rotate-deg: [0, 50, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0120916, 0.17572595, 0.073186], taper: 0.8}}
+      - id: turbine-stage-1
+        at: [0, 0, 0.3672]
+        parts:
+          - {id: disc, at: [0, 0, 0], solid: {kind: ring, finish: hot, radius: 0.118035, length: 0.04292352, bore: 0.076239}}
+          - {id: blade, at: [0, 0.11744482, 0], rotate-deg: [0, 34, 0], repeat: {count: 19, turn-deg: 18.947368}, solid: {kind: blade, finish: hot, size: [0.0099674, 0.14485518, 0.059616], taper: 0.8}}
+  - id: power-turbine
+    joint: {kind: spin, drive: power-turbine, ratio: 1}
+    explode: [0.1419, 0.8514, 0]
+    parts:
+      - {id: drive-shaft, at: [0, 0, -0.162], solid: {kind: cylinder, finish: steel, radius: 0.04128, length: 1.836}}
+      - id: turbine-stage-3
+        at: [0, 0, 0.6264]
+        parts:
+          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: hot, radius: 0.150285, length: 0.04292352}}
+          - {id: blade, at: [0, 0.14953358, 0], rotate-deg: [0, 34, 0], repeat: {count: 19, turn-deg: 18.947368}, solid: {kind: blade, finish: hot, size: [0.012690733, 0.18443309, 0.059616], taper: 0.8}}
+      - id: turbine-stage-4
+        at: [0, 0, 0.756]
+        parts:
+          - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: hot, radius: 0.16641, length: 0.04292352}}
+          - {id: blade, at: [0, 0.16557795, 0], rotate-deg: [0, 34, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: hot, size: [0.0140524, 0.20422205, 0.059616], taper: 0.8}}
+  - id: output-coupling
+    at: [0, 0, -1.08]
+    explode: [0, 0, -0.35088]
+    parts:
+      - {id: outer-case, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.4386, bore: 0.399126, length: 0.206142}}
+      - {id: input-bearing, at: [0, 0, 0.08772], solid: {kind: ring, finish: steel, radius: 0.149124, bore: 0.100878, length: 0.078948}}
+      - {id: output-bearing, at: [0, 0, -0.08772], solid: {kind: ring, finish: steel, radius: 0.2193, bore: 0.140352, length: 0.078948}}
+      - {id: input-shaft, at: [0, 0, 0], joint: {kind: spin, drive: power-turbine, ratio: 1}, solid: {kind: cylinder, finish: steel, radius: 0.096492, length: 0.368424}}
+      - id: output
+        joint: {kind: spin, drive: power-turbine, ratio: 0.25}
+        parts:
+          - {id: flange, at: [0, 0, -0.188598], solid: {kind: cylinder, finish: steel, radius: 0.135966, length: 0.078948}}
+          - {id: shaft, at: [0, 0, -0.118422], solid: {kind: cylinder, finish: steel, radius: 0.08772, length: 0.311406}}
+          - {id: bolt-circle, at: [0, 0, -0.228072], solid: {kind: ring, finish: casting, radius: 0.166668, bore: 0.118422, length: 0.019737}}
+          - {id: stud, at: [0, 0.140352, -0.236844], repeat: {count: 8, turn-deg: 45}, solid: {kind: cylinder, finish: steel, radius: 0.0144738, length: 0.039474}}
+  - id: propeller
+    at: [0, 0, -1.3423]
+    joint: {kind: spin, drive: power-turbine, ratio: 0.25}
+    explode: [0, 0, -0.387]
+    parts:
+      - {id: spinner, at: [0, 0, -0.129], solid: {kind: cylinder, finish: steel, radius: 0.2021, length: 0.3526}}
+      - {id: blade, at: [0, 0.191995, 0], rotate-deg: [0, 26, 0], repeat: {count: 6, turn-deg: 60}, solid: {kind: blade, finish: blade, size: [0.0946, 1.798005, 0.29054], taper: 0.53}}
+  - id: fixture
+    cover: true
+    parts:
+      - {id: mount-rail, at: [-0.2967, -0.5031, 0], solid: {kind: box, finish: dark, size: [0.0989, 0.0645, 1.3824]}}
+      - {id: far-rail, at: [0.2967, -0.5031, 0], solid: {kind: box, finish: dark, size: [0.0989, 0.0645, 1.3824]}}
+      - {id: isolator-2, at: [-0.2967, -0.43, -0.4752], solid: {kind: box, finish: fin, size: [0.0903, 0.1161, 0.2592]}}
+      - {id: isolator-3, at: [-0.2967, -0.43, 0.4752], solid: {kind: box, finish: fin, size: [0.0903, 0.1161, 0.2592]}}
+      - {id: isolator-4, at: [0.2967, -0.43, -0.4752], solid: {kind: box, finish: fin, size: [0.0903, 0.1161, 0.2592]}}
+      - {id: isolator-5, at: [0.2967, -0.43, 0.4752], solid: {kind: box, finish: fin, size: [0.0903, 0.1161, 0.2592]}}
+  - id: accessory-drive
+    explode: [0.3158501, 0, 0]
+    parts:
+      - {id: gearcase-pad, at: [0.3713073, -0.2105667, -0.3564], cover: true, solid: {kind: box, finish: casting, size: [0.2316234, 0.2316234, 0.4000768]}}
+      - {id: fuel-pump, use: external-gear-pump, at: [0.5355494, -0.1473967, -0.451155], scale: 2.1056674, bind-drives: {input: lp-spool}}
+      - {id: lube-and-scavenge-pump, use: external-gear-pump, at: [0.5355494, -0.1473967, -0.280596], scale: 2.1056674, bind-drives: {input: lp-spool}}
+      - {id: lube-filter, use: sealed-filter, at: [0.6513611, -0.2526801, -0.0826632], scale: 2.1056674}
+      - {id: fuel-feed-union, at: [0.4260547, -0.1473967, -0.451155], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0273737, bore: 0.018951, length: 0.0526417}}
+  - id: propeller-control
+    explode: [0.2526801, -0.2316234, 0]
+    parts:
+      - {id: governor-pump-section, use: external-gear-pump, at: [0.327746, -0.296743, -0.9452373], scale: 1.4739672, bind-drives: {input: lp-spool}}
+      - {id: oil-feed-flange, at: [0.4688257, -0.296743, -0.9452373], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0294793, bore: 0.0210567, length: 0.044219}}

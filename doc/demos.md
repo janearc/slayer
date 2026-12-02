@@ -30,6 +30,6 @@ game run demo -- 1 --terminal --cells 80x24
 ```
 
 The demo's options and scene descriptions are in
-[the catalogue](../cmd/demo/catalogue.yaml). House and camera use their own
+[the catalogue](../demo/catalogue.yaml). House and camera use their own
 scene sizes and refuse size overrides. See [camera motion](camera-motion.md)
 for frame sequences and encoding.

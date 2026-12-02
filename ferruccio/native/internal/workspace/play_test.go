@@ -214,7 +214,7 @@ func TestPlacementGestureCancelsOnSourceEdit(t *testing.T) {
 // playWorkspace uses the real native app, source document and editor callbacks.
 func playWorkspace(t *testing.T) *Workspace {
 	t.Helper()
-	raw, err := os.ReadFile("../../../../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

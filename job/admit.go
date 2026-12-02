@@ -146,7 +146,7 @@ func (wire *document) resolve(base string) {
 	}
 	if outputs := wire.Outputs; outputs != nil {
 		for _, path := range []*string{&outputs.Picture, &outputs.Raw,
-			&outputs.Frames, &outputs.Movie} {
+			&outputs.Frames, &outputs.Movie, &outputs.GIF} {
 			at(path)
 		}
 	}

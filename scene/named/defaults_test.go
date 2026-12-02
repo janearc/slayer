@@ -9,10 +9,9 @@ import (
 	"github.com/janearc/slayer/scene/named"
 )
 
-// commanded is what a command's flags defaulted to before its scene was
-// moved here: its picture's size and rays a side, its lens's width, its
-// time and its tone. Each is copied from the command, as it stood at the
-// commit this package was made from.
+// commanded records a scene's picture size and rays a side, lens width,
+// time and tone. For scenes moved from commands these are the old command
+// defaults; ocean-school was authored directly as a named scene.
 type commanded struct {
 	width, height, rays int
 	wide                float64
@@ -20,8 +19,11 @@ type commanded struct {
 	tone                colour.Tone
 }
 
-// commands holds the command defaults of each traced scene.
+// commands holds the recorded defaults of each traced scene.
 var commands = map[string]commanded{
+	"ocean-school": {width: 65, height: 33, rays: 4,
+		wide: 60 * maths.Degree, at: 17 * time.Second,
+		tone: colour.Tone{Exposure: 1, Knee: 0.72, Top: 4}},
 	"swarm": {width: 1600, height: 900, rays: 2,
 		wide: 45 * maths.Degree, tone: colour.Tone{Knee: 0.7, Top: 8}},
 	"orbital": {width: 1600, height: 900, rays: 2,
@@ -40,12 +42,12 @@ var commands = map[string]commanded{
 		tone: colour.Tone{Exposure: 1, Knee: 0.7, Top: 8}},
 }
 
-// Each scene's defaults are its command's.
-func TestDefaultsAreTheCommands(t *testing.T) {
+// Each scene's defaults match its recorded defaults.
+func TestDefaultsMatchTheirRecords(t *testing.T) {
 	for _, scene := range tracedScenes(t) {
 		want, found := commands[scene.Name()]
 		if !found {
-			t.Errorf("%s has no command's defaults to hold it to",
+			t.Errorf("%s has no recorded defaults to hold it to",
 				scene.Name())
 			continue
 		}
@@ -57,7 +59,7 @@ func TestDefaultsAreTheCommands(t *testing.T) {
 }
 
 // No two scenes share a picture's size, rays, lens and tone: each scene's
-// defaults are its own. TestDefaultsAreTheCommands pins every scene's
+// defaults are its own. TestDefaultsMatchTheirRecords pins every scene's
 // individual values.
 func TestDefaultsAreEachScenesOwn(t *testing.T) {
 	seen := map[commanded]string{}

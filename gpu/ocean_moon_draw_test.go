@@ -47,7 +47,7 @@ func testMetalMoonMeanInterface(t *testing.T, phase float64) {
 		ExtentMetres: 200, MetresPerUnit: 1, DirectMoonMeanPlane: true,
 		SunRoute: thing.OceanSunRouteMoon, SunLampIndex: 0, FillLampIndex: -1}
 	initial := []trace.InitialMedium{{Index: 1.333, ClearMedium: water}}
-	encoded, err := encodeKeptWithInitialMedia(world, nil, opticalEye(maths.V(0, -5, 0), maths.V(0, -1, 0)), film.Pinhole{}, 0, 1, 1, nil, initial)
+	encoded, err := encodeKeptWithInitialMedia(world, opticalEye(maths.V(0, -5, 0), maths.V(0, -1, 0)), film.Pinhole{}, 0, 1, 1, nil, initial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +79,7 @@ kernel void moon_probe(SLAYER_TRACE_ARGUMENTS) {
 		maths.V((.6/1.333)*(5/cosWater)+1.2, 1.6, 0),
 	} {
 		world.Add(thing.Thing{Shape: shape.Sphere{Radius: .4}, Material: &thing.Material{Colour: maths.Grey(.5)}, Motion: thing.Still(maths.NewSubspace(centre, maths.Identity, 1))})
-		shadow, err := encodeKeptWithInitialMedia(world, nil, opticalEye(maths.V(0, -5, 0), maths.V(0, -1, 0)), film.Pinhole{}, 0, 1, 1, nil, initial)
+		shadow, err := encodeKeptWithInitialMedia(world, opticalEye(maths.V(0, -5, 0), maths.V(0, -1, 0)), film.Pinhole{}, 0, 1, 1, nil, initial)
 		if err != nil {
 			t.Fatal(err)
 		}

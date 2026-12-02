@@ -1,0 +1,10 @@
+version: 1
+name: unimog
+base-truck: unimog
+mounts:
+  installation/engine: {at: [0,1.19,2.26]}
+power-units:
+  - {kind: mercedes-om934-display, count: 1}
+bays:
+  - {name: engine-bay, host-mount: installation/engine, guest: mercedes-om934-display, guest-mount: case-datum, min: [-0.56,-0.25,-0.55], max: [0.56,0.51,0.55], wall: 0.045, clearance: 0.018, display-scale: 0.90}
+parts: []

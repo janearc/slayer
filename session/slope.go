@@ -132,3 +132,17 @@ func (stage *staging) groundedThing(each set.Thing, index uint64,
 	stage.radii[each.Name()] = horizontalRadius(one.bounds)
 	return true, stage.add(one, each.Kind(), at, each.Seed(), each.Alight())
 }
+
+// turfOrientation sets a stock grass patch on the tangent of the drawn
+// terrain at its root while retaining the authored turn around that tangent.
+func (stage *staging) turfOrientation(at maths.Subspace) maths.Orientation {
+	_, _, step := stage.ground.Size()
+	if step <= 0 {
+		return at.Orientation
+	}
+	const sample = .14
+	x, z := at.Origin.X, at.Origin.Z
+	east := stage.groundAt(x+sample, z) - stage.groundAt(x-sample, z)
+	south := stage.groundAt(x, z+sample) - stage.groundAt(x, z-sample)
+	return maths.Upright(maths.V(-east, 2*sample, -south)).Then(at.Orientation)
+}

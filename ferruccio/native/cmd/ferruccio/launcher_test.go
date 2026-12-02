@@ -60,7 +60,7 @@ exec env FERRUCCIO_TEST_AS_CLI=1 "$FERRUCCIO_TEST_BINARY" "$@"
 // settings never decide a result.
 var launchVariables = []string{
 	"FERRUCCIO_SLAYER", "FERRUCCIO_AGENT", "FERRUCCIO_EVIDENCE",
-	"FERRUCCIO_CACHE", "SLAYER_CACHE", "FERRUCCIO_STARTER",
+	"FERRUCCIO_CACHE", "SLAYER_CACHE", "SLAYER_RENDERS", "FERRUCCIO_STARTER",
 	"FERRUCCIO_BUNDLE", "FERRUCCIO_SHELF", "FERRUCCIO_DISPLAY",
 	"FERRUCCIO_AZAZEL", "FERRUCCIO_AZAZEL_QUEUE",
 	"GAME_BIN", "GAME_HOME",
@@ -329,8 +329,7 @@ func (check *launcherCheck) checkBundleFallbacks() error {
 
 // sharedEvidence is the evidence directory used when none is given.
 func (check *launcherCheck) sharedEvidence() string {
-	return filepath.Join(check.home, "mesh", "the-vorrh", "renders",
-		"frames")
+	return filepath.Join(check.home, "slayer", "renders", "frames")
 }
 
 // checkDeveloper runs a copy of launch-native.sh with no settings, with a
@@ -350,7 +349,7 @@ func (check *launcherCheck) checkDeveloper() error {
 			return err
 		}
 	}
-	slayer := filepath.Join(check.home, "mesh", "the-vorrh", "renders",
+	slayer := filepath.Join(check.home, "slayer", "renders",
 		"applications", "slayer", "bin", "slayer")
 	defaults := map[string]string{"--evidence": check.sharedEvidence(),
 		"--agent": "ferruccio", "--slayer": slayer}

@@ -4,8 +4,9 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/hatzegopteryx"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/crocodylians"
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pliosaurs"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pterosaurs"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -37,33 +38,9 @@ func (book *ReptileProfiles) NewReptile(species, study string) (Kind, error) {
 	if !found {
 		return Kind{}, fmt.Errorf("reptile: no species %q", species)
 	}
-	switch p.Scaffold {
-	case "pliosaur":
-		if study == "" {
-			study = "baseline"
-		}
-		if study != "baseline" && study != "continuous" {
-			return Kind{}, fmt.Errorf("reptile: unsupported pliosaur study %q", study)
-		}
-	case "crocodylian":
-		if study == "" {
-			study = "study"
-		}
-		if study != "study" {
-			return Kind{}, fmt.Errorf("reptile: unsupported crocodylian study %q", study)
-		}
-	case "pterosaur":
-		if study == "" {
-			study = "composite"
-		}
-		if study != "composite" && study != "cage" && study != "density" && study != "soaring" && study != "detailed" && study != "detailed-plain" && study != "detailed-silver" {
-			return Kind{}, fmt.Errorf("reptile: unsupported pterosaur study %q", study)
-		}
-		if p.Bank != 0 && study != "detailed" && study != "detailed-plain" && study != "detailed-silver" {
-			return Kind{}, fmt.Errorf("reptile: bank is supported only by detailed pterosaur studies")
-		}
-	default:
-		return Kind{}, fmt.Errorf("reptile: unsupported scaffold %q", p.Scaffold)
+	study, err := p.CheckStudy(study)
+	if err != nil {
+		return Kind{}, err
 	}
 	return Kind{name: species, how: reptileStudy{profile: p, study: study}}, nil
 }
@@ -81,6 +58,19 @@ func (book *ReptileProfiles) NewHatzegopteryx(study string) (Kind, error) {
 type reptileStudy struct {
 	profile reptiles.Profile
 	study   string
+}
+
+// owner is the package that builds the scaffold of the row's profile: the
+// pliosaurs, the crocodylians or the pterosaurs.
+func (row reptileStudy) owner() string {
+	switch row.profile.Scaffold {
+	case "pliosaur":
+		return packageOfFunc(pliosaurs.NewComposite)
+	case "crocodylian":
+		return packageOfFunc(crocodylians.NewCrocodylian)
+	default:
+		return packagePath[pterosaurs.Lofted]()
+	}
 }
 
 func (row reptileStudy) made(from seed) (good, error) {
@@ -102,13 +92,13 @@ func (row reptileStudy) made(from seed) (good, error) {
 	case "pterosaur":
 		switch row.study {
 		case "composite":
-			parts, err = hatzegopteryx.NewComposite(p, p.Fold, p.Seconds, maths.Local())
+			parts, err = pterosaurs.NewComposite(p, p.Fold, p.Seconds, maths.Local())
 		case "cage":
-			parts, err = hatzegopteryx.NewCage(p, p.Fold, p.Seconds, maths.Local())
+			parts, err = pterosaurs.NewCage(p, p.Fold, p.Seconds, maths.Local())
 		case "density":
 			parts, err = hatzDensity(p, p.Phase, true, maths.Local())
 		case "soaring":
-			parts, err = hatzegopteryx.NewSoaring(p, maths.Local())
+			parts, err = pterosaurs.NewSoaring(p, maths.Local())
 		case "detailed":
 			return bankedPterosaur(p, false, false)
 		case "detailed-plain":
@@ -127,18 +117,13 @@ func (row reptileStudy) made(from seed) (good, error) {
 	return good{native: parts}, nil
 }
 
-// bankedPterosaur applies the authored bank about the animal's forward axis
-// before the scene places or turns it. It is a fixed pose, not flight physics.
+// bankedPterosaur is the lofted pterosaur with its authored bank, as a good.
 func bankedPterosaur(profile reptiles.Profile, plain, silver bool) (good, error) {
-	made, err := (pterosaurKind{plain: plain, silver: silver}).build(profile.Phase)
-	if err != nil || profile.Bank == 0 {
-		return made, err
+	things, err := pterosaurs.Banked(profile, plain, silver)
+	if err != nil {
+		return good{}, err
 	}
-	bank := maths.NewSubspace(maths.Vec{}, maths.Rotation(maths.XAxis, profile.Bank), 1)
-	for i := range made.native {
-		made.native[i].Motion = thing.Still(made.native[i].At(0).Within(bank))
-	}
-	return made, nil
+	return good{native: things}, nil
 }
 
 var defaultReptileProfiles = func() *ReptileProfiles {

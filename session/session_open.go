@@ -77,6 +77,9 @@ func opened(ctx context.Context, wanted job.Job, stamp Stamp, detail *WorkingDet
 		if form != sceneSet || !wanted.Clock().Still() {
 			return nil, errors.Join(errors.New("region: only a set still is supported"), session.Close())
 		}
+		if session.given.faceFitted {
+			return nil, errors.Join(errors.New("region: face camera requires a full raster"), session.Close())
+		}
 		session.given.region = &box
 		if err := regionRefusal(session.given); err != nil {
 			return nil, errors.Join(err, session.Close())
@@ -106,6 +109,8 @@ func jobAsked(wanted job.Job) (asked, error) {
 		given.preparedSet = &prepared
 	}
 	given.at, _ = wanted.Clock().At()
+	_, shuttered := wanted.Shutter()
+	given.movingClock = !wanted.Clock().Still() || shuttered
 	given = given.filmedBy(wanted.Film())
 	if name, said := wanted.Renderer(); said {
 		given = given.renderedBy(name)
@@ -173,6 +178,9 @@ func openStill(wanted job.Job, given asked) (*Session, error) {
 		if err != nil {
 			return nil, err
 		}
+		if _, selected := read.FaceCamera(given.camera); selected {
+			return nil, fmt.Errorf("%s: face camera requires an instantaneous pinhole still with a fixed lens", given.set)
+		}
 		if hasFlowingBody(read) {
 			return nil, fmt.Errorf("%s: flowing giants do not yet support a shutter, camera path, zoom or lens rig", given.set)
 		}
@@ -210,6 +218,9 @@ func openFilm(wanted job.Job, given asked) (*Session, error) {
 	if err != nil {
 		return nil, err
 	}
+	if _, selected := read.FaceCamera(given.camera); selected {
+		return nil, fmt.Errorf("%s: face camera currently supports stills", given.set)
+	}
 	if hasFlowingBody(read) {
 		return nil, fmt.Errorf("%s: flowing giants do not yet support films", given.set)
 	}
@@ -239,6 +250,12 @@ func openFilm(wanted job.Job, given asked) (*Session, error) {
 	if err != nil {
 		letGo(given)
 		return nil, err
+	}
+	if given.shotOptics.Projection() != "" {
+		if err := rigZoom(wanted, given); err != nil {
+			letGo(given)
+			return nil, err
+		}
 	}
 	if len(given.live.deformations) > 0 {
 		_, shuttered := wanted.Shutter()

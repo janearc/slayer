@@ -52,7 +52,7 @@ func BenchmarkGroupedMeshEncoding(b *testing.B) {
 			var keeper *keptTrees
 			if retained {
 				keeper = newKeptTrees()
-				if _, err := encodeKept(world, nil, maths.Subspace{}, nil, 0, 8, 8, keeper); err != nil {
+				if _, err := encodeKept(world, maths.Subspace{}, nil, 0, 8, 8, keeper); err != nil {
 					b.Fatal(err)
 				}
 				keeper.turn()
@@ -60,7 +60,7 @@ func BenchmarkGroupedMeshEncoding(b *testing.B) {
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				if _, err := encodeKept(world, nil, maths.Subspace{}, nil, 0, 8, 8, keeper); err != nil {
+				if _, err := encodeKept(world, maths.Subspace{}, nil, 0, 8, 8, keeper); err != nil {
 					b.Fatal(err)
 				}
 				if keeper != nil {

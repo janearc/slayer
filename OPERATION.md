@@ -81,7 +81,7 @@ world, inputs and build. Backend equivalence is a separate contract;
 native Metal does not promise cross-process byte identity. Do not mutate shared geometry, materials, or
 media during a render.
 
-`trace` is the one CPU tracer. `slayer`, `ring`, and `swarm` draw with it.
+`trace` is the one CPU tracer. `slayer` and `ring` draw with it.
 
 ## Rendering on the GPU
 
@@ -122,6 +122,7 @@ clipping each colour at white.
 - `interfaces/file` writes PNG images.
 - `interfaces/movie` writes H.264 MP4 with optional AAC audio through
   AVFoundation on macOS with cgo.
+- `interfaces/gif` streams a looping GIF from a film's developed frames.
 - `raw` reads and writes linear RGB in PFM files. `slayer develop` can
   adjust raw frames or sum several into a long exposure.
 - `interfaces/terminal` represents each terminal cell as six subpixels in
@@ -188,7 +189,6 @@ a shared machine, submit application renders through
 The older runs still work for the scene commands:
 
 ```sh
-game run swarm
 game run orbital -- -far
 game run hillside -- -night
 game run smoke-one
@@ -276,16 +276,14 @@ Tests are in tiers. Plain `go test ./...` and
 drawn, and the scope is substantially smaller than the draw tier.
 
 - `game run test-hot` runs the non draw tests of the hot path packages
-  listed in `tools/tiers/hot.txt`; use it on every edit.
+  listed in `.game5/runs/16-test-hot.game`; use it on every edit.
 - `go test ./...` or `game check` runs every test that does not draw.
-- `game run test-draw` runs only the tests that draw: in each package, the
-  tests the plain build lacks, with `-tags draw -p 1 -timeout 60m`, one
-  package at a time, going on past a failure and naming each package that
-  failed at the end. Run it before a merge, with nothing else drawing on
-  the machine.
+- `game run test-draw` runs every package that has a draw test, with
+  `-tags draw -p 1 -timeout 60m`, one package at a time. It runs each
+  such package's plain tests too. Run it before a merge, with nothing
+  else drawing on the machine.
 - `game run test-all` runs every test with `-tags draw -p 1 -timeout
   60m`; run it before a release.
-- `game run check-tiers` confirms the tiers hold every test name once.
 
 A test that draws belongs in a `NAME_draw_test.go` file whose first line
 is `//go:build draw`.
@@ -365,4 +363,3 @@ frame-by-frame pass structure. The set is `sets/moonlake.yaml`.
 - [The lantern](doc/the-lantern.md) and
   [the orbital scene](doc/the-orbital-scene.md): scene design and history.
 - [Harness rules](burning-trousers/INSIDE.md): independent validation.
-- [Technical debt](DEBT.md): outstanding style migration.

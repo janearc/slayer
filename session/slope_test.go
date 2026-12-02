@@ -49,3 +49,16 @@ func TestTheGroundUnderABuildingIsTheTerrainInTheBuildingsOwnFrame(t *testing.T)
 			slopeGradient*10)
 	}
 }
+
+func TestTurfOrientationFollowsGroundTangent(t *testing.T) {
+	stage := risingStage(t)
+	at := turnedAt(maths.V(30, slopeGradient*30, 40), math.Pi/2)
+	turn := stage.turfOrientation(at)
+	wantUp := maths.V(-slopeGradient, 1, 0).Unit()
+	if got := turn.Out(maths.YAxis); got.Sub(wantUp).Len() > 1e-9 {
+		t.Fatalf("turf up got %v, want %v", got, wantUp)
+	}
+	if got := turn.Out(maths.XAxis); math.Abs(got.Y) > 1e-9 || math.Abs(got.Z) < .999 {
+		t.Fatalf("turf heading no longer follows the contour: %v", got)
+	}
+}

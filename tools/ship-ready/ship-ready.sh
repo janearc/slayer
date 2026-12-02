@@ -2,7 +2,10 @@
 # ship-ready: the last check before a slayer release is tagged.
 # tools/ship-ready/README.md says what each stage is for.
 #
-#   ship-ready.sh [--runner OWNER/REPO]
+#   SLAYER_SETS=/path/to/slayer-sets ship-ready.sh [--runner OWNER/REPO]
+#
+# SLAYER_SETS must name the folder of the slayer-sets repository: the clean
+# build and ferruccio/scripts/check-dmg.sh both refuse to run without it.
 # shellcheck disable=SC2329 # stage runs the stage functions by name
 set -u
 
@@ -36,6 +39,13 @@ if [ -n "$(git status --porcelain)" ]; then
     echo "ship-ready: the tree has changes; it tests the commit, so commit or stash them first" >&2
     exit 2
 fi
+# the clean build and the image check read the sets that are not in this
+# checkout from the slayer-sets repository, and refuse without its folder
+if [ ! -d "${SLAYER_SETS:-}" ]; then
+    echo "ship-ready: set SLAYER_SETS to the folder of the slayer-sets repository" >&2
+    exit 2
+fi
+export SLAYER_SETS
 game=${GAME:-game}
 for tool in "$game" go git shuriken actionlint shellcheck hdiutil lipo; do
     command -v "$tool" >/dev/null || { echo "ship-ready: $tool is not on PATH" >&2; exit 2; }

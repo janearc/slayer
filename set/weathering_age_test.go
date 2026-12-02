@@ -7,7 +7,7 @@ import (
 )
 
 // accretedSet is the set whose weathering age follows its block.
-const accretedSet = "../sets/superblock-accreted.yaml"
+const accretedSet = "testdata/superblock-accreted.yaml"
 
 // followsText is how that set writes the age it follows.
 const followsText = "        from: block\n        planned: 5\n" +

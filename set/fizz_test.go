@@ -13,7 +13,7 @@ import (
 // was and now.
 func fizzSet(t *testing.T, changes ...string) string {
 	t.Helper()
-	source, err := os.ReadFile("../sets/fizz.yaml")
+	source, err := os.ReadFile("testdata/fizz.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

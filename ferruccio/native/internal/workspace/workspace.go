@@ -1039,7 +1039,7 @@ func (work *Workspace) schemaName() string {
 		return "Legacy scene: YAML syntax checks; Slayer checks scene semantics"
 	}
 	if work.state.document.Kind() == "catalogue" {
-		return "Catalogue plan: cmd/catalogue/plan.schema.json at 0b0d207e. Choose a specimen above the editor; the catalogue renderer checks camera and allocation limits."
+		return "Catalogue plan: catalogue/plan.schema.json at 0b0d207e. Choose a specimen above the editor; the catalogue renderer checks camera and allocation limits."
 	}
 	return "https://github.com/janearc/slayer/schemas/job-v1.json"
 }

@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/janearc/celestial/measure"
-	"github.com/janearc/slayer/geom"
 	"github.com/janearc/slayer/manufacture/branching"
 	"github.com/janearc/slayer/maths"
 )
@@ -18,66 +17,41 @@ func standing(length, girth float64) place {
 		Girth: measure.Metres(girth)}}
 }
 
-// spruceOf is the growth and the parts of ninja's conifer, by the
-// general path.
-func spruceOf(t *testing.T, params ProperConiferParams) []part {
+// the numbers a spruce is grown with in these tests: how high and how
+// thick it stands, in metres, how many whorls of how many branches, where
+// the crown starts and how far a branch reaches, as shares of the height,
+// and its seed.
+const (
+	spruceHeight      = 10
+	spruceGirth       = 0.32
+	spruceWhorls      = 16
+	sprucePerWhorl    = 7
+	spruceCrownStart  = 0.10
+	spruceBranchReach = 0.30
+	spruceSeedNumber  = 0
+)
+
+// spruceOf is the growth and the parts of a spruce, by the general path.
+func spruceOf(t *testing.T) []part {
 	t.Helper()
-	grown, err := spruceGrowth(params.Whorls, params.PerWhorl,
-		habitOf(params))
+	set := spruceHabit()
+	set.Start, set.Reach = spruceCrownStart, spruceBranchReach
+	grown, err := spruceGrowth(spruceWhorls, sprucePerWhorl, set)
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts, err := grownParts(grown, standing(params.Height,
-		params.TrunkRadius), sow(params.Seed))
+	parts, err := grownParts(grown, standing(spruceHeight, spruceGirth),
+		sow(spruceSeedNumber))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return parts
 }
 
-// ninjasSlot is which of a plant's matters ninja's material number is.
-var ninjasSlot = map[int]slot{barkMaterial: body, needleMaterial: leaf}
-
-// the truth for carrying is ninja's ConiferProper: the trunk, and
-// every piece of every branch with its sleeve of needles, face for
-// face in ninja's order and each of ninja's material. ninja's tubes
-// have no ends, so it is the walls that are compared.
-func TestASpruceIsNinjasConiferProper(t *testing.T) {
-	tall := ProperConiferParams{Height: 31, TrunkRadius: 0.6, Whorls: 48,
-		PerWhorl: 9, CrownStart: 0.25, BranchLength: 0.18, Seed: 77}
-	sparse := ProperConiferParams{Height: 8, TrunkRadius: 0.25,
-		Whorls: 12, PerWhorl: 4, CrownStart: 0.1, BranchLength: 0.3,
-		Seed: 9}
-	for _, params := range []ProperConiferParams{
-		DefaultProperConiferParams(), tall, sparse} {
-		want := ConiferProper(geom.Vec3{}, params)
-		var got surface
-		var of []slot
-		for _, one := range spruceOf(t, params) {
-			round := one.shape.(tube)
-			wall := round.wall(one.fine).placed(one.space)
-			got = append(got, wall...)
-			for range wall {
-				of = append(of, one.of)
-			}
-		}
-		if flaw := unlike(got, want); flaw != "" {
-			t.Fatalf("height %v: %s", params.Height, flaw)
-		}
-		for index, face := range want {
-			if of[index] != ninjasSlot[face.Material] {
-				t.Fatalf("height %v: face %d is of matter %d, "+
-					"ninja's material is %d", params.Height,
-					index, of[index], face.Material)
-			}
-		}
-	}
-}
-
 // every part of a grown thing is a sound surface on its own.
 func TestEveryPartOfASpruceAndAFernIsSound(t *testing.T) {
 	things := map[string][]part{
-		"a spruce": spruceOf(t, DefaultProperConiferParams()),
+		"a spruce": spruceOf(t),
 		"a fern":   fernOf(t, 3),
 	}
 	for name, parts := range things {
@@ -537,8 +511,8 @@ func TestLyingAlongItsOwnRunLeavesASpaceAlone(t *testing.T) {
 // the next: each piece's parts are placed and grown from the seed
 // with the piece stirred in. found by review: a stem of two pieces
 // grew the same branches on both, to four places. the first piece
-// still draws from the seed itself, which is what keeps a spruce
-// ninja's.
+// still draws from the seed itself, which is what keeps a spruce's first
+// piece the same as a stem of one piece.
 func TestPiecesOfOneStemCarryDifferentParts(t *testing.T) {
 	stem, err := sleeved([]joint{{OfGirth: 1}, {OfGirth: 0.8},
 		{OfGirth: 0.6}}, 4, body)

@@ -28,6 +28,9 @@ func (stage *staging) overlaid(read set.Set) (*overlay, error) {
 	if !has {
 		return nil, nil
 	}
+	if stage.given.shotOptics.Projection() == "equidistant" {
+		return nil, fmt.Errorf("the HUD currently requires rectilinear camera optics")
+	}
 	path := written.Theme()
 	if !filepath.IsAbs(path) {
 		path = filepath.Join(filepath.Dir(stage.given.set), path)

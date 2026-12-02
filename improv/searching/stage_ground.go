@@ -33,8 +33,12 @@ type stageBeam struct {
 func (s *heardStage) makeGround(p *stagePlan) error {
 	s.ground = groundHeight
 	summit := false
-	if p.Terrain != "" {
-		raster, err := terrain.Open(p.Terrain)
+	if p.Terrain != nil {
+		path, err := p.Terrain.path(p.near)
+		if err != nil {
+			return err
+		}
+		raster, err := terrain.Open(path)
 		if err != nil {
 			return err
 		}
@@ -87,7 +91,7 @@ func (s *heardStage) makeGround(p *stagePlan) error {
 	}
 	// Low warm Moon, two interior lamps, and at most four beams fit the
 	if !summit && p.Kind != "griffith" && p.Kind != "owl" {
-		if err := s.distantGround(p.Terrain != ""); err != nil {
+		if err := s.distantGround(p.Terrain != nil); err != nil {
 			return err
 		}
 	}
@@ -153,7 +157,7 @@ func (s *heardStage) makeGround(p *stagePlan) error {
 				return err
 			}
 		}
-		if p.Terrain != "" && !summit {
+		if p.Terrain != nil && !summit {
 			for i := range 700 {
 				a := float64(i) * 2.399963229728653
 				radius := 65 + 14*math.Sqrt(float64(i))
@@ -190,7 +194,7 @@ func (s *heardStage) makeGround(p *stagePlan) error {
 		if p.Interior && i < 2 {
 			continue
 		}
-		if p.Terrain == "" && i < 2 {
+		if p.Terrain == nil && i < 2 {
 			row[0] *= .22
 		}
 		weather := medium.NewWeather(row[0], row[1], row[2], uint64(23+i), maths.V(2, 0, -1))

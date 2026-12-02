@@ -61,7 +61,7 @@ func TestNativeVolumeGridBoundIsExplicit(t *testing.T) {
 	world := thing.NewWorld()
 	world.AddVolume(thing.Volume{Medium: medium.Puff{Radius: 1},
 		Material: &thing.Material{Glow: maths.Grey(1)}})
-	encoded, err := encodeGrown(world, nil, maths.Subspace{}, film.Pinhole{}, 0, 16, 12, 24)
+	encoded, err := encodeCells(world, maths.Subspace{}, film.Pinhole{}, 0, 16, 12, 24)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -7,7 +7,6 @@ import (
 	"io"
 	"math"
 	"os"
-	"path/filepath"
 )
 
 // CataloguePlan keeps measured positions separate from authored visibility
@@ -70,8 +69,9 @@ func (edit *Edit) readCatalogue(path string) error {
 	if edit.CatalogueEnd <= edit.CatalogueStart || edit.CatalogueEnd > edit.Grid.Score.Duration {
 		return fmt.Errorf("unordered catalogue cues")
 	}
-	if !filepath.IsAbs(plan.File) {
-		plan.File = filepath.Join(filepath.Dir(path), plan.File)
+	plan.File, err = dataPath(plan.File)
+	if err != nil {
+		return err
 	}
 	file, err := os.Open(plan.File)
 	if err != nil {

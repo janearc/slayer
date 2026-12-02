@@ -9,7 +9,9 @@ draws a CPU preview.
 Each camera action can keep a point, set an absolute position, or move
 by named directions in metres. Aim can also start from the ball
 centre. For example, `{"mode":"move","by":{"east":2,"up":3}}` moves
-a point two metres east and three metres up. The resolver handles
+a point two metres east and three metres up.
+
+The resolver handles
 coordinate signs and arithmetic. It validates the action fields and
 the final values before Slayer sees the edited scene. The fixture
 supplies the input scene, renderer, camera and output path.
@@ -61,3 +63,15 @@ messages can also be used to compare a Jacobian lens readout on a
 matching inspectable checkpoint. Compare lens-guided changes against
 a baseline with the same training budget. The fixture uses a model
 and server supplied by the operator.
+
+The [training corpus](corpus/README.md) pairs Caprica prompts with
+authored Slayer jobs and includes Heard candidates for replay.
+
+The [experiment history](HISTORY.md) records the later training, repair,
+native lens, neuron and routing-objective work. The
+[native training audits](native-training/README.md) check the experimental
+loss and adapter-gradient constraints against analytical results.
+
+The [current continuation handoff](CONTINUE.md) describes the maintained
+Qwen3.5 source, shared toolchain, qualified human interfaces, exact caller,
+source-first workflow and next experiments after the preservation review.

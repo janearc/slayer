@@ -6,13 +6,10 @@ the beings and structures behind the answer.
 
 The v6 take contains 2,005 rendered frames at 480 × 270 and 6 fps, with
 the full score at its original speed. A separate review contains 76
-2K stills. See [the delivery record](PROOF-v6.txt) for the artifact names,
-producer revisions and checks. [The making-of](MAKING-OF.md) records visual
-limits and how the scene and timing evolved.
+2K stills.
 
 - [Screenplay](SHOOT.md) and [score](MUSIC.md)
 - [Measured catalogue positions used in the pullback](CATALOGUE.md)
-- [Earlier v3](PROOF-v3.txt), [v4](PROOF-v4.txt) and [v5](PROOF-v5.txt) proofs
 
 ## Inspect a plan
 

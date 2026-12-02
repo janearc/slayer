@@ -243,7 +243,7 @@ func Example_draw() {
 		Environment: func(string) (string, bool) { return "", false },
 		Now:         time.Now, Directory: here})
 	var said bytes.Buffer
-	Tool(env).Run([]string{"draw", "../sets/widow.yaml", "--dry-run"},
+	Tool(env).Run([]string{"draw", "testdata/widow.yaml", "--dry-run"},
 		&said, &said)
 	for _, line := range strings.Split(said.String(), "\n") {
 		if strings.HasPrefix(line, "would write") {

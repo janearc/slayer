@@ -45,7 +45,7 @@ func TestHillsideStillTakesItsShortSizeFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := filepath.Join(t.TempDir(), "hillside.png")
-	run := exec.Command(binary, "-set", "../../sets/widow.yaml", "-w", strconv.Itoa(wide),
+	run := exec.Command(binary, "-set", "testdata/widow.yaml", "-w", strconv.Itoa(wide),
 		"-h", strconv.Itoa(tall), "-n", "1", "-out", out)
 	run.Env = append(os.Environ(), "GOCOVERDIR="+t.TempDir())
 	told, err := run.CombinedOutput()

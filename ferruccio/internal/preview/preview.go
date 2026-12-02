@@ -73,8 +73,8 @@ type Plan struct {
 // by this client: "cpu" or "gpu", and "2", "4", "8" or "all". Empty is the
 // default, the CPU renderer on two processors.
 type Tools struct {
-	Game, Slayer, Catalogue, GameHome, Shelf, Cache, Data, Azazel, Queue, Agent, Transport string
-	Renderer, Processors                                                                   string
+	Game, Slayer, GameHome, Shelf, Cache, Data, Azazel, Queue, Agent, Transport string
+	Renderer, Processors                                                        string
 	// ManageWorker permits a drain process on demand for this Azazel queue.
 	ManageWorker bool
 }

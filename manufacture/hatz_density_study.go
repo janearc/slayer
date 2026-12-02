@@ -2,7 +2,7 @@ package manufacture
 
 import (
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles"
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/hatzegopteryx"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/pterosaurs"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/thing"
 )
@@ -18,5 +18,5 @@ func hatzDensityStudy(phase float64, animated bool, at maths.Subspace) ([]thing.
 }
 
 func hatzDensity(profile reptiles.Profile, phase float64, animated bool, at maths.Subspace) ([]thing.Thing, error) {
-	return hatzegopteryx.NewDensity(profile, phase, animated, at)
+	return pterosaurs.NewDensity(profile, phase, animated, at)
 }

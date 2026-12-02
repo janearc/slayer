@@ -109,6 +109,9 @@ func (reading reader) structureRecipe(name, block *yaml.Node) error {
 	var present bool
 	if err := reading.keys(block, map[string]step{
 		"composition": func(_ *yaml.Node, value *yaml.Node) error {
+			if reading.profileAsset != nil && says(value, "file") {
+				return reading.refuse(value, "isolated set does not support composition files")
+			}
 			var err error
 			spec, digest, err = readStructureComposition(reading.file, value)
 			present = err == nil

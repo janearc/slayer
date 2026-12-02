@@ -9,6 +9,11 @@ on:
         description: release tag to build and attach to, such as v0.1.6
         required: false
         type: string
+      sets_ref:
+        description: slayer-sets branch, tag or commit to build with
+        required: false
+        default: main
+        type: string
   release:
     types: [published]
 
@@ -31,6 +36,17 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ inputs.tag || github.ref }}
+      # the sets that are not in this repository are in slayer-sets; the
+      # build and the image check read them from the folder SLAYER_SETS names.
+      # this step needs read access to janearc/slayer-sets. a release has no
+      # inputs, so it builds with main.
+      - uses: actions/checkout@v4
+        with:
+          repository: janearc/slayer-sets
+          ref: ${{ inputs.sets_ref || 'main' }}
+          path: slayer-sets
+      - name: Name the sets folder
+        run: echo "SLAYER_SETS=$GITHUB_WORKSPACE/slayer-sets" >> "$GITHUB_ENV"
       - uses: actions/setup-go@v5
         with:
           go-version: '1.27.4'

@@ -11,7 +11,7 @@ import (
 
 // Native catalogue figures must pass both public set schemas.
 func TestScaleHumanPassesBothSetSchemas(t *testing.T) {
-	raw, err := os.ReadFile("../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,7 +32,7 @@ func TestScaleHumanPassesBothSetSchemas(t *testing.T) {
 }
 
 func TestAlfaHeroPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
-	raw, err := os.ReadFile("../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestAlfaHeroPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
 }
 
 func TestSOHOPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
-	raw, err := os.ReadFile("../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +104,7 @@ func TestSOHOPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
 }
 
 func TestCassiniKindPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
-	raw, err := os.ReadFile("../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestCassiniKindPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
 }
 
 func TestHuygensKindPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
-	raw, err := os.ReadFile("../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,7 +176,7 @@ func TestHuygensKindPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
 }
 
 func TestCassiniHuygensKindPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
-	raw, err := os.ReadFile("../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -212,7 +212,7 @@ func TestCassiniHuygensKindPassesBothSetSchemasAndResolvesToAMaker(t *testing.T)
 }
 
 func TestNewHorizonsPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
-	raw, err := os.ReadFile("../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +248,7 @@ func TestNewHorizonsPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
 }
 
 func TestNewHorizonsVTADPassesBothSetSchemasAndResolvesToAMaker(t *testing.T) {
-	raw, err := os.ReadFile("../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -41,7 +41,7 @@ any of its forms below, and no version of it has been approved as one.
 
 - `hatz-gargoyle`: a small, static stone ornament made from the final
   motion study's rest shape, at quarter scale, in a neutral stone material.
-  Set: `sets/bioforms/hatz-gargoyle-study.yaml`.
+  Set: `hatz-gargoyle-study.yaml` (in the slayer-sets repository).
 - The gargoyle creature `hatzegopteryx` in
   `manufacture/cities/gargoyle-creatures.yaml`: a crouched animal on the
   slab with the wings raised and swept back and the long beak out over the
@@ -50,12 +50,12 @@ any of its forms below, and no version of it has been approved as one.
   picked by eye against a render.
 - `HatzDensityStudy`, formerly `HatzFeedbackFour`: the motion study used by
   the gargoyle. Its builder lives in
-  `manufacture/animals/vertebrates/reptiles/hatzegopteryx/density.go`. Earlier
+  `manufacture/animals/vertebrates/reptiles/pterosaurs/density.go`. Earlier
   uncalled studies and their tests remain in Git history.
 - The profile-selected composite study: an earlier standing and flying
   reconstruction with a fold from 0 to 1. It rejects a fold outside that
   range and any time that is not finite. Its constructor lives at
-  `manufacture/animals/vertebrates/reptiles/hatzegopteryx/composite.go`.
+  `manufacture/animals/vertebrates/reptiles/pterosaurs/composite.go`.
 
 [SOURCES.md](SOURCES.md) lists each source, what it supports and what it does
 not.

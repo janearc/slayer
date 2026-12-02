@@ -24,9 +24,8 @@ or `stage.Add`; there is no ocean-specific renderer implementation.
 
 The returned shape retains `HeightField`'s conservative distance marcher and
 bilinear cell normals. It does not implement an exact ray hit or a ray span.
-The existing bounded march can miss at grazing views, as recorded in
-`DEBT.md`; scenes needing a guaranteed first hit there need a cell-walking
-intersector first.
+The existing bounded march can miss at grazing views; scenes needing a
+guaranteed first hit there need a cell-walking intersector first.
 
 There is no ocean-specific Metal validation or medium optics. The authored sea
 values are explicit inputs to the retained prototype; this adapter makes no

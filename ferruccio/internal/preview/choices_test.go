@@ -71,7 +71,7 @@ func TestCPUChoiceStaysTheDefaultsArgvAndTheTwoNeverMeet(t *testing.T) {
 
 func TestACatalogueIsNeverGivenARendererChoice(t *testing.T) {
 	plan := &Plan{Kind: "catalogue", Specimen: "subaru", Input: "in.yaml", Directory: "/d", Profile: Profile{GPU: true}}
-	argv, err := plan.arguments(Tools{Catalogue: "catalogue"})
+	argv, err := plan.arguments(Tools{Slayer: "slayer"})
 	if err != nil {
 		t.Fatal(err)
 	}

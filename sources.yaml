@@ -1,7 +1,7 @@
 # sources.yaml: the published work slayer cites, as a claim.
 #
 # each source says what it is, where it is published, what it may be
-# used under, and the sha256 of its bytes. cmd/sources fetches them onto
+# used under, and the sha256 of its bytes. slayer sources fetch brings them onto
 # a shelf in your own scratch, outside any repository, and holds them to
 # that hash:
 #
@@ -79,6 +79,16 @@ sources:
     sha256: 0143f9b829e11c1ec30ed50223971450032c8be26f87ac73027fa380332cf9ae
     bytes: 13672078
     fetched: 2026-11-27
+  - key: bermudez-bustamante-2020-agb-winds
+    title: "AGB winds in interacting binary stars"
+    by: "Luis C. Bermudez-Bustamante, G. Garcia-Segura, W. Steffen and L. Sabin"
+    year: 2020
+    doi: 10.1093/mnras/staa403
+    from: https://arxiv.org/pdf/2002.02570v1
+    licence: "Author-posted preprint; local reference only, no redistribution."
+    sha256: 1fcd1773d057b1a5355f1cd184e645ed963f2579d3ccef52048b1b67c3a53715
+    bytes: 1331349
+    fetched: 2026-11-28
   - key: schott-2024-terrain-amplification
     title: "Terrain Amplification using Multi-scale Erosion"
     by: "Hugo Schott, Eric Galin, Eric Guérin, Axel Paris and Adrien Peytavie"
@@ -1559,6 +1569,15 @@ sources:
   # would not match the pin, and nothing here is fetched, so neither entry
   # has a `fetched` date: the pin is of the converted file. each title says
   # what was checked and what was not.
+  - key: dcgis-tidal-basin-dtm-2024
+    title: "DC 2024 hydro-enforced lidar terrain, Tidal Basin clip in UTM zone 18N (1820 x 1750, 1 m, F32)"
+    by: "District of Columbia Office of the Chief Technology Officer, DC GIS"
+    year: 2024
+    from: "https://imagery.dcgis.dc.gov/dcgis/rest/services/Lidar/Hydro_Enforced_DTM_2024/ImageServer/exportImage?bbox=322330,4304850,324150,4306600&bboxSR=32618&imageSR=32618&size=1820,1750&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false&f=image"
+    licence: "public data published by DC GIS through Open Data DC"
+    sha256: cad390359054b737e646824a3bc8b6a4e3735a3a909e30bc69fd73cbd0744d5c
+    bytes: 13765360
+    fetched: 2026-11-30
   - key: noaa-cudem-honopu-window-4m
     title: "NOAA CUDEM 1/9 arc-second topobathy, tile ncei19_n22x25_w159x75_2021v1, cut to 817 x 721 samples 4 m apart on the UTM zone 4 north grid (first sample 429368 e, 2452940 n, the source cell holding each grid point, metres above local mean sea level as the cutter says, -49.821 to 1127.729 m, no gaps). the cutter is jobs/honopu/prepare.c, kept outside this tree. the gzipped array of the cut, sha256 81923d108b6cdeff59c587fab6e92efc5d50c78c48f151e9920433e94d135800, was hashed and read here. the source tile, sha256 1c73d38004fa26eeba80b0a9e1bdd317b097eb007cebe53bcf76f39149e0bcec by that branch's scene/honopu/README.md, is not on this machine and was not checked. this file is that array written as float32, every one of its 589057 heights exact in it."
     by: "NOAA National Centers for Environmental Information, Continuously Updated Digital Elevation Model"
@@ -1574,3 +1593,37 @@ sources:
     licence: "the tiles' sources carry different terms, set out on the Tilezen attribution page (github.com/tilezen/joerd, docs/attribution.md), which was not read here"
     sha256: c1f6de44d93b27e720867394370acc05bfbb13d6a92bd269ad69996272372ea0
     bytes: 103914
+  - key: kummu-et-al-2011-freshwater-settlement
+    title: "How Close Do We Live to Water? A Global Analysis of Population Distance to Freshwater Bodies"
+    by: "Matti Kummu, Hans de Moel, Philip J. Ward, and Olli Varis"
+    year: 2011
+    doi: 10.1371/journal.pone.0020578
+    from: https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0020578&type=printable
+    licence: "CC BY; published article. Locally stored PDF is not shipped."
+    sha256: 1c5e00ff1f14f935b8b772b66498813efd6d8559b5ad4ffcd6c2a4d888d7c018
+    bytes: 1325170
+    fetched: 2026-11-28
+  - key: henderson-et-al-2016-geography-trade
+    title: "The Global Spatial Distribution of Economic Activity: Nature, History, and the Role of Trade"
+    by: "J. Vernon Henderson, Tim L. Squires, Adam Storeygard, and David N. Weil"
+    year: 2016
+    from: https://www.nber.org/system/files/working_papers/w22145/w22145.pdf
+    licence: "NBER Working Paper 22145. Copyright authors; local study only, no redistribution."
+    sha256: f0df15487177c5afa23966817ec0ba314667d478ef02935e1a8c8c8cd35467ab
+    bytes: 2815263
+    fetched: 2026-11-28
+
+  # the Big Island ground of the heard film. the from is the query the
+  # celestial-data noaacrm adapter makes: a bounded piece of NOAA's volume
+  # 10, longitude -156.2 to -154.7, latitude 18.8 to 20.4, as float32
+  # geotiff on the model's own grid, not a file NOAA publishes whole. its
+  # shelf name ends in .nc from the url's path, and its bytes are a tiff.
+  - key: noaa-crm-2023-hawaii-big-island
+    title: "NOAA Coastal Relief Model, Volume 10 (Hawaii), 2023: the Big Island, 5401 x 5761 float32 samples of 1/3600 degree, longitude -156.2 to -154.7, latitude 18.8 to 20.4, as one geotiff"
+    by: "NOAA National Centers for Environmental Information"
+    year: 2023
+    from: https://www.ngdc.noaa.gov/thredds/wcs/crm/cudem/crm_vol10_2023.nc?bbox=-156.2%2C18.8%2C-154.7%2C20.4&coverage=z&crs=OGC%3ACRS84&format=GeoTIFF_Float&request=GetCoverage&service=WCS&version=1.0.0
+    licence: "a us government work (noaa), public domain in the united states. the terms noaa lists for this volume were not read."
+    sha256: 37c3cf3b48849d599950f255e64fed2bed7eb744ef18bf73d2375e9f0fc0f830
+    bytes: 124507189
+    fetched: 2026-11-09

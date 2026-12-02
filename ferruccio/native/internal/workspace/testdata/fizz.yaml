@@ -1,0 +1,47 @@
+# A fizz column of 0.8 m across and 2 m tall on a slate floor.
+scene:
+  name: fizz
+  film:
+    width: 1280
+    height: 720
+    rays: 2
+    wide: 50
+    exposure: 1
+    print:
+      knee: 0.7
+      top: 8
+      source: eye
+  cameras:
+    front:
+      title: "the column"
+      location:
+        at: [0, -4.5, 1]
+      orientation:
+        look_at: [0, 0, 1]
+  world:
+    materials:
+      slate:
+        colour: {swatch: slate}
+        source: eye
+    boxes:
+      floor:
+        material: slate
+        middle: [0, 0, -0.05]
+        size: [60, 60, 0.1]
+        source: eye
+    fizzes:
+      column:
+        colour: {swatch: paint}
+        foot: [0, 0, 0]
+        radius: 0.4
+        height: 2
+        thick: 4
+        rise: 0.3
+        churn: 0.75
+        seed: 43
+        source: eye
+    suns:
+      day:
+        toward: [-0.5, -0.4, 0.75]
+        colour: {srgb_linear: [3, 3, 3]}
+        source: eye

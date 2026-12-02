@@ -10,6 +10,7 @@ import (
 	"github.com/janearc/slayer/scene/generate"
 	"github.com/janearc/slayer/scene/medium"
 	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/set"
 )
 
 // capricaOfTheDrop is a locked planet like the Earth going round a tenth
@@ -48,25 +49,24 @@ func TestAPlanetGivenItsLightStandsWhereTheDropGivesIt(t *testing.T) {
 	planet.Sun = generate.Sun{Mass: shine.Mass,
 		Luminosity: shine.Luminosity.InSolarLuminosities()}
 	planet.Orbit = generate.Orbit{Flux: 1}
-	stood, err := stoodAt(planet)
+	distance, err := planet.Distance()
 	if err != nil {
 		t.Fatal(err)
 	}
-	apart := stood.Orbit.Distance.InMetres()
+	apart := distance.InMetres()
 	flux := shine.Luminosity.InWatts() / (4 * math.Pi * apart * apart)
 	if got := flux / earthLight; got < 0.97 || got > 1.03 {
 		t.Errorf("%v times the Earth's sunlight at %v m, want 1", got, apart)
 	}
-	body, err := generate.Make(planet)
+	orbit, err := set.OrbitAroundDrop(planet, maths.V(0, 0, 0), 0, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	orbit := goingRound(body, stood, maths.V(0, 0, 0), 0, 1)
 	if math.Abs(orbit.Radius-apart) > 1 {
 		t.Errorf("a circle of %v m, want %v", orbit.Radius, apart)
 	}
 	planet.Orbit.Distance = measure.Metres(930000e3)
-	if _, err := stoodAt(planet); err == nil {
+	if _, err := planet.Distance(); err == nil {
 		t.Errorf("a planet given a distance and a light was placed")
 	}
 }
@@ -78,12 +78,11 @@ func TestAPlanetGivenItsLightStandsWhereTheDropGivesIt(t *testing.T) {
 func TestACircledBodyKeepsOneFaceToTheDrop(t *testing.T) {
 	planet := capricaOfTheDrop(true)
 	planet.Day = 0
-	body, err := generate.Make(planet)
+	drop := maths.V(-4e9, 7, 1.5e9)
+	orbit, err := set.OrbitAroundDrop(planet, drop, 40, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	drop := maths.V(-4e9, 7, 1.5e9)
-	orbit := goingRound(body, planet, drop, 40, 1)
 	first := facing(orbit, drop, 0)
 	for _, hours := range []float64{1, 3.7, 6.8, 11} {
 		elapsed := time.Duration(hours * float64(time.Hour))
@@ -112,9 +111,11 @@ func facing(orbit thing.Orbit, drop maths.Vec, at time.Duration) maths.Vec {
 // distance given, about the drop.
 func TestTheCircleIsTheOrbitAtItsDistance(t *testing.T) {
 	planet := capricaOfTheDrop(true)
-	body, _ := generate.Make(planet)
 	drop := maths.V(1, 2, 3)
-	orbit := goingRound(body, planet, drop, 0, 1)
+	orbit, err := set.OrbitAroundDrop(planet, drop, 0, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := orbit.Period.Hours(); got < 13.5 || got > 13.7 {
 		t.Errorf("a circuit of %v hours, want 13.6", got)
 	}

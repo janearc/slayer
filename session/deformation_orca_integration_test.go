@@ -13,7 +13,7 @@ import (
 
 func TestAuthoredOrcaIsRebuiltAtSceneTime(t *testing.T) {
 	given := mustParse(t)
-	given.set = "../sets/bioforms/orca-clean-05.yaml"
+	given.set = "testdata/orca-clean-05.yaml"
 	initial, _, stagedGiven, err := staged(given)
 	if err != nil {
 		t.Fatal(err)
@@ -42,7 +42,7 @@ func TestAuthoredOrcaIsRebuiltAtSceneTime(t *testing.T) {
 }
 
 func TestAuthoredOrcaSessionTimesAndShutterRefusal(t *testing.T) {
-	path, err := filepath.Abs("../sets/bioforms/orca-clean-05.yaml")
+	path, err := filepath.Abs("testdata/orca-clean-05.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

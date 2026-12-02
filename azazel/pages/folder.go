@@ -56,7 +56,11 @@ func isFilm(name string) bool {
 		return false
 	}
 	return strings.HasSuffix(name, ".mp4") || strings.HasSuffix(name, ".mov") ||
-		strings.HasSuffix(name, ".m4v")
+		strings.HasSuffix(name, ".m4v") || isGIF(name)
+}
+
+func isGIF(name string) bool {
+	return strings.EqualFold(filepath.Ext(name), ".gif")
 }
 
 // scanFolder finds what frames-index.sh's find does: every entry at any
@@ -137,16 +141,23 @@ func folderPage(name string, found contents, lines []string) string {
 func folderGrid(page *strings.Builder, found contents, step int) {
 	for _, film := range found.films {
 		one := escape(film)
+		if isGIF(film) {
+			folderImage(page, one)
+			continue
+		}
 		fmt.Fprintf(page, "<figure><video controls preload=\"metadata\" "+
 			"src=\"%s\"></video><figcaption><a href=\"%s\">%s</a>"+
 			"</figcaption></figure>\n", one, one, one)
 	}
 	for index := 0; index < len(found.pictures); index += step {
-		one := escape(found.pictures[index])
-		fmt.Fprintf(page, "<figure><a href=\"%s\"><img loading=\"lazy\" "+
-			"src=\"%s\" alt=\"%s\"></a><figcaption>%s</figcaption>"+
-			"</figure>\n", one, one, one, one)
+		folderImage(page, escape(found.pictures[index]))
 	}
+}
+
+func folderImage(page *strings.Builder, escaped string) {
+	fmt.Fprintf(page, "<figure><a href=\"%s\"><img loading=\"lazy\" "+
+		"src=\"%s\" alt=\"%s\"></a><figcaption>%s</figcaption>"+
+		"</figure>\n", escaped, escaped, escaped, escaped)
 }
 
 // ours says whether a folder page was written by azazel or the script,

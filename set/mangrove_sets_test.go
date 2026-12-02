@@ -15,11 +15,11 @@ var mangroveKinds = map[string]bool{"kandelia-obovata": true,
 	"aegiceras-corniculatum": true, "avicennia-marina": true,
 	"bruguiera-gymnorhiza": true, "sonneratia-apetala": true}
 
-// readMangroveSet reads one of the mangrove sets from the sets folder.
+// readMangroveSet reads one of the mangrove sets from the testdata folder.
 func readMangroveSet(t *testing.T, name string, change func(string) string) (
 	set.Set, error) {
 	t.Helper()
-	path := filepath.Join("..", "sets", name)
+	path := filepath.Join("testdata", name)
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

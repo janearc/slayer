@@ -44,6 +44,8 @@ func TestRenderSetupControlsFitSmallestWindow(t *testing.T) {
 
 // TestRenderSetupOffscreenEvidence exports the actual sheet widget tree when
 // a destination and a built helper are supplied. It starts no render.
+// FERRUCCIO_RENDER_SETUP_FOLDER, when set, is the folder the sheet shows as
+// the render destination.
 func TestRenderSetupOffscreenEvidence(t *testing.T) {
 	path, helper := os.Getenv("FERRUCCIO_RENDER_SETUP_IMAGE"), os.Getenv("FERRUCCIO_STAGE_HELPER")
 	if path == "" || helper == "" {
@@ -57,7 +59,9 @@ func TestRenderSetupOffscreenEvidence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	work, err := New(gogpu.NewApp(gogpu.DefaultConfig()), app.New(), Options{Composition: "play", Examples: examples, SuppressAutomaticPreview: true})
+	options := Options{Composition: "play", Examples: examples, SuppressAutomaticPreview: true,
+		Evidence: os.Getenv("FERRUCCIO_RENDER_SETUP_FOLDER")}
+	work, err := New(gogpu.NewApp(gogpu.DefaultConfig()), app.New(), options)
 	if err != nil {
 		t.Fatal(err)
 	}

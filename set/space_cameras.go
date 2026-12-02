@@ -51,7 +51,9 @@ func (reading reader) spaceCamera(shot *camera) map[string]step {
 			reading.durationStep(&shot.duration)),
 		"moves": reading.versionTwo("camera.moves",
 			reading.movesStep(&shot.moves)),
-		"eye": reading.eyeStep(shot),
+		"eye":    reading.eyeStep(shot),
+		"face":   reading.faceCamera(shot),
+		"optics": reading.onlyTwo(reading.opticsStep(&shot.optics)),
 	}
 }
 
@@ -59,6 +61,7 @@ func (reading reader) spaceCamera(shot *camera) map[string]step {
 // version 2 has.
 func (reading reader) spaceLocation(shot *camera) map[string]step {
 	return map[string]step{
+		"body": reading.onlyTwo(reading.text(&shot.body)),
 		"relative": reading.versionTwo("camera.location.relative",
 			reading.relativeStep(&shot.relative)),
 	}

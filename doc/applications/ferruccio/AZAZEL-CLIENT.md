@@ -3,7 +3,9 @@
 **Preview** and **Render fully** freeze the current draft and submit a
 Slayer request to Azazel. A render folder retains the audit YAML, request,
 producer receipt and accepted image. The frozen input preserves the original
-context for relative paths. External resources can still be needed.
+context for relative paths. External resources can still be needed. The
+folder goes in the **Render output** folder, or in the destination you chose
+in **Render setup** for a full still.
 
 The app displays the acknowledged job's queue state and row progress when
 the worker reports it. Previous pixels stay visible until successful

@@ -1,0 +1,147 @@
+version: 1
+name: mh-53e
+paint: [0.37,0.414,0.45]
+trim: [0.27,0.31,0.355]
+mounts:
+  installation/left: {at: [-1.49,4.01,-1.66]}
+  installation/right: {at: [1.49,4.01,-1.66]}
+  installation/third: {at: [0,4.1,1.68]}
+  rotors/main: {"at":[0,5.11,-0.68]}
+  rotors/tail: {"at":[0.45,6.47,10.67]}
+  propulsion/left: {"at":[-1.49,4.01,-1.66]}
+  propulsion/right: {"at":[1.49,4.01,-1.66]}
+  propulsion/third: {"at":[0,4.1,1.68]}
+power-units:
+  - {kind: ge-t64-sea-dragon-display, count: 3}
+bays:
+  - {name: left, host-mount: installation/left, guest: ge-t64-sea-dragon-display, guest-mount: case-datum, min: [-0.44,-0.45,-1.3], max: [0.44,0.45,1.3], wall: 0.035, clearance: 0.012, display-scale: 0.95}
+  - {name: right, host-mount: installation/right, guest: ge-t64-sea-dragon-display, guest-mount: case-datum, min: [-0.44,-0.45,-1.3], max: [0.44,0.45,1.3], wall: 0.035, clearance: 0.012, display-scale: 0.95}
+  - {name: third, host-mount: installation/third, guest: ge-t64-sea-dragon-display, guest-mount: case-datum, min: [-0.44,-0.45,-1.3], max: [0.44,0.45,1.3], wall: 0.035, clearance: 0.012, display-scale: 0.95}
+parts:
+  - name: airframe/cargo-fuselage
+    shape: body
+    sections:
+      - [-11.3,0.34,1.53,2.92]
+      - [-10.54,1.23,1.16,4.26]
+      - [-8.34,1.76,0.82,4.61]
+      - [-5,1.93,0.59,4.59]
+      - [2.69,1.97,0.65,4.56]
+      - [5.37,1.5,0.83,3.85]
+      - [7.63,0.54,1.92,3.53]
+  - name: airframe/cockpit
+    shape: body
+    count: 8
+    finish: glass
+    sections:
+      - [-11.37,0.364,2.82,3.42]
+      - [-10.86,1.092,2.96,4.17]
+      - [-9.62,1.5496,2.93,4.93]
+      - [-8.79,1.4664,3.16,4.99]
+  - name: airframe/side-sponsons
+    shape: body
+    panels: {along: 2, around: 12}
+    at: [2.08,0,0]
+    mirror: true
+    finish: trim
+    sections:
+      - [-7.07,0.12,1.45,1.95]
+      - [-6.55,0.65,1.02,2.45]
+      - [-5.61,1.02,0.88,2.62]
+      - [-2.1,1.16,0.84,2.72]
+      - [3.6,1.14,0.89,2.65]
+      - [6.15,0.18,1.39,2.3]
+  - name: airframe/tail-boom
+    shape: body
+    panels: {along: 2, around: 12}
+    sections:
+      - [5.04,0.81,1.99,3.59]
+      - [7.5,0.7,2.34,3.78]
+      - [10.57,0.44,3.06,4.28]
+      - [11.18,0.26,3.18,4.32]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [0,3.62,0]
+    turn-deg: [0,0,84]
+    finish: trim
+    sections:
+      - [0,0,8.34,2.75,0.5]
+      - [2.3,0,9.44,1.83,0.33]
+      - [3.4,0,10.34,1.02,0.24]
+  - name: surfaces/tailplane
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [0,4.47,9,2.13,0.28]
+      - [3.17,4.5,9.58,1.42,0.19]
+  - name: propulsion/side-cases
+    shape: duct
+    fit-cover: true
+    at: [1.49,4.01,-1.66]
+    size: [0.72,0.52,4.45]
+    count: 17
+    mirror: true
+    finish: trim
+  - name: propulsion/third-engine
+    shape: duct
+    fit-cover: true
+    at: [0,4.1,1.68]
+    size: [0.67,0.49,3.28]
+    count: 15
+    finish: trim
+  - name: rotors/main
+    shape: rotor
+    at: [0,0,0]
+    size: [12.04,0.73,0.114]
+    count: 7
+    rate-hz: 0.31
+    finish: dark
+    mount: rotors/main
+    turn-deg: [-90,0,0]
+  - name: rotors/tail
+    shape: rotor
+    at: [0.45,6.47,10.67]
+    size: [2.92,0.43,0.096]
+    count: 4
+    rate-hz: 0.83
+    finish: dark
+    turn-deg: [0,90,0]
+  - name: rotors/main-mast
+    shape: beam
+    radius: 0.21
+    finish: metal
+    points:
+      - [0,4.19,-0.68]
+      - [0,5.14,-0.68]
+  - name: undercarriage/main
+    shape: wheel
+    at: [2.6,0.56,3.45]
+    size: [0.56,0.37,0]
+    count: 7
+    mirror: true
+    finish: metal
+    rate-hz: 0
+  - name: undercarriage/nose
+    shape: wheel
+    at: [0.27,0.43,-7.84]
+    size: [0.43,0.27,0]
+    count: 7
+    mirror: true
+    finish: metal
+    rate-hz: 0
+  - name: undercarriage/main-struts
+    shape: beam
+    radius: 0.15
+    mirror: true
+    finish: metal
+    points:
+      - [2.58,1.44,3.3]
+      - [2.6,0.56,3.45]
+  - name: undercarriage/nose-strut
+    shape: beam
+    radius: 0.14
+    finish: metal
+    points:
+      - [0,1.55,-7.5]
+      - [0,0.51,-7.84]

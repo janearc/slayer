@@ -1,6 +1,6 @@
 # spacecraft mission census
 
-compare the [mission survey](../../../cmd/catalogue/mission-census.json)
+compare the [mission survey](../../../catalogue/mission-census.json)
 with the factory:
 
 ```sh

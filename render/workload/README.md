@@ -102,7 +102,7 @@ quality settings or authorizes rendering. A real preflight caller still needs
 to resolve the exact profile identity and obtain current host capacity/use;
 unknown provenance or a missing profile must remain unknown.
 
-The `workload-preflight` command reads a complete identity JSON file and an
+The `slayer workload-preflight` verb (`Preflight`, in `preflight.go`) reads a complete identity JSON file and an
 existing profile database. A usable identity file has all five lowercase
 SHA256 fields, for example:
 
@@ -116,12 +116,12 @@ SHA256 fields, for example:
 }
 ```
 
-Run `game run workload-preflight -- report` with explicit `--cache-home`,
+Run `slayer workload-preflight` with explicit `--cache-home`,
 `--identity-file`, `--capacity-bytes`, `--current-use-bytes`, `--processes`,
 `--frames-per-process`, and `--headroom-bytes` flags. All numeric values are
 unsigned integers; memory values are bytes.
 
-The command opens the profile
+The verb opens the profile
 store read-only, emits one JSON report, and never creates a missing cache
 directory or database. It cannot derive complete workload hashes from an
 ordinary job path: the caller must supply the exact identity produced by a
@@ -134,7 +134,7 @@ For example, after writing a real identity manifest and gathering current
 host values:
 
 ```sh
-game run workload-preflight -- report \
+slayer workload-preflight \
   --cache-home /absolute/cache \
   --identity-file /absolute/workload-identity.json \
   --capacity-bytes 68719476736 \

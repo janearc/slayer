@@ -127,7 +127,7 @@ func TestMetalCloudPhaseIndependentMultipleVolumesAndBlockers(t *testing.T) {
 			if row.name == "explicit_isotropic" && b.B == legacyBlue {
 				t.Fatal("explicit HG0 inherited water Rayleigh")
 			}
-			encoded, err := encodeKeptWithInitialMedia(world, nil, eye,
+			encoded, err := encodeKeptWithInitialMedia(world, eye,
 				film.Pinhole{}, 0, 1, 1, nil, initial)
 			if err != nil {
 				t.Fatal(err)
@@ -183,7 +183,7 @@ func TestCloudPhaseEncoderRefusesRoundedEndpoints(t *testing.T) {
 	for _, g := range []float64{math.Nextafter(1, 0), math.Nextafter(-1, 0)} {
 		world, initial, eye := phaseCloudWorld(t, 0,
 			[]cloudPhaseChoice{{g, true}}, 0)
-		if _, err := encodeKeptWithInitialMedia(world, nil, eye,
+		if _, err := encodeKeptWithInitialMedia(world, eye,
 			film.Pinhole{}, 0, 1, 1, nil, initial); err == nil {
 			t.Fatal("double-valid cloud HG reached invalid GPU endpoint")
 		}
@@ -223,7 +223,7 @@ func TestMetalCloudPhaseWrappedFizzMatchesCPUWithoutBaking(t *testing.T) {
 					channel, pair[0], pair[1])
 			}
 		}
-		encoded, err := encodeKeptWithInitialMedia(world, nil, eye,
+		encoded, err := encodeKeptWithInitialMedia(world, eye,
 			film.Pinhole{}, at, 1, 1, nil, initial)
 		if err != nil {
 			t.Fatal(err)

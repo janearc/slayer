@@ -18,8 +18,8 @@ import (
 // for a role the job does not write, and what goes with them: the folder
 // under the renders home, the copy of the job file and the note.
 type places struct {
-	picture, raw  string
-	frames, movie string
+	picture, raw       string
+	frames, movie, gif string
 	// stood is where the table of places goes, where each thing of the
 	// scene was stood, or nothing where none is asked for.
 	stood string
@@ -55,6 +55,9 @@ type placing struct {
 // is refused where the cache home is not named.
 func placesOf(from placing) (places, error) {
 	home, hasHome := from.env.lookup(rendersVariable)
+	if hasHome && !filepath.IsAbs(home) {
+		return places{}, fmt.Errorf("%s must be an absolute path", rendersVariable)
+	}
 	_, inside := relativeTo(home, filepath.Dir(from.given))
 	moves := hasHome && !inside
 	made, err := from.laid(home, moves)
@@ -62,8 +65,11 @@ func placesOf(from placing) (places, error) {
 		return places{}, err
 	}
 	if moves && made.folder != "" {
-		made.copied = filepath.Join(home, made.folder,
-			from.name()+jobExtension)
+		extension := jobExtension
+		if from.wanted.BundledSet() {
+			extension = filepath.Ext(from.given)
+		}
+		made.copied = filepath.Join(home, made.folder, from.name()+extension)
 	}
 	return from.noted(made, home, hasHome), nil
 }
@@ -219,10 +225,14 @@ func (from placing) still(folder string, hasHome bool) places {
 // where the job says neither.
 func (from placing) film(folder string, hasHome bool) (places, error) {
 	made := from.saidFilm(folder, hasHome)
-	if made.frames != "" || made.movie == "" {
+	if made.frames != "" || made.animationPath() == "" {
 		return made, nil
 	}
 	work, err := from.workFolder()
+	if err != nil && made.movie == "" {
+		// A GIF can stream directly when there is no cache for PNGs.
+		return made, nil
+	}
 	made.frames, made.work = work, true
 	return made, err
 }
@@ -234,16 +244,17 @@ func (from placing) saidFilm(folder string, hasHome bool) places {
 	home, _ := from.env.lookup(rendersVariable)
 	frames, hasFrames := from.wanted.Outputs().Frames()
 	movie, hasMovie := from.wanted.Outputs().Movie()
+	gif, hasGIF := from.wanted.Outputs().GIF()
 	forms := from.wanted.Outputs()
 	inside := filepath.Join(home, folder)
-	if !hasFrames && !hasMovie && hasHome {
+	if !hasFrames && !hasMovie && !hasGIF && hasHome {
 		return places{folder: folder,
 			movie: filepath.Join(inside, from.name()+movieExtension)}
 	}
-	if !hasFrames && !hasMovie {
+	if !hasFrames && !hasMovie && !hasGIF {
 		return places{movie: from.out(from.name() + movieExtension)}
 	}
-	made := places{frames: frames, movie: movie}
+	made := places{frames: frames, movie: movie, gif: gif}
 	if !hasHome {
 		return made
 	}
@@ -254,7 +265,25 @@ func (from placing) saidFilm(folder string, hasHome bool) places {
 		made.movie = filepath.Join(inside, filepath.Base(movie))
 		made.folder = folder
 	}
+	if hasGIF && forms.GIFBare() && from.bare(gif) {
+		made.gif = filepath.Join(inside, filepath.Base(gif))
+		made.folder = folder
+	}
 	return made
+}
+
+func (made places) animationPath() string {
+	if made.movie != "" {
+		return made.movie
+	}
+	return made.gif
+}
+
+func (made places) animationLabel() string {
+	if made.movie != "" {
+		return "movie"
+	}
+	return "GIF"
 }
 
 // workFolder is where a film that writes a movie and no frames keeps
@@ -309,8 +338,8 @@ func (made places) underHome(home string) (string, bool) {
 	}
 	folder := filepath.Dir(made.picture)
 	switch {
-	case made.movie != "":
-		folder = filepath.Dir(made.movie)
+	case made.animationPath() != "":
+		folder = filepath.Dir(made.animationPath())
 	case made.frames != "":
 		folder = made.frames
 	}
@@ -339,12 +368,13 @@ func (made places) written() []string {
 	add(made.picture, "picture %s")
 	add(made.raw, "raw light %s")
 	if made.work {
-		add(made.frames, "working frames in %s, removed once the movie "+
+		add(made.frames, "working frames in %s, removed once the "+made.animationLabel()+" "+
 			"is written")
 	} else {
 		add(made.frames, "frames in %s, with its "+manifestName)
 	}
 	add(made.movie, "movie %s")
+	add(made.gif, "GIF %s")
 	add(made.stood, "places table %s")
 	add(made.copied, "the job, copied to %s")
 	add(made.notes, "a note line in %s")

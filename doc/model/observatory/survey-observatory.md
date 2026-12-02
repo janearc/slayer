@@ -28,7 +28,7 @@ is fixed; the scene rotates the complete object at placement.
 The specimen book works without terrain:
 
 ```sh
-game run catalogue -- render rubin --out out/rubin
+game run slayer -- catalogue render rubin --out out/rubin
 ```
 
 To inspect the optical structure, copy the catalogue plan and set

@@ -1,6 +1,5 @@
 out/
 /bin/
-/swarm
 /ring
 /orbital
 /show
@@ -19,6 +18,9 @@ bin/
 
 # Rendered proof frames are retained in the shared gallery, not this source tree.
 /renders/
+
+# a slayer-sets checkout here is untracked, and the build stamp counts that as a modified build
+/slayer-sets/
 
 # if rapid breaks it leaves this behind
 **/testdata/rapid/*

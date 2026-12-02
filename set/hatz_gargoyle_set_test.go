@@ -9,7 +9,7 @@ import (
 )
 
 func TestHatzGargoyleSetPassesBothSchemas(t *testing.T) {
-	raw, err := os.ReadFile("../sets/bioforms/hatz-gargoyle-study.yaml")
+	raw, err := os.ReadFile("testdata/hatz-gargoyle-study.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func TestHatzGargoyleSetPassesBothSchemas(t *testing.T) {
 }
 
 func TestHatzGargoyleIsAcceptedAsASuperblockRoofPart(t *testing.T) {
-	raw, err := os.ReadFile("../sets/superblock-kowloon.yaml")
+	raw, err := os.ReadFile("testdata/superblock-kowloon.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -85,7 +85,7 @@ func shown(name string) bool {
 		return false
 	}
 	return strings.HasSuffix(name, ".png") || strings.HasSuffix(name, ".jpg") ||
-		strings.HasSuffix(name, ".mp4")
+		strings.HasSuffix(name, ".mp4") || isGIF(name)
 }
 
 // pruned says whether the walk leaves a folder out, as latest.sh does:

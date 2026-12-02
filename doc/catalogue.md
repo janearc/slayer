@@ -267,7 +267,9 @@ number of it is picked by eye, in metres; none is engineering.
   plain shapes: a ring, eighteen legs, a round payload module, a plate
   and a parachute can, all titanium.
 
-## Engines
+## Gadgets
+
+### Engines
 
 - `j58`: the Pratt & Whitney J58, the A-12's engine, lying on its axis,
   4.572 m long and 1.27 m across its largest case. Its counts, nine
@@ -279,11 +281,32 @@ number of it is picked by eye, in metres; none is engineering.
   largest and its looks are picked, in
   [its sizes file](../manufacture/j58.yaml). It is its own kind so that
   a nacelle or a stand can place it by its mount.
+  The catalogue display uses six 130 mm bypass ducts in an authored
+  1.58 m envelope. A [J58 display recipe](model/gadgets/engine-displays.md)
+  can change both dimensions together.
 - `j58-test-stand`: a J58 on a test stand, a cradle on flexures over a
   pad, holding the engine by its four mount pins, a load cell between
   the cradle and a thrust post, and a bellmouth on the face. No source
   for a stand was found; every number of it is picked, in
   [its sizes file](../manufacture/j58-stand.yaml).
+
+- `merlin-v12`: Rolls-Royce Merlin with twin exhaust banks, dark cam covers
+  and a prominent front reduction housing.
+- `shvetsov-ash-73tk`: the Tu-4 radial, with two staggered rows of nine
+  finned cylinders around its crankcase.
+- `kuznetsov-nk-12`: the Tu-95 turboprop, with two parked, opposite-hand
+  four-blade propellers.
+- `desmosedici-stradale`: the Panigale V4’s compact 90° road engine, with
+  bronze-toned covers and round side housings.
+- `detroit-diesel-8v-71`: an industrial two-stroke V8, with a central
+  blower housing, green castings and side manifolds.
+- `wide-v12`: a 120° V12, with a 125 mm bore and 45 mm stroke,
+  twin hot-V turbos and two structural intercoolers. Its
+  [editable engine recipe](../manufacture/wide-v12.yaml) also drives the
+  studio set (wide-v12.yaml, in the slayer-sets repository).
+
+The newer specimens use authored dimensions and finishes for their static
+exteriors. Catalogue cards cite the references for each family.
 
 ## Vessels
 
@@ -381,7 +404,7 @@ Both return an error for invalid placements; callers now handle
 `lights, err := specimen.Lights(placement)`.
 
 Up is y for these generated objects. Some older reference constructors
-and kernel tree representations use z up; their transforms matter.
+use z up; their transforms matter.
 The same kind and seed reproduce the same specimen. Scattering that
 specimen over terrain is the scene's job.
 
@@ -393,9 +416,8 @@ That saves repeated geometry; it does not create additional kinds.
 ## GPU support
 
 Named kinds expose meshes or shared mesh groups through `Things`; the GPU
-pools and instances their geometry. Separate kernel conifer representations
-reconstruct geometry from compact tree parameters. A named kind does not use
-that second route.
+pools and instances their geometry. The kernel holds no tree buffer and no
+tree of its own: every kind, conifers included, reaches it as meshes.
 
 ## Where the catalogue is thin
 
@@ -411,8 +433,6 @@ There is no named furniture or general optical component family.
 The spotlight and maser demonstrate
 geometry carrying light; they do not provide a general instrument kit.
 
-The older export `ConiferProper` is a reference constructor, not another
-named kind.
 [the manufactory](manufactory.md) maps out the construction APIs.
 
 [Redwood groves and their atmosphere](model/vegetation/redwood-atmosphere.md) records

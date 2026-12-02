@@ -18,7 +18,7 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
 - **maths/noise:** stateless seeded hashes and smooth noise. No clock or
   shared random generator affects reproducibility.
 - **geom:** simple types retained for older triangle-generation code,
-  including the original conifers and GPU adapters.
+  which is manufacture's `Cylinder` and `Cone`.
 - **radiance:** spectral radiance per square metre, steradian, and nanometre,
   including black-body emission from Planck's law.
 
@@ -26,14 +26,16 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
 
 - **camera:** checked moves, speeds and holds, sampled from elapsed time
   without a mutable playhead. The path keeps its look target separate.
-- **bioforms/framing:** whole-figure camera suggestions and tracking from
-  posed part bounds. See [whole-figure cameras](doc/bioform-framing.md).
+- **bioforms/framing:** camera suggestions and tracking from posed part
+  bounds and feature samples. See [posed subject cameras](doc/bioform-framing.md).
 - **scene/thing:** worlds, surfaces, volumes, fields, lamps, sky, and haze.
   Motions place objects over time and compose through nested transforms.
   A look is made of a material and a finish; `Stopping` is what a material
   takes from a beam beyond the visible; and one clear thing may stand inside
   another, the higher `Rank` deciding what a point inside both is made of.
 - **scene/shape:** local geometry: spheres, planes, meshes, and ring tubes.
+- **scene/voxel:** shapes made of cubes: a grid in a box, each cube empty or
+  painted from a palette, with exact ray stepping and cube-face normals.
 - **scene/texture:** spatial appearance, including checkers, hexes, planetary
   bands, storms, aurorae, city lights, image maps, wireframes, and the rings
   of sawn wood. Procedural
@@ -108,7 +110,8 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
   stones, logs, cans, fires, lamps, and a cliff house. Their dimensions and
   colours are fictional design choices unless explicitly identified otherwise.
   `MaturityReport` counts what each kind is made of and which of its numbers
-  are measured or picked; `tools/maturity` prints it (`game run maturity`).
+  are measured or picked; `slayer catalogue maturity` prints it
+  (`game run maturity`).
 - **weathering:** what happens to a place, laid over every surface of a
   set's world by agents (rain streaks, soot, dust, moss, ivy, graffiti,
   rust, spalled brick, vacancy, a mineral source, glitter, nanomachines, a
@@ -128,9 +131,6 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
   Tile-based reading avoids loading an entire multi-gigabyte raster.
 - **typography:** font outlines triangulated and extruded with bevels.
   Repeated letters share mesh geometry.
-- **materials/specimen:** current solid phases and pore water, with SI mass,
-  volume and density accounting. It supplies no hydration or optical model;
-  see [Porous material specimens](doc/model/material/specimens.md).
 - **materials:** elements, formulas, bulk materials, mixtures, and particles,
   with constructor validation. A material may carry optical constants per
   band and x-ray mass attenuation per energy, each reading with the row it
@@ -180,8 +180,8 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
 
 ## Tracing and frames
 
-- **trace:** the CPU tracer, used by `slayer`, `ring`, and
-  `swarm`. It handles surfaces, volumes, sky, gravitational fields, sampled
+- **trace:** the CPU tracer, used by `slayer` and
+  `ring`. It handles surfaces, volumes, sky, gravitational fields, sampled
   pixels, and band rendering. A look bends through as many as eight clear
   surfaces and knows what is on each side of every one, so water may stand
   in a glass and a bubble in the water. It mirrors once.
@@ -242,6 +242,10 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
   develop, cache, watch, edit, schema); it joins session, finish and movie
   and draws nothing itself. `cmd/slayer` is a thin `main`. See
   [door/README.md](door/README.md).
+- **dispatch:** picks which local model answers a request by a count of
+  what it asks for, escalates a failure to the next tier up, and logs each
+  decision; no model is called. `slayer dispatch-check` measures it. See
+  [dispatch/PACKAGE.md](dispatch/PACKAGE.md).
 - **diskcache:** the one place exact results are kept between runs, a
   file an entry, with a cap a kind. See [doc/caches.md](doc/caches.md).
 - **treebolt:** the GPU's tree file, `trees.bolt`: its last-use record,
@@ -253,7 +257,8 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
   scene: its schema, film presets, canonical form and key, and its flags
   and shortcuts. `jobs/` holds examples. It imports no renderer.
 - **set:** YAML scene settings delegated to their owning packages, with
-  file/line/column errors. Example files live in `sets/`. See
+  file/line/column errors. The golden sets live in `sets/`; every other set lives in the slayer-sets
+  repository, read through `SLAYER_SETS`. See
   [doc/sets.md](doc/sets.md).
 - **session:** stages a set, a smoke or the procedural hillside and
   draws it. `Run` is its command line; `Open(ctx, job, stamp)` is its
@@ -291,7 +296,7 @@ Each `improv/moonlake` program is its own command, written for one film;
   walkthrough script and its shorts.
 - **improv/magnetar:** the short about a real magnetar.
 - **improv/quasar:** the arithmetic behind the photon ring shorts:
-  `rings`, `facts`, a diagram and the pull-back; see its `NEXT.md`.
+  `rings`, `facts`, a diagram and the pull-back.
 - **improv/moonlake/untraced:** the light show in four panes in step with
   the song.
 - **improv/moonlake/rig:** the light show's geometry and pass sum, shared
@@ -426,13 +431,10 @@ Slayer APIs. Its changes must be committed separately from renderer changes.
 
 Commands live in `cmd/`; [EXAMPLES.md](EXAMPLES.md) shows their use.
 
-- **`demo`:** List and preview numbered smokes and named scenes
-
 - **`slayer`:** The front door: draw a job, list, assess, develop, cache,
   watch, edit and schema; `slayer render` draws a set file. Judging the
-  smokes is `slayer assess --smokes`.
-
-- **`swarm`:** Render the lantern
+  smokes is `slayer assess --smokes`. `slayer demo list` and
+  `slayer demo show` list and preview numbered smokes and named scenes.
 
 - **`orbital`:** Render paired orbitals around the lantern
 
@@ -449,8 +451,12 @@ Commands live in `cmd/`; [EXAMPLES.md](EXAMPLES.md) shows their use.
 
 - **`sources`:** Fetch and verify published sources
 
-- **`catalogue`:** List the manufactory and render a local specimen book,
-  and compose it as a PDF
+- **`catalogue`:** No longer a command: `slayer catalogue WORD` lists the
+  manufactory, renders a local specimen book and composes it as a PDF;
+  the work is in the `catalogue` package
+
+- **`slash`:** A shell for walking a checkout: says what each package is
+  on entering it, and answers `which-model` and `which-set`
 
 - **`grissom`:** The survey viewer: images on the sky's triangles, the earth
   as hexes
@@ -463,8 +469,8 @@ Commands live in `cmd/`; [EXAMPLES.md](EXAMPLES.md) shows their use.
 - **`show`:** Draw a PNG in a terminal that speaks kitty's graphics protocol
 
 
-`tools/gate` tracks completed style migrations; `tools/mutate` exercises
-mutations; `tools/breakdown` counts the files git tracks by kind, with
+`tools/gate` tracks completed style migrations; mutation testing is
+`game mutants`, not a tool here; `tools/breakdown` counts the files git tracks by kind, with
 each kind's lines and share (`game run code-breakdown`). `sets/` holds
-scene data. `smokes/` holds uncommitted
+the golden scenes only; other sets go in slayer-sets. `smokes/` holds uncommitted
 render records and images. `doc/` contains longer design notes and guides.

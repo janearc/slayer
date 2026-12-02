@@ -75,7 +75,7 @@ func TestGravityRCUnsupportedModesRefuseFields(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "gravity") {
 		t.Fatalf("native mode silently ignored gravity: %v", err)
 	}
-	_, _, err = prepared(world, nil, maths.Subspace{}, nil, 0, [2]int{2, 2},
+	_, _, err = prepared(world, maths.Subspace{}, nil, 0, [2]int{2, 2},
 		softwareTraversal, 0, nil, &timing{})
 	if err == nil || !strings.Contains(err.Error(), "gravity") {
 		t.Fatalf("retained mode silently ignored gravity: %v", err)
@@ -132,7 +132,7 @@ func TestGravityRCRejectsOverflowingFrameSizes(t *testing.T) {
 		{2, 2, math.MaxInt}, {math.MaxInt32, math.MaxInt32, 1}} {
 		called := false
 		ops := fieldDefaults()
-		ops.encode = func(*thing.World, []grown, maths.Subspace, film.Sensor,
+		ops.encode = func(*thing.World, maths.Subspace, film.Sensor,
 			time.Duration, int, int, ...int) (*scene, error) {
 			called = true
 			return nil, errors.New("encoding should not start")

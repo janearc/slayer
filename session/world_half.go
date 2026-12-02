@@ -92,10 +92,10 @@ func (making *staging) halved(read set.Set) error {
 // rebasing is how far the world half's places move to stand in the
 // frame of the things on the ground: the window's west and lowest point
 // taken off, its north put on. a set with no ground has no window, and its
-// places stay where they are.
+// places stay where they are unless a body-local camera selects a frame.
 func (making *staging) rebasing(read set.Set) maths.Vec {
 	if _, grounded := read.Ground(); !grounded {
-		return unshifted
+		return making.worldShift
 	}
 	return maths.V(-making.west, -making.lowest, making.north)
 }

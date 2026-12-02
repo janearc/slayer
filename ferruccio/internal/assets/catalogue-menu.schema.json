@@ -11,7 +11,7 @@
         "required": ["kind", "group", "about", "notes", "details"],
         "not": {"anyOf": [{"required": ["animal", "plant"]}, {"required": ["animal", "alga"]}, {"required": ["plant", "alga"]}]},
         "properties": {
-          "kind": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+          "kind": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
           "animal": {
             "type": "object",
             "properties": {
@@ -106,6 +106,7 @@
             }
           },
           "group": {"type": "string", "minLength": 1},
+          "family": {"type": "string", "pattern": "\\S"},
           "about": {"type": "string", "minLength": 1},
           "notes": {"type": "string", "minLength": 1},
           "view-yaw-deg": {"type": "number", "minimum": -180, "maximum": 180},

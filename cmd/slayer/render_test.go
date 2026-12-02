@@ -15,7 +15,7 @@ import (
 // the widow set, which says a world and no ground, and the small size the
 // tests draw it at.
 const (
-	widow     = "../../sets/widow.yaml"
+	widow     = "testdata/widow.yaml"
 	smallWide = "48"
 	smallTall = "27"
 	small     = "-w " + smallWide + " -h " + smallTall + " -n 1"

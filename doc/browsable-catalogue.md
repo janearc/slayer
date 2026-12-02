@@ -23,7 +23,7 @@ continues. the command reports any failures and exits nonzero. choose a
 fresh output directory to redraw every card.
 
 `--models DIR` loads external model books. the directory needs every book
-named by the [menu](../cmd/catalogue/menu.yaml), even for a one-kind render.
+named by the [menu](../catalogue/menu.yaml), even for a one-kind render.
 when omitted, the catalogue uses its embedded books.
 
 ## one file to send
@@ -39,7 +39,7 @@ full render receipts and settings stay with the HTML book.
 
 ## compare detail and views
 
-copy [the default plan](../cmd/catalogue/plan.yaml) and set its `details`
+copy [the default plan](../catalogue/plan.yaml) and set its `details`
 to `[hull, clumps, quick, demo]`. then select the kinds to render:
 
 ```sh
@@ -50,7 +50,7 @@ each kind uses the intersection of the plan’s detail levels and the ones
 it supports. when that intersection is empty, render refuses the choice.
 framing stays fixed across detail levels. the plan can also change its
 camera, lighting, tone and sample or geometry budgets. see the
-[bundled plan schema](../cmd/catalogue/plan.schema.json) for the fields.
+[bundled plan schema](../catalogue/plan.schema.json) for the fields.
 
 - `orbit: {yaw: 20, pitch: -8}` turns the camera in degrees while keeping
   its distance and target. pitch is around the camera’s right axis after
@@ -67,3 +67,17 @@ physical bounds, stored faces, binary provenance and the renderer used.
 native Metal receipts include measured GPU timings and query counts.
 source notes identify measured dimensions and authored appearance choices.
 for geometry counts without rendering, use the [model inventory](model-resources.md).
+
+## Gadgets
+
+Choose **Engines** under **Gadgets** in the specimen book's Section menu.
+To make a book with just those specimens:
+
+```sh
+game run catalogue-render -- j58 j58-test-stand f110 yj93 f119 xa102 f135 merlin-v12 shvetsov-ash-73tk kuznetsov-nk-12 desmosedici-stradale detroit-diesel-8v-71 wide-v12 --out out/gadgets
+```
+
+The jet engine studio (jet-engines.yaml, in the slayer-sets repository) has assembled,
+exposed and exploded views of five jet displays. Its
+[component recipes](model/gadgets/engine-displays.md) select each module
+for placement in a set.

@@ -138,7 +138,7 @@ Native lint92 is `native/checks/92-chroma-editor-lint.log` and reports clean.
 ## Packaged Ferruccio and Oakland, 15 November 2026
 
 Game build93 produced frontend 540a635. The bundle contains Slayer c6a3002f
-and catalogue 0b0d207e. Exact hashes are in `BUILD-PROVENANCE.md`. The final
+and catalogue 0b0d207e. The final
 lighting YAML is an external resource; it is recorded separately from the
 executable stamps. No source code changed after check91 and lint92.
 

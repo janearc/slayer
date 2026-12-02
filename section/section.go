@@ -6,7 +6,9 @@ package section
 
 import (
 	"image"
+	"iter"
 	"math"
+	"slices"
 
 	"github.com/janearc/slayer/maths"
 )
@@ -15,16 +17,24 @@ import (
 // square, row by row from the top left, the last of a row and the last
 // row as much smaller as the frame leaves them. A side under one is one.
 func Split(width, height, side int) []image.Rectangle {
+	return slices.Collect(rectangles(width, height, side))
+}
+
+func rectangles(width, height, side int) iter.Seq[image.Rectangle] {
 	side = max(side, one)
-	var boxes []image.Rectangle
-	for top := nothing; top < height; top += side {
-		for left := nothing; left < width; left += side {
-			right, bottom := min(left+side, width), min(top+side, height)
-			box := image.Rect(left, top, right, bottom)
-			boxes = append(boxes, box)
+	return func(yield func(image.Rectangle) bool) {
+		for top := 0; top < height; {
+			bottom := top + min(side, height-top)
+			for left := 0; left < width; {
+				right := left + min(side, width-left)
+				if !yield(image.Rect(left, top, right, bottom)) {
+					return
+				}
+				left = right
+			}
+			top = bottom
 		}
 	}
-	return boxes
 }
 
 // What the package counts in, each defined.

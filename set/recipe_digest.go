@@ -30,6 +30,10 @@ func (reading reader) digested(read func(name, block *yaml.Node) error,
 			sum := sha256.Sum256([]byte(stored.digest + hex.EncodeToString(stored.profileDigest[:])))
 			stored.digest = hex.EncodeToString(sum[:])
 		}
+		for _, library := range stored.profileDependencies {
+			sum := sha256.Sum256([]byte(stored.digest + hex.EncodeToString(library.digest[:])))
+			stored.digest = hex.EncodeToString(sum[:])
+		}
 		if stored.composition != nil {
 			sum := sha256.Sum256([]byte(stored.digest + hex.EncodeToString(stored.compositionDigest[:])))
 			stored.digest = hex.EncodeToString(sum[:])

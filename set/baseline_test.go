@@ -350,17 +350,17 @@ func TestVersionOneReadsAsItAlwaysDid(t *testing.T) {
 
 // Anti-test: the dump sees a change of one key, so the baseline can fail.
 func TestBaselineDumpSeesOneKeyChange(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join("..", "sets", "shoebox.yaml"))
+	raw, err := os.ReadFile(filepath.Join("testdata", "shoebox.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	was := digestOf(readDump("sets/shoebox.yaml", raw))
+	was := digestOf(readDump("testdata/shoebox.yaml", raw))
 	changed := strings.Replace(string(raw), "timeofday: 1548",
 		"timeofday: 1549", one)
 	if changed == string(raw) {
 		t.Fatal("shoebox no longer says a time of day")
 	}
-	after := readDump("sets/shoebox.yaml", []byte(changed))
+	after := readDump("testdata/shoebox.yaml", []byte(changed))
 	if digestOf(after) == was {
 		t.Error("one changed key left the digest as it was")
 	}

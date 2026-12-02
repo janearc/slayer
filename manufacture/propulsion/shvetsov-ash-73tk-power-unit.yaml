@@ -1,0 +1,221 @@
+# Metres and display-time hertz. See gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
+version: gadget-assembly/v1
+name: shvetsov-ash-73tk-power-unit
+title: "Shvetsov ASh-73TK radial accessory and shaft study"
+sources:
+  - "https://www.k204.ru/books/Aviadvigatel2.pdf"
+  - "https://polymus.ru/media/_media/files/1502272245.32/Pamyatniki-nauki-i-tehniki-v-muzeyah-Rossii.pdf"
+geometry-notes: "Two staggered nine-cylinder rows with spinning central shaft, accessory impeller and two turbo groups. The two rows use analytic master and articulated rod motion. Link pin layout and clearances are illustrative. Valve actuation and the actual reduction train remain outside the study. All fasteners and service shapes use authored display geometry."
+libraries: [libraries/power-unit-hardware.yaml, libraries/engine-hardware.yaml, libraries/radial-hardware.yaml]
+mounts:
+  shaft-witness: {on: crank-and-accessory-drive/shaft/output-flange, at: [0, 0, -0.0275], rotate-deg: [0, 180, 0]}
+drives:
+  crank: {hz: 1.1}
+  left-turbo: {hz: 2.8}
+  right-turbo: {hz: 3.2}
+parts:
+  - id: front-row
+    at: [0, 0.63, -0.137]
+    rotate-deg: [0, 0, 0]
+    explode: [0, 0, -0.1644]
+    parts:
+      - id: cylinder
+        repeat: {count: 9, turn-deg: 40}
+        parts:
+          - {id: barrel, at: [0, 0.365, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: casting, radius: 0.0800825, bore: 0.07775, length: 0.213}}
+          - {id: head-edge, at: [0, 0.483, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: casting, radius: 0.104185, bore: 0.05287, length: 0.052}}
+          - {id: rocker-cover, at: [0, 0.517, 0], cover: true, solid: {kind: box, finish: paint, size: [0.122, 0.028, 0.147]}}
+          - {id: liner-seat, at: [0, 0.266, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: casting, radius: 0.093, bore: 0.07775, length: 0.028}}
+          - {id: flange-fastener, at: [-0.074, 0.268, -0.037], rotate-deg: [-90, 0, 0], repeat: {count: 2, step: [0.148, 0, 0]}, solid: {kind: cylinder, finish: steel, radius: 0.008, length: 0.033}}
+          - {id: rear-flange-fastener, at: [-0.074, 0.268, 0.038], rotate-deg: [-90, 0, 0], repeat: {count: 2, step: [0.148, 0, 0]}, solid: {kind: cylinder, finish: steel, radius: 0.008, length: 0.033}}
+          - {id: pushrod-tube, at: [-0.049, 0.373, 0.049], rotate-deg: [-90, 0, 0], repeat: {count: 2, step: [0.098, 0, 0]}, solid: {kind: cylinder, finish: steel, radius: 0.01, length: 0.18}}
+          - {id: first-plug, use: spark-plug, at: [-0.053, 0.487, 0.038], scale: 0.82, rotate-deg: [-90, 0, 0]}
+          - {id: second-plug, use: spark-plug, at: [0.053, 0.487, -0.038], scale: 0.82, rotate-deg: [-90, 0, 0]}
+      - {id: connecting-rod-1, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, bore-deg: 0, phase-deg: 0}, use: radial-master-rod}
+      - {id: piston-1, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, bore-deg: 0, phase-deg: 0}, use: radial-piston}
+      - id: master-pivot-2
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 0}
+        parts:
+          - {id: pin, at: [0, -0.0372817, 0.0444306], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-2, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 40, phase-deg: 0, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-2, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 40, phase-deg: 0, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-3
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 0}
+        parts:
+          - {id: pin, at: [0, -0.0571188, 0.0100716], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-3, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 80, phase-deg: 0, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-3, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 80, phase-deg: 0, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-4
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 0}
+        parts:
+          - {id: pin, at: [0, -0.0502295, -0.029], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-4, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 120, phase-deg: 0, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-4, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 120, phase-deg: 0, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-5
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 0}
+        parts:
+          - {id: pin, at: [0, -0.0198372, -0.0545022], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-5, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 160, phase-deg: 0, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-5, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 160, phase-deg: 0, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-6
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 0}
+        parts:
+          - {id: pin, at: [0, 0.0198372, -0.0545022], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-6, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 200, phase-deg: 0, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-6, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 200, phase-deg: 0, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-7
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 0}
+        parts:
+          - {id: pin, at: [0, 0.0502295, -0.029], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-7, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 240, phase-deg: 0, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-7, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 240, phase-deg: 0, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-8
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 0}
+        parts:
+          - {id: pin, at: [0, 0.0571188, 0.0100716], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-8, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 280, phase-deg: 0, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-8, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 280, phase-deg: 0, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-9
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 0}
+        parts:
+          - {id: pin, at: [0, 0.0372817, 0.0444306], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-9, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 320, phase-deg: 0, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-9, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 320, phase-deg: 0, articulation-m: 0.058}, use: radial-piston}
+  - id: rear-row
+    at: [0, 0.63, 0.137]
+    rotate-deg: [0, 0, 20]
+    explode: [0, 0, 0.1644]
+    parts:
+      - id: cylinder
+        repeat: {count: 9, turn-deg: 40}
+        parts:
+          - {id: barrel, at: [0, 0.365, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: casting, radius: 0.0800825, bore: 0.07775, length: 0.213}}
+          - {id: head-edge, at: [0, 0.483, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: casting, radius: 0.104185, bore: 0.05287, length: 0.052}}
+          - {id: rocker-cover, at: [0, 0.517, 0], cover: true, solid: {kind: box, finish: paint, size: [0.122, 0.028, 0.147]}}
+          - {id: liner-seat, at: [0, 0.266, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: casting, radius: 0.093, bore: 0.07775, length: 0.028}}
+          - {id: flange-fastener, at: [-0.074, 0.268, -0.037], rotate-deg: [-90, 0, 0], repeat: {count: 2, step: [0.148, 0, 0]}, solid: {kind: cylinder, finish: steel, radius: 0.008, length: 0.033}}
+          - {id: rear-flange-fastener, at: [-0.074, 0.268, 0.038], rotate-deg: [-90, 0, 0], repeat: {count: 2, step: [0.148, 0, 0]}, solid: {kind: cylinder, finish: steel, radius: 0.008, length: 0.033}}
+          - {id: pushrod-tube, at: [-0.049, 0.373, 0.049], rotate-deg: [-90, 0, 0], repeat: {count: 2, step: [0.098, 0, 0]}, solid: {kind: cylinder, finish: steel, radius: 0.01, length: 0.18}}
+          - {id: first-plug, use: spark-plug, at: [-0.053, 0.487, 0.038], scale: 0.82, rotate-deg: [-90, 0, 0]}
+          - {id: second-plug, use: spark-plug, at: [0.053, 0.487, -0.038], scale: 0.82, rotate-deg: [-90, 0, 0]}
+      - {id: connecting-rod-1, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, bore-deg: 0, phase-deg: 160}, use: radial-master-rod}
+      - {id: piston-1, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, bore-deg: 0, phase-deg: 160}, use: radial-piston}
+      - id: master-pivot-2
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 160}
+        parts:
+          - {id: pin, at: [0, -0.0372817, 0.0444306], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-2, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 40, phase-deg: 160, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-2, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 40, phase-deg: 160, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-3
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 160}
+        parts:
+          - {id: pin, at: [0, -0.0571188, 0.0100716], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-3, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 80, phase-deg: 160, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-3, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 80, phase-deg: 160, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-4
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 160}
+        parts:
+          - {id: pin, at: [0, -0.0502295, -0.029], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-4, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 120, phase-deg: 160, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-4, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 120, phase-deg: 160, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-5
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 160}
+        parts:
+          - {id: pin, at: [0, -0.0198372, -0.0545022], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-5, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 160, phase-deg: 160, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-5, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 160, phase-deg: 160, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-6
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 160}
+        parts:
+          - {id: pin, at: [0, 0.0198372, -0.0545022], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-6, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 200, phase-deg: 160, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-6, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 200, phase-deg: 160, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-7
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 160}
+        parts:
+          - {id: pin, at: [0, 0.0502295, -0.029], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-7, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 240, phase-deg: 160, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-7, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 240, phase-deg: 160, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-8
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 160}
+        parts:
+          - {id: pin, at: [0, 0.0571188, 0.0100716], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-8, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 280, phase-deg: 160, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-8, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 280, phase-deg: 160, articulation-m: 0.058}, use: radial-piston}
+      - id: master-pivot-9
+        joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.343, master-m: 0.343, phase-deg: 160}
+        parts:
+          - {id: pin, at: [0, 0.0372817, 0.0444306], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: brass, radius: 0.0063, length: 0.026}}
+      - {id: connecting-rod-9, joint: {kind: radial-rod, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 320, phase-deg: 160, articulation-m: 0.058}, use: radial-link-rod}
+      - {id: piston-9, joint: {kind: radial-piston, drive: crank, throw-m: 0.085, rod-m: 0.286, master-m: 0.343, bore-deg: 320, phase-deg: 160, articulation-m: 0.058}, use: radial-piston}
+  - id: crank-and-accessory-drive
+    at: [0, 0.63, 0]
+    parts:
+      - {id: central-case, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.262, bore: 0.222, length: 0.52, sweep-deg: 310}}
+      - id: shaft
+        joint: {kind: spin, drive: crank, ratio: 1}
+        parts:
+          - {id: shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.065, length: 0.84}}
+          - {id: front-crankpin, at: [0, 0.085, -0.137], solid: {kind: cylinder, finish: steel, radius: 0.036, length: 0.035}}
+          - {id: rear-crankpin, at: [0, -0.085, 0.137], solid: {kind: cylinder, finish: steel, radius: 0.036, length: 0.035}}
+          - {id: front-counterweight, at: [0.036, 0, -0.14], solid: {kind: cylinder, finish: steel, radius: 0.12, length: 0.059}}
+          - {id: rear-counterweight, at: [-0.036, 0, 0.14], solid: {kind: cylinder, finish: steel, radius: 0.12, length: 0.059}}
+          - {id: output-flange, at: [0, 0, -0.42], solid: {kind: ring, finish: steel, radius: 0.115, bore: 0.066, length: 0.055}}
+      - id: impeller
+        at: [0, 0, 0.355]
+        joint: {kind: spin, drive: crank, ratio: 2}
+        parts:
+          - {id: hub, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.062, length: 0.057}}
+          - {id: vane, at: [0, 0.059, 0], rotate-deg: [0, 24, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: blade, size: [0.017, 0.118, 0.034], taper: 0.72}}
+  - id: service-pack
+    parts:
+      - {id: oil-pump, use: external-gear-pump, at: [0.28, 0.23, 0.31], scale: 1.6, bind-drives: {input: crank}}
+      - {id: oil-filter, use: sealed-filter, at: [0.36, 0.23, 0.45], scale: 1.6}
+      - {id: magneto-case-a, use: rotating-electrical-machine, at: [-0.27, 0.52, 0.36], scale: 1.3, bind-drives: {input: crank}}
+      - {id: magneto-case-b, use: rotating-electrical-machine, at: [0.27, 0.52, 0.36], scale: 1.3, bind-drives: {input: crank}}
+  - id: turbo-left
+    at: [-0.36, 0.47, 0.33]
+    explode: [-0.196, 0, 0]
+    parts:
+      - {id: cold-cover, at: [0, 0, -0.03822], cover: true, solid: {kind: ring, finish: casting, radius: 0.10976, bore: 0.08918, length: 0.0637}}
+      - {id: inlet-lip, at: [0, 0, -0.07546], solid: {kind: ring, finish: steel, radius: 0.08232, bore: 0.07448, length: 0.01176}}
+      - {id: bearing-housing, at: [0, 0, 0.00245], solid: {kind: ring, finish: dark, radius: 0.04214, bore: 0.01862, length: 0.0343}}
+      - {id: turbine-cover, at: [0, 0, 0.04312], cover: true, solid: {kind: ring, finish: hot, radius: 0.0931, bore: 0.06664, length: 0.0539}}
+      - {id: exhaust-flange, at: [0, 0, 0.0735], solid: {kind: ring, finish: hot, radius: 0.0686, bore: 0.05978, length: 0.0098}}
+      - id: rotating-group
+        joint: {kind: spin, drive: left-turbo, ratio: 1}
+        parts:
+          - {id: common-shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.01568, length: 0.14798}}
+          - id: compressor-impeller
+            at: [0, 0, -0.03822]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.040131, length: 0.017978688}}
+              - {id: blade, at: [0, 0.039930345, 0], rotate-deg: [0, 43, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: steel, size: [0.00338884, 0.049249655, 0.0249704], taper: 0.8}}
+          - id: radial-inflow-turbine
+            at: [0, 0, 0.04312]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: hot, radius: 0.029988, length: 0.0119952}}
+              - {id: blade, at: [0, 0.02983806, 0], rotate-deg: [0, -38, 0], repeat: {count: 11, turn-deg: 32.727273}, solid: {kind: blade, finish: hot, size: [0.00253232, 0.03680194, 0.01666], taper: 0.8}}
+  - id: turbo-right
+    at: [0.36, 0.47, 0.33]
+    explode: [0.196, 0, 0]
+    parts:
+      - {id: cold-cover, at: [0, 0, -0.03822], cover: true, solid: {kind: ring, finish: casting, radius: 0.10976, bore: 0.08918, length: 0.0637}}
+      - {id: inlet-lip, at: [0, 0, -0.07546], solid: {kind: ring, finish: steel, radius: 0.08232, bore: 0.07448, length: 0.01176}}
+      - {id: bearing-housing, at: [0, 0, 0.00245], solid: {kind: ring, finish: dark, radius: 0.04214, bore: 0.01862, length: 0.0343}}
+      - {id: turbine-cover, at: [0, 0, 0.04312], cover: true, solid: {kind: ring, finish: hot, radius: 0.0931, bore: 0.06664, length: 0.0539}}
+      - {id: exhaust-flange, at: [0, 0, 0.0735], solid: {kind: ring, finish: hot, radius: 0.0686, bore: 0.05978, length: 0.0098}}
+      - id: rotating-group
+        joint: {kind: spin, drive: right-turbo, ratio: 1}
+        parts:
+          - {id: common-shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.01568, length: 0.14798}}
+          - id: compressor-impeller
+            at: [0, 0, -0.03822]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.040131, length: 0.017978688}}
+              - {id: blade, at: [0, 0.039930345, 0], rotate-deg: [0, 43, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: steel, size: [0.00338884, 0.049249655, 0.0249704], taper: 0.8}}
+          - id: radial-inflow-turbine
+            at: [0, 0, 0.04312]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: hot, radius: 0.029988, length: 0.0119952}}
+              - {id: blade, at: [0, 0.02983806, 0], rotate-deg: [0, -38, 0], repeat: {count: 11, turn-deg: 32.727273}, solid: {kind: blade, finish: hot, size: [0.00253232, 0.03680194, 0.01666], taper: 0.8}}

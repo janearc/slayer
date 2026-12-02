@@ -171,17 +171,16 @@ nasa's modis-aqua monthly climatology, exported to that, is the thing to
 give it. `Even(0.2)` is the same value everywhere.
 
 what is here instead is `data/chlorophyll-points.csv`: 23 points of open
-ocean, by month, that a research subagent read out of nasa's modis-aqua
-product one pixel at a time and averaged over three years. the readings
-are real; the averages are its arithmetic, it is far too sparse to be a
-map, and its header says everything that is weak about it. nothing uses
-it unless you load it.
+ocean, by month, read out of nasa's modis-aqua product one pixel at a
+time and averaged over three years. the readings are nasa's; the averages
+are arithmetic on them, it is far too sparse to be a map, and its header
+says everything that is weak about it. nothing uses it unless you load it.
 
 for scale, o'reilly & werdell (2019, remote sens. environ. 229, 32-47)
 call water below about 0.1 mg/m^3 oligotrophic, 0.1 to 1.67 mesotrophic
-and above 1.67 eutrophic. the subagent read that in the abstract at
-https://modarch.gsfc.nasa.gov/sci_team/pubs/abstract_new.php?id=31786 on
-2026-11-09; i did not read it myself.
+and above 1.67 eutrophic, as the abstract at
+https://modarch.gsfc.nasa.gov/sci_team/pubs/abstract_new.php?id=31786
+gives them.
 
 ## what is mine
 

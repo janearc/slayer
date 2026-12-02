@@ -36,9 +36,14 @@ func fieldDistance(at float64) float64 {
 }
 
 // readStageCatalogue checks the same bounded, pinned data product as the
-// standalone catalogue study, without claiming a second edit interval.
+// standalone catalogue study, without claiming a second edit interval. A
+// relative file is under the data folder.
 func readStageCatalogue(p *CataloguePlan) (*catalogue, error) {
-	f, err := os.Open(p.File)
+	path, err := dataPath(p.File)
+	if err != nil {
+		return nil, err
+	}
+	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +55,7 @@ func readStageCatalogue(p *CataloguePlan) (*catalogue, error) {
 	if info.Size() > 8*1024*1024 {
 		return nil, fmt.Errorf("catalogue exceeds proof budget")
 	}
-	raw, err := os.ReadFile(p.File)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}

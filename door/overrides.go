@@ -79,7 +79,7 @@ func switchOverrides() []override {
 
 // plainOverrides is the shared flags that are not the job's flags.
 var plainOverrides = []override{
-	{"out", "where the main output goes, over the job's", "a path",
+	{"out", "where the main output goes, over the job's (.gif or .mp4 for a film)", "a path",
 		func(value, directory string) (job.Override, bool) {
 			if !filepath.IsAbs(value) {
 				value = filepath.Join(directory, value)
@@ -145,7 +145,7 @@ func jobFlags() []pzm.Flag {
 // declared, a relative --out under directory; a flag not given is the
 // job's. A value a flag cannot take is refused in one wording, by the
 // flag's name. The job checks the numbers' bounds when laid over it.
-func overridesOf(call pzm.Call, directory string) ([]job.Override,
+func overridesOf(call pzm.Call, directory, camera string) ([]job.Override,
 	error) {
 	if call.Given("rays") && call.Given("spp") {
 		return nil, fmt.Errorf("say --spp or --rays, not both")
@@ -156,6 +156,9 @@ func overridesOf(call pzm.Call, directory string) ([]job.Override,
 			continue
 		}
 		value := call.Value(string(each.name))
+		if each.name == "camera" && camera != "" {
+			value = camera
+		}
 		made, read := each.read(value, directory)
 		if !read {
 			return nil, fmt.Errorf("--%s takes %s, not %q", each.name,

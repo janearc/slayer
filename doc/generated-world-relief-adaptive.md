@@ -7,7 +7,8 @@ camera held fixed. Neither resolution established recognizable ground
 relief in the attempted closer views. In the measured lit view, omitting
 only the generated air made the previously obscured green ground visible;
 the spherical and 10 km mesh surfaces still appeared almost identical.
-See `studies/generated-relief-2026-11-27/` for the recipes and limitations.
+The recipes and limitations were in `studies/generated-relief-2026-11-27/`,
+which is no longer in the tree.
 
 First implementation slice: `world.ReliefPatch` addresses six cube-face
 quadtrees and gives corners canonical integer cube-vertex keys, and

@@ -102,9 +102,6 @@ of 1.0 to 1.8 continental haze is measured to have.
 
 ## The GPU
 
-`--renderer gpu` draws flat air and its glow:
-
-    slayer draw sets/neon-street-towers-wide-air.yaml --renderer gpu
 
 The layer is a boxed medium on the GPU, as any mist that is not a puff
 is: its density is asked on the CPU at the middle of each cell of a grid

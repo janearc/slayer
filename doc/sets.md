@@ -1,16 +1,14 @@
 # sets
 
 a set is a YAML scene. it holds the world, the things in it, cameras and
-film settings. start with [the shoebox](../sets/shoebox.yaml) for direct
+film settings. start with the shoebox (shoebox.yaml, in the slayer-sets repository) for direct
 world pieces, [the observatory](observatory-ecosystem.md) for seeded
-recipes on terrain, or [Webb at L2](../sets/webb-at-l2.yaml) for manufactured
+recipes on terrain, or Webb at L2 (webb-at-l2.yaml) for manufactured
 objects in space. from the checkout root, check the scene without tracing
 a frame, or draw it using the front door:
 
 ```sh
 game build slayer
-game run slayer -- assess sets/webb-at-l2.yaml --width 320 --height 180 --rays 1
-game run slayer -- draw sets/webb-at-l2.yaml --width 320 --height 180 --rays 1 --out out/webb.png
 ```
 
 use a [job](../job/README.md) when you want the set, renderer, film timing
@@ -73,6 +71,14 @@ everything is under scene:
   date: the day, as year-month-day. utc-offset: how far the clock is
   ahead of UTC, as `{value: 8, unit: h}`, from -12 to 14 hours. these
   four work the sun; see the sun, below.
+- climate-normals: one station's file of NOAA's 1991-2020 daily climate
+  normals, relative to the set. with the location and the date it works
+  the leaf stage and bloom of a plant recipe that says `season: by-date`,
+  through gophernology.
+
+  the station must be within 25 km and 100 m of height of the location.
+  a scene that names it and has no plant by date is refused. see
+  [a plant by date](plant-profile-recipes.md#a-plant-by-date).
 - terrain: the ground, a window of a published elevation model. the
   set names it: `from` is the dataset's key in sources.yaml, `file` the
   file of it that is read from the shelf.
@@ -102,7 +108,7 @@ everything is under scene:
 
   a place the map has no height for is an error that names its
   latitude and longitude; nothing made stands in for missing map.
-  `sets/venera-13-plain.yaml` is the example.
+  `venera-13-plain.yaml` is the example.
 
   the ground has one colour, its `reflectance`, unless the set says a
   `cover`: surfaces chosen by rule from where the ground stands and
@@ -157,8 +163,8 @@ everything is under scene:
   paint is asked for a point and not the way the ground faces, so it
   could only paint by height, and a cliff would not be rock there: the
   GPU refuses a ground with a cover, in words that name the processor
-  renderer (`--renderer cpu`). `sets/honopu.yaml` and
-  `sets/rarotonga.yaml` are the examples.
+  renderer (`--renderer cpu`). `honopu.yaml` and
+  `rarotonga.yaml` are the examples.
 
   a window draws as its survey's triangles, flat between samples, unless
   it says `made`: ground finer than the survey wherever the camera
@@ -184,7 +190,7 @@ everything is under scene:
   as well, so a bigger window costs memory too.
 
   measured on
-  sets/honopu.yaml, 817 by 721 samples, camera close: 589 MB at most
+  honopu.yaml, 817 by 721 samples, camera close: 589 MB at most
   without `made`, 1318 MB with it at 640 by 360; a larger film costs
   more, at roughly the same rate per pixel. every surveyed height stays
   where it was, and no made corner moves more than a quarter of the
@@ -391,7 +397,7 @@ way. the habit `scatter` lays them over a rectangle:
 or over a wedge, `within`, about a thing. a scene on no terrain, with the
 sea of `groundless-air` and `world.ocean`, has no ground to read a depth
 from, so its boats stand in a channel's water by the habit `frontage` (the
-section after next), or one by one, as sets/alfa-san-onofre.yaml sets the
+section after next), or one by one, as alfa-san-onofre.yaml sets the
 Alfa.
 
     middle: [-5, 0, 2.5]
@@ -456,8 +462,8 @@ contours, one above the next, with a lane between.
   step by the same amount, and what steps at a post is the whole row. no
   ground finer than the model is made up.
 
-`sets/terraces-on-a-steep-coast.yaml` is the example, a proof of the
-mechanism on a steep coast on this machine's shelf. `sets/portofino-cliffs.yaml`
+`terraces-on-a-steep-coast.yaml` is the example, a proof of the
+mechanism on a steep coast on this machine's shelf. `portofino-cliffs.yaml`
 is the same staging at a harbour whose ground is not here yet.
 
 ## rows along a channel
@@ -838,7 +844,7 @@ said here to be its own to leave out.
   `direct-sun: mean-plane` is the only optical approximation it
   takes, on the ordinary ground route. A shadow ray from the ground
   passes a clear sea, so without `direct-sun` the ground under it is lit
-  as if there were no water. sets/honopu.yaml and sets/rarotonga.yaml use it.
+  as if there were no water. honopu.yaml and rarotonga.yaml use it.
 
   `glint` is the sun's highlight on the sheet: the roughness of the water
   below one height-field cell, which the sheet's normals cannot carry. An
@@ -952,7 +958,7 @@ said here to be its own to leave out.
   one, and rise how fast the churn climbs, in units a second: a fizz
   drawn at two moments is two pictures. with a churn of nought or a
   rise of nought it stands still. `clear-water: true` opts it into CPU
-  segment-wise clear-water composition. sets/fizz.yaml is one.
+  segment-wise clear-water composition. fizz.yaml is one.
 - vapor-cavities: colour, origin, axis, tip-radius, rpm, slipstream-mps,
   length-m, core-radius-m, density-per-m, pressure-deficit-pa,
   recovery-pa-per-m, visual-onset, clear-water; source.

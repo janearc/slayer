@@ -30,7 +30,7 @@ var todaysTrees = map[string][12]string{
 
 // spruceGrowth is a spruce grown by its row's architecture at quick, of
 // so many whorls and so many branches to the lowest, set by a habit:
-// the door ninja's truths for the spruce are held at.
+// the door the spruce's reference counts are held at.
 func spruceGrowth(count, lowest int, set habit) (growth, error) {
 	return spruceRow().Grows.Grown(count, lowest, 0, set, int(body), int(leaf))
 }

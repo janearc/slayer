@@ -45,7 +45,7 @@ sanity check, not as a fit.
   `manufacture/animals/vertebrates/reptiles/pliosaurs/continuous.go`. The
   reptile profile book selects it with the `continuous` study. Earlier
   studies and their tests remain in Git history.
-- `sets/gargoyle-cornice-rain.yaml` uses the detached-fin gargoyle form.
+- `gargoyle-cornice-rain.yaml` (in the slayer-sets repository) uses the detached-fin gargoyle form.
 
 ## How the last construction is put together
 

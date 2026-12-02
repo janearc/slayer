@@ -24,8 +24,7 @@ import (
 
 // worldSets are the set files that say a world, a film and a camera and
 // stand on no ground: sets that the world half alone draws.
-var worldSets = []string{"shoebox", "widow", "widow-smoke", "widow-tail",
-	"fizz"}
+var worldSets = []string{"shoebox", "widow", "fizz"}
 
 // readable is the mode a test's file is written with: the owner writes it
 // and everyone reads it.
@@ -69,7 +68,7 @@ func replaced(t *testing.T, text, was, now string) string {
 // to a fresh directory; and its path.
 func widowChanged(t *testing.T, was, now string) string {
 	t.Helper()
-	written, err := os.ReadFile("../sets/widow.yaml")
+	written, err := os.ReadFile("testdata/widow.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +136,7 @@ func samePieces(t *testing.T, name string, got, want *thing.World) {
 // drawn at the size the flags say, and one that does is drawn at its own.
 func TestAWorldOnlySetIsStagedAsTheStageStagesIt(t *testing.T) {
 	for _, name := range worldSets {
-		path := filepath.Join("..", "sets", name+".yaml")
+		path := filepath.Join("testdata", name+".yaml")
 		read := readSet(t, path)
 		said, _ := read.World()
 		want, err := stage.World(said)

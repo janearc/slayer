@@ -11,7 +11,8 @@ import (
 var kinds = []string{"house"}
 
 // scene reads the scene: its name, its light, where and when it is,
-// its cameras, and the set.
+// its cameras, and the set. Plants by date are worked before the sun, so
+// a scene that lacks what they need is told so in their words.
 func (reading reader) scene(_, value *yaml.Node) error {
 	reading.spaceCoordinates = reading.second && valueOf(value, "setting") == settingSpace
 	made := reading.set
@@ -66,8 +67,12 @@ func (reading reader) scene(_, value *yaml.Node) error {
 			"things": reading.things,
 			"stands": reading.stands,
 			"texts":  reading.texts}),
+		"climate-normals": reading.text(&made.climateNormals),
 	}, reading.spaceScene())
 	if err := reading.keys(value, steps, nil); err != nil {
+		return err
+	}
+	if err := reading.foliageByDate(value); err != nil {
 		return err
 	}
 	if err := reading.sunned(value); err != nil {
@@ -142,6 +147,14 @@ func (reading reader) cameras(_, value *yaml.Node) error {
 		steps := reading.with(reading.cameraKeys(&shot, &at, &lookAt),
 			reading.spaceCamera(&shot))
 		err := reading.keys(block, steps, nil)
+		if err == nil && says(block, "optics") {
+			switch {
+			case says(block, "wide"):
+				err = reading.refuse(block, "camera optics and wide both specify field of view")
+			case shot.instrument != "" || shot.relative != nil || len(shot.moves) != 0:
+				err = reading.refuse(block, "camera optics require a staged camera location and a human eye")
+			}
+		}
 		if err == nil {
 			err = reading.placed(block, &shot, at, lookAt)
 		}
@@ -159,6 +172,18 @@ func (reading reader) cameraKeys(shot *camera, at,
 		"eye":           reading.only("human"),
 		"initial-media": reading.initialMediaNames(&shot.initialMediaNames),
 		"orientation": reading.block(map[string]step{
+			"up": reading.onlyTwo(func(key, value *yaml.Node) error {
+				var up [3]float64
+				if err := reading.three(&up, -1, 1)(key, value); err != nil {
+					return err
+				}
+				const unitTolerance = 1e-8
+				if math.Abs(fromMap(up).Len()-1) > unitTolerance {
+					return reading.refuse(value, "camera up requires a unit vector")
+				}
+				shot.up = &up
+				return nil
+			}),
 			"point_to": reading.text(&shot.pointTo),
 			"alpha":    reading.number(&shot.alpha, -90, 90),
 			"look_at": reading.three(lookAt, -farthest,
@@ -195,8 +220,23 @@ func (reading reader) placed(block *yaml.Node, shot *camera, at,
 	orientation := valueNode(block, "orientation")
 	location := valueNode(block, "location")
 	stands, looks := says(location, "at"), says(orientation, "look_at")
+	if shot.face != nil {
+		if location != nil || orientation != nil || shot.instrument != "" ||
+			says(block, "duration") || says(block, "moves") || says(block, "optics") ||
+			says(block, "initial-media") {
+			return reading.refuse(block, "face camera supplies its own placement and requires a human pinhole eye")
+		}
+		return nil
+	}
 	offAsset := says(location, "loc_relative") ||
 		says(orientation, "point_to") || says(orientation, "alpha")
+	if shot.up != nil && shot.body == "" {
+		return reading.refuse(block, "camera up requires a fixed body-local camera")
+	}
+	if shot.body != "" && (!stands || !looks || offAsset || shot.relative != nil ||
+		len(shot.moves) > 0 || shot.instrument != "" || shot.duration != nil) {
+		return reading.refuse(block, "camera %s: a body-local camera requires fixed at and look_at coordinates and a human eye", shot.name)
+	}
 	if says(location, "relative") && (stands || says(location, "loc_relative")) {
 		return reading.refuse(block, "camera %s stands at a place set by "+
 			"a thing, or at a place, or off an asset, not some of each",

@@ -1,0 +1,23 @@
+version: gadget-assembly/v1
+name: williams-f107-exhibit
+title: "Williams F107 family casing exhibit"
+sources:
+  - "https://airandspace.si.edu/collection-objects/williams-f112-wr-100-f107-wr-103turbofan-engine/nasm_A19970621000"
+geometry-notes: "Solid exterior museum exhibit inspired by a public F107-family artifact. Authored display proportions."
+drives:
+  museum: {hz: 0.2}
+parts:
+  - id: solid-exhibit-cast
+    parts:
+      - {id: forward-casing, at: [0, 0, -0.33], solid: {kind: cylinder, finish: steel, radius: 0.3, length: 0.42}}
+      - {id: middle-casing, at: [0, 0, -0.006], solid: {kind: cylinder, finish: casting, radius: 0.258, length: 0.33}}
+      - {id: aft-casing, at: [0, 0, 0.327], solid: {kind: cylinder, finish: casting, radius: 0.213, length: 0.39}}
+      - {id: closed-front-cover, at: [0, 0, -0.54], solid: {kind: cylinder, finish: dark, radius: 0.304, length: 0.045}}
+      - {id: closed-rear-cover, at: [0, 0, 0.526], solid: {kind: cylinder, finish: dark, radius: 0.213, length: 0.046}}
+      - {id: exterior-collar, at: [0, 0, -0.29], solid: {kind: ring, finish: fin, radius: 0.31, bore: 0.283, length: 0.085}}
+      - {id: casting-boss, at: [0.082, 0.258, -0.075], solid: {kind: box, finish: steel, size: [0.22, 0.115, 0.17]}}
+  - id: museum-stand
+    parts:
+      - {id: base, at: [0, -0.52, 0], solid: {kind: box, finish: dark, size: [0.72, 0.073, 1.05]}}
+      - {id: front-foot, at: [0, -0.383, -0.36], solid: {kind: box, finish: casting, size: [0.29, 0.31, 0.115]}}
+      - {id: rear-foot, at: [0, -0.369, 0.31], solid: {kind: box, finish: casting, size: [0.29, 0.35, 0.115]}}

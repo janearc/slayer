@@ -346,15 +346,21 @@ func truckBox(assembly *instrumentAssembly, x, y, z, wide, tall, long float64,
 // backbone to each wheel. The rear axles carry twin tyres, the inner
 // one 2 cm inside the outer.
 func (at rig) wheels(assembly *instrumentAssembly) {
+	at.wheelsWith(assembly, tyre)
+}
+
+func (at rig) wheelsWith(assembly *instrumentAssembly,
+	addTyre func(*instrumentAssembly, float64, float64, float64, float64, float64),
+) {
 	for k, z := range at.axles {
 		twinned := k >= len(at.axles)-at.row.twins
 		for _, side := range []float64{-1, 1} {
 			outer := side * (at.track/2 + at.tread/2)
-			tyre(assembly, outer, z, at.radius, at.tread, side)
+			addTyre(assembly, outer, z, at.radius, at.tread, side)
 			inside := outer - side*at.tread
 			if twinned {
 				inside -= side * 0.02
-				tyre(assembly, inside, z, at.radius, at.tread, side)
+				addTyre(assembly, inside, z, at.radius, at.tread, side)
 				inside -= side * at.tread
 			}
 			hub := maths.V(outer-side*0.05, at.radius, z)
@@ -431,6 +437,12 @@ func (at rig) chassis(assembly *instrumentAssembly) {
 // spare tyre, when it carries one, lies flat on a stand behind the cab,
 // its top the truck's highest point.
 func (at rig) cabin(assembly *instrumentAssembly) {
+	at.cabinWith(assembly, nil)
+}
+
+// cabinWith allows a detailed cab to supply its body and front glazing while
+// sharing the original steps, side glazing and equipment.
+func (at rig) cabinWith(assembly *instrumentAssembly, shell func(*instrumentAssembly)) {
 	wide := 2*at.side - 0.05
 	roof := at.high
 	if at.row.spare {
@@ -443,11 +455,14 @@ func (at rig) cabin(assembly *instrumentAssembly) {
 			inScene(at.row.cab.bonnet)-at.frame, nose, truckPaint)
 	}
 	tall := roof - at.floor
-	truckBox(assembly, 0, at.floor, (at.face+at.behind)/2, wide, tall,
-		at.face-at.behind, truckPaint)
-	proud := at.face + 0.0175
 	glass := at.floor + 0.55*tall
-	truckBox(assembly, 0, glass, proud, 0.9*wide, 0.38*tall, 0.035, truckGlass)
+	if shell == nil {
+		truckBox(assembly, 0, at.floor, (at.face+at.behind)/2, wide, tall,
+			at.face-at.behind, truckPaint)
+		truckBox(assembly, 0, glass, at.face+0.0175, 0.9*wide, 0.38*tall, 0.035, truckGlass)
+	} else {
+		shell(assembly)
+	}
 	for _, side := range []float64{-1, 1} {
 		truckBox(assembly, side*(wide/2+0.01), glass,
 			at.face-0.3*(at.face-at.behind), 0.02, 0.3*tall,

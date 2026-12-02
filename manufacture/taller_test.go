@@ -82,7 +82,7 @@ func TestATallerSpruceIsGrownNotMagnified(t *testing.T) {
 // a grown tree's branch is as thick as its own length asks, not as its
 // trunk is: two stems as tall, one twice as thick, carry the same
 // branches, each own times its length through, wherever the thinner
-// trunk allows it. by ninja's girth the stout trunk's would be twice as
+// trunk allows it. by the trunk's girth the stout trunk's would be twice as
 // thick.
 func TestAGrownBranchDoesNotThickenWithItsTrunk(t *testing.T) {
 	set := spruceHabit()

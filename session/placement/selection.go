@@ -32,7 +32,8 @@ func SpaceGeometry(read set.Set) (*spaceGeometry, error) {
 		}
 		if each.Recipe() != "" {
 			recipe, found := read.Recipe(each.Recipe())
-			if !found || !(recipe.IsPlant() || recipe.IsAnimal() || recipe.IsAlga() || recipe.HasPoseClip()) {
+			if !found || !(recipe.IsPlant() || recipe.IsAnimal() || recipe.IsAlga() ||
+				recipe.HasPoseClip() || recipe.HasHumanControls()) {
 				return nil, fmt.Errorf("selection does not support this recipe")
 			}
 		}

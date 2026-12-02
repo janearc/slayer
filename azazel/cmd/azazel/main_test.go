@@ -22,7 +22,7 @@ var azazel, slayer string
 // widow the set file the pictures are drawn from.
 const (
 	root  = "../../.."
-	widow = "../../../sets/widow.yaml"
+	widow = "testdata/widow.yaml"
 )
 
 // the numbers the commands exit with, and a count of none.

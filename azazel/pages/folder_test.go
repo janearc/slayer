@@ -60,6 +60,24 @@ func TestFolderPageComparisonSeesOnePicture(t *testing.T) {
 	}
 }
 
+func TestFolderPageShowsGIFAsAnImage(t *testing.T) {
+	root := t.TempDir()
+	const folder = "animations/2026-11-29-team-loop"
+	lay(t, root, fixtureNoon.Unix(), folder+"/assembly.gif")
+	found, err := scanFolder(filepath.Join(root, folder))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(found.pictures) != 0 || len(found.films) != 1 || !shown("assembly.gif") {
+		t.Fatalf("GIF discovery: %+v", found)
+	}
+	page := folderPage(filepath.Base(folder), found, nil)
+	if !strings.Contains(page, `<img loading="lazy" src="assembly.gif"`) ||
+		strings.Contains(page, "<video") {
+		t.Fatalf("GIF uses the wrong gallery element: %s", page)
+	}
+}
+
 // publishOnce publishes one folder's page as a tick does.
 func publishOnce(t *testing.T, root string, folder Folder) string {
 	t.Helper()

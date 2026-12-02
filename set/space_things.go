@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"time"
 
 	"github.com/janearc/slayer/manufacture"
 	yaml "gopkg.in/yaml.v3"
@@ -29,6 +30,8 @@ type spaceThing struct {
 	lean          *float64 // degrees
 	sense         int
 	kelvin        *kelvinRange
+	surface       *Surface
+	swarm         *Swarm
 	thickness     *float64
 	neon, argon   *float64
 	glow          *float64
@@ -43,9 +46,30 @@ type corona struct {
 	reach, streamers, seed float64
 }
 
-// kelvinRange is the coolest and the hottest temperature a thing's lights
-// have, as black bodies', in kelvin.
-type kelvinRange struct{ from, to float64 }
+// kelvinRange is the temperatures a thing's lights have, as black bodies',
+// in kelvin: the coolest and the hottest, or, when the set lists them,
+// each one, in the order written.
+type kelvinRange struct {
+	from, to float64
+	list     []float64
+}
+
+// Surface is a star's surface as a set says it: its temperature in
+// kelvin, and how bright its light is at its own radius, in the green.
+type Surface struct{ Kelvin, Green float64 }
+
+// Swarm is a lantern's rings of panels as a set says them: how many rings
+// and how many panels to a ring; how wide each band is, in radii of the
+// star; how worn the panels are, nought to one; the index of their black
+// glass, nought for warm metal; how far apart the rings are in radii of
+// the star; the outermost ring's width; how long the innermost ring takes
+// to turn and how long the outermost does. A time not said is nought.
+type Swarm struct {
+	Orbits, Panels         int
+	BandWidth, Wear, Glass float64
+	Spread, Narrowest      float64
+	Turn, Fastest          time.Duration
+}
 
 // length is a length as a set says it: a number and its unit, which is
 // metres, kilometres, or the radii of the star the set is about.
@@ -61,8 +85,8 @@ var spaceKinds = []string{"point", "star", "lantern", "culture-orbital",
 // kindKeys are the keys that belong to one kind of thing, by kind: a
 // thing of another kind that says one is refused.
 var kindKeys = map[string][]string{
-	"star":            {"star", "limb", "corona"},
-	"lantern":         {"panels", "turning"},
+	"star":            {"star", "limb", "corona", "radius", "surface"},
+	"lantern":         {"panels", "turning", "radius", "surface", "swarm"},
 	"culture-orbital": {"radius", "width", "walls", "lean", "sense", "lights"},
 	"nebula":          {"thickness", "neon", "argon", "glow"},
 }
@@ -84,10 +108,16 @@ func (reading reader) kind(name, value *yaml.Node) error {
 	return nil
 }
 
-// owned refuses a thing that says a key of one kind and is another.
+// owned refuses a thing that says a key of one kind and is another. A key
+// that more than one kind takes, such as radius, is the thing's own if its
+// kind is one of them.
 func (reading reader) owned(block *yaml.Node, made Thing) error {
 	for _, key := range block.Content[firstKey:] {
-		for kind, keys := range kindKeys {
+		if slices.Contains(kindKeys[made.kind], key.Value) {
+			continue
+		}
+		for _, kind := range slices.Sorted(maps.Keys(kindKeys)) {
+			keys := kindKeys[kind]
 			if kind != made.kind && slices.Contains(keys, key.Value) &&
 				says(block, key.Value) && isKey(block, key) {
 				return reading.refuse(key, "%s is a key of a %s, and thing "+
@@ -115,6 +145,7 @@ func (reading reader) spaceThing(made *Thing) map[string]step {
 	maps.Copy(steps, reading.sizing(made))
 	maps.Copy(steps, reading.starring(&made.space))
 	maps.Copy(steps, reading.lanterning(&made.space))
+	maps.Copy(steps, reading.shining(&made.space))
 	maps.Copy(steps, reading.orbiting(&made.space))
 	maps.Copy(steps, reading.nebulous(&made.space))
 	maps.Copy(steps, reading.spacecraft(&made.space))
@@ -235,6 +266,141 @@ func (reading reader) maybe(into **float64, least, most float64) step {
 	}
 }
 
+// shining is the keys of a star and of a lantern's star and swarm: how hot
+// and how bright its surface is, and the rings of panels round it.
+func (reading reader) shining(into *spaceThing) map[string]step {
+	return map[string]step{
+		"surface": reading.versionTwo("thing.surface",
+			reading.surfaceStep(&into.surface)),
+		"swarm": reading.versionTwo("thing.swarm",
+			reading.swarmStep(&into.swarm)),
+	}
+}
+
+// surfaceStep reads a star's surface: its temperature in kelvin and its
+// brightness at its own radius, in the green, both.
+func (reading reader) surfaceStep(into **Surface) step {
+	return func(_, value *yaml.Node) error {
+		got := &Surface{}
+		err := reading.keys(value, map[string]step{
+			"kelvin": reading.number(&got.Kelvin, leastKelvin, mostKelvin),
+			"green":  reading.number(&got.Green, leastGreen, mostGreen),
+		}, nil)
+		if err == nil {
+			err = reading.all(value, "a surface", "kelvin", "green")
+		}
+		if err == nil {
+			*into = got
+		}
+		return err
+	}
+}
+
+// leastGreen is the least a star's brightness at its radius may be.
+// Picked: a hair over none, since a star with no light is no lamp.
+const leastGreen = 1e-9
+
+// mostGreen is the most a star's brightness at its radius may be. Picked:
+// far brighter than any star the renderer can show.
+const mostGreen = 1e12
+
+// swarmStep reads a lantern's swarm. The rings, panels, band width and
+// turn are required; wear, glass, spread, narrowest and fastest are
+// nought where not said.
+func (reading reader) swarmStep(into **Swarm) step {
+	return func(_, value *yaml.Node) error {
+		got := &Swarm{}
+		var orbits, panels, turn, fastest float64
+		err := reading.keys(value, map[string]step{
+			"orbits":     reading.whole(&orbits, leastRing, mostRing),
+			"panels":     reading.whole(&panels, leastRing, mostRing),
+			"band-width": reading.number(&got.BandWidth, noShare, mostSwarm),
+			"wear":       reading.number(&got.Wear, noShare, wholeShare),
+			"glass":      reading.number(&got.Glass, noShare, mostSwarm),
+			"spread":     reading.number(&got.Spread, noShare, mostSwarm),
+			"narrowest":  reading.number(&got.Narrowest, noShare, mostSwarm),
+			"turn":       reading.quantity(&turn, "s", noShare, mostSwarmTurn),
+			"fastest":    reading.quantity(&fastest, "s", noShare, mostSwarmTurn),
+		}, nil)
+		if err == nil {
+			err = reading.all(value, "a swarm", "orbits", "panels",
+				"band-width", "turn")
+		}
+		if err == nil {
+			got.Orbits, got.Panels = int(orbits), int(panels)
+			got.Turn = time.Duration(turn * float64(time.Second))
+			got.Fastest = time.Duration(fastest * float64(time.Second))
+			*into = got
+		}
+		return err
+	}
+}
+
+// leastRing is the least a swarm's rings, or a ring's panels, may be.
+// It is defined as one.
+const leastRing = 1
+
+// mostRing is the most a swarm's rings, or a ring's panels, may be.
+// Picked: past what a picture holds.
+const mostRing = 1e5
+
+// mostSwarm is the most a swarm's width, spread, narrowest ring or glass
+// index may be, in radii of the star or as an index. Picked: far past any
+// swarm.
+const mostSwarm = 1e6
+
+// mostSwarmTurn is the most a swarm's turn may be, in seconds. Picked: a
+// century.
+const mostSwarmTurn = 3.2e9
+
+// PlacedAt is where the thing says it stands: origin, anchor or frame; or
+// nothing, when it says none.
+func (made Thing) PlacedAt() string { return made.space.place }
+
+// Radius is the radius a thing says, as its number and its unit, which is
+// m, km or radii; and whether it says one.
+func (made Thing) Radius() (value float64, unit string, said bool) {
+	if made.space.radius == nil {
+		return 0, "", false
+	}
+	return made.space.radius.value, made.space.radius.unit, true
+}
+
+// Surface is the surface a star or a lantern's star says, and whether it
+// says one.
+func (made Thing) Surface() (Surface, bool) {
+	if made.space.surface == nil {
+		return Surface{}, false
+	}
+	return *made.space.surface, true
+}
+
+// Swarm is the swarm a lantern says, and whether it says one.
+func (made Thing) Swarm() (Swarm, bool) {
+	if made.space.swarm == nil {
+		return Swarm{}, false
+	}
+	return *made.space.swarm, true
+}
+
+// Turning is whether a lantern says its rings turn, and whether it says.
+func (made Thing) Turning() (turns, said bool) {
+	if made.space.turning == nil {
+		return false, false
+	}
+	return *made.space.turning, true
+}
+
+// Temperatures is the kelvins a thing's lights are listed at, in the
+// order written, and whether it lists them. A thing that says a range
+// lists none.
+func (made Thing) Temperatures() ([]float64, bool) {
+	if made.space.kelvin == nil || made.space.kelvin.list == nil {
+		return nil, false
+	}
+	return slices.Clone(made.space.kelvin.list), true
+}
+
 // orbiting is the keys of a culture orbital.
 func (reading reader) orbiting(into *spaceThing) map[string]step {
 	return map[string]step{
@@ -299,9 +465,13 @@ func (reading reader) lightsStep(into **kelvinRange) step {
 	}
 }
 
-// kelvinStep reads a range of temperatures, from one to another, in kelvin.
+// kelvinStep reads temperatures in kelvin: a range, from one to another, or
+// a list of them, each as written.
 func (reading reader) kelvinStep(into **kelvinRange) step {
-	return func(_, value *yaml.Node) error {
+	return func(name, value *yaml.Node) error {
+		if value.Kind == yaml.SequenceNode {
+			return reading.kelvinList(into)(name, value)
+		}
 		got := kelvinRange{}
 		err := reading.keys(value, map[string]step{
 			"from": reading.number(&got.from, leastKelvin, mostKelvin),
@@ -316,6 +486,31 @@ func (reading reader) kelvinStep(into **kelvinRange) step {
 		return err
 	}
 }
+
+// kelvinList reads a list of temperatures in kelvin, one or more, each from
+// the least to the most a light may be.
+func (reading reader) kelvinList(into **kelvinRange) step {
+	return func(name, value *yaml.Node) error {
+		if len(value.Content) == noKelvins {
+			return reading.refuse(value, "%s lists no temperatures",
+				name.Value)
+		}
+		got := kelvinRange{list: make([]float64, len(value.Content))}
+		for index, each := range value.Content {
+			err := reading.number(&got.list[index], leastKelvin,
+				mostKelvin)(name, each)
+			if err != nil {
+				return err
+			}
+		}
+		*into = &got
+		return nil
+	}
+}
+
+// noKelvins is the count of temperatures in a list that has none. It is
+// defined as zero.
+const noKelvins = 0
 
 // leastKelvin is the coolest a light's temperature may be, in kelvin. It
 // is defined as one.

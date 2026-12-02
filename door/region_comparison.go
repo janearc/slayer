@@ -18,7 +18,7 @@ import (
 type regionComparison struct{ env Env }
 
 // declareRegionComparison declares the verb and all flags through Puzzlemouth.
-func declareRegionComparison(made *pzm.Tool, env Env) {
+func declareRegionComparison(made verbDeclarations, env Env) {
 	writes := verb.WritesTo("the cache, reference directory and a new result directory")
 	draws := verb.NewFacts(writes, verb.Changes, verb.ThisMachine, verb.NoOne, verb.FullGPU)
 	made.Verb("compare-regions", verb.NoShort, "compare regions of a picture",

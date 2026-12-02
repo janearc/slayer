@@ -102,7 +102,7 @@ kernel void trace(constant Header *header [[buffer(0)]],
  device const Lamp *lamps [[buffer(5)]],
  device const Volume *volumes [[buffer(6)]],
  device const float *baked [[buffer(7)]],
- device const Tree *trees [[buffer(8)]],
+ device const float *unread [[buffer(8)]],
  device const Instance *instances [[buffer(9)]],
  device const Node *tops [[buffer(10)]],
  device const float4 *sky [[buffer(11)]],
@@ -116,7 +116,7 @@ kernel void trace(constant Header *header [[buffer(0)]],
  constant uint2 &origin [[buffer(19)]],
  uint2 at [[thread_position_in_grid]],uint2 grid [[threads_per_grid]]) {
  World world={header,spheres,triangles,nodes,materials,lamps,volumes,
- baked,trees,instances,tops,sky,bends,rays,boxes,fields,heights,nullptr};
+ baked,instances,tops,sky,bends,rays,boxes,fields,heights,nullptr};
  uint2 pixel=uint2(at.x,at.y+origin.y);
  device const float *ray=rays+(pixel.y*grid.x+pixel.x)*field_seed_words;
  Seen seen=field_seen(world,field,ray,float3(ray[0],ray[1],ray[2]),float3(ray[3],ray[4],ray[5]));

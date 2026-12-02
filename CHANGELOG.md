@@ -1,3 +1,194 @@
+## slayer v0.1.10 'Bajor'
+
+Yaz, Qwen: Slayer v0.1.10 'Bajor' is released.
+
+this release gives the Caprica worlds a catalogue of their own and makes
+the first edits to a scene from words. Vaults keeps Caprica's named
+members, their scopes and their storage, authored in one compressed YAZ
+document, and Bajor's Milky Way is now built in Go.
+
+A Qwen 3.5 4B
+checkpoint, adapted for one contract and run locally, edits a scene through
+rash (its training and evaluation records are kept in
+[contrib/local-model](contrib/local-model/README.md)): it proposes one small typed change, and slayer's own reader and
+assessor decide whether the change stands.
+
+Scenes are data now. The
+authored worlds have moved to the slayer-sets repository, set constructors
+declare their options once, and slash, a small shell, walks the checkout
+and the manufactory's taxa. Eleven tools that were programs of their own
+are verbs of `slayer`. Several command lines, paths and settings change;
+they are listed first.
+
+Before you upgrade:
+
+- Authored sets other than the golden sets live in the slayer-sets
+  repository. Set `SLAYER_SETS` to a checkout of it, or to the repository
+  pinned with `@tag`. `ship-ready` and the Ferruccio build and image
+  scripts refuse without it. The golden sets that stay in `sets/` are
+  listed in [the sets notes](sets/README.md).
+- `SLAYER_DATA` is the root of slayer's data. Heard's star catalogue is
+  read under it, at `catalogues/2026-11-14-gaia-previs/stars.json`, and a
+  stage that needs it refuses without it. Heard's terrain is read from the
+  source shelf. See [getting started](doc/getting-started.md) and
+  [the sets notes](sets/README.md).
+- The settings file is read strictly: a key slayer does not know, or a
+  value of the wrong shape, is refused with the file, the line and the key.
+- These programs are gone: `cmd/beats`, `cmd/caprica-lookbook`,
+  `cmd/demo`, `cmd/sources`, `cmd/scene-complexity`,
+  `cmd/workload-preflight`, `cmd/system-anchor`, `cmd/weather-landmarks`,
+  `cmd/catalogue`, `cmd/swarm`, `tools/lighting-census`, `tools/maturity`,
+  `tools/tiers`, `tools/mutate`, `tools/modulezip` and `tools/render`. The
+  verbs that replace them are listed below. `game mutants` is the mutation
+  run.
+- Packages moved: the lighting census library to `census/`, the
+  pterosaur studies to `reptiles/pterosaurs`, and the adult-human studies
+  to the `primates` package. `studies/`, `materials/specimen` and the
+  analytic and cone conifers are removed; the plants/conifers grower is the
+  one conifer path.
+
+- Added: the Yoshino cherry, the American elm and the London plane are
+  drawn at every stage of their year: dormant, bud-break, leaf-out, full
+  leaf, colouring and falling, and the Yoshino with its bloom open or its
+  petals down over each. A recipe names the tree by its binomial.
+
+  `plant: {species: Prunus × yedoensis}` with `season: leaf-out` and
+  `bloom: in-bloom`, or `season: by-date`, needs no per-season kind. The
+  stages the old Yoshino and elm kinds drew are drawn by them, byte for
+  byte. See [a tree drawn by stage](doc/plant-profile-recipes.md#a-tree-drawn-by-stage).
+
+  What a new stage looks like (shares of leaf length and number, bud and
+  green colours, litter) is authored, not measured.
+- Added: a plant recipe's season may be `by-date`. gophernology works the
+  plant's leaf stage and bloom for the scene's date and location from
+  the NOAA 1991-2020 daily normals the scene names in `climate-normals`.
+  One table gives the stage drawn; a plant that keeps its leaves is in
+  full leaf.
+
+  A stage, or for the Yoshino a bloom, gophernology does not know is
+  refused, never guessed, and so is a scene without a date, a location or
+  the normals, and a profile with no species. An explicit season, stage
+  or bloom wins. See [a plant by date](doc/plant-profile-recipes.md#a-plant-by-date).
+
+  Seasonal profiles take an optional `species`, the binomial gophernology
+  knows the plant by; the built-in book names it for the valley oak and
+  the rows whose kind is a binomial. As of gophernology v0.0.1 no built-in
+  plant can be drawn by date yet: none is in its catalogue with fits.
+- Changed: slayer requires gophernology v0.0.1 and celestial v0.0.11.
+  The built-in seasonal book's bytes change with its species lines, so
+  recipe and job keys of sets that read it change; the plants are made
+  as before.
+- Changed: ferruccio's copies of the ecosystem schemas match slayer's
+  again, with the Tidal Basin's ground keys and the staged plant recipe.
+
+- Changed: these tools are verbs of `slayer` now, each with the arguments
+  it took before, and their code is in a library package:
+  - `cmd/beats` is `slayer beats`
+  - `cmd/caprica-lookbook` is `slayer caprica-lookbook`
+  - `cmd/demo` is `slayer demo list` and `slayer demo show`
+  - `cmd/sources` is `slayer sources fetch`, `check`, `path` and `verify`;
+    the pre-build step runs `slayer sources verify`
+  - `cmd/scene-complexity` is `slayer scene-complexity`
+  - `cmd/workload-preflight` is `slayer workload-preflight`
+  - `cmd/system-anchor` is `slayer system-anchor SET`
+  - `cmd/weather-landmarks` is `slayer weather-landmarks SET`
+  - `tools/lighting-census/cmd/report` is `slayer lighting-census`
+  - `cmd/catalogue` is `slayer catalogue`, with `list`, `resources`,
+    `inventory`, `census`, `hash`, `maturity`, `render` and `pdf`;
+    `tools/maturity` is `slayer catalogue maturity`
+  - the Vaults inspector is `slayer vaults`
+
+  `slayer catalogue hash` is new: a SHA-256 of what each kind makes, one
+  line for each kind and seed. `slayer pre-flight` lists the settings in
+  force, where each came from, and a fix for each failed check; `slayer
+  test-slay` draws a clay ball, with the CPU when Metal has no device. See
+  [the front door](door/PACKAGE.md).
+
+- Added: Vaults, a catalogue of Caprica's named, durable world members:
+  scoped overlays, transactional bbolt storage, frame queries and a scale
+  ladder, authored in YAZ, a bounded compressed YAML document that carries
+  its scene and profile assets. `slayer vaults DOCUMENT --camera NAME
+  --store PATH` answers which members a camera would open. It is a
+  catalogue prototype: it does not decide what the renderer builds. See
+  [the Vaults notes](vaults/README.md) and [YAZ authoring](vaults/authoring/README.md).
+
+- Added: Caprica local frames. World cameras can sit at metre offsets on a
+  body, city platforms are fitted to authored terrain with deterministic
+  site planning, the Azure flock and a viewing tank of fish schools are
+  attached at a fixed epoch, and Azure has a cloud deck. Bajor's Milky Way
+  is built in Go and kept as a set package. See
+  [city site planning](doc/city-site-planning.md).
+
+- Added: `rash --scene FILE` in slash, an edit loop on one contract, the
+  body ratio of an adult human. The model proposes one typed edit; code
+  does the arithmetic and the bounds; slayer's reader and assessor check
+  the result, and confirm nothing changed but the named value. The scene
+  is copied into a session folder with an append-only record of each turn,
+  and the original is never written; `undo`, `redo`, `keep`, `show` and
+  `log` work on the session. Edits are spliced into the file's own bytes,
+  so its layout and comments are kept. The model is a checkpoint manifest
+  named by `rash-checkpoint` in the settings, its files pinned by SHA-256
+  and verified before it is used; `--replay` answers from a recorded session
+  instead. See [the rash design](rash/DESIGN.md).
+
+- Added: **slash, the slayer shell**, `bin/slash` says what each package is on
+  entering it, and holds the checkout's own commands beside the coreutils.
+  `taxa` enters a view of the manufactory's animal and plant taxa, where `ls -l`
+  lists each constructor's parameters and `./NAME --help` describes one; `taxa
+  NAME --param value` prints the set that would place it, without drawing.
+  `incoming` fetches in the background and shows how far behind the branch is
+  and what merges cleanly. The prompt and output are highlighted by role in
+  Charmtone, with every colour held to 4.5 to 1 contrast on dark and light
+  grounds; the line editor has emacs keys and tab completion. `rash WORDS` asks
+  a local model for a set. See [the slash notes](cmd/slash/PACKAGE.md), and
+  `cmd/slash/slash.tape` for a recording made with vhs.
+
+- Added: `dispatch`, which picks the local model for a request by counting
+  what it asks for, with no model in the loop. Tiers are set in the
+  settings file, a tier with no model is skipped upward, and each choice is
+  logged. `slayer dispatch-check` measures it over cases. See
+  [dispatch](dispatch/PACKAGE.md).
+
+- Added: set constructors declare their options once (pose, count,
+  representation, phase, seconds, season), the set reader checks them, and
+  a constructor can write the set that places its kind. The fish,
+  pinniped, theropod, squid and whale books list their species. Packages
+  have PACKAGE.md pages saying what each is and where it sits. See
+  [set](set/PACKAGE.md) and [the manufactory](manufacture/PACKAGE.md).
+
+- Added: vehicles. Aircraft, race cars, trucks and ground-effect craft are
+  built from one YAML profile schema, with a built-in profile for each
+  vehicle and a sidecar file for a new design. Wheels, duct fans,
+  propellers and rotors turn with scene time, open intakes are modelled,
+  and installed power units are checked against their mounts and listed in
+  `slayer catalogue inventory`. Four sets under `sets/vehicles` show them.
+  See [the vehicle profiles](doc/model/vehicles/vehicle-profiles.md).
+
+- Added: native human recipe blocks in sets (proportions, stature, torso,
+  skin, ears, pelvis and chest), and face cameras staged from posed
+  features, checked for visibility against the scene. See the
+  [human notes](doc/model/bioform/human/README.md) and
+  [bioform framing](doc/bioform-framing.md).
+
+- Added: an Engines family in the manufactory's gadgets: jet engine
+  displays with afterburner plumes, a wide V12 with its firing order and a
+  cutaway camera, and Napier Deltic and other power units, with moving
+  propulsion assemblies authored in YAML. See
+  [the engine displays](doc/model/gadgets/engine-displays.md).
+
+- Added: GIF output for films, with `outputs: {gif: NAME.gif}` or `slayer
+  draw JOB --out NAME.gif`, 1 to 100 frames a second, looping, with
+  `--keep-frames` to keep the PNGs. CPU renders have their own Azazel lane
+  and wait on the host's load. See [jobs and film](job/README.md) and
+  [Azazel](doc/azazel.md).
+
+- Changed: tests that read moved worlds stand on small fixtures in their
+  own `testdata`, the suite has its documented time limit, and command
+  tests no longer read personal settings. Ferruccio's schemas are kept in
+  step with the set schemas, and its build takes the slayer-sets folder.
+
+- added very superficial voxel support; this will be expanded. stay tuned.
+
 ## slayer v0.1.9 
 
 this release moves us closer to constructing whole planetary systems and
@@ -840,7 +1031,7 @@ repository, so that this repository can focus on the tracer and renderer.
 - `manufacture.MaturityReport` counts, for every kind, its parts, its
   separate constructed pieces, its mesh faces, the details it can be made
   at, its size, and the named numbers it reads, measured and picked apart.
-  Pieces do not change with tessellation. `tools/maturity` prints the
+  Pieces do not change with tessellation. `catalogue maturity` prints the
   table (`game run maturity`). It counts and does not judge; see
   `doc/model/spacecraft/object-maturity.md`.
 

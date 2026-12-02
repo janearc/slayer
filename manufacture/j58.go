@@ -594,9 +594,7 @@ func (size j58Sizes) build(assembly *instrumentAssembly, place maths.Subspace) {
 	build := j58Build{assembly: assembly, place: place}
 	size.cases(build)
 	size.flanges(build)
-	size.spinner(build)
-	size.vanes(build)
-	size.compressorBlades(build)
+	size.compressor(build)
 	size.bypassTubes(build)
 	size.burnerCans(build)
 	size.turbine(build)
@@ -722,18 +720,23 @@ func (build j58Build) pipe(from, to maths.Vec, radius float64,
 // ball lays a ball of a radius about a point in the engine's own space,
 // where two pipes meet, so the bend shows no notch.
 func (build j58Build) ball(at maths.Vec, radius float64, material slot) {
+	build.add(roundProfile{turnedProfile{points: displayJointProfile(radius, j58BallBands)}},
+		maths.NewSubspace(at, maths.Identity, spaceOne), material)
+}
+
+// displayJointProfile is a rounded fitting joining adjacent visible tubes.
+func displayJointProfile(radius float64, bands int) [][coordinatePair]float64 {
 	var side [][coordinatePair]float64
-	for band := range j58BallBands + spaceOne {
-		turn := math.Pi * float64(band) / j58BallBands
+	for band := range bands + spaceOne {
+		turn := math.Pi * float64(band) / float64(bands)
 		reach := radius * math.Sin(turn)
-		if band == spaceZero || band == j58BallBands {
+		if band == spaceZero || band == bands {
 			reach = spaceZero // the poles exactly, not sin's residue
 		}
 		side = append(side, [coordinatePair]float64{reach,
 			-radius * math.Cos(turn)})
 	}
-	build.add(roundProfile{turnedProfile{points: side}},
-		maths.NewSubspace(at, maths.Identity, spaceOne), material)
+	return side
 }
 
 // j58Torus is a thin ring cut across: a circle of a radius so far out
@@ -1017,13 +1020,13 @@ func (size j58Sizes) extentIn(place maths.Subspace) maths.Box {
 }
 
 // j58Engine is the maker of the engine lying alone.
-type j58Engine struct{}
+type j58Engine struct{ size *j58Sizes }
 
 // j58Rows supplies the engine and its test stand, by name. A sizes file
 // that cannot be read stops the build, as the other embedded data files
 // do.
 func j58Rows() map[string]maker {
-	for _, err := range []error{j58Error, j58StandError} {
+	for _, err := range []error{j58Error, j58DisplayError, j58StandError} {
 		if err != nil {
 			panic(err)
 		}
@@ -1045,7 +1048,7 @@ func (row j58Engine) madeAt(from seed, detail string) (good, error) {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, errGood
 	}
-	size := j58Read
+	size := row.displaySize()
 	assembly := size.laid(detail)
 	if err := assembly.shareRepeats(); err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one

@@ -82,23 +82,32 @@ func (made Set) CompositionSources() (map[string][32]byte, error) {
 	return sources, nil
 }
 
-// hasPlantProfiles identifies external plant books before render-key lookup.
+// hasModelProfiles identifies external model books before render-key lookup.
 func hasModelProfiles(top *yaml.Node) bool {
 	recipes := valueNode(valueNode(top, "scene"), "recipes")
 	if recipes == nil {
 		return false
 	}
 	for i := 1; i < len(recipes.Content); i += 2 {
-		if says(recipes.Content[i], "plant") || says(recipes.Content[i], "animal") || says(recipes.Content[i], "alga") || says(recipes.Content[i], "tree-profiles") {
+		if says(recipes.Content[i], "plant") || says(recipes.Content[i], "animal") || says(recipes.Content[i], "alga") || says(recipes.Content[i], "tree-profiles") || says(recipes.Content[i], "gadget-assembly") || says(recipes.Content[i], "vehicle") {
 			return true
 		}
 	}
 	return false
 }
 
-// ProfileSources returns exactly the external model books used by the set.
+type profileDependency struct {
+	path   string
+	digest [32]byte
+}
+
+// ProfileSources returns exactly the external model books used by the
+// set, and the climate normals its plants by date were worked from.
 func (made Set) ProfileSources() (map[string][32]byte, error) {
 	sources := make(map[string][32]byte)
+	if made.normalsSource != nil {
+		sources[made.normalsSource.path] = made.normalsSource.digest
+	}
 	for _, recipe := range made.recipes {
 		if recipe.profilePath == "" {
 			continue
@@ -107,6 +116,12 @@ func (made Set) ProfileSources() (map[string][32]byte, error) {
 			return nil, fmt.Errorf("profile source changed while reading: %s", recipe.profilePath)
 		}
 		sources[recipe.profilePath] = recipe.profileDigest
+		for _, library := range recipe.profileDependencies {
+			if prior, ok := sources[library.path]; ok && prior != library.digest {
+				return nil, fmt.Errorf("profile source changed while reading: %s", library.path)
+			}
+			sources[library.path] = library.digest
+		}
 	}
 	return sources, nil
 }

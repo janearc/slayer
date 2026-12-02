@@ -98,7 +98,7 @@ func fanEncoded(t *testing.T, world *thing.World, frame int,
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err = encodeKept(world, nil, eye, nil, at, fanAcross, fanDown,
+	got, err = encodeKept(world, eye, nil, at, fanAcross, fanDown,
 		keeper)
 	if err != nil {
 		t.Fatal(err)

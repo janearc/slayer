@@ -17,5 +17,5 @@ directory; the publisher gives it only its own temporary-file name.
 There is no disk flush here. Jobs, results and shared admission need
 their own recovery and durability policies.
 
-The [design](DESIGN.md) describes replacement, and
-[cleanup](CLEANUP.md) describes how temporary files are removed.
+The [design](DESIGN.md) describes replacement and how temporary files are
+removed.

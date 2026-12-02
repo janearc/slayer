@@ -1,7 +1,7 @@
 # object constructors
 
 use `game run catalogue-list` to find the name of a kind for a set or a
-Go scene. the [catalogue menu](../cmd/catalogue/menu.yaml) documents the
+Go scene. the [catalogue menu](../catalogue/menu.yaml) documents the
 kinds and their supported detail levels.
 
 `game run catalogue-resources -- mcrn-larson` constructs the named kind
@@ -79,12 +79,8 @@ geometry and parts to scene adapters.
 [Cylinder and Cone](../manufacture/cylinder.go) make triangle arrays
 from a base, height, radii, side count and material index.
 
-[Conifer](../manufacture/conifer.go) and
-[ConiferProper](../manufacture/conifer_proper.go) are older triangle
-constructors used as geometry references, with their own parameter types
-and defaults; [BranchOf and BranchCount](../manufacture/conifer_proper.go)
-describe the latter's branches. These APIs return triangles directly,
-rather than a prepared, shared manufactory specimen.
+These APIs return triangles directly, rather than a prepared, shared
+manufactory specimen.
 
 ## Shared scene geometry, materials and media
 

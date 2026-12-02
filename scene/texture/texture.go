@@ -40,6 +40,13 @@ type Oriented interface {
 	Facing(local, world, normal maths.Vec) maths.Light
 }
 
+// OrientedFootprinted filters a texture in the surface's chart while
+// retaining the surface normal used to select its paint.
+type OrientedFootprinted interface {
+	Oriented
+	FacingWithin(local, world, normal maths.Vec, footprint float64) maths.Light
+}
+
 // Footprinted is a texture that paints differently by how big the pixel asking
 // is: a world that elaborates where the eye is close and leaves it where the
 // eye is far. The footprint is the pixel's width at the point, in the thing's

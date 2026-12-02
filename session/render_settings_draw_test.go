@@ -162,7 +162,7 @@ func TestAWorldOnlySetWithNoSizeIsDrawnAtTheDefault(t *testing.T) {
 		defaultTall = 200
 		defaultRays = 2
 	)
-	asked, err := parse([]string{"-set", "../sets/widow.yaml"}, io.Discard)
+	asked, err := parse([]string{"-set", "testdata/widow.yaml"}, io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}

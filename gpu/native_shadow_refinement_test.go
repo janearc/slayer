@@ -62,7 +62,7 @@ func (data shadowRefusalPlan) draw(t *testing.T, world *thing.World,
 	eye maths.Subspace, lens *film.Pinhole,
 ) *frame.Frame {
 	t.Helper()
-	encoded, err := encodeGrown(world, nil, eye, lens, shadowEpoch,
+	encoded, err := encodeCells(world, eye, lens, shadowEpoch,
 		data.Width, data.Height)
 	if err != nil {
 		t.Fatal(err)

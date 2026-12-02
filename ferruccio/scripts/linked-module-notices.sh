@@ -17,7 +17,7 @@ modules=$(
         info=$(go version -m "$app/$executable") || exit 1
         printf '%s\n' "$info" | awk '
             $1 == "mod" { main = 1 }
-            $1 == "dep" || $1 == "mod" { module=$2; version=$3; sum=$4 }
+            $1 == "dep" || $1 == "mod" { module=$2; version=$3 }
             $1 == "=>" {
                 if (module == "github.com/janearc/slayer" && $2 == "../..") next
                 if (module == "github.com/janearc/slayer/ferruccio" && $2 == "..") next
@@ -26,24 +26,19 @@ modules=$(
                 exit 1
             }
             ($1 == "dep" || $1 == "mod") && module !~ /^github[.]com\/janearc\/slayer(\/|$)/ {
-                print module, version, sum
+                print module, version
             }
             END { if (!main) exit 1 }
         ' || exit 1
     done
 )
 modules=$(printf '%s\n' "$modules" | sort -u)
-# The patched local replacement has no h1 in executable build info.
-gogpu_sum=h1:xVJD3H9a1EcPYp1bUC0IbkFPN4KNWHRon2r8rXBkfVo=
-printf '%s\n' "$modules" | while read -r module version sum; do
+printf '%s\n' "$modules" | while read -r module version; do
     if [ -z "$version" ] || [ "$version" = '(devel)' ]; then
         echo "linked-module-notices: no published version for $module" >&2
         exit 1
     fi
     go mod download "$module@$version"
-    if [ -z "$sum" ] && [ "$module@$version" = github.com/gogpu/gogpu@v0.54.1 ]; then
-        sum=$gogpu_sum
-    fi
     # Go escapes upper-case module path characters with ! and lower case.
     escaped=$(printf '%s\n' "$module" | awk '{
         for (i=1; i<=length; i++) {
@@ -54,13 +49,12 @@ printf '%s\n' "$modules" | while read -r module version sum; do
     archive="$scratch/$escaped@$version.zip"
     mkdir -p "$(dirname "$archive")"
     cp "$cache/cache/download/$escaped/@v/$version.zip" "$archive"
-    printf '%s|%s\n' "$sum" "$archive" >> "$scratch/checks"
     printf '%s|%s|%s|%s\n' "$module" "$version" "$escaped" "$archive" >> "$scratch/modules"
 done
-go run ./tools/modulezip < "$scratch/checks"
 
-# Downloads above use Go's usual proxy/cache settings. With GOPROXY=off
-# the tool requires the pinned archives to be present in the local cache.
+# Downloads above use Go's usual proxy/cache settings, and go checks each
+# against its checksum database. With GOPROXY=off the script requires the pinned archives
+# to be present in the local cache.
 printf 'Go modules linked into Ferruccio and its helpers\n'
 printf 'Each entry gives the pinned module source archive and its upstream notices.\n'
 while IFS='|' read -r module version escaped archive; do

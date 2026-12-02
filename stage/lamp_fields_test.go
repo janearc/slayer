@@ -10,7 +10,7 @@ import (
 // a set's lamp-fields light the world: one lamp for each lamp the field
 // scatters, beside the lamps the set writes one by one.
 func TestLampFieldsLightTheWorld(t *testing.T) {
-	raw, err := os.ReadFile("../sets/restir-crowd-1k.yaml")
+	raw, err := os.ReadFile("testdata/restir-crowd-1k.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,37 @@
+version: gadget-assembly/v1
+name: tumansky-r15b-300-display
+title: "Tumansky R-15B-300 turbojet"
+sources:
+  - "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196331/mikoyan-gurevich-mig-25/"
+geometry-notes: "Exterior casing and symbolic rotating discs. The layout, dimensions, display drives and visible rotor geometry are authored for illustration."
+libraries: [libraries/display-power-units.yaml]
+mounts:
+  stand: {at: [0, -0.7952, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  demonstrator-a: {hz: 0.37}
+parts:
+  - id: casing
+    parts:
+      - {id: forward-case, at: [0, 0, -1.44074], cover: true, explode: [0.4118, 0.2485, 0], solid: {kind: ring, finish: casting, radius: 0.71, bore: 0.6532, length: 1.9076, sweep-deg: 250}}
+      - {id: mid-case, at: [0, 0, 0.14056], cover: true, explode: [0.4118, 0.2485, 0], solid: {kind: ring, finish: casting, radius: 0.64255, bore: 0.59115, length: 1.1797, sweep-deg: 250}}
+      - {id: aft-case, at: [0, 0, 1.47588], cover: true, explode: [0.4118, 0.2485, 0], solid: {kind: ring, finish: casting, radius: 0.8023, bore: 0.73812, length: 1.4558, sweep-deg: 250}}
+      - {id: lip, at: [0, 0, -2.4598], solid: {kind: ring, finish: fin, radius: 0.70645, bore: 0.60705, length: 0.19076}}
+      - {id: case-join, at: [0, 0, -0.58232], solid: {kind: ring, finish: fin, radius: 0.67237, bore: 0.60989, length: 0.1255}}
+      - {id: aft-join, at: [0, 0, 0.9036], solid: {kind: ring, finish: fin, radius: 0.81835, bore: 0.698, length: 0.1757}}
+      - {id: end-collar, at: [0, 0, 2.26904], solid: {kind: ring, finish: hot, radius: 0.73009, bore: 0.60172, length: 0.6024}}
+      - {id: service-housing, at: [0, -0.62835, -0.8283], solid: {kind: box, finish: dark, size: [0.2698, 0.2201, 1.3554]}}
+      - {id: case-fastener, at: [0, 0.64894, -0.6526], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.02982, length: 0.23092}}
+      - {id: stand-saddle, at: [0, -0.5822, 0.41666], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.3266, bore: 0.213, length: 0.1988}}
+      - {id: inspection-carrier, at: [0, 0, -0.21084], solid: {kind: cylinder, finish: dark, radius: 0.07455, length: 4.3172}}
+      - {id: forward-flange, at: [0, 0, -2.11844], solid: {kind: ring, finish: fin, radius: 0.72491, bore: 0.67947, length: 0.11044}}
+      - {id: service-clamp, at: [0, 0, 0.3263], solid: {kind: ring, finish: dark, radius: 0.67275, bore: 0.618776, length: 0.10542}}
+      - {id: aft-flange-fastener, at: [0, 0.762987, 0.96384], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.02414, length: 0.18574}}
+      - {id: external-service-run, at: [-0.542955,-0.29236,0.10542], solid: {kind: cylinder, finish: fin, radius: 0.0284, length: 1.8072}}
+      - {id: ancillary-bracket, at: [-0.51546,-0.2911,0.03514], solid: {kind: box, finish: dark, size: [0.1491,0.1704,0.502]}}
+      - {id: service-line-coupler, at: [-0.542955,-0.29236,-0.6526], solid: {kind: cylinder, finish: steel, radius: 0.04402, length: 0.09036}}
+  - id: rotating-display
+    explode: [0, 0, 2.008]
+    parts:
+      - {id: disc-1, at: [0, 0, -2.04314], use: display-disc, scale: 0.6887, bind-drives: {wheel: demonstrator-a}}
+      - {id: aft-disc, at: [0, 0, 1.5562], use: display-disc, scale: 0.70602, bind-drives: {wheel: demonstrator-a}}

@@ -631,7 +631,10 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 	}
 	colour := material.Colour
 	if placed.paint != nil {
-		if oriented, has := placed.paint.(texture.Oriented); has {
+		if oriented, has := placed.paint.(texture.OrientedFootprinted); has {
+			width := footprint / max(.35, math.Abs(faced.Dot(ray.Dir)))
+			colour = oriented.FacingWithin(chart, point, faced, width)
+		} else if oriented, has := placed.paint.(texture.Oriented); has {
 			colour = oriented.Facing(chart, point, faced)
 		} else {
 			colour = texture.Sample(placed.paint, chart, footprint)

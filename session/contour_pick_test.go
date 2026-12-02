@@ -12,7 +12,7 @@ import (
 // replaced by another when one is given.
 func townOfTheSteepCoast(t *testing.T, habit string) set.Stand {
 	t.Helper()
-	data, err := os.ReadFile("../sets/terraces-on-a-steep-coast.yaml")
+	data, err := os.ReadFile("testdata/steep-coast.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

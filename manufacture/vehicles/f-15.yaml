@@ -1,0 +1,99 @@
+version: 1
+name: f-15
+paint: [0.48,0.51,0.53]
+trim: [0.38,0.41,0.44]
+mounts:
+  installation/aft-engine-cases-left: {at: [-1.18,1.3,5.57]}
+  installation/aft-engine-cases-right: {at: [1.18,1.3,5.57]}
+  propulsion/intake-left: {"at":[-1.65,1.534,-4.01]}
+  propulsion/intake-right: {"at":[1.65,1.534,-4.01]}
+  propulsion/aft-engine-cases-left: {"at":[-1.18,1.30,5.57]}
+  propulsion/aft-engine-cases-right: {"at":[1.18,1.30,5.57]}
+  propulsion/exhaust-left: {"at":[-1.18,1.23,9.26811]}
+  propulsion/exhaust-right: {"at":[1.18,1.23,9.26811]}
+power-units:
+  - {kind: pwa-f100-eagle-display, count: 2}
+bays:
+  - {name: aft-engine-cases-left, host-mount: installation/aft-engine-cases-left, guest: pwa-f100-eagle-display, guest-mount: case-datum, min: [-0.49,-0.48,-1.53], max: [0.49,0.48,1.53], wall: 0.035, clearance: 0.012, display-scale: 0.6}
+  - {name: aft-engine-cases-right, host-mount: installation/aft-engine-cases-right, guest: pwa-f100-eagle-display, guest-mount: case-datum, min: [-0.49,-0.48,-1.53], max: [0.49,0.48,1.53], wall: 0.035, clearance: 0.012, display-scale: 0.6}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 12}
+    fit-opening: [4,7]
+    sections:
+      - [-9.715,0.02596,1.574,1.592]
+      - [-8.9378,0.295,1.448,1.718]
+      - [-6.9948,0.7552,1.124,1.97]
+      - [-4.2746,0.885,0.784,2.33]
+      - [-1.5544,0.992,0.642,2.42]
+      - [4.2746,1.0974,0.71,2.24]
+      - [7.3834,0.9086,0.818,2.024]
+      - [9.715,0.2832,1.142,1.646]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-6.8005,0.061,1.89,2.002]
+      - [-5.93781,0.4392,1.89,2.7636]
+      - [-4.81631,0.61,1.89,3.01]
+      - [-3.69481,0.5246,1.89,2.6628]
+      - [-2.48704,0.0732,1.89,1.9796]
+  - name: surfaces/mainplane
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [1.306,1.84,-2.1373,9.15153,0.42]
+      - [3.3956,1.84,0.11658,6.4119,0.26]
+      - [6.53,1.98,2.93393,3.3031,0.13]
+  - name: surfaces/tailplanes
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [1.0448,1.42,4.70206,4.95465,0.33]
+      - [3.7221,1.43,6.29532,2.73963,0.2]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [1.48,1.58,0]
+    turn-deg: [0,0,90]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,2.70077,6.6062,0.29]
+      - [1.53,0,4.09973,4.8575,0.19]
+      - [3.14,0,5.94558,2.31217,0.115]
+  - name: propulsion/aft-engine-cases
+    shape: duct
+    fit-cover: true
+    at: [1.18,1.30,5.57]
+    size: [0.90,0.68,7.46]
+    count: 0
+    mirror: true
+    finish: body
+  - name: propulsion/exhaust
+    shape: duct
+    at: [1.18,1.23,9.26811]
+    size: [0.69,0.52,1.25]
+    count: 0
+    mirror: true
+    finish: metal
+  - name: propulsion/shoulder-intakes
+    shape: duct-loft
+    at: [1.48,1.56,0]
+    mirror: true
+    sections:
+      - [-4.01,0.12,0.02,0.56,0.55,0.21,0.045,-12]
+      - [-3.81,0.12,0.015,0.59,0.56,0.22,0.05,-12]
+      - [-2.91,0.11,0.01,0.62,0.57,0.23,0.055,-4]
+      - [-1.02,0.08,0,0.67,0.58,0.24,0.06,0]
+      - [1.91,-0.08,-0.01,0.71,0.59,0.26,0.06,0]
+      - [2.89,-0.1,-0.02,0.72,0.6,0.27,0.06,0]
+  - name: propulsion/intake-recess
+    shape: box
+    at: [1.60,1.57,-1.6]
+    size: [1.16,1.12,0.092]
+    mirror: true
+    finish: dark

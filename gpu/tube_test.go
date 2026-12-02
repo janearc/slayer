@@ -37,7 +37,7 @@ func facesOfTube(t *testing.T, each shape.Tube) int {
 // copies none into faces.triangles (pool_copy_test.go says so).
 func TestATubeIsStoodAsItsMesh(t *testing.T) {
 	cable := shape.Tube{Radius: .02, Thick: .004, Height: 3}
-	encoded, err := encodeKept(tubeWorld(cable), nil, maths.Subspace{}, nil, 0, 8, 8, nil)
+	encoded, err := encodeKept(tubeWorld(cable), maths.Subspace{}, nil, 0, 8, 8, nil)
 	if err != nil {
 		t.Fatalf("a tube was refused: %v", err)
 	}
@@ -53,7 +53,7 @@ func TestATubeIsStoodAsItsMesh(t *testing.T) {
 // tubes.
 func packedForTubes(t *testing.T, tubes ...shape.Tube) int {
 	t.Helper()
-	encoded, err := encodeKept(tubeWorld(tubes...), nil, maths.Subspace{},
+	encoded, err := encodeKept(tubeWorld(tubes...), maths.Subspace{},
 		nil, 0, 8, 8, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -81,7 +81,7 @@ func TestThePackedCountFollowsTheTubes(t *testing.T) {
 // placed.
 func TestEqualTubesAreGrownOnce(t *testing.T) {
 	cable := shape.Tube{Radius: .02, Thick: .004, Height: 3}
-	encoded, err := encodeKept(tubeWorld(cable, cable, cable), nil,
+	encoded, err := encodeKept(tubeWorld(cable, cable, cable),
 		maths.Subspace{}, nil, 0, 8, 8, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -98,7 +98,7 @@ func TestEqualTubesAreGrownOnce(t *testing.T) {
 func TestDifferentTubesAreEachGrown(t *testing.T) {
 	thin := shape.Tube{Radius: .02, Thick: .004, Height: 3}
 	wide := shape.Tube{Radius: .04, Thick: .004, Height: 3}
-	encoded, err := encodeKept(tubeWorld(thin, wide), nil, maths.Subspace{}, nil, 0, 8, 8, nil)
+	encoded, err := encodeKept(tubeWorld(thin, wide), maths.Subspace{}, nil, 0, 8, 8, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func TestATubeWithNoLengthIsRefused(t *testing.T) {
 		if count == 2 {
 			world = tubeWorld(broken, broken)
 		}
-		_, err := encodeKept(world, nil, maths.Subspace{}, nil, 0, 8, 8, nil)
+		_, err := encodeKept(world, maths.Subspace{}, nil, 0, 8, 8, nil)
 		var refused unsupported
 		if !errors.As(err, &refused) {
 			t.Errorf("%d placings: error %v, want unsupported", count, err)

@@ -1,0 +1,62 @@
+# Reusable cutaway geometry. The host profile owns the rod joints and their absolute scene clocks.
+version: gadget-library/v1
+templates:
+  opposed-diesel-piston:
+    - {id: crown, at: [0, 0, 0.028], solid: {kind: cylinder, finish: steel, radius: 0.0641875, length: 0.009}}
+    - {id: skirt, at: [0, 0, 0], solid: {kind: ring, finish: casting, radius: 0.0632875, bore: 0.0570875, length: 0.047, sweep-deg: 300}}
+    - {id: top-ring, at: [0, 0, 0.021], solid: {kind: ring, finish: dark, radius: 0.0644875, bore: 0.0609875, length: 0.0025}}
+    - {id: second-ring, at: [0, 0, 0.0155], solid: {kind: ring, finish: dark, radius: 0.0644475, bore: 0.0609875, length: 0.0025}}
+    - {id: oil-ring, at: [0, 0, 0.009], solid: {kind: ring, finish: dark, radius: 0.0643875, bore: 0.0608875, length: 0.003}}
+    - {id: wrist-pin, at: [0, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: steel, radius: 0.012, length: 0.107}}
+    - {id: near-pin-boss, at: [-0.04, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: casting, radius: 0.023, bore: 0.01215, length: 0.017}}
+    - {id: far-pin-boss, at: [0.04, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: casting, radius: 0.023, bore: 0.01215, length: 0.017}}
+  opposed-blade-rod:
+    - {id: central-blade-eye, at: [0, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.043, bore: 0.03125, length: 0.018}}
+    - {id: blade-bearing, at: [0, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: brass, radius: 0.03122, bore: 0.03112, length: 0.0175}}
+    - {id: wrist-eye, at: [0, 0, 0.3], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.022, bore: 0.01225, length: 0.022}}
+    - {id: shank, at: [0, 0, 0.171], solid: {kind: box, finish: steel, size: [0.016, 0.031, 0.21]}}
+  opposed-fork-rod:
+    - {id: fork-eye-1, at: [-0.021, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.043, bore: 0.03125, length: 0.019}}
+    - {id: fork-bearing-1, at: [-0.021, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: brass, radius: 0.03122, bore: 0.03112, length: 0.0185}}
+    - {id: fork-arm-1, at: [-0.021, 0, 0.051], solid: {kind: box, finish: steel, size: [0.015, 0.028, 0.058]}}
+    - {id: fork-eye-2, at: [0.021, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.043, bore: 0.03125, length: 0.019}}
+    - {id: fork-bearing-2, at: [0.021, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: brass, radius: 0.03122, bore: 0.03112, length: 0.0185}}
+    - {id: fork-arm-2, at: [0.021, 0, 0.051], solid: {kind: box, finish: steel, size: [0.015, 0.028, 0.058]}}
+    - {id: fork-bridge, at: [0, 0, 0.079], solid: {kind: box, finish: steel, size: [0.055, 0.03, 0.017]}}
+    - {id: wrist-eye, at: [0, 0, 0.3], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.022, bore: 0.01225, length: 0.022}}
+    - {id: shank, at: [0, 0, 0.171], solid: {kind: box, finish: steel, size: [0.016, 0.031, 0.21]}}
+  opposed-diesel-wet-liner:
+    - {id: chamber-wall, at: [0, 0, 0], solid: {kind: ring, finish: casting, radius: 0.075, bore: 0.0650875, length: 0.211, sweep-deg: 174}}
+    - {id: sectioned-away-wall, at: [0, 0, 0], rotate-deg: [0, 0, 174], cover: true, solid: {kind: ring, finish: casting, radius: 0.075, bore: 0.0650875, length: 0.211, sweep-deg: 186}}
+    - {id: inlet-end-band, at: [0, 0, 0.196], solid: {kind: ring, finish: fin, radius: 0.074, bore: 0.0650875, length: 0.112, sweep-deg: 174}}
+    - {id: exhaust-end-band, at: [0, 0, -0.196], solid: {kind: ring, finish: hot, radius: 0.076, bore: 0.0650875, length: 0.112, sweep-deg: 174}}
+    - {id: upper-inlet-end-band, at: [0, 0, 0.196], rotate-deg: [0, 0, 174], cover: true, solid: {kind: ring, finish: fin, radius: 0.074, bore: 0.0650875, length: 0.112, sweep-deg: 186}}
+    - {id: upper-exhaust-end-band, at: [0, 0, -0.196], rotate-deg: [0, 0, 174], cover: true, solid: {kind: ring, finish: hot, radius: 0.076, bore: 0.0650875, length: 0.112, sweep-deg: 186}}
+    - {id: inlet-coolant-seal, at: [0, 0, 0.229], solid: {kind: ring, finish: dark, radius: 0.077, bore: 0.073, length: 0.003, sweep-deg: 178}}
+    - {id: exhaust-coolant-seal, at: [0, 0, -0.229], solid: {kind: ring, finish: dark, radius: 0.078, bore: 0.074, length: 0.003, sweep-deg: 178}}
+    - {id: inlet-bridge, at: [0, 0, 0.1224], repeat: {count: 14, turn-deg: 25.7142857143}, solid: {kind: ring, finish: fin, radius: 0.074, bore: 0.0650875, length: 0.034, sweep-deg: 8.5}}
+    - {id: exhaust-bridge, at: [0, 0, -0.1224], repeat: {count: 9, turn-deg: 18}, solid: {kind: ring, finish: hot, radius: 0.075, bore: 0.0650875, length: 0.034, sweep-deg: 8.5}}
+  dc-traction-generator:
+    - {id: stator, at: [0, 0, 0], rotate-deg: [0, 0, 322], cover: true, solid: {kind: ring, finish: casting, radius: 0.297, bore: 0.278, length: 0.41, sweep-deg: 248}}
+    - {id: stator-section, at: [0, 0, 0], rotate-deg: [0, 0, 210], solid: {kind: ring, finish: casting, radius: 0.297, bore: 0.278, length: 0.41, sweep-deg: 112}}
+    - {id: drive-end-shield, at: [0, 0, -0.217], cover: true, solid: {kind: ring, finish: fin, radius: 0.289, bore: 0.063, length: 0.026, sweep-deg: 306}}
+    - {id: commutator-end-shield, at: [0, 0, 0.245], cover: true, solid: {kind: ring, finish: fin, radius: 0.285, bore: 0.072, length: 0.03, sweep-deg: 306}}
+    - {id: drive-end-bearing, at: [0, 0, -0.219], solid: {kind: ring, finish: steel, radius: 0.065, bore: 0.0395, length: 0.031}}
+    - {id: commutator-end-bearing, at: [0, 0, 0.244], solid: {kind: ring, finish: steel, radius: 0.07, bore: 0.0395, length: 0.033}}
+    - {id: field-pole-shoe, at: [0, 0.231, -0.033], repeat: {count: 6, turn-deg: 60}, solid: {kind: box, finish: fin, size: [0.106, 0.062, 0.272]}}
+    - {id: field-winding, at: [0, 0.249, -0.032], repeat: {count: 6, turn-deg: 60}, solid: {kind: ring, finish: copper, radius: 0.051, bore: 0.037, length: 0.289, sweep-deg: 307}}
+    - {id: terminal-box, at: [0.222, 0.22, 0.116], cover: true, solid: {kind: box, finish: casting, size: [0.148, 0.105, 0.127]}}
+    - {id: brush-holder, at: [0, 0.118, 0.194], repeat: {count: 6, turn-deg: 60}, solid: {kind: box, finish: casting, size: [0.048, 0.046, 0.055]}}
+    - {id: brush, at: [0, 0.092, 0.194], repeat: {count: 6, turn-deg: 60}, solid: {kind: box, finish: dark, size: [0.035, 0.019, 0.045]}}
+    - {id: positive-terminal, at: [0.171, 0.245, 0.122], solid: {kind: box, finish: brass, size: [0.036, 0.044, 0.035]}}
+    - {id: negative-terminal, at: [0.254, 0.245, 0.122], solid: {kind: box, finish: brass, size: [0.036, 0.044, 0.035]}}
+    - id: armature
+      joint: {kind: spin, drive: input, ratio: 1}
+      parts:
+        - {id: shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.039, length: 0.55}}
+        - {id: core, at: [0, 0, -0.035], solid: {kind: ring, finish: fin, radius: 0.171, bore: 0.0392, length: 0.289}}
+        - {id: armature-winding, at: [0, 0.169, -0.035], repeat: {count: 28, turn-deg: 12.8571428571}, solid: {kind: box, finish: copper, size: [0.014, 0.047, 0.297]}}
+        - {id: commutator-core, at: [0, 0, 0.195], solid: {kind: ring, finish: dark, radius: 0.072, bore: 0.04, length: 0.073}}
+        - {id: commutator-bar, at: [0, 0, 0.195], repeat: {count: 30, turn-deg: 12}, solid: {kind: ring, finish: copper, radius: 0.084, bore: 0.072, length: 0.068, sweep-deg: 9.7}}
+        - {id: fan-hub, at: [0, 0, -0.189], solid: {kind: cylinder, finish: steel, radius: 0.1, length: 0.018}}
+        - {id: fan-blade, at: [0, 0.097, -0.188], repeat: {count: 11, turn-deg: 32.7272727273}, rotate-deg: [0, 34, 0], solid: {kind: blade, finish: steel, size: [0.008, 0.079, 0.027], taper: 0.62}}

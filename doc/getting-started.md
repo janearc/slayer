@@ -35,6 +35,23 @@ Jobs that need data slayer does not ship, such as terrain models and star
 catalogues, are the ones that need the shelf. See [Building](building.md)
 for how to fetch it before drawing those.
 
+## Check your installation
+
+After building, point `SLAYER_RENDERS` at an existing writable directory
+and run:
+
+```sh
+./bin/slayer pre-flight
+./bin/slayer test-slay
+```
+
+Pre-flight lists the active settings, their sources and a fix for each
+failed check. Set `SLAYER_DATA` to the root of your Slayer data and
+`SLAYER_SETS` to a sets directory or a repository pinned with `@tag`.
+Test-slay needs only a writable cache and render directory. It draws a
+clay ball, reports the PNG path and elapsed time, and uses the CPU if
+Metal has no device.
+
 ## Your first picture
 
 The first-picture job is a ball on a floor at 160 by 90 pixels, drawn on

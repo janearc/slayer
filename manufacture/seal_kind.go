@@ -1,8 +1,9 @@
 package manufacture
 
 import (
+	"errors"
+
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 const (
@@ -22,6 +23,9 @@ type sealKind struct {
 	walrus  *pinnipeds.Walrus
 }
 
+// owner is the package that builds the pinnipeds.
+func (sealKind) owner() string { return packagePath[pinnipeds.Walrus]() }
+
 func (row sealKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -38,19 +42,10 @@ func (row sealKind) made(from seed) (good, error) {
 	case sealBay:
 		result, err = pinnipeds.Bay()
 	case sealWalrus:
-		var parts []thing.Thing
-		parts, err = row.walrus.Build()
-		if err != nil {
-			return good{}, err
-		}
-		if len(parts) == 0 {
+		result, err = row.walrus.Built()
+		if errors.Is(err, pinnipeds.ErrNoParts) {
 			return good{}, errGood
 		}
-		bounds := transformed(parts[0].Shape.Bounds(), parts[0].At(0))
-		for _, part := range parts[1:] {
-			bounds = enclosing(bounds, transformed(part.Shape.Bounds(), part.At(0)))
-		}
-		result = pinnipeds.Result{Parts: parts, Bounds: bounds}
 	}
 	if err != nil {
 		return good{}, err

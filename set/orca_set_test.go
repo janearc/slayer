@@ -9,7 +9,7 @@ import (
 )
 
 func TestOrcaSetPassesBothSchemas(t *testing.T) {
-	raw, err := os.ReadFile("../sets/bioforms/orca-clean-05.yaml")
+	raw, err := os.ReadFile("testdata/orca-clean-05.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,7 +18,7 @@ func TestOrcaSetPassesBothSchemas(t *testing.T) {
 		if version == "v1" {
 			source = strings.ReplaceAll(source, "  setting: space\n", "")
 		}
-		read, err := set.Read("../sets/bioforms/orca-clean-05.yaml", []byte(source))
+		read, err := set.Read("testdata/orca-clean-05.yaml", []byte(source))
 		if err != nil {
 			t.Fatalf("%s: %v", version, err)
 		}
@@ -26,7 +26,7 @@ func TestOrcaSetPassesBothSchemas(t *testing.T) {
 			t.Fatalf("%s parsed the wrong thing", version)
 		}
 		unknown := strings.ReplaceAll(source, "species: orca", "species: unknown-whale")
-		if _, err := set.Read("../sets/bioforms/orca-clean-05.yaml", []byte(unknown)); err == nil {
+		if _, err := set.Read("testdata/orca-clean-05.yaml", []byte(unknown)); err == nil {
 			t.Fatalf("%s accepted unknown whale profile", version)
 		}
 	}

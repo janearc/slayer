@@ -4,7 +4,7 @@ A song's editable beat grid, in seconds from its original audio. The
 grid feeds `cuesheet.Measured`; changing the tempo between two beats
 changes the clock there, without stretching the audio.
 
-`game run beats -- analyse song.opus --out score.yaml` makes a candidate.
+`game run slayer -- beats song.opus --out score.yaml` makes a candidate.
 It stays `status: estimated`. `--tempo` supplies a target BPM, `--meter`
 an authored bar length (four unsaid), and `--first` discards estimated
 beats before the chosen bar-one moment. Fine correction is in the YAML.
@@ -68,4 +68,6 @@ the bar-one phase and quiet breaks by eye and ear before setting the
 score's status to `verified`. The old positional metronome invocation
 is replaced by these Pzm flags.
 
-`game run check-beats` runs small CPU checks, without a GPU or a scene.
+`go test -p=1 ./beats ./beatsanalysis ./cuesheet ./improv/moonlake/show
+./improv/moonlake/metronome` runs small CPU checks, without a GPU or a
+scene.

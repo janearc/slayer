@@ -16,6 +16,7 @@ type Shot struct {
 	eye          maths.Subspace
 	focus        maths.Vec
 	lens         film.Pinhole
+	optics       CameraOptics
 	initialMedia [maxCameraInitialMedia]Clear
 	mediaCount   int
 }
@@ -36,6 +37,11 @@ func (shot Shot) Focus() maths.Vec { return shot.focus }
 // camera says, or of no width where it says none and the film's lens is
 // used.
 func (shot Shot) Lens() film.Pinhole { return shot.lens }
+
+// Optics is the authored gate and lens geometry, when the camera says it.
+func (shot Shot) Optics() (CameraOptics, bool) {
+	return shot.optics, shot.optics.Projection() != ""
+}
 
 // InitialMedia is the ordered, explicitly authored clear material stack
 // containing this camera. The returned slice is independent of the set.
@@ -69,8 +75,18 @@ type Where func(asset string) (maths.Vec, bool)
 // Shots is every camera the set asks for, made ready to render, in the
 // order the set file gives them.
 func (s Set) Shots(where Where) ([]Shot, error) {
+	return s.shots(where, false)
+}
+
+// StaticShots resolves cameras that need no posed native subject.
+func (s Set) StaticShots(where Where) ([]Shot, error) { return s.shots(where, true) }
+
+func (s Set) shots(where Where, skipFace bool) ([]Shot, error) {
 	shots := make([]Shot, 0, len(s.cameras))
 	for _, each := range s.cameras {
+		if skipFace && each.face != nil {
+			continue
+		}
 		shot, err := each.shot(where)
 		if err != nil {
 			return nil, fmt.Errorf("camera %s: %w", each.name, err)
@@ -112,6 +128,12 @@ const noMoves = 0
 // toward the asset it points to, tipped up from level; or stands it at
 // its place, facing the place it looks at.
 func (shooting camera) shot(where Where) (Shot, error) {
+	if shooting.face != nil {
+		return Shot{}, fmt.Errorf("face camera requires native subject staging")
+	}
+	if shooting.body != "" {
+		return Shot{}, fmt.Errorf("body-local coordinates require world-frame staging")
+	}
 	if shooting.relative != nil || len(shooting.moves) > noMoves {
 		return Shot{}, fmt.Errorf("moves, or stands at a place set by a " +
 			"thing, which a shot does not make yet")
@@ -145,20 +167,40 @@ func (shooting camera) shot(where Where) (Shot, error) {
 			Orientation: maths.LookAtUp(eye, eye.Add(ahead),
 				upFor(ahead, heading)),
 		},
-		lens: shooting.pinhole(),
+		lens:   shooting.pinhole(),
+		optics: shooting.optics,
 	}, nil
 }
 
 // standing stands the camera at its place, facing the place it looks at.
 // Looking straight up or down, or at where it stands, gives no heading.
 func (shooting camera) standing() (Shot, error) {
-	eye, look := fromMap(*shooting.at), fromMap(*shooting.lookAt)
+	return shooting.fixedEye(fromMap(*shooting.at), fromMap(*shooting.lookAt))
+}
+
+func (shooting camera) fixedEye(eye, look maths.Vec) (Shot, error) {
 	ahead := look.Sub(eye)
-	across := ahead
-	across.Y = 0
-	if across.Len() == 0 {
-		return Shot{}, fmt.Errorf("looks straight up or down, or at " +
-			"where it stands, so it has no heading")
+	var turn maths.Orientation
+	if shooting.up != nil {
+		up := fromMap(*shooting.up)
+		if ahead.Len() == 0 {
+			return Shot{}, fmt.Errorf("looks at where it stands")
+		}
+		back := ahead.Neg().Unit()
+		right := up.Cross(back)
+		if right.Len() <= 1e-10 {
+			return Shot{}, fmt.Errorf("looks parallel to its up direction, so its roll is undefined")
+		}
+		right = right.Unit()
+		turn = maths.Orientation{X: right, Y: back.Cross(right), Z: back}
+	} else {
+		across := ahead
+		across.Y = 0
+		if across.Len() == 0 {
+			return Shot{}, fmt.Errorf("looks straight up or down, or at " +
+				"where it stands, so it has no heading")
+		}
+		turn = maths.LookAtUp(eye, look, upFor(ahead, across.Unit()))
 	}
 	return Shot{
 		name:         shooting.name,
@@ -167,11 +209,11 @@ func (shooting camera) standing() (Shot, error) {
 		initialMedia: packedMedia(shooting.initialMedia),
 		mediaCount:   len(shooting.initialMedia),
 		eye: maths.Subspace{
-			Origin: eye,
-			Orientation: maths.LookAtUp(eye, look,
-				upFor(ahead, across.Unit())),
+			Origin:      eye,
+			Orientation: turn,
 		},
-		lens: shooting.pinhole(),
+		lens:   shooting.pinhole(),
+		optics: shooting.optics,
 	}, nil
 }
 

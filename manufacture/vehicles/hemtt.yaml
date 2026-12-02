@@ -1,0 +1,10 @@
+version: 1
+name: hemtt
+base-truck: hemtt
+mounts:
+  installation/engine: {at: [0,1.32,4.03]}
+power-units:
+  - {kind: caterpillar-c15-hemtt-display, count: 1}
+bays:
+  - {name: engine-bay, host-mount: installation/engine, guest: caterpillar-c15-hemtt-display, guest-mount: case-datum, min: [-0.58,-0.3,-0.76], max: [0.58,0.67,0.76], wall: 0.045, clearance: 0.018}
+parts: []

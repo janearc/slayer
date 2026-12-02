@@ -1,0 +1,60 @@
+# The London plane the manufactory draws by stage. Its figures are those
+# of the Tidal Basin set's authored backdrop plane (basin-canopy.yaml),
+# copied whole, with the binomial gophernology knows it by. Authored, not
+# measured.
+profiles:
+- status: picked
+  by: Tidal Basin spring scenery
+  date: '2026-11-08'
+  form: twig
+  scale:
+    minimum: 9
+    maximum: 16
+  slenderness: 0.026
+  trunk: 0.31
+  reach: 0.27
+  contraction: 0.66
+  radius-power: 1.6
+  taper: 0.58
+  fork: 49
+  twist: 150
+  upward: 0.28
+  leader-gain: 1.1
+  stem-spread: 0
+  orders: 4
+  children: 3
+  stems: 1
+  leader: false
+  deciduous: true
+  bark:
+    r: 0.27
+    g: 0.2
+    b: 0.13
+  green:
+    r: 0.09
+    g: 0.275
+    b: 0.072
+  autumn:
+    r: 0.52
+    g: 0.25
+    b: 0.035
+  dry:
+    r: 0.25
+    g: 0.16
+    b: 0.08
+  leaf-shape: lobed
+  leaf-length: 0.16
+  leaf-width: 0.15
+  leaf-thickness: 0.0012
+  lobes: 5
+  lobe-depth: 0.24
+  cell-length: 1.4
+  cell-spacing: 0.41
+  twig-count: 18
+  twig-length: 0.64
+  twig-radius: 0.0035
+  leaf-pairs: 12
+  rosette-leaves: 0
+  rosette-angle: 70
+  kind: london-plane
+  species: Platanus × acerifolia

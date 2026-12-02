@@ -45,6 +45,7 @@ type World struct {
 	suns          []Sunlight
 	wisps         []Wisp
 	cloudDecks    []LocalCloudDeck
+	reliefPatches []ReliefPatch
 	fizzes        []Fizz
 	vaporCavities []VaporCavitation
 	motions       []Motion
@@ -355,13 +356,25 @@ func (made Material) Glow() (temperature, luminance float64, has bool) {
 // tall, in metres. It may be turned about its middle, by a heading in
 // degrees clockwise seen from above; with none its width runs east and west.
 type Box struct {
-	name, material string
-	middle, size   [3]float64
-	heading        *float64
+	name, material, body string
+	middle, size         [3]float64
+	heading              *float64
+	surface              *SurfaceFrame
 }
 
 // Name is the box's name.
 func (made Box) Name() string { return made.name }
+
+// Body is the optional epoch anchor. Attached dimensions are metres.
+func (made Box) Body() string { return made.body }
+
+// SurfaceFrame is the optional fixed-epoch tangent basis of an attached box.
+func (made Box) SurfaceFrame() (SurfaceFrame, bool) {
+	if made.surface == nil {
+		return SurfaceFrame{}, false
+	}
+	return *made.surface, true
+}
 
 // Material is the name of the material it wears.
 func (made Box) Material() string { return made.material }
@@ -419,7 +432,17 @@ func (made Flood) Strength() float64 { return made.strength }
 type Sky struct {
 	horizon, zenith, ground Colour
 	stars                   *Stars
+	clouds                  []SkyPuff
 }
+
+// SkyPuff is one lobe of a cloud backdrop, in degrees from north and above the horizon.
+type SkyPuff struct {
+	Azimuth, Elevation, Radius float64
+	Seed                       uint64
+}
+
+// Clouds returns the optional lobes on a gradient sky.
+func (made Sky) Clouds() []SkyPuff { return slices.Clone(made.clouds) }
 
 // Light is the sky's horizon, zenith and ground.
 func (made Sky) Light() (horizon, zenith, ground Colour) {
@@ -439,10 +462,20 @@ func (made Sky) Starry() (Stars, bool) {
 type Stars struct {
 	seed                float64
 	share, size, bright float64
+	dark                *Colour
 }
 
 // Seed is the seed that scatters them.
 func (made Stars) Seed() uint64 { return uint64(made.seed) }
+
+// Dark is the colour of the sky between the stars, and whether the set
+// says one; where it says none the sky's own darkness stands.
+func (made Stars) Dark() (Colour, bool) {
+	if made.dark == nil {
+		return Colour{}, false
+	}
+	return *made.dark, true
+}
 
 // Look is the share of the sky that holds a star, the stars' size and
 // their brightness.
@@ -588,6 +621,7 @@ func (reading reader) world(_, value *yaml.Node) error {
 		"suns":           reading.suns,
 		"wisps":          reading.wisps,
 		"cloud-decks":    reading.localCloudDecks,
+		"relief-patches": reading.onlyTwo(reading.reliefPatches),
 		"fizzes":         reading.fizzes,
 		"vapor-cavities": reading.vaporCavities,
 		"motions":        reading.motions,
@@ -844,8 +878,10 @@ func (reading reader) boxes(_, value *yaml.Node) error {
 		made := Box{name: name.Value}
 		var source string
 		err := reading.keys(block, map[string]step{
-			"material": reading.text(&made.material),
-			"middle":   reading.three(&made.middle, -farthest, farthest),
+			"material":      reading.text(&made.material),
+			"body":          reading.onlyTwo(reading.text(&made.body)),
+			"surface-frame": reading.onlyTwo(reading.surfaceFrame(&made.surface)),
+			"middle":        reading.three(&made.middle, -farthest, farthest),
 			"size": reading.three(&made.size,
 				math.SmallestNonzeroFloat64, farthest),
 			"heading": reading.heading(&made.heading),
@@ -854,6 +890,9 @@ func (reading reader) boxes(_, value *yaml.Node) error {
 		if err == nil {
 			err = reading.all(block, "a box", "material", "middle", "size",
 				"source")
+		}
+		if err == nil && made.surface != nil && made.body == "" {
+			err = reading.refuse(block, "box %s: surface-frame requires a body attachment", made.name)
 		}
 		reading.set.world.boxes = append(reading.set.world.boxes, made)
 		return err
@@ -900,6 +939,14 @@ func (reading reader) floods(_, value *yaml.Node) error {
 	})
 }
 
+// darkStep reads the colour of the sky between the stars into them.
+func (reading reader) darkStep(into *Stars) step {
+	return func(name, value *yaml.Node) error {
+		into.dark = &Colour{}
+		return reading.colour(into.dark)(name, value)
+	}
+}
+
 // backdrop reads the world's sky: a gradient, or stars.
 func (reading reader) backdrop(_, value *yaml.Node) error {
 	made := &Sky{}
@@ -909,18 +956,20 @@ func (reading reader) backdrop(_, value *yaml.Node) error {
 		"horizon": reading.colour(&made.horizon),
 		"zenith":  reading.colour(&made.zenith),
 		"ground":  reading.colour(&made.ground),
+		"clouds":  reading.skyPuffs(made),
 		"stars": reading.block(map[string]step{
 			"seed":   reading.whole(&stars.seed, 0, mostSeed),
 			"share":  reading.number(&stars.share, 0, 1),
 			"size":   reading.number(&stars.size, 0, brightest),
-			"bright": reading.number(&stars.bright, 0, brightest)}),
+			"bright": reading.number(&stars.bright, 0, brightest),
+			"dark":   reading.onlyTwo(reading.darkStep(&stars))}),
 		"source": reading.source(&source),
 	}, nil)
 	starry := says(value, "stars")
 	switch {
 	case err != nil:
 	case starry && (says(value, "horizon") || says(value, "zenith") ||
-		says(value, "ground")):
+		says(value, "ground") || says(value, "clouds")):
 		err = reading.refuse(value, "a sky is a gradient or stars, not "+
 			"both")
 	case starry:
@@ -936,6 +985,33 @@ func (reading reader) backdrop(_, value *yaml.Node) error {
 	}
 	reading.set.world.sky = made
 	return err
+}
+
+func (reading reader) skyPuffs(made *Sky) step {
+	return func(_, list *yaml.Node) error {
+		if list.Kind != yaml.SequenceNode || len(list.Content) == 0 {
+			return reading.refuse(list, "clouds is a nonempty list of sky puffs")
+		}
+		for _, row := range list.Content {
+			var puff SkyPuff
+			var seed float64
+			err := reading.keys(row, map[string]step{
+				"azimuth":   reading.number(&puff.Azimuth, 0, 360),
+				"elevation": reading.number(&puff.Elevation, 0, 90),
+				"radius":    reading.number(&puff.Radius, .1, 25),
+				"seed":      reading.whole(&seed, 0, mostSeed),
+			}, nil)
+			if err == nil {
+				err = reading.all(row, "a sky puff", "azimuth", "elevation", "radius", "seed")
+			}
+			if err != nil {
+				return err
+			}
+			puff.Seed = uint64(seed)
+			made.clouds = append(made.clouds, puff)
+		}
+		return nil
+	}
 }
 
 // bodies reads each body, by its name. what a body does not say of its

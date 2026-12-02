@@ -1,0 +1,89 @@
+# Generic mechanism studies. Fit, wiring layout, turn count and stroke use display dimensions.
+version: gadget-library/v1
+templates:
+  top-feed-port-injector:
+    - {id: inlet-spigot, at: [0, 0, 0.024], explode: [0, 0, 0.007], solid: {kind: ring, finish: steel, radius: 0.0065, bore: 0.004, length: 0.009}}
+    - {id: rail-seal, at: [0, 0, 0.024], explode: [0.008, 0, 0.013], solid: {kind: ring, finish: dark, radius: 0.0074, bore: 0.0059, length: 0.003}}
+    - {id: manifold-seal, at: [0, 0, -0.022], explode: [0.007, 0, -0.012], solid: {kind: ring, finish: board, radius: 0.007, bore: 0.0053, length: 0.003}}
+    - {id: rail-retainer, at: [0, 0, 0.018], explode: [0.009, 0, 0.006], solid: {kind: ring, finish: steel, radius: 0.0087, bore: 0.0061, length: 0.0014, sweep-deg: 298}}
+    - {id: outer-shell, at: [0, 0, 0.0015], cover: true, explode: [-0.016, 0, 0], solid: {kind: ring, finish: paint, radius: 0.012, bore: 0.0098, length: 0.032}}
+    - {id: nozzle-body, at: [0, 0, -0.018], explode: [0, 0, -0.008], solid: {kind: ring, finish: steel, radius: 0.0057, bore: 0.0038, length: 0.015, sweep-deg: 255}}
+    - {id: connector-shell, at: [0.015, 0, 0.009], cover: true, explode: [0.022, 0, 0], solid: {kind: box, finish: paint, size: [0.014, 0.01, 0.009]}}
+    - {id: terminal, at: [0.014, -0.002, 0.009], repeat: {count: 2, step: [0, 0.004, 0]}, solid: {kind: box, finish: brass, size: [0.006, 0.001, 0.0012]}}
+    - {id: inlet-filter, at: [0, 0, 0.025], explode: [0, 0, 0.017], solid: {kind: ring, finish: fin, radius: 0.0038, bore: 0.0027, length: 0.006, sweep-deg: 275}}
+    - {id: pole-piece, at: [0, 0, 0.012], explode: [0, 0, 0.01], solid: {kind: ring, finish: fin, radius: 0.0067, bore: 0.0037, length: 0.014, sweep-deg: 264}}
+    - {id: coil-bobbin, at: [0, 0, 0.002], explode: [-0.008, 0, 0.004], solid: {kind: ring, finish: ceramic, radius: 0.008, bore: 0.0063, length: 0.015, sweep-deg: 250}}
+    - {id: solenoid-winding, at: [0, 0, 0.002], explode: [-0.012, 0, 0.003], solid: {kind: helix, finish: copper, radius: 0.0086, wire: 0.00029, turns: 18, length: 0.014}}
+    - {id: return-spring, at: [0, 0, 0.011], explode: [0, 0, 0.013], solid: {kind: helix, finish: steel, radius: 0.0028, wire: 0.00022, turns: 5, length: 0.0056}}
+    - {id: valve-seat, at: [0, 0, -0.0195], explode: [0.009, 0, 0], solid: {kind: ring, finish: steel, radius: 0.0042, bore: 0.0013, length: 0.0028, sweep-deg: 273}}
+    - {id: orifice-plate, at: [0, 0, -0.023], explode: [0, 0, -0.014], solid: {kind: ring, finish: steel, radius: 0.0045, bore: 0.00055, length: 0.001}}
+    - id: needle-and-armature
+      joint: {kind: pulse, drive: engine-cycle, ratio: 0.5, travel-m: 0.0011, width-deg: 47}
+      explode: [0.012, 0, 0]
+      parts:
+        - {id: needle, at: [0, 0, -0.0064], solid: {kind: cylinder, finish: steel, radius: 0.00125, length: 0.024}}
+        - {id: armature, at: [0, 0, 0.0074], solid: {kind: cylinder, finish: steel, radius: 0.0032, length: 0.0043}}
+        - {id: sealing-tip, at: [0, 0, -0.0188], solid: {kind: cylinder, finish: steel, radius: 0.0016, length: 0.0016}}
+  coil-on-plug:
+    - {id: shell, at: [0, 0, 0.006], cover: true, explode: [-0.028, 0, 0.008], solid: {kind: ring, finish: paint, radius: 0.014, bore: 0.0117, length: 0.046}}
+    - {id: low-voltage-connector, at: [0.017, 0, 0.023], cover: true, explode: [0.014, 0, 0.012], solid: {kind: box, finish: paint, size: [0.025, 0.015, 0.014]}}
+    - {id: connector-terminal, at: [0.027, -0.004, 0.023], repeat: {count: 3, step: [0, 0.004, 0]}, solid: {kind: box, finish: brass, size: [0.008, 0.0012, 0.0014]}}
+    - {id: mounting-ear, at: [-0.019, 0, 0.023], explode: [-0.009, 0, 0], solid: {kind: ring, finish: casting, radius: 0.008, bore: 0.0043, length: 0.0025}}
+    - {id: laminated-core, at: [0, 0, 0.006], explode: [0, 0, 0.058], solid: {kind: cylinder, finish: fin, radius: 0.0043, length: 0.036}}
+    - {id: secondary-bobbin, at: [0, 0, 0.006], explode: [0, 0, 0.017], solid: {kind: ring, finish: ceramic, radius: 0.006, bore: 0.0047, length: 0.036, sweep-deg: 245}}
+    - {id: secondary-winding, at: [0, 0, 0.006], explode: [0.013, 0, 0.021], solid: {kind: helix, finish: copper, radius: 0.0065, wire: 0.00022, turns: 49, length: 0.029}}
+    - {id: inter-winding-insulator, at: [0, 0, 0.006], explode: [-0.011, 0, -0.007], solid: {kind: ring, finish: ceramic, radius: 0.0084, bore: 0.007, length: 0.035, sweep-deg: 252}}
+    - {id: primary-winding, at: [0, 0, 0.006], explode: [-0.014, 0, 0.011], solid: {kind: helix, finish: copper, radius: 0.0094, wire: 0.00052, turns: 17, length: 0.031}}
+    - {id: magnetic-return-yoke, at: [0, 0, 0.006], explode: [-0.02, 0, 0], solid: {kind: ring, finish: fin, radius: 0.0119, bore: 0.0104, length: 0.033, sweep-deg: 264}}
+    - {id: igniter-stage, at: [0.005, 0, 0.028], explode: [0.01, 0, 0.013], solid: {kind: box, finish: dark, size: [0.011, 0.01, 0.0026]}}
+    - {id: silicone-spark-plug-boot, at: [0, 0, -0.033], cover: true, explode: [-0.014, 0, -0.023], solid: {kind: ring, finish: dark, radius: 0.0093, bore: 0.0065, length: 0.045}}
+    - {id: plug-contact-spring, at: [0, 0, -0.026], explode: [0, 0, -0.015], solid: {kind: helix, finish: steel, radius: 0.0034, wire: 0.00027, turns: 10, length: 0.031}}
+    - {id: high-voltage-terminal, at: [0, 0, -0.045], explode: [0, 0, -0.023], solid: {kind: cylinder, finish: brass, radius: 0.003, length: 0.0044}}
+  spark-plug:
+    - {id: ceramic-insulator, at: [0, 0, 0], solid: {kind: cylinder, finish: ceramic, radius: 0.0065, length: 0.032}}
+    - {id: steel-shell, at: [0, 0, -0.011], solid: {kind: ring, finish: steel, radius: 0.0083, bore: 0.006, length: 0.018}}
+    - {id: crush-washer, at: [0, 0, -0.004], solid: {kind: ring, finish: steel, radius: 0.0092, bore: 0.0076, length: 0.0015}}
+    - {id: terminal, at: [0, 0, 0.019], solid: {kind: cylinder, finish: steel, radius: 0.0033, length: 0.008}}
+    - {id: centre-electrode, at: [0, 0, -0.021], solid: {kind: cylinder, finish: steel, radius: 0.0011, length: 0.0043}}
+    - {id: ground-electrode, at: [0.003, 0, -0.023], solid: {kind: box, finish: steel, size: [0.004, 0.002, 0.005]}}
+  engine-control-module:
+    - {id: die-cast-base, at: [0, -0.006, 0], explode: [0, -0.023, 0], solid: {kind: box, finish: casting, size: [0.165, 0.007, 0.108]}}
+    - {id: shield-lid, at: [0, 0.026, 0], cover: true, explode: [0, 0.046, 0.022], solid: {kind: box, finish: steel, size: [0.166, 0.004, 0.111]}}
+    - {id: edge-wall, at: [0, 0.006, 0.051], cover: true, solid: {kind: box, finish: casting, size: [0.165, 0.019, 0.003]}}
+    - {id: opposite-edge-wall, at: [0, 0.006, -0.051], cover: true, solid: {kind: box, finish: casting, size: [0.165, 0.019, 0.003]}}
+    - {id: side-wall, at: [0.079, 0.004, 0], cover: true, solid: {kind: box, finish: casting, size: [0.003, 0.018, 0.102]}}
+    - {id: opposite-side-wall, at: [-0.079, 0.004, 0], cover: true, solid: {kind: box, finish: casting, size: [0.003, 0.018, 0.102]}}
+    - {id: seal, at: [0, 0.016, 0.049], repeat: {count: 2, step: [0, 0, -0.098]}, solid: {kind: box, finish: dark, size: [0.151, 0.0012, 0.002]}}
+    - {id: board, at: [0, 0, 0], solid: {kind: box, finish: board, size: [0.149, 0.0026, 0.096]}}
+    - id: logic
+      explode: [-0.03, 0.015, 0]
+      parts:
+        - {id: microcontroller, at: [-0.008, 0.003, 0.005], solid: {kind: box, finish: dark, size: [0.02, 0.003, 0.02]}}
+        - {id: memory, at: [-0.034, 0.0029, -0.006], solid: {kind: box, finish: dark, size: [0.012, 0.0027, 0.012]}}
+        - {id: clock-crystal, at: [-0.025, 0.003, 0.016], solid: {kind: box, finish: steel, size: [0.008, 0.0027, 0.005]}}
+        - {id: watchdog, at: [0.008, 0.0028, 0.018], solid: {kind: box, finish: dark, size: [0.007, 0.002, 0.006]}}
+        - {id: communication-transceiver, at: [0.033, 0.003, -0.019], solid: {kind: box, finish: dark, size: [0.009, 0.002, 0.008]}}
+        - {id: decoupling-capacitor, at: [-0.024, 0.0022, -0.01], repeat: {count: 6, step: [0.004, 0, 0]}, solid: {kind: box, finish: ceramic, size: [0.002, 0.0013, 0.0012]}}
+        - {id: input-resistor, at: [0.01, 0.0021, -0.028], repeat: {count: 6, step: [0.0045, 0, 0]}, solid: {kind: box, finish: dark, size: [0.0024, 0.0012, 0.0014]}}
+    - id: supply
+      explode: [-0.025, 0.016, 0]
+      parts:
+        - {id: regulator, at: [-0.051, 0.0032, 0.023], solid: {kind: box, finish: dark, size: [0.014, 0.0035, 0.01]}}
+        - {id: reservoir-capacitor, at: [-0.059, 0.006, 0.009], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.0065, length: 0.011}}
+        - {id: filter-capacitor, at: [-0.058, 0.004, -0.006], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.005, length: 0.008}}
+        - {id: input-inductor, at: [-0.051, 0.005, -0.025], solid: {kind: box, finish: fin, size: [0.011, 0.008, 0.009]}}
+        - {id: reverse-polarity-diode, at: [-0.036, 0.0028, -0.025], solid: {kind: box, finish: dark, size: [0.005, 0.002, 0.0033]}}
+        - {id: filter-ceramic, at: [-0.042, 0.003, 0.034], repeat: {count: 2, step: [0.006, 0, 0]}, solid: {kind: box, finish: ceramic, size: [0.004, 0.0028, 0.0026]}}
+    - id: actuator-output
+      explode: [0.024, 0.017, 0]
+      parts:
+        - {id: output-driver-package, at: [0.028, 0.003, -0.005], repeat: {count: 3, step: [0.015, 0, 0]}, solid: {kind: box, finish: dark, size: [0.009, 0.0034, 0.009]}}
+        - {id: driver-thermal-pad, at: [0.028, 0.001, -0.005], repeat: {count: 3, step: [0.015, 0, 0]}, solid: {kind: box, finish: ceramic, size: [0.008, 0.001, 0.008]}}
+        - {id: heat-spreader, at: [0.044, 0.008, -0.005], solid: {kind: box, finish: steel, size: [0.044, 0.004, 0.01]}}
+        - {id: output-protection-diode, at: [0.028, 0.003, 0.008], repeat: {count: 3, step: [0.015, 0, 0]}, solid: {kind: box, finish: dark, size: [0.004, 0.002, 0.0032]}}
+    - id: sealed-connector
+      explode: [0, 0, -0.021]
+      parts:
+        - {id: connector-body, at: [0, 0.006, -0.054], cover: true, explode: [0, 0.014, -0.016], solid: {kind: box, finish: paint, size: [0.128, 0.017, 0.016]}}
+        - {id: contact, at: [-0.056, 0.004, -0.052], repeat: {count: 16, step: [0.0074, 0, 0]}, solid: {kind: box, finish: brass, size: [0.0013, 0.0014, 0.01]}}
+        - {id: return-row-contact, at: [-0.056, 0.009, -0.052], repeat: {count: 16, step: [0.0074, 0, 0]}, solid: {kind: box, finish: brass, size: [0.0013, 0.0014, 0.01]}}

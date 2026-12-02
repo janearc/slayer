@@ -25,11 +25,11 @@ Add `--dry-run` to inspect the launch without opening a window.
 The unpackaged CLI expects an existing worker. App bundles can start one
 on demand.
 
-Catalogue `settings.yaml` documents use their own producer. Supply
-`--catalogue /path/to/catalogue` for an unpackaged launch. A sibling
+Catalogue `settings.yaml` documents render with `slayer catalogue render`,
+so they use the same `--slayer` executable as other scenes. A sibling
 `render.json` identifies the recorded specimen. For a standalone plan, use
-the specimen chooser. The app build bundles the Slayer still producer and
-Azazel client. Catalogue rendering needs a separately supplied executable.
+the specimen chooser. The app build bundles the Slayer producer and the
+Azazel client.
 
 ## Native proof
 
@@ -41,5 +41,4 @@ and the runtime flags above. `--full` goes through the full still action.
 [regression runner](../../doc/applications/ferruccio/REGRESSION.md) for
 serial evidence runs.
 
-The [older review bundle](BUILD-PROVENANCE.md) and
-[validation notes](VALIDATION.md) retain dated build and test evidence.
+The [validation notes](VALIDATION.md) retain dated build and test evidence.

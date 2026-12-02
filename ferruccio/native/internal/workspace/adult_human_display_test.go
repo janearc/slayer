@@ -232,7 +232,7 @@ func TestAdultHumanCachedSelectionEditsTypedPlacement(t *testing.T) {
 
 func readAdultExample(t *testing.T, name string) (string, []byte) {
 	t.Helper()
-	path, err := filepath.Abs(filepath.Join("../../../../sets/bioforms", "adult-human-"+name+".yaml"))
+	path, err := filepath.Abs(filepath.Join("testdata", "adult-human-"+name+".yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}

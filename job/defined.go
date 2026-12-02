@@ -42,6 +42,7 @@ const (
 // movieExtension is the extension that makes a command line's output a
 // film's movie rather than its frames.
 const movieExtension = ".mp4"
+const gifExtension = ".gif"
 
 // builtIn is what starts a tune or a voicing that names a built-in
 // rather than a file: it is left as written.

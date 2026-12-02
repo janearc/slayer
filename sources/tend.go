@@ -78,7 +78,7 @@ func (shelf Shelf) Reads(source Source, file, flag string) (string, error) {
 
 // absent is the refusal of a dataset not on the shelf at a path.
 func absent(product *Product, looked, flag string) error {
-	how := fmt.Sprintf("fetch it with `sources fetch %s`", product.dataset)
+	how := fmt.Sprintf("fetch it with `slayer sources fetch %s`", product.dataset)
 	if flag != "" {
 		how = fmt.Sprintf("pass %s to fetch it from %s", flag, product.from)
 	}

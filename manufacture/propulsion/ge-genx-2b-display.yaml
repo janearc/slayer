@@ -1,0 +1,41 @@
+version: gadget-assembly/v1
+name: ge-genx-2b-display
+title: "GE GEnx-2B turbofan"
+sources:
+  - "https://www.geaerospace.com/commercial/aircraft-engines/genx"
+geometry-notes: "Exterior casing and symbolic rotating discs. The layout, dimensions, display drives and visible rotor geometry are authored for illustration."
+libraries: [libraries/display-power-units.yaml]
+mounts:
+  stand: {at: [0, -1.5008, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  demonstrator-a: {hz: 0.37}
+  demonstrator-b: {hz: 0.61}
+parts:
+  - id: casing
+    parts:
+      - {id: forward-case, at: [0, 0, -1.38621], cover: true, explode: [0.7772, 0.469, 0], solid: {kind: ring, finish: casting, radius: 1.34, bore: 1.2328, length: 1.8354, sweep-deg: 250}}
+      - {id: mid-case, at: [0, 0, 0.13524], cover: true, explode: [0.7772, 0.469, 0], solid: {kind: ring, finish: casting, radius: 0.8978, bore: 0.82598, length: 1.13505, sweep-deg: 250}}
+      - {id: aft-case, at: [0, 0, 1.42002], cover: true, explode: [0.7772, 0.469, 0], solid: {kind: ring, finish: casting, radius: 0.9246, bore: 0.85063, length: 1.4007, sweep-deg: 250}}
+      - {id: lip, at: [0, 0, -2.3667], solid: {kind: ring, finish: fin, radius: 1.3333, bore: 1.1457, length: 0.18354}}
+      - {id: case-join, at: [0, 0, -0.56028], solid: {kind: ring, finish: fin, radius: 1.26898, bore: 1.15106, length: 0.12075}}
+      - {id: aft-join, at: [0, 0, 0.8694], solid: {kind: ring, finish: fin, radius: 0.94309, bore: 0.8044, length: 0.16905}}
+      - {id: end-collar, at: [0, 0, 2.18316], solid: {kind: ring, finish: hot, radius: 0.84139, bore: 0.69345, length: 0.5796}}
+      - {id: service-housing, at: [0, -1.1859, -0.79695], solid: {kind: box, finish: dark, size: [0.5092, 0.4154, 1.3041]}}
+      - {id: case-fastener, at: [0, 1.22476, -0.6279], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.05628, length: 0.22218}}
+      - {id: stand-saddle, at: [0, -1.0988, 0.40089], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.6164, bore: 0.402, length: 0.3752}}
+      - {id: fan-case-bridge, at: [0, 0, -1.5939], solid: {kind: ring, finish: dark, radius: 1.34804, bore: 1.2328, length: 0.1932}}
+      - {id: accessory-drive, at: [0, -0.804, 0.4347], solid: {kind: box, finish: casting, size: [0.603, 0.3886, 1.1592]}}
+      - {id: inspection-carrier, at: [0, 0, -0.20286], solid: {kind: cylinder, finish: dark, radius: 0.1407, length: 4.1538}}
+      - {id: forward-flange, at: [0, 0, -2.03826], solid: {kind: ring, finish: fin, radius: 1.36814, bore: 1.28238, length: 0.10626}}
+      - {id: service-clamp, at: [0, 0, 0.31395], solid: {kind: ring, finish: dark, radius: 0.939997, bore: 0.864581, length: 0.10143}}
+      - {id: aft-flange-fastener, at: [0, 0.879295, 0.92736], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.04556, length: 0.17871}}
+      - {id: external-service-run, at: [-0.758641,-0.408499,0.10143], solid: {kind: cylinder, finish: fin, radius: 0.0536, length: 1.7388}}
+      - {id: ancillary-bracket, at: [-0.97284,-0.5494,0.03381], solid: {kind: box, finish: dark, size: [0.2814,0.3216,0.483]}}
+      - {id: service-line-coupler, at: [-0.758641,-0.408499,-0.6279], solid: {kind: cylinder, finish: steel, radius: 0.08308, length: 0.08694}}
+  - id: rotating-display
+    explode: [0, 0, 1.932]
+    parts:
+      - {id: disc-1, at: [0, 0, -1.96581], use: display-disc, scale: 1.2998, bind-drives: {wheel: demonstrator-a}}
+      - {id: disc-2, at: [0, 0, -0.41538], use: display-disc, scale: 0.79006, bind-drives: {wheel: demonstrator-b}}
+      - {id: aft-disc, at: [0, 0, 1.4973], use: display-disc, scale: 0.81365, bind-drives: {wheel: demonstrator-b}}

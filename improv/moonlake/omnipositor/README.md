@@ -28,6 +28,3 @@ work. It does not measure GPU execution time.
 Check `omnipositor scene --help` and `omnipositor stretch --help` for
 options. The Moonlake settings resolve input paths relative to the
 settings file. Use [Azazel](../../../doc/azazel.md) for scheduled rendering.
-
-[Earlier comparisons and performance measurements](WORK-REMAINING.md)
-record the tested scenes and remaining compositor limits.

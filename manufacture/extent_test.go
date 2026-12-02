@@ -21,6 +21,33 @@ var shoreKinds = []string{"street", "human-scale-2m", "avicennia-marina",
 // extentSeeds are the seeds each kind is checked over.
 const extentSeeds = 4
 
+// TestJetDisplaysHaveTheirMadeBounds checks the declared greedy path for
+// each registered display, including its refusal of an unsown seed.
+func TestJetDisplaysHaveTheirMadeBounds(t *testing.T) {
+	for _, name := range []string{"f110", "f119", "f135", "xa102", "yj93"} {
+		t.Run(name, func(t *testing.T) {
+			row, err := kindNamed(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := extentOf(row, seed{}); !errors.Is(err, errGood) {
+				t.Fatalf("unsown seed: %v", err)
+			}
+			box, err := extentOf(row, sow(1))
+			if err != nil {
+				t.Fatal(err)
+			}
+			made, err := makeOf(row, sow(1))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !holds(box, made.Bounds()) || box.Min == box.Max {
+				t.Fatalf("extent %+v does not hold the display %+v", box, made.Bounds())
+			}
+		})
+	}
+}
+
 // holds is whether a box has all of another inside it, to a hair.
 func holds(outer, inner maths.Box) bool {
 	const hair = 1e-9

@@ -117,6 +117,11 @@ func Read(path string) (List, error) {
 	if err != nil {
 		return List{}, err
 	}
+	return ReadBytes(path, text)
+}
+
+// ReadBytes checks a source catalogue supplied by a scene bundle.
+func ReadBytes(path string, text []byte) (List, error) {
 	var file struct {
 		Sources []row `yaml:"sources"`
 	}

@@ -1,0 +1,39 @@
+version: gadget-assembly/v1
+name: pwa-f100-eagle-display
+title: "Pratt & Whitney F100 family, early F-15"
+sources:
+  - "https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104501/f-15-eagle/"
+geometry-notes: "Exterior casing and symbolic rotating discs. The layout, dimensions, display drives and visible rotor geometry are authored for illustration."
+libraries: [libraries/display-power-units.yaml]
+mounts:
+  stand: {at: [0, -0.6328, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  demonstrator-a: {hz: 0.37}
+  demonstrator-b: {hz: 0.61}
+parts:
+  - id: casing
+    parts:
+      - {id: forward-case, at: [0, 0, -1.24271], cover: true, explode: [0.3277, 0.19775, 0], solid: {kind: ring, finish: casting, radius: 0.565, bore: 0.5198, length: 1.6454, sweep-deg: 250}}
+      - {id: mid-case, at: [0, 0, 0.12124], cover: true, explode: [0.3277, 0.19775, 0], solid: {kind: ring, finish: casting, radius: 0.452, bore: 0.41584, length: 1.01755, sweep-deg: 250}}
+      - {id: aft-case, at: [0, 0, 1.27302], cover: true, explode: [0.3277, 0.19775, 0], solid: {kind: ring, finish: casting, radius: 0.5424, bore: 0.49901, length: 1.2557, sweep-deg: 250}}
+      - {id: lip, at: [0, 0, -2.1217], solid: {kind: ring, finish: fin, radius: 0.56218, bore: 0.48307, length: 0.16454}}
+      - {id: case-join, at: [0, 0, -0.50228], solid: {kind: ring, finish: fin, radius: 0.53505, bore: 0.48533, length: 0.10825}}
+      - {id: aft-join, at: [0, 0, 0.7794], solid: {kind: ring, finish: fin, radius: 0.55325, bore: 0.47189, length: 0.15155}}
+      - {id: end-collar, at: [0, 0, 1.95716], solid: {kind: ring, finish: hot, radius: 0.49358, bore: 0.4068, length: 0.5196}}
+      - {id: service-housing, at: [0, -0.50002, -0.71445], solid: {kind: box, finish: dark, size: [0.2147, 0.17515, 1.1691]}}
+      - {id: case-fastener, at: [0, 0.51641, -0.5629], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.02373, length: 0.19918}}
+      - {id: stand-saddle, at: [0, -0.4633, 0.35939], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.2599, bore: 0.1695, length: 0.1582}}
+      - {id: inspection-carrier, at: [0, 0, -0.18186], solid: {kind: cylinder, finish: dark, radius: 0.059325, length: 3.7238}}
+      - {id: forward-flange, at: [0, 0, -1.82726], solid: {kind: ring, finish: fin, radius: 0.576865, bore: 0.540705, length: 0.09526}}
+      - {id: service-clamp, at: [0, 0, 0.28145], solid: {kind: ring, finish: dark, radius: 0.473244, bore: 0.435276, length: 0.09093}}
+      - {id: aft-flange-fastener, at: [0, 0.515822, 0.83136], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.01921, length: 0.16021}}
+      - {id: external-service-run, at: [-0.38194,-0.20566,0.09093], solid: {kind: cylinder, finish: fin, radius: 0.0226, length: 1.5588}}
+      - {id: ancillary-bracket, at: [-0.41019,-0.23165,0.03031], solid: {kind: box, finish: dark, size: [0.11865,0.1356,0.433]}}
+      - {id: service-line-coupler, at: [-0.38194,-0.20566,-0.5629], solid: {kind: cylinder, finish: steel, radius: 0.03503, length: 0.07794}}
+  - id: rotating-display
+    explode: [0, 0, 1.732]
+    parts:
+      - {id: disc-1, at: [0, 0, -1.76231], use: display-disc, scale: 0.54805, bind-drives: {wheel: demonstrator-a}}
+      - {id: disc-2, at: [0, 0, -0.37238], use: display-disc, scale: 0.39776, bind-drives: {wheel: demonstrator-b}}
+      - {id: aft-disc, at: [0, 0, 1.3423], use: display-disc, scale: 0.47731, bind-drives: {wheel: demonstrator-b}}

@@ -37,6 +37,9 @@ func (book *TheropodProfiles) NewAllosaurus(seconds float64) (Kind, error) {
 
 type theropodKind struct{ recipe *theropods.Recipe }
 
+// owner is the package that builds the theropods.
+func (theropodKind) owner() string { return packagePath[theropods.Recipe]() }
+
 func (row theropodKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

@@ -53,7 +53,7 @@ Choose it for the local curvature and distance to any nearby skin.
 
 Apply the mask in a `pigment.Scar` layer with the desired colour and
 opacity. The mark moves with the chart when the mesh deforms and changes
-diffuse colour only. The [adult cheek study](../sets/bioforms/adult-human-cheek-scar.yaml)
+diffuse colour only. The adult cheek study (adult-human-cheek-scar.yaml, in the slayer-sets repository)
 pairs a three-stroke group with the same freckled skin without the scars.
 
 ## Mottling

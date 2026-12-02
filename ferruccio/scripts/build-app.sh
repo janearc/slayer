@@ -10,6 +10,11 @@ export CGO_CFLAGS="${CGO_CFLAGS--O2 -g} -mmacosx-version-min=$deployment_target"
 export CGO_LDFLAGS="${CGO_LDFLAGS--O2 -g} -mmacosx-version-min=$deployment_target"
 # the game the app carries, and the one that builds its parts, is the one
 # go.mod pins as a tool: never whichever game is first on the builder's PATH
+# the golden sets come from sets/ in this checkout; every other set the app
+# carries comes from the folder SLAYER_SETS names
+if [ ! -d "${SLAYER_SETS:-}" ]; then
+    echo "Set SLAYER_SETS to the folder of the slayer-sets repository" >&2; exit 1
+fi
 mkdir -p bin
 GOWORK=off go build -o bin/game github.com/janearc/game/cmd/game
 game=$root/bin/game
@@ -52,11 +57,13 @@ for file in $camp_files; do
     cp "ferruccio/examples/$file" "$resources/examples/"
 done
 cp sets/*.yaml "$resources/examples/library/"
-rm -f "$resources/examples/library/ferruccio-playground.yaml"
 human_examples="adult-human-neutral.yaml adult-human-reaching.yaml adult-human-male.yaml"
 mkdir -p "$resources/examples/library/bioforms"
 for file in $human_examples; do
-    cp "sets/bioforms/$file" "$resources/examples/library/bioforms/"
+    if [ ! -f "$SLAYER_SETS/bioforms/$file" ]; then
+        echo "The set bioforms/$file is not in SLAYER_SETS ($SLAYER_SETS)" >&2; exit 1
+    fi
+    cp "$SLAYER_SETS/bioforms/$file" "$resources/examples/library/bioforms/"
 done
 
 study=oakland-larson

@@ -26,7 +26,7 @@ atmosphere has been loaded into a set.
 The prototype stores these files locally and makes no image request at runtime.
 
 The catalogue plan, menu schema and menu are copied from this Slayer
-checkout's `cmd/catalogue/plan.schema.json`, `menu.schema.json` and
+checkout's `catalogue/plan.schema.json`, `menu.schema.json` and
 `menu.yaml`.
 
 The ecosystem contracts are copied from this checkout's
@@ -36,7 +36,8 @@ bundled contracts against their producer files; `SHA256SUMS` records the
 bundled bytes.
 
 The active Ferruccio package takes its renderer executables from this
-checkout's root `bin/slayer` and `bin/catalogue`. It does not use the old
+checkout's root `bin/slayer`, which carries the catalogue as
+`slayer catalogue`. It does not use the old
 private renderer checkpoints. Game records their actual build stamps and
 hashes inside the bundle. During development a dirty stamp describes a
 working tree; it is not release provenance. See

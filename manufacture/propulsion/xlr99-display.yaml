@@ -1,0 +1,17 @@
+version: gadget-assembly/v1
+name: xlr99-display
+title: "Reaction Motors XLR99 exhibit"
+sources:
+  - "https://www.nasa.gov/reference/x-15/"
+geometry-notes: "Inert museum-style casing and bell silhouettes. Authored display proportions."
+drives:
+  museum: {hz: 0.2}
+parts:
+  - {id: stand, at: [0, -0.781, 0], solid: {kind: box, finish: dark, size: [2.1158, 0.1988, 0.9585]}}
+  - {id: outer-manifold, at: [0, 0, -0.3692], solid: {kind: box, finish: casting, size: [1.5904, 1.5975, 0.2556]}}
+  - id: display-bells
+    at: [0, 0, 0]
+    parts:
+      - {id: lip, at: [0, 0, 0.426], solid: {kind: ring, finish: hot, radius: 0.3692, bore: 0.3195, length: 0.1349}}
+      - {id: shell, at: [0, 0, 0.213], solid: {kind: ring, finish: casting, radius: 0.32305, bore: 0.2627, length: 0.3195}}
+      - {id: inert-plug, at: [0, 0, 0.0284], solid: {kind: cylinder, finish: dark, radius: 0.2769, length: 0.0994}}

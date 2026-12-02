@@ -1,5 +1,0 @@
-$schema: https://github.com/janearc/slayer/schemas/job-v1.json
-scene: {set: borrowed-light-beam-narrow.yaml}
-film: {width: 360, height: 320, rays: 1}
-at: {value: 2, unit: s}
-outputs: {picture: narrow-after.png, raw: narrow-after.pfm}

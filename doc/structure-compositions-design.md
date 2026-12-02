@@ -3,8 +3,6 @@
 23 November 2026. This proposal records the design at rc-v0.1.5
 94748bebcac89e68fb83f52e32e29f285d3ff731. It uses the gate bridge in the
 hub-bridge sketch. For the implemented input see [sets](sets.md).
-The [implementation record](structure-compositions-progress.md) records
-what was staged and checked.
 
 ## Boundary
 
@@ -214,9 +212,9 @@ Moving it is outside this change.
 
 > Historical design note: the inventory and instruction to keep existing kind
 > names below predate the explicit decision to remove old kind aliases and
-> update references. That decision supersedes the instruction. See the
-> [constructor review](constructor-hierarchy-review.md) for the current
-> implementation and remaining boundaries.
+> update references. That decision supersedes the instruction. See
+> [manufacture constructor hierarchy](manufacture-constructor-hierarchy.md)
+> for the current implementation.
 
 This design also calls for compact taxonomic structure and shared
 constructors. The current `manufacture` is a single Go package with extensive private helpers
@@ -238,9 +236,7 @@ need examination before committing to a wholesale rearrangement.
 ## Historical gate fixture limits
 
 This section describes the first fixture, before the lower-deck support and
-wireframe proof were revised. For the current fixture, its clearance limits,
-and the 220 m and 300 m exports, see the
-[composition progress note](structure-compositions-progress.md).
+wireframe proof were revised. For the current fixture see [sets](sets.md).
 
 The first data fixture has a 36 m under-deck envelope: ten 3.5 m floors
 and a 1 m base. Each deck road joins grounded shore blocks via ramps.

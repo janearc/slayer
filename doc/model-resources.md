@@ -1,6 +1,6 @@
 # Model preparation and resource inventory
 
-`catalogue resources [KIND...]` constructs each selected model at every
+`slayer catalogue resources [KIND...]` constructs each selected model at every
 advertised detail, seed 1, and emits JSON lines without rendering. A failed
 representation remains an error row; the command continues and eventually
 returns failure. A successful row is not certification that the model is
@@ -11,17 +11,9 @@ seed, detail, geometry, materials and animation when measuring improvements.
 
 ## Inspect an actual scene
 
-to count the geometry in the first scene frame without drawing:
-
-```sh
-game build slayer
-game run slayer -- assess sets/webb-at-l2.yaml --census out/webb-census.json
-```
-
 the census counts all placed geometry, including objects outside the
-camera view. for more frame selections, the ordinary `game build` also
-builds `scene-complexity`. see the
-[scene reporter guide](../cmd/scene-complexity/README.md) for its job and
+camera view. for more frame selections, use `slayer scene-complexity`. see
+the [scene reporter guide](../scenecomplexity/README.md) for its job and
 frame options.
 
 For the set, scene and direct Go authoring surfaces, see the

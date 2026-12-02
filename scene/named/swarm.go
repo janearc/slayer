@@ -13,8 +13,7 @@ import (
 )
 
 // the swarm in units of the star's radius: a star of one, in a haze to
-// fourteen. Picked when cmd/swarm was written, and moved here unchanged,
-// as is every number in this file.
+// fourteen. Every number in this file is picked, not measured.
 const (
 	swarmStar = 1.0
 	swarmHaze = 14.0
@@ -44,7 +43,7 @@ const (
 	hazeRed, hazeGreen, hazeBlue = 0.9, 0.82, 0.72
 )
 
-// the swarm as cmd/swarm drew it: the way to the eye, a little above the
+// the swarm's view: the way to the eye, a little above the
 // plane, the lens's width in degrees, the picture's size and rays a side,
 // and the tone's knee and top
 const (
@@ -77,7 +76,7 @@ func swarmScene() Scene {
 		build: buildSwarm}
 }
 
-// swarmParameters are what the swarm takes, as cmd/swarm's flags were.
+// swarmParameters are what the swarm takes: the settings a job may pass it.
 func swarmParameters() []Parameter {
 	return []Parameter{
 		whole("orbits", swarmOrbits, unbounded,

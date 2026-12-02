@@ -29,7 +29,7 @@ func TestPinnipedScenesUseCheckedSpeciesAndOptions(t *testing.T) {
 		{"gpu-tube-study.yaml", "harbor-seal", "study: bay"},
 	} {
 		t.Run(tc.file, func(t *testing.T) {
-			path := "../sets/" + tc.file
+			path := "testdata/" + strings.TrimPrefix(tc.file, "bioforms/")
 			raw, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)

@@ -22,7 +22,7 @@ const (
 )
 
 // patience is how long one dataset may take to come: a dem of an island
-// is gigabytes. picked: thirty minutes, the wait cmd/sources gives a
+// is gigabytes. picked: thirty minutes, the wait slayer sources gives a
 // source; defined here as the same number.
 const patience = 30 * time.Minute
 

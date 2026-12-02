@@ -40,6 +40,7 @@ type Shine struct {
 	Luminosity  measure.Power
 	Radius      measure.Length
 	Molten      bool
+	Surface     string
 }
 
 // Binary is what a caller gives to make two stars going round each

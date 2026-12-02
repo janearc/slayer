@@ -14,7 +14,17 @@ import (
 //
 // The stage for a scene in space (afloat.go) draws its setting, and a
 // still reads a film's frames a second and has no use for them.
-var drawnFeatures = map[string]bool{"scene.setting": true, "film.fps": true}
+//
+// The kinds the stage builds from a thing's own keys (cosmic.go) are drawn
+// by the kind the reader names, with the keys they take; the other kinds
+// of version 2 are refused by name.
+var drawnFeatures = map[string]bool{"scene.setting": true, "film.fps": true,
+	"thing.place": true, "thing.radius": true, "thing.surface": true,
+	"thing.swarm": true, "thing.turning": true}
+
+// kindFeature is the dotted name of a thing's kind, which the reader keeps
+// for each kind of version 2.
+const kindFeature = "thing.kind"
 
 // flatAirFeature is the dotted name of a layer's extent. Over a globe it is
 // not drawn; over no terrain and no globe it is flat air, which flat_air.go
@@ -29,7 +39,9 @@ const flatAirFeature = "atmosphere.extent"
 func refuseUndrawn(read set.Set, file string, drawn map[string]bool) error {
 	flat := len(read.FlatAir()) > nothing
 	for _, each := range read.Undrawn() {
-		if drawn[each.Feature()] || flat && each.Feature() == flatAirFeature {
+		_, built := cosmicKinds[each.Says()]
+		if drawn[each.Feature()] || flat && each.Feature() == flatAirFeature ||
+			built && each.Feature() == kindFeature {
 			continue
 		}
 		said := ""

@@ -176,7 +176,7 @@ func (drawer *Restir) draw(world *thing.World, eye maths.Subspace,
 	if err != nil {
 		return nil, spent, err
 	}
-	encoded, firsts, err := prepared(world, nil, eye, lens, at,
+	encoded, firsts, err := prepared(world, eye, lens, at,
 		[2]int{fineWidth, fineHeight}, restirTraversal, 0, nil, &spent)
 	if err != nil {
 		return nil, spent, err

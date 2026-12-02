@@ -77,8 +77,8 @@ func defaultSaguaro() columnarCactus {
 
 // spruceHabit is how a spruce sets its branches.
 //
-// the numbers are ninja's, from BranchOf, set by eye from ninja-gaiden's lesson
-// of 2026-10-06; none is measured. they move to the kinds table, where
+// the numbers are those of BranchOf in the debris lesson, set by eye on
+// 2026-10-06; none is measured. they move to the kinds table, where
 // published ones can replace them. the turn is the golden angle, which is
 // worked out: the turn that never lines two whorls up.
 func spruceHabit() habit {

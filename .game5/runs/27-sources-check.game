@@ -1,1 +1,1 @@
-sources-check . :: go run ./cmd/sources check
+sources-check . :: go run ./cmd/slayer sources check

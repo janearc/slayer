@@ -80,11 +80,11 @@ func main() {
 
 // runMain returns before main exits so the optional listeners close cleanly.
 func runMain() int {
-	defer startProfile(os.Stderr)()
-	defer startHeapProfile(os.Stderr)()
-	defer startFrameEvents()()
-	defer startObservability(os.Stderr)()
-	defer observability.StartSummary("slayer", os.Stderr)()
+	sources, err := resolveSettings()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "slayer:", err)
+		return exitFailed
+	}
 	if err := searching.RegisterSlayerScenes(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return exitFailed
@@ -99,12 +99,17 @@ func runMain() int {
 		return exitUsage
 	}
 	if len(os.Args) > verbAt && older[os.Args[verbAt]] != nil {
+		if err := validateConfiguredPaths(sources); err != nil {
+			fmt.Fprintln(os.Stderr, "slayer:", err)
+			return exitFailed
+		}
+		defer processDiagnostics(os.Stderr)()
 		return older[os.Args[verbAt]](os.Args[askAt:], os.Stdout,
 			os.Stderr)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt,
 		syscall.SIGTERM)
-	code := front(ctx, os.Args[verbAt:], os.Stdout, os.Stderr)
+	code := frontWithSettings(ctx, os.Args[verbAt:], os.Stdout, os.Stderr, sources, commandSetup(sources, os.Stderr))
 	stop()
 	return code
 }
@@ -130,6 +135,10 @@ func startObservability(wrong io.Writer) func() {
 
 // front runs the door's tool on args and gives its exit number.
 func front(ctx context.Context, args []string, said, wrong io.Writer) int {
+	return frontWithSettings(ctx, args, said, wrong, nil, nil)
+}
+
+func frontWithSettings(ctx context.Context, args []string, said, wrong io.Writer, sources map[string]door.SettingSource, before func(string, bool) (func(), error)) int {
 	here, err := os.Getwd()
 	if err != nil {
 		fmt.Fprintf(wrong, "slayer: %v\n", err)
@@ -137,10 +146,39 @@ func front(ctx context.Context, args []string, said, wrong io.Writer) int {
 	}
 	env, err := door.NewEnv(door.Given{Context: ctx, Build: build,
 		Built: built, Who: who, Sessions: sessions,
-		Environment: os.LookupEnv, Now: time.Now, Directory: here})
+		Environment: os.LookupEnv, SettingSources: sources, BeforeVerb: before, Now: time.Now, Directory: here})
 	if err != nil {
 		fmt.Fprintf(wrong, "slayer: %v\n", err)
 		return exitUsage
 	}
 	return door.Tool(env).Run(args, said, wrong)
+}
+
+func commandSetup(sources map[string]door.SettingSource, wrong io.Writer) func(string, bool) (func(), error) {
+	return func(name string, dry bool) (func(), error) {
+		if name == "pre-flight" || (name == "test-slay" && dry) {
+			return func() {}, nil
+		}
+		if name != "test-slay" {
+			if err := validateConfiguredPaths(sources); err != nil {
+				return nil, err
+			}
+		}
+		return processDiagnostics(wrong), nil
+	}
+}
+
+func processDiagnostics(wrong io.Writer) func() {
+	cpu := startProfile(wrong)
+	heap := startHeapProfile(wrong)
+	frames := startFrameEvents()
+	server := startObservability(wrong)
+	summary := observability.StartSummary("slayer", wrong)
+	return func() {
+		summary()
+		server()
+		frames()
+		heap()
+		cpu()
+	}
 }

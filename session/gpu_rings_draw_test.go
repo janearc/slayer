@@ -119,14 +119,14 @@ const (
 	ringsLargest = 3.3e-2
 )
 
-// the ringed giant of sets/planetary-turbidity.yaml, with no ground and no
+// the ringed giant of testdata/planetary-turbidity.yaml, with no ground and no
 // terrain shelf, drawn on the gpu and by the tracer at 160 by 90. its seven
 // rings are plain ones, the kernel asks them itself.
 //
 // the gpu draws it as the tracer does, to the bounds above.
 func TestTheGPUDrawsARingedPlanet(t *testing.T) {
 	given := mustParse(t)
-	given.set = filepath.Join("..", "sets", "planetary-turbidity.yaml")
+	given.set = filepath.Join("testdata", "planetary-turbidity.yaml")
 	world, _, given, err := staged(given)
 	if err != nil {
 		t.Skipf("the set cannot be staged here: %v", err)

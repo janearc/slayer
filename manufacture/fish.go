@@ -9,6 +9,9 @@ var fishRaw = fishes.Embedded()
 
 type fishRow struct{ recipe *fishes.Recipe }
 
+// owner is the package that builds the fishes.
+func (fishRow) owner() string { return packagePath[fishes.Recipe]() }
+
 func (row fishRow) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

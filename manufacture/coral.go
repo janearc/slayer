@@ -3,7 +3,6 @@ package manufacture
 import (
 	"github.com/janearc/slayer/manufacture/animals/cnidarians/coral"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/thing"
 )
 
 // CoralSpec controls an authored branching colony in metres.
@@ -22,6 +21,9 @@ func Coral(spec CoralSpec) (Kind, error) {
 
 type coralMaker struct{ spec CoralSpec }
 
+// owner is the package that builds the coral.
+func (coralMaker) owner() string { return packagePath[coral.Spec]() }
+
 func (maker coralMaker) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -30,10 +32,7 @@ func (maker coralMaker) made(from seed) (good, error) {
 	if err != nil {
 		return good{}, err
 	}
-	colony := good{dressed: looks{body: &thing.Material{
-		Name: "branching coral", Colour: maths.RGB(.49, .32, .22),
-		Texture: coral.Texture(from.number),
-	}}}
+	colony := good{dressed: looks{body: coral.Material(from.number)}}
 	for _, branch := range branches {
 		colony.parts = append(colony.parts, part{shape: coralForm{branch.Branch}, space: branch.Space, fine: cut{around: 20}, of: body})
 	}

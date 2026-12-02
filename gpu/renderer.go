@@ -56,7 +56,7 @@ func (renderer *Renderer) Sampled(world *thing.World, eye maths.Subspace,
 		ops.seeds = renderer.cachedFieldSeeds
 		picture, spent, err = fieldSampledUsing(world, eye, lens, at, width, height, side, ops, renderer.volumeCells)
 	} else {
-		picture, spent, err = sampledTimed(world, nil, eye, lens, at, width, height, side, renderer.volumeCells)
+		picture, spent, err = sampledTimed(world, eye, lens, at, width, height, side, renderer.volumeCells)
 	}
 	renderer.timing.Store(&FrameTiming{spent.encode, spent.compile, spent.bake, spent.trace, spent.average, spent.seedCached})
 	return picture, err
@@ -77,7 +77,7 @@ func (renderer *Renderer) SampledWithInitialMedia(world *thing.World,
 		}
 		return renderer.Sampled(world, eye, lens, at, width, height, side)
 	}
-	picture, spent, err := sampledBackendWithInitialMedia(world, nil, eye,
+	picture, spent, err := sampledBackendWithInitialMedia(world, eye,
 		lens, at, width, height, side, softwareTraversal, media,
 		renderer.volumeCells)
 	renderer.timing.Store(&FrameTiming{spent.encode, spent.compile,

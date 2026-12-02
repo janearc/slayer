@@ -165,7 +165,7 @@ var v2Also = map[string][]string{
 	"world.go/things/north": {"space_things.go/placing/place", "space_things.go/sizing/scale",
 		"space_things.go/starring/star", "space_things.go/lanterning/panels",
 		"space_things.go/orbiting/radius", "space_things.go/nebulous/thickness",
-		"space_world.go/spacecraft/orbit"},
+		"space_things.go/shining/surface", "space_world.go/spacecraft/orbit"},
 	"ocean_surface.go/waveSurface/material": {"ocean_surface.go/waveSurface/motion"},
 	"ocean_surface.go/waveSurface/shading-normal": {
 		"ocean_surface.go/waveSurface/motion"},
@@ -182,7 +182,7 @@ var v2Also = map[string][]string{
 	"world.go/things/position": {"space_things.go/placing/place", "space_things.go/sizing/scale",
 		"space_things.go/starring/star", "space_things.go/lanterning/panels",
 		"space_things.go/orbiting/radius", "space_things.go/nebulous/thickness",
-		"space_world.go/spacecraft/orbit"},
+		"space_things.go/shining/surface", "space_world.go/spacecraft/orbit"},
 }
 
 // v2Only is, for a block of the reader named the same way, the keys in
@@ -191,8 +191,15 @@ var v2Also = map[string][]string{
 // steepest ground a stand grows on, and a generated body may have a
 // flowing appearance.
 var v2Only = map[string][]string{
-	"world.go/stands/within":  {"least-water", "steepest"},
-	"pieces.go/bodies/aurora": {"generate", "flowing"},
+	"pieces.go/world/motions":        {"relief-patches"},
+	"pieces.go/world/vapor-cavities": {"relief-patches"},
+	"pieces.go/world/ocean":          {"relief-patches"},
+	"world.go/things/north":          {"body", "surface-frame"},
+	"world.go/things/position":       {"body", "surface-frame"},
+	"pieces.go/boxes/size":           {"body", "surface-frame"},
+	"world.go/stands/within":         {"least-water", "steepest"},
+	"pieces.go/bodies/aurora":        {"generate", "flowing"},
+	"pieces.go/backdrop/share":       {"dark"},
 }
 
 // v2Unread is, for a block of the reader named the same way, the keys
@@ -384,6 +391,8 @@ var v2Blocks = []keyBlock{
 	{"space_things.go", "lightsStep", "kelvin", []string{"$defs", "thing", "properties", "lights"}},
 	{"space_things.go", "kelvinStep", "from", []string{"$defs", "thing", "properties", "lights", "properties", "kelvin"}},
 	{"space_things.go", "lengthStep", "unit", []string{"$defs", "space-length"}},
+	{"space_things.go", "surfaceStep", "kelvin", []string{"$defs", "thing", "properties", "surface"}},
+	{"space_things.go", "swarmStep", "orbits", []string{"$defs", "thing", "properties", "swarm"}},
 	{"space_cameras.go", "moveStep", "ease", []string{"$defs", "move"}},
 	{"space_cameras.go", "relativeStep", "above_plane", []string{"$defs", "relative-place"}},
 	{"space_cameras.go", "degreesStep", "unit", []string{"$defs", "degrees"}},

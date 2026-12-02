@@ -1,0 +1,47 @@
+version: gadget-assembly/v1
+name: honda-k20c1-atom-display
+title: "Honda K20C1-family Atom power unit"
+sources:
+  - "https://www.arielna.com/arielatom-4-specs"
+geometry-notes: "Exterior and flywheel demonstration. Cylinder layout follows the vehicle’s engine family; casting, accessories and time-sampled drive are illustrative."
+mounts:
+  stand: {at: [0, -0.06, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  flywheel: {hz: 0.37}
+parts:
+  - id: lower-case
+    parts:
+      - {id: crankcase, at: [0, 0.07875, 0], solid: {kind: box, finish: casting, size: [0.3075, 0.175, 0.59]}}
+      - {id: sump, at: [0, -0.02625, 0], solid: {kind: box, finish: dark, size: [0.345, 0.0575, 0.58]}}
+      - {id: flywheel-cover, at: [0, 0.065, 0.31], cover: true, solid: {kind: cylinder, finish: casting, radius: 0.15625, length: 0.02625}}
+  - id: bank-1
+    at: [0, 0.00625, 0]
+    rotate-deg: [0, 0, 0]
+    explode: [0.1875, 0.1875, 0]
+    parts:
+      - {id: water-jacket, at: [0, 0.20125, 0], cover: true, solid: {kind: box, finish: casting, size: [0.18125, 0.2625, 0.505]}}
+      - {id: head, at: [0, 0.3375, 0], cover: true, solid: {kind: box, finish: fin, size: [0.19875, 0.06, 0.5215]}}
+      - {id: cover, at: [0, 0.38, 0], cover: true, solid: {kind: box, finish: paint, size: [0.18375, 0.0375, 0.485]}}
+      - {id: port, at: [0.09875, 0.3275, -0.1875], repeat: {count: 4, step: [0, 0, 0.125]}, solid: {kind: box, finish: hot, size: [0.02875, 0.03875, 0.05375]}}
+      - {id: cutaway-cylinder, at: [0, 0.21625, -0.1875], rotate-deg: [90, 0, 0], repeat: {count: 4, step: [0, 0, 0.125]}, solid: {kind: cylinder, finish: steel, radius: 0.03625, length: 0.0855}}
+      - {id: deck-bolt, at: [-0.06875, 0.4075, -0.1875], rotate-deg: [90, 0, 0], repeat: {count: 4, step: [0, 0, 0.125]}, solid: {kind: cylinder, finish: brass, radius: 0.00775, length: 0.0175}}
+  - id: exterior-manifolds
+    parts:
+      - {id: header-1, at: [-0.155625,0.18625,0.0105], solid: {kind: cylinder, finish: hot, radius: 0.030625, length: 0.515}}
+      - {id: header-branch-1, at: [-0.129169,0.18625,-0.1875], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.125]}, solid: {kind: cylinder, finish: hot, radius: 0.01925, length: 0.068475}}
+      - {id: head-fastener-1, at: [-0.116719,0.22125,-0.1875], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.125]}, solid: {kind: cylinder, finish: brass, radius: 0.007625, length: 0.02375}}
+      - {id: header-2, at: [0.155625,0.18625,0.0105], solid: {kind: cylinder, finish: fin, radius: 0.0245, length: 0.515}}
+      - {id: header-branch-2, at: [0.129169,0.18625,-0.1875], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.125]}, solid: {kind: cylinder, finish: fin, radius: 0.01925, length: 0.068475}}
+      - {id: head-fastener-2, at: [0.116719,0.22125,-0.1875], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.125]}, solid: {kind: cylinder, finish: brass, radius: 0.007625, length: 0.02375}}
+      - {id: turbo-housing-display, at: [-0.180525,0.20125,0.075], solid: {kind: ring, finish: steel, radius: 0.0675, bore: 0.03875, length: 0.0725}}
+      - {id: turbo-rear-silhouette, at: [-0.180525,0.20125,0.10625], solid: {kind: cylinder, finish: hot, radius: 0.06, length: 0.04125}}
+  - id: flywheel
+    at: [0, 0.065, 0]
+    joint: {kind: spin, drive: flywheel}
+    explode: [0, 0, 0.225]
+    parts:
+      - {id: crank-line, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.02825, length: 0.655}}
+      - {id: flywheel-rim, at: [0, 0, 0.32], solid: {kind: ring, finish: steel, radius: 0.14125, bore: 0.0975, length: 0.0325}}
+      - {id: arm, at: [0, 0.0725, 0.32], repeat: {count: 6, turn-deg: 60}, solid: {kind: box, finish: fin, size: [0.03625, 0.09625, 0.0225]}}
+      - {id: accessory-pulley, at: [0, 0, -0.315], solid: {kind: cylinder, finish: dark, radius: 0.07125, length: 0.0225}}

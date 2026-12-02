@@ -18,7 +18,7 @@ import (
 
 func TestSessionInspectSetSnapshotAndLifecycle(t *testing.T) {
 	t.Setenv("SLAYER_CACHE", t.TempDir())
-	setPath, err := filepath.Abs("../sets/widow.yaml")
+	setPath, err := filepath.Abs("testdata/widow.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -72,7 +72,7 @@ func TestMetalExactCalmInfinitePlaneMatchesCPUAboveBelowAndGrazing(t *testing.T)
 					t.Fatalf("channel%d CPU%g Metal%g", channel, pair[0], pair[1])
 				}
 			}
-			encoded, err := encodeKeptWithInitialMedia(world, nil, eye, film.Pinhole{}, 0, 1, 1, nil, initial)
+			encoded, err := encodeKeptWithInitialMedia(world, eye, film.Pinhole{}, 0, 1, 1, nil, initial)
 			if err != nil {
 				t.Fatal(err)
 			}

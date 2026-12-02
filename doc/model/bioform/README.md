@@ -64,13 +64,9 @@ studio, cameras and light; `--camera` selects a named view. `--at` and
 `--renderer` are also available, and `--dry-run` reports the planned job
 without drawing or staging the scene.
 
-```sh
-game run slayer -- draw sets/bioforms/bay-seal.yaml --camera side \
-  --width 480 --height 300 --rays 1 --out out/bioforms/bay-seal.png
-```
-
-Use `sets/bioforms/orca-clean-05.yaml` or `sets/bioforms/walrus-fresh-5.yaml`
-for the orca and the walrus. use a [job](../../../job/README.md) to save the camera, scene time and
+The seal, orca and walrus sets (bay-seal.yaml, orca-clean-05.yaml and
+walrus-fresh-5.yaml, in the slayer-sets repository) are drawn the same way.
+use a [job](../../../job/README.md) to save the camera, scene time and
 output settings together.
 
 ## Deforming sets

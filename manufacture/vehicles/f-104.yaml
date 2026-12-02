@@ -1,0 +1,74 @@
+version: 1
+name: f-104
+paint: [0.74,0.78,0.81]
+trim: [0.39,0.44,0.51]
+mounts:
+  installation/engine: {at: [0,1.12,4.82]}
+  propulsion/side-intakes-left: {"at":[-0.61,1.17,-1.3328]}
+  propulsion/side-intakes-right: {"at":[0.61,1.17,-1.3328]}
+  propulsion/tail-duct-centre: {"at":[0,1.13,8.03012]}
+power-units:
+  - {kind: ge-j79-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: ge-j79-display, guest-mount: case-datum, min: [-0.445,-0.44,-1.58], max: [0.445,0.44,1.58], wall: 0.035, clearance: 0.012, display-scale: 0.57}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 12}
+    sections:
+      - [-8.33,0.01188,1.175,1.2052]
+      - [-6.9972,0.1518,1.0542,1.2807]
+      - [-5.1646,0.4224,0.8277,1.5676]
+      - [-2.3324,0.6534,0.4804,1.8998]
+      - [3.6652,0.66,0.42,1.93]
+      - [6.664,0.5412,0.571,1.7035]
+      - [8.33,0.4752,0.6767,1.5072]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-4.998,0.048,1.39,1.469]
+      - [-4.3316,0.3456,1.39,2.0062]
+      - [-3.46528,0.48,1.39,2.18]
+      - [-2.59896,0.4128,1.39,1.8087]
+      - [-1.666,0.0576,1.39,1.4532]
+  - name: surfaces/straight-stub-wings
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [0.49725,1.14,-0.833,2.55,0.16]
+      - [1.6575,1,0,1.95,0.105]
+      - [3.315,0.95,1.3328,0.9,0.049]
+  - name: surfaces/high-tailplane
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [0.00332,3.8,5.44782,2.18246,0.13]
+      - [1.2597,3.8,6.39744,1.21618,0.08]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [0,1.4,0]
+    turn-deg: [0,0,90]
+    finish: trim
+    sections:
+      - [0,0,3.6652,4.4982,0.25]
+      - [1.48,0,4.6648,3.1654,0.19]
+      - [2.4,0,5.44782,2.11582,0.11]
+  - name: propulsion/side-intakes
+    shape: duct-loft
+    at: [0.61,1.17,-1.3328]
+    mirror: true
+    sections:
+      - [-1.15,0,0.28,0.43,0.35,0.13,0.045,-18]
+      - [-0.9,0,0.28,0.47,0.38,0.14,0.05,-12]
+      - [0,0,0.24,0.42,0.32,0.12,0.05,-2]
+      - [1,0,0.18,0.34,0.28,0.10,0.045,0]
+  - name: propulsion/tail-duct
+    shape: duct
+    fit-cover: true
+    at: [0,1.13,8.03012]
+    size: [0.49,0.4,0.92]
+    count: 0

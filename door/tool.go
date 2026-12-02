@@ -21,22 +21,37 @@ func tool(env Env, shop workshop, programs programs) *pzm.Tool {
 		"a file, see what there is, develop raws, hear tunes",
 		pzm.Build(env.build.build), pzm.Built(env.build.built),
 		pzm.Who(env.build.who), pzm.Sessions(env.build.sessions))
-	declareDraw(made, drawing{env: env, shop: shop})
-	declareRegionComparison(made, env)
-	declareList(made)
-	declareTunes(made, env)
-	declareAssess(made, env, shop)
-	declareDevelop(made, env, shop)
-	declareProve(made, env, shop)
-	declareCache(made, env)
+	commands := guardedVerbs{Tool: made, before: env.beforeVerb}
+	declareDraw(commands, drawing{env: env, shop: shop})
+	declarePreflight(commands, env)
+	declareWorkloadPreflight(commands)
+	declareSceneComplexity(commands, env)
+	declareTestSlay(commands, drawing{env: env, shop: shop})
+	declareRegionComparison(commands, env)
+	declareList(commands)
+	declareDispatchCheck(commands)
+	declareTunes(commands, env)
+	declareAssess(commands, env, shop)
+	declareDevelop(commands, env, shop)
+	declareProve(commands, env, shop)
+	declareCache(commands, env)
+	declareLightingCensus(commands)
+	declareSources(commands, env)
+	declareSystemAnchor(commands)
+	declareBeats(commands)
+	declareCapricaLookbook(commands)
+	declareWeatherLandmarks(commands)
+	declareVaults(commands)
+	declareDemo(commands, env)
+	declareCatalogue(commands, env)
 	live := watching{env: env, stager: sessions{stamp: env.build.hillside()}}
-	interactive(made, editing{env: env, machine: programs, watcher: live})
+	interactive(commands, editing{env: env, machine: programs, watcher: live})
 	return made
 }
 
 // interactive declares the verbs a person uses at a terminal: watch,
 // edit and schema; and edit as what bare slayer runs there.
-func interactive(made *pzm.Tool, editor editing) {
+func interactive(made guardedVerbs, editor editing) {
 	live, env := editor.watcher, editor.env
 	watches := verb.NewFacts(verb.WritesTo("a status folder beside the "+
 		"job, and the job when s is pressed"), verb.Changes,
@@ -81,4 +96,32 @@ func toolName(env Env) verb.Name {
 		return dayName
 	}
 	return plainName
+}
+
+// verbDeclarations also accepts a plain Puzzlemouth tool in focused tests.
+type verbDeclarations interface {
+	Verb(verb.Name, verb.Short, verb.Help, verb.Page, verb.Example, verb.Facts,
+		pzm.Do, ...pzm.Flag)
+}
+
+type guardedVerbs struct {
+	*pzm.Tool
+	before func(string, bool) (func(), error)
+}
+
+func (made guardedVerbs) Verb(name verb.Name, short verb.Short, help verb.Help,
+	page verb.Page, example verb.Example, facts verb.Facts, run pzm.Do,
+	flags ...pzm.Flag) {
+	if made.before != nil {
+		handler := run
+		run = func(call pzm.Call) error {
+			stop, err := made.before(string(name), call.DryRun())
+			if err != nil {
+				return err
+			}
+			defer stop()
+			return handler(call)
+		}
+	}
+	made.Tool.Verb(name, short, help, page, example, facts, run, flags...)
 }

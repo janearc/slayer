@@ -224,3 +224,53 @@ func TestRangeWeighsWhatItHolds(t *testing.T) {
 			between.Weight(15), between.Weight(5), between.Weight(25))
 	}
 }
+
+func TestCoverMottleKeepsDatumAndFiltersRelief(t *testing.T) {
+	blue := maths.RGB(.05, .12, .32)
+	green := maths.RGB(.14, .23, .08)
+	spec := Mottle{Span: .22, ReliefM: .025, Alternate: green}
+	first := NewCover(blue, 0).WithMottle(spec, maths.V(31000, 0, -12000))
+	next := NewCover(blue, 0).WithMottle(spec, maths.V(31010, 0, -12020))
+	a, b := maths.V(12.71, .2, -25.43), maths.V(2.71, .2, -5.43)
+	up := maths.YAxis
+	if first.At(a) != next.At(b) {
+		t.Fatal("different terrain cuts changed the same surveyed spot")
+	}
+	if first.At(a) == first.At(a.Add(maths.V(.53, 0, .83))) {
+		t.Fatal("near surfaces read as a flat colour")
+	}
+	if got := first.FacingWithin(a, maths.Vec{}, up, 1e4); got != blue.Scale(.5).Add(green.Scale(.5)) {
+		t.Fatalf("broader pixels should converge to area-average colour: %v", got)
+	}
+	exact, _ := first.FinishAt(a, 0)
+	distant, _ := first.FinishAt(a, 1e4)
+	if exact == (maths.Vec{}) || distant != (maths.Vec{}) {
+		t.Fatalf("relief does not follow pixel footprint: near %v, far %v", exact, distant)
+	}
+}
+
+func TestCoverStripsUseMapCoordinatesAcrossCells(t *testing.T) {
+	datum := maths.V(32831, 0, -42206)
+	all := NewRange(math.Inf(-1), math.Inf(1), 1)
+	cover := NewCover(coveredGrass, 0).WithMottle(Mottle{}, datum).
+		OverStrips(coveredSand, all, all, Mottle{}, []GroundStrip{
+			{From: datum, To: datum.Add(maths.V(5, 0, 0)), Width: 2},
+			{From: datum.Add(maths.V(5, 0, 0)), To: datum.Add(maths.V(9, 0, 3)), Width: 2},
+		})
+	edge := coveredGrass.Scale(.5).Add(coveredSand.Scale(.5))
+	for _, sample := range []struct {
+		point maths.Vec
+		want  maths.Light
+	}{
+		{maths.V(1, 0, 0), coveredSand},
+		{maths.V(5, 0, 0), coveredSand},
+		{maths.V(2, 0, 1), edge},
+		{maths.V(2, 0, 1.3), coveredGrass},
+		{maths.V(7, 0, 1.5), coveredSand},
+		{maths.V(11, 0, 3), coveredGrass},
+	} {
+		if got := cover.At(sample.point); !sameLight(got, sample.want) {
+			t.Errorf("map-local point %v got %v, want %v", sample.point, got, sample.want)
+		}
+	}
+}

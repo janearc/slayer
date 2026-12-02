@@ -270,6 +270,7 @@ type outputsWire struct {
 	Raw     string `yaml:"raw" json:"raw,omitempty"`
 	Frames  string `yaml:"frames" json:"frames,omitempty"`
 	Movie   string `yaml:"movie" json:"movie,omitempty"`
+	GIF     string `yaml:"gif" json:"gif,omitempty"`
 	Note    string `yaml:"note" json:"note,omitempty"`
 }
 

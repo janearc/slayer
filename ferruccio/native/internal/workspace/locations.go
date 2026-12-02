@@ -9,7 +9,7 @@ import (
 
 // locations resolves declared runtime paths before the renderer changes directory.
 func locations(options Options) (Options, error) {
-	for _, program := range []*string{&options.Tools.Azazel, &options.Tools.Game, &options.Tools.Slayer, &options.Tools.Catalogue} {
+	for _, program := range []*string{&options.Tools.Azazel, &options.Tools.Game, &options.Tools.Slayer} {
 		if *program == "" {
 			continue
 		}

@@ -27,7 +27,7 @@ type stagePlan struct {
 	Sun        [2]float64          `yaml:"sun"`
 	SkyHours   [2]float64          `yaml:"sky-hours"`
 	Interior   bool                `yaml:"interior"`
-	Terrain    string              `yaml:"terrain,omitempty"`
+	Terrain    *sourceCitation     `yaml:"terrain,omitempty"`
 	Craft      string              `yaml:"craft,omitempty"`
 	Starlight  bool                `yaml:"starlight,omitempty"`
 	Catalogue  *CataloguePlan      `yaml:"catalogue,omitempty"`
@@ -39,6 +39,10 @@ type stagePlan struct {
 	// multitude stages. False builds separate but identical octahedron and
 	// sail meshes; materials, placements and motion remain per component.
 	ShareAnatomyPrototypes *bool `yaml:"share-anatomy-prototypes,omitempty" json:"share-anatomy-prototypes,omitempty"`
+	// near is the folder of the screenplay this stage was read from; its
+	// sources.yaml, or the nearest above, lists the cited terrain. Empty
+	// is the folder slayer is run in.
+	near string
 }
 
 // check rejects a plan with an unknown kind or out-of-range values.

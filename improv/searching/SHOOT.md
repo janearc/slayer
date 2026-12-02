@@ -473,6 +473,5 @@ records every shot boundary at the six-fps proof rate.
 Frame boundaries round up once from absolute score time; audio does not
 change speed. A changed score requires a new grid and synchronized review.
 
-OPENING.md and OPENING-PROOF.txt now follow this script. Implementation
-status and failures belong in MAKING-OF.md. Script and music review come
-before the next scene integration or expensive film render.
+OPENING.md now follows this script. Script and music review come before the
+next scene integration or expensive film render.

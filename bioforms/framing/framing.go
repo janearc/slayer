@@ -18,8 +18,13 @@ type Part struct {
 // Pose gives the parts to frame and the root's placement in scene space.
 // The root's local +z is front, +x is the profile side and +y is up.
 type Pose struct {
-	Root  maths.Subspace
-	Parts []Part
+	Root     maths.Subspace
+	Parts    []Part
+	Features []Feature
+	// SurfaceSight confirms that the closest scene surface from eye to
+	// sample is the posed feature surface at the sample. Both positions
+	// are in scene space. Set it for the time sampled by the source.
+	SurfaceSight func(eye, sample maths.Vec) bool
 }
 
 // Source supplies posed geometry at the renderer's scene time.
@@ -41,6 +46,7 @@ const (
 type Settings struct {
 	Aspect, Wide, Fill, Clearance float64
 	WorldAligned                  bool
+	Features                      FeatureSettings
 }
 
 // Request defines what the tracker follows and how to frame it. An empty
@@ -61,11 +67,13 @@ type tracker struct {
 
 // Shot is a checked pinhole camera framing one sampled pose.
 type Shot struct {
-	eye    maths.Subspace
-	target maths.Vec
-	up     maths.Vec
-	wide   float64
-	view   View
+	eye        maths.Subspace
+	target     maths.Vec
+	up         maths.Vec
+	wide       float64
+	view       View
+	features   []FeatureSpan
+	visibility []FeatureVisibility
 }
 
 // Eye is the camera placement in scene space.
@@ -95,6 +103,9 @@ func New(request Request) (*tracker, error) {
 		return nil, fmt.Errorf("framing: unknown view %q", view)
 	}
 	settings := request.Settings.defaults()
+	if err := settings.Features.check(); err != nil {
+		return nil, err
+	}
 	if !finite(settings.Aspect) || settings.Aspect <= 0 ||
 		!(settings.Wide > 0 && settings.Wide < math.Pi) ||
 		!(settings.Fill > 0 && settings.Fill <= 1) ||
@@ -133,6 +144,9 @@ func (tracking *tracker) At(at time.Duration) (Shot, error) {
 	if err != nil {
 		return Shot{}, fmt.Errorf("framing at %s: %w", at, err)
 	}
+	if err := tracking.checkFeatures(&shot, bounds); err != nil {
+		return Shot{}, fmt.Errorf("framing at %s: %w", at, err)
+	}
 	return shot, nil
 }
 
@@ -149,7 +163,12 @@ func (tracking *tracker) Suggestions(at time.Duration) ([]Shot, error) {
 		if err != nil {
 			return nil, fmt.Errorf("framing at %s: %w", at, err)
 		}
-		shots = append(shots, shot)
+		if err := tracking.checkFeatures(&shot, bounds); err == nil {
+			shots = append(shots, shot)
+		}
+	}
+	if len(shots) == 0 {
+		return nil, fmt.Errorf("framing at %s: no view satisfies the feature constraints", at)
 	}
 	return shots, nil
 }
@@ -165,6 +184,14 @@ func (tracking *tracker) sample(at time.Duration) (posedBounds, error) {
 	bounds, err := pose.bounds()
 	if err != nil {
 		return posedBounds{}, fmt.Errorf("framing pose at %s: %w", at, err)
+	}
+	if tracking.settings.Features != (FeatureSettings{}) {
+		if tracking.settings.Features.MinVisibleFraction > 0 && pose.SurfaceSight == nil {
+			return posedBounds{}, fmt.Errorf("framing pose at %s: feature visibility needs a scene surface test", at)
+		}
+		if err := bounds.addFeatures(pose); err != nil {
+			return posedBounds{}, fmt.Errorf("framing pose at %s: %w", at, err)
+		}
 	}
 	if tracking.settings.WorldAligned {
 		bounds.basis = maths.Identity

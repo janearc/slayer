@@ -16,7 +16,7 @@ this CPU still writes `out/first-picture.png` and
 `out/first-picture.pfm` in the checkout. save this request as
 `request.yaml` and replace each `/ABS/SLAYER` with the checkout
 path. use the versioned binary named by the operator for a shared queue.
-request `lane: tests` for this CPU render or `lane: gpu` for a Metal render.
+request `lane: render` for this CPU render or `lane: gpu` for a Metal render. The render lane requires a Game build that knows it; existing tests-lane requests remain readable.
 
 ```yaml
 agent: studio
@@ -28,7 +28,7 @@ args:
 directory: /ABS/SLAYER
 inputs:
   - /ABS/SLAYER/doc/examples/jobs/first-picture.yaml
-lane: tests
+lane: render
 timeout_seconds: 300
 ```
 
@@ -196,7 +196,13 @@ stop solely because RSS crosses an estimate. An optional `memory_bytes`
 field in an older request is retained as metadata, not an enforced ceiling.
 
 Load average and accumulated swap alone do not hold work. Render processes
-default to eight Go workers. Set `SLAYER_CPU_WORKERS` in a request's
+default to eight Go workers. Azazel retains the two-attempt CPU default;
+`azazel tune --queue PATH --cpu-jobs N` opts into up to N CPU attempts.
+Beyond two, it requires known GPU busy below 70%, one-minute load below
+14, normal admission pressure and ten seconds between starts. The 70% and
+ten seconds are provisional guardrails, not measured saturation points;
+they do not stop already-running jobs. Unknown readings hold extra starts.
+Set `SLAYER_CPU_WORKERS` in a request's
 environment to choose 1 through 1024 for that job without restarting the
 worker. A running process keeps the setting it started with; build and test
 limits are separate.

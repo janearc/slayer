@@ -9,7 +9,7 @@ import (
 )
 
 func TestWalrusSetPassesBothSchemas(t *testing.T) {
-	raw, err := os.ReadFile("../sets/bioforms/walrus-fresh-5.yaml")
+	raw, err := os.ReadFile("testdata/walrus-fresh-5.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,7 +18,7 @@ func TestWalrusSetPassesBothSchemas(t *testing.T) {
 		if v == "v1" {
 			source = strings.ReplaceAll(source, "  setting: space\n", "")
 		}
-		got, err := set.Read("../sets/bioforms/walrus-fresh-5.yaml", []byte(source))
+		got, err := set.Read("testdata/walrus-fresh-5.yaml", []byte(source))
 		if err != nil {
 			t.Fatalf("%s: %v", v, err)
 		}
@@ -26,7 +26,7 @@ func TestWalrusSetPassesBothSchemas(t *testing.T) {
 			t.Fatalf("%s parsed wrong specimen", v)
 		}
 		unknown := strings.ReplaceAll(source, "species: walrus", "species: unknown-walrus")
-		if _, err = set.Read("../sets/bioforms/walrus-fresh-5.yaml", []byte(unknown)); err == nil {
+		if _, err = set.Read("testdata/walrus-fresh-5.yaml", []byte(unknown)); err == nil {
 			t.Fatalf("%s accepted unknown species", v)
 		}
 	}

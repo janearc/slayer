@@ -1,0 +1,111 @@
+version: 1
+name: mig-25
+paint: [0.55,0.57,0.575]
+trim: [0.42,0.45,0.48]
+mounts:
+  installation/exhibit-left: {at: [-1.522,1.32,4.8]}
+  installation/exhibit-right: {at: [1.522,1.32,4.8]}
+  propulsion/intake-left: {"at":[-1.920,1.53,-4.55]}
+  propulsion/exhibit-left: {"at":[-1.522,1.32,4.8]}
+  propulsion/intake-right: {"at":[1.920,1.53,-4.55]}
+  propulsion/exhibit-right: {"at":[1.522,1.32,4.8]}
+power-units:
+  - {kind: tumansky-r15b-300-display, count: 2}
+bays:
+  - {name: exhibit-left, host-mount: installation/exhibit-left, guest: tumansky-r15b-300-display, guest-mount: case-datum, min: [-0.65,-0.64,-1.81], max: [0.65,0.64,1.81], wall: 0.035, clearance: 0.012, display-scale: 0.64}
+  - {name: exhibit-right, host-mount: installation/exhibit-right, guest: tumansky-r15b-300-display, guest-mount: case-datum, min: [-0.65,-0.64,-1.81], max: [0.65,0.64,1.81], wall: 0.035, clearance: 0.012, display-scale: 0.64}
+parts:
+  - name: airframe/central-shell
+    shape: body
+    panels: {along: 3, around: 14}
+    fit-opening: [5,7]
+    count: 12
+    sections:
+      - [-10.61,0.065,1.43,1.54]
+      - [-9.8,0.32,1.24,1.72]
+      - [-8.1,0.734,0.93,2.11]
+      - [-5.99,1.05,0.76,2.45]
+      - [-3.64,1.045,0.64,2.62]
+      - [1.51,1.32,0.56,2.64]
+      - [6.91,1.52,0.55,2.58]
+      - [9.59,1.32,0.70,2.10]
+      - [10.61,0.41,0.93,1.67]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    count: 16
+    sections:
+      - [-7.39,0.095,1.91,2.071]
+      - [-6.64,0.53,2.04,2.88]
+      - [-5.84,0.61,2.16,2.98]
+      - [-5.11,0.54,2.17,2.83]
+      - [-4.14,0.2,2.25,2.49]
+  - name: surfaces/shoulder-wings
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [1.55,2.12,-2.12,9.31,0.51]
+      - [4.1,2.08,-0.17,6.82,0.339]
+      - [7.006,2,2.1,4.3,0.252]
+  - name: surfaces/tailplanes
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [1.51,1.22,5.58,4.99,0.37]
+      - [4.18,1.39,7.22,2.57,0.23]
+  - name: surfaces/fins
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [1.92,2.04,0]
+    turn-deg: [0,0,86]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,3.15,7.25,0.37]
+      - [2.27,0,5,4.84,0.22]
+      - [3.98,0,6.55,2.42,0.155]
+  - name: propulsion/boxed-intake-and-nacelle
+    shape: duct-loft
+    fit-cover: true
+    at: [1.84,1.50,0]
+    mirror: true
+    sections:
+      - [-4.55,0.03,0.02,0.72,0.61,0.24,0.045,-11]
+      - [-4.3,0.03,0.02,0.74,0.62,0.25,0.05,-11]
+      - [-3.09,0.02,0.015,0.77,0.64,0.26,0.055,-2]
+      - [-0.86,0,-0.005,0.79,0.66,0.27,0.06,0]
+      - [2.12,-0.02,-0.01,0.81,0.68,0.28,0.06,0]
+      - [6.22,-0.10,-0.015,0.84,0.72,0.29,0.06,0]
+      - [8.39,-0.10,-0.02,0.83,0.71,0.29,0.06,0]
+  - name: propulsion/recess-shadow
+    shape: box
+    at: [1.87,1.50,-2.59]
+    size: [1.43,1.24,0.12]
+    mirror: true
+    finish: dark
+  - name: propulsion/tail-collar
+    shape: duct
+    at: [1.522,1.32,8.62]
+    size: [1.006,0.81,2.95]
+    count: 0
+    mirror: true
+    finish: trim
+  - name: propulsion/exhaust-finish
+    shape: duct
+    at: [1.522,1.32,9.88]
+    size: [0.85,0.7,0.95]
+    count: 0
+    mirror: true
+    finish: metal
+  - name: surfaces/ventral-fins
+    shape: foil
+    panels: {along: 3, around: 6}
+    at: [1.6,0.77,0]
+    turn-deg: [0,0,-68]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,5.02,4.08,0.22]
+      - [1.02,0,6.44,2.17,0.13]

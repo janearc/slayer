@@ -1,0 +1,128 @@
+version: 1
+name: auto-union-type-c
+paint: [0.65,0.689,0.73]
+trim: [0.14,0.16,0.19]
+mounts:
+  installation/engine: {at: [0,0.42,0.83]}
+  power/front-left: {"at":[-0.24,0.4,0.34]}
+  power/front-right: {"at":[0.24,0.4,0.34]}
+  power/rear-left: {"at":[-0.24,0.4,1.39]}
+  power/rear-right: {"at":[0.24,0.4,1.39]}
+  power/input: {"at":[0,0.4,1.39],"turn-deg":[0,180,0]}
+power-units:
+  - {kind: auto-union-type-c-v16-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: auto-union-type-c-v16-display, guest-mount: case-datum, min: [-0.349,-0.19,-0.58], max: [0.349,0.43,0.58], wall: 0.035, clearance: 0.012, display-scale: 0.67}
+parts:
+  - name: body/front-cigar
+    shape: body
+    panels: {along: 2, around: 10}
+    sections:
+      - [-2.22,0.21,0.29,0.65]
+      - [-2.17,0.322,0.227,0.716]
+      - [-1.85,0.395,0.2,0.775]
+      - [-0.79,0.463,0.187,0.813]
+      - [-0.47,0.468,0.186,0.825]
+  - name: body/cockpit-shell
+    shape: tub
+    sections:
+      - [-0.49,0.456,0.187,0.765,0.132,0.485]
+      - [-0.25,0.45,0.184,0.748,0.14,0.49]
+      - [0.24,0.45,0.182,0.75,0.14,0.5]
+      - [0.41,0.451,0.186,0.775,0.132,0.51]
+  - name: body/engine-cover
+    shape: body
+    fit-cover: true
+    panels: {along: 2, around: 10}
+    sections:
+      - [0.32,0.456,0.185,0.833]
+      - [0.75,0.44,0.185,0.901]
+      - [1.6,0.388,0.214,0.789]
+      - [2.19,0.221,0.281,0.6]
+      - [2.29,0.074,0.392,0.47]
+  - name: body/oval-grille
+    shape: body
+    finish: dark
+    sections:
+      - [-2.241,0.192,0.316,0.618]
+      - [-2.228,0.246,0.297,0.64]
+      - [-2.195,0.257,0.293,0.678]
+  - name: body/radiator-brightwork
+    shape: box
+    at: [0,0.481,-2.248]
+    size: [0.023,0.233,0.016]
+    finish: metal
+  - name: body/windscreen
+    shape: body
+    finish: glass
+    sections:
+      - [-0.7,0.253,0.739,0.809]
+      - [-0.55,0.294,0.764,0.915]
+      - [-0.47,0.206,0.81,0.877]
+  - name: cockpit/seat
+    shape: box
+    at: [0,0.797,-0.206]
+    size: [0.399,0.1,0.375]
+    finish: dark
+  - name: cockpit/seat-back
+    shape: box
+    at: [0,0.888,0.019]
+    size: [0.372,0.268,0.083]
+    finish: dark
+    turn-deg: [12,0,0]
+  - name: body/cockpit-coaming
+    shape: body
+    finish: trim
+    sections:
+      - [-0.46,0.304,0.715,0.804]
+      - [-0.22,0.341,0.738,0.831]
+      - [0.11,0.306,0.736,0.832]
+  - name: body/engine-cover-louvres
+    shape: box
+    fit-cover: true
+    at: [0.292,0.842,0.52]
+    size: [0.093,0.025,0.041]
+    mirror: true
+    repeat: 18
+    step: [0,0,0.049]
+    finish: dark
+  - name: power/side-exhaust
+    shape: beam
+    radius: 0.039
+    mirror: true
+    finish: exhaust
+    points:
+      - [0.36,0.422,0.22]
+      - [0.479,0.44,0.47]
+      - [0.463,0.407,1.67]
+      - [0.342,0.387,2.09]
+  - name: chassis/front-axle-traces
+    shape: beam
+    radius: 0.047
+    mirror: true
+    finish: metal
+    points:
+      - [0.22,0.345,-1.52]
+      - [0.685,0.347,-1.52]
+  - name: chassis/rear-axle-traces
+    shape: beam
+    radius: 0.053
+    mirror: true
+    finish: metal
+    points:
+      - [0.25,0.379,1.388]
+      - [0.694,0.381,1.388]
+  - name: chassis/front-wheels
+    shape: wheel
+    at: [0.685,0.347,-1.52]
+    size: [0.347,0.172,0]
+    count: 24
+    mirror: true
+    finish: body
+  - name: chassis/rear-wheels
+    shape: wheel
+    at: [0.694,0.381,1.388]
+    size: [0.381,0.224,0]
+    count: 28
+    mirror: true
+    finish: body

@@ -132,7 +132,7 @@ func (frames *Frames) retained(take shot, mode traversal) (*frame.Frame,
 		return nil, spent, err
 	}
 	fine := [2]int{width, height}
-	encoded, firsts, err := preparedWithInitialMedia(take.world, nil,
+	encoded, firsts, err := preparedWithInitialMedia(take.world,
 		take.eye, take.lens, take.at, fine, mode, cellsFor(mode),
 		frames.trees, take.initialMedia, &spent)
 	if err != nil {

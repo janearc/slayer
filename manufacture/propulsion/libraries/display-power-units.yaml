@@ -1,0 +1,10 @@
+# Symbolic museum demonstration parts in reusable local coordinates.
+version: gadget-library/v1
+templates:
+  display-disc:
+    - id: wheel
+      joint: {kind: spin, drive: wheel}
+      parts:
+        - {id: hub, solid: {kind: cylinder, finish: steel, radius: 0.30, length: 0.14}}
+        - {id: painted-spoke, at: [0, 0.27, 0], rotate-deg: [0, 25, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: blade, size: [0.09, 0.56, 0.13], taper: 0.72}}
+        - {id: rim, solid: {kind: ring, finish: fin, radius: 0.88, bore: 0.81, length: 0.07}}

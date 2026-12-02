@@ -18,7 +18,6 @@ import (
 	"github.com/janearc/slayer/scene/bodies/template"
 	"github.com/janearc/slayer/scene/generate"
 	"github.com/janearc/slayer/scene/medium"
-	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/sky"
 	"github.com/janearc/slayer/scene/swatches"
 	"github.com/janearc/slayer/scene/thing"
@@ -60,17 +59,30 @@ var builders = map[string]builder{
 	"beams": beams, "spots": spots,
 	"floods": floods, "sky": hang, "bodies": bodies, "suns": suns,
 	"wisps": wisps, "cloud-decks": localCloudDecks, "fizzes": fizzes, "vapor-cavities": vaporCavities,
-	"imports": imports,
+	"imports": imports, "relief-patches": reliefPatches,
 }
 
 // localCloudDecks stages finite prescribed cloud, distinct from flat air.
-// Metre units keep extinction, size and the noise scale consistent.
+// The density field is in metres. A body-attached deck scales its
+// placement so transport integrates extinction against metre path lengths.
 func localCloudDecks(world *thing.World, said set.World,
 	_ map[string]*thing.Material, shift maths.Vec) error {
+	decks := said.CloudDecks()
 	if said.Unit() != 1 {
-		return fmt.Errorf("cloud-decks require metre world units")
+		if len(decks) == 0 {
+			return fmt.Errorf("cloud-decks require metre world units")
+		}
+		for _, deck := range decks {
+			if deck.Body() == "" {
+				return fmt.Errorf("cloud-decks require metre world units")
+			}
+		}
 	}
-	for _, each := range said.CloudDecks() {
+	for _, each := range decks {
+		at, err := cloudDeckPlace(said, each, shift)
+		if err != nil {
+			return fmt.Errorf("cloud deck %s: %w", each.Name(), err)
+		}
 		size := each.Size()
 		coverage, extinction, scale, seed := each.Weather()
 		weather := medium.NewWeather(extinction, size[2], coverage, seed, maths.Vec{})
@@ -83,9 +95,30 @@ func localCloudDecks(world *thing.World, said set.World,
 		if err := deck.Feather(each.Feather()); err != nil {
 			return fmt.Errorf("cloud deck %s: %w", each.Name(), err)
 		}
-		world.AddVolume(thing.Volume{Medium: deck, Material: &thing.Material{Name: each.Name(), Colour: light(each.Colour())}, Motion: thing.Still(maths.Subspace{Origin: moved(each.Base(), shift)})})
+		world.AddVolume(thing.Volume{Medium: deck, Material: &thing.Material{Name: each.Name(), Colour: light(each.Colour())}, Motion: thing.Still(at)})
 	}
 	return nil
+}
+
+// cloudDeckPlace converts a body's metre offset after subtracting the
+// frame origin from the centre, preserving local precision near the eye.
+func cloudDeckPlace(world set.World, deck set.LocalCloudDeck, shift maths.Vec) (maths.Subspace, error) {
+	if deck.Body() == "" {
+		return maths.Subspace{Origin: moved(deck.Base(), shift)}, nil
+	}
+	centre, err := world.FixedBodyCentre(deck.Body())
+	if err != nil {
+		return maths.Subspace{}, err
+	}
+	scale := 1 / world.Unit()
+	if scale <= 0 || math.IsInf(scale, 0) {
+		return maths.Subspace{}, fmt.Errorf("invalid metre-to-world scale")
+	}
+	at := moved(centre, shift).Add(deck.Base().Scale(scale))
+	if math.IsInf(at.Len(), 0) || math.IsNaN(at.Len()) {
+		return maths.Subspace{}, fmt.Errorf("non-finite cloud deck placement")
+	}
+	return maths.Subspace{Origin: at, Scale: scale}, nil
 }
 
 // oceanSurface builds the world's explicitly sampled finite wave sheet, or
@@ -342,12 +375,22 @@ func boxes(world *thing.World, said set.World,
 	worn map[string]*thing.Material, shift maths.Vec) error {
 	for _, each := range said.Boxes() {
 		size := each.Size()
+		at := boxPlace(each, shift)
+		if each.Body() != "" {
+			centre, err := said.AttachmentBodyCentre(each.Body())
+			if err != nil {
+				return fmt.Errorf("box %s: %w", each.Name(), err)
+			}
+			scale := 1 / said.Unit()
+			size = size.Scale(scale)
+			at.Origin = moved(centre, shift).Add(each.Middle().Scale(scale))
+		}
 		shaped, err := box(size.X, size.Y, size.Z)
 		if err != nil {
 			return fmt.Errorf("box %s: %w", each.Name(), err)
 		}
 		part := world.Add(thing.Thing{Shape: shaped, Material: worn[each.Material()],
-			Motion: thing.Still(boxPlace(each, shift))})
+			Motion: thing.Still(at)})
 		world.RecordAuthor(part, thing.AuthorRef{Collection: "scene.world.boxes", Name: each.Name()})
 	}
 	return nil
@@ -362,6 +405,9 @@ func boxPlace(each set.Box, shift maths.Vec) maths.Subspace {
 	var turn maths.Orientation
 	if heading, said := each.Heading(); said {
 		turn = maths.Rotation(maths.YAxis, -heading*maths.Degree)
+	}
+	if surface, has := each.SurfaceFrame(); has {
+		turn = surface.Orientation().Then(turn)
 	}
 	return maths.NewSubspace(moved(each.Middle(), shift), turn, 0)
 }
@@ -395,8 +441,7 @@ func spheres(world *thing.World, said set.World,
 		if name, carried := each.Motion(); carried {
 			moving = keyed(runs[name], start, shift)
 		}
-		part := world.Add(thing.Thing{Shape: shape.Sphere{Radius: each.Radius()},
-			Material: worn[each.Material()], Motion: moving})
+		part := world.Add(manufacture.NewSphere(each.Radius(), worn[each.Material()], moving))
 		world.RecordAuthor(part, thing.AuthorRef{Collection: "scene.world.spheres", Name: each.Name()})
 	}
 	return nil
@@ -507,23 +552,38 @@ func floods(world *thing.World, said set.World,
 	return nil
 }
 
-// hang hangs the sky: a gradient, or the stars. A world with a sky
-// already keeps it.
+// hang installs a gradient or stars. Authored clouds can replace the
+// daylight session's default gradient with the set's clouded gradient.
 func hang(world *thing.World, said set.World,
 	_ map[string]*thing.Material, _ maths.Vec) error {
-	if world.Sky != nil {
-		return nil
-	}
 	hung, _ := said.Sky()
+	clouds := hung.Clouds()
+	if world.Sky != nil {
+		gradient, flat := world.Sky.(sky.Gradient)
+		if len(clouds) == 0 || !flat || gradient == (sky.Gradient{}) {
+			return nil
+		}
+	}
 	if stars, starry := hung.Starry(); starry {
 		share, size, bright := stars.Look()
-		world.Sky = sky.Stars{Seed: stars.Seed(), Share: share, Size: size,
-			Bright: bright}
+		var dark maths.Light
+		if said, has := stars.Dark(); has {
+			dark = light(said)
+		}
+		world.Sky = sky.Stars{Dark: dark, Seed: stars.Seed(), Share: share,
+			Size: size, Bright: bright}
 		return nil
 	}
 	horizon, zenith, ground := hung.Light()
-	world.Sky = sky.Gradient{Horizon: light(horizon), Zenith: light(zenith),
-		Ground: light(ground)}
+	gradient := sky.Gradient{Horizon: light(horizon), Zenith: light(zenith), Ground: light(ground)}
+	var puffs []sky.Puff
+	for _, puff := range clouds {
+		puffs = append(puffs, sky.NewPuff(puff.Azimuth*maths.Degree, puff.Elevation*maths.Degree, puff.Radius*maths.Degree, puff.Seed))
+	}
+	world.Sky = gradient
+	if len(puffs) > 0 {
+		world.Sky = sky.Clouded{Base: gradient, Puffs: puffs}
+	}
 	return nil
 }
 
@@ -550,7 +610,7 @@ func bodies(world *thing.World, said set.World,
 		}
 		body, scale := dressed(each, made, said)
 		middle := moved(each.Middle(), shift)
-		if err := body.Place(world, middle, scale,
+		if err := body.WithShiftedTailSources(shift).Place(world, middle, scale,
 			each.Detail()); err != nil {
 			return fmt.Errorf("body %s: %w", each.Name(), err)
 		}

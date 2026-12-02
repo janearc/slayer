@@ -18,7 +18,7 @@ import (
 // changed by each pair of was and now.
 func fizzSaid(t *testing.T, changes ...string) set.World {
 	t.Helper()
-	source, err := os.ReadFile("../sets/fizz.yaml")
+	source, err := os.ReadFile("testdata/fizz.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

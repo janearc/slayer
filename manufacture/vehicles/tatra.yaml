@@ -1,0 +1,10 @@
+version: 1
+name: tatra
+base-truck: tatra
+mounts:
+  installation/engine: {at: [0,1.42,4.03]}
+power-units:
+  - {kind: tatra-t3c928-display, count: 1}
+bays:
+  - {name: engine-bay, host-mount: installation/engine, guest: tatra-t3c928-display, guest-mount: case-datum, min: [-0.58,-0.3,-0.76], max: [0.58,0.67,0.76], wall: 0.045, clearance: 0.018}
+parts: []

@@ -463,7 +463,7 @@
       "additionalProperties": false
     },
     "outputs": {
-      "description": "What is written, by role, each a path relative to this job. A still writes picture or raw; a film writes frames, movie or both. With none, the verb's default place is used.",
+      "description": "What is written, by role, each a path relative to this job. A still writes picture or raw. A film can write frames, a movie, and a GIF. With none, the verb's default place is used.",
       "type": "object",
       "properties": {
         "picture": {
@@ -483,6 +483,11 @@
         },
         "movie": {
           "description": "The film as an .mp4, with its sound. For example ../renders/moonlake.mp4.",
+          "type": "string",
+          "minLength": 1
+        },
+        "gif": {
+          "description": "The film as a looping .gif. For example ../renders/assembly.gif.",
           "type": "string",
           "minLength": 1
         },

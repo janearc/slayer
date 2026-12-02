@@ -1,0 +1,3 @@
+refine-human-check . :: gofmt -w cmd/refine-human
+refine-human-check . :: go test -p 1 ./cmd/refine-human
+refine-human-check . :: go vet ./cmd/refine-human

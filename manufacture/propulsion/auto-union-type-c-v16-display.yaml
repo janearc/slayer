@@ -1,0 +1,56 @@
+version: gadget-assembly/v1
+name: auto-union-type-c-v16-display
+title: "Auto Union Type C V16"
+sources:
+  - "https://www.audi-mediacenter.com/en/publications/more/audi-anniversary-dates-2021-1016/download#page=28"
+geometry-notes: "Exterior and flywheel demonstration. Cylinder layout follows the vehicle’s engine family; casting, accessories and time-sampled drive are illustrative."
+mounts:
+  stand: {at: [0, -0.07056, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  flywheel: {hz: 0.37}
+parts:
+  - id: lower-case
+    parts:
+      - {id: crankcase, at: [0, 0.09261, 0], solid: {kind: box, finish: casting, size: [0.61005, 0.2058, 1.38768]}}
+      - {id: sump, at: [0, -0.03087, 0], solid: {kind: box, finish: dark, size: [0.40572, 0.06762, 1.36416]}}
+      - {id: flywheel-cover, at: [0, 0.07644, 0.72912], cover: true, solid: {kind: cylinder, finish: casting, radius: 0.18375, length: 0.03087}}
+  - id: bank-1
+    at: [0.11907, 0.00735, 0]
+    rotate-deg: [0, 0, -28]
+    explode: [0.2205, 0.2205, 0]
+    parts:
+      - {id: water-jacket, at: [0, 0.23667, 0], cover: true, solid: {kind: box, finish: casting, size: [0.21315, 0.3087, 1.18776]}}
+      - {id: head, at: [0, 0.3969, 0], cover: true, solid: {kind: box, finish: fin, size: [0.23373, 0.07056, 1.22657]}}
+      - {id: cover, at: [0, 0.44688, 0], cover: true, solid: {kind: box, finish: paint, size: [0.21609, 0.0441, 1.14072]}}
+      - {id: port, at: [0.11613, 0.38514, -0.5145], repeat: {count: 8, step: [0, 0, 0.147]}, solid: {kind: box, finish: hot, size: [0.03381, 0.04557, 0.06321]}}
+      - {id: cutaway-cylinder, at: [0, 0.25431, -0.5145], rotate-deg: [90, 0, 0], repeat: {count: 8, step: [0, 0, 0.147]}, solid: {kind: cylinder, finish: steel, radius: 0.04263, length: 0.10055}}
+      - {id: deck-bolt, at: [-0.08085, 0.47922, -0.5145], rotate-deg: [90, 0, 0], repeat: {count: 8, step: [0, 0, 0.147]}, solid: {kind: cylinder, finish: brass, radius: 0.00911, length: 0.02058}}
+  - id: bank-2
+    at: [-0.11907, 0.00735, 0]
+    rotate-deg: [0, 0, 28]
+    explode: [-0.2205, 0.2205, 0]
+    parts:
+      - {id: water-jacket, at: [0, 0.23667, 0], cover: true, solid: {kind: box, finish: casting, size: [0.21315, 0.3087, 1.18776]}}
+      - {id: head, at: [0, 0.3969, 0], cover: true, solid: {kind: box, finish: fin, size: [0.23373, 0.07056, 1.22657]}}
+      - {id: cover, at: [0, 0.44688, 0], cover: true, solid: {kind: box, finish: paint, size: [0.21609, 0.0441, 1.14072]}}
+      - {id: port, at: [0.11613, 0.38514, -0.5145], repeat: {count: 8, step: [0, 0, 0.147]}, solid: {kind: box, finish: hot, size: [0.03381, 0.04557, 0.06321]}}
+      - {id: cutaway-cylinder, at: [0, 0.25431, -0.5145], rotate-deg: [90, 0, 0], repeat: {count: 8, step: [0, 0, 0.147]}, solid: {kind: cylinder, finish: steel, radius: 0.04263, length: 0.10055}}
+      - {id: deck-bolt, at: [-0.08085, 0.47922, -0.5145], rotate-deg: [90, 0, 0], repeat: {count: 8, step: [0, 0, 0.147]}, solid: {kind: cylinder, finish: brass, radius: 0.00911, length: 0.02058}}
+  - id: exterior-manifolds
+    parts:
+      - {id: header-1, at: [-0.37779,0.21903,0.024696], solid: {kind: cylinder, finish: hot, radius: 0.036015, length: 1.21128}}
+      - {id: header-branch-1, at: [-0.313566,0.21903,-0.5145], rotate-deg: [0, 90, 0], repeat: {count: 8, step: [0,0,0.147]}, solid: {kind: cylinder, finish: hot, radius: 0.022638, length: 0.166228}}
+      - {id: head-fastener-1, at: [-0.283342,0.26019,-0.5145], rotate-deg: [0, 90, 0], repeat: {count: 8, step: [0,0,0.147]}, solid: {kind: cylinder, finish: brass, radius: 0.008967, length: 0.02793}}
+      - {id: header-2, at: [0.37779,0.21903,0.024696], solid: {kind: cylinder, finish: fin, radius: 0.028812, length: 1.21128}}
+      - {id: header-branch-2, at: [0.313566,0.21903,-0.5145], rotate-deg: [0, 90, 0], repeat: {count: 8, step: [0,0,0.147]}, solid: {kind: cylinder, finish: fin, radius: 0.022638, length: 0.166228}}
+      - {id: head-fastener-2, at: [0.283342,0.26019,-0.5145], rotate-deg: [0, 90, 0], repeat: {count: 8, step: [0,0,0.147]}, solid: {kind: cylinder, finish: brass, radius: 0.008967, length: 0.02793}}
+  - id: flywheel
+    at: [0, 0.07644, 0]
+    joint: {kind: spin, drive: flywheel}
+    explode: [0, 0, 0.5292]
+    parts:
+      - {id: crank-line, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.03322, length: 1.54056}}
+      - {id: flywheel-rim, at: [0, 0, 0.75264], solid: {kind: ring, finish: steel, radius: 0.16611, bore: 0.11466, length: 0.03822}}
+      - {id: arm, at: [0, 0.08526, 0.75264], repeat: {count: 6, turn-deg: 60}, solid: {kind: box, finish: fin, size: [0.04263, 0.11319, 0.02646]}}
+      - {id: accessory-pulley, at: [0, 0, -0.74088], solid: {kind: cylinder, finish: dark, radius: 0.08379, length: 0.02646}}

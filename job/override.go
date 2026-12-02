@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/janearc/slayer/camera"
@@ -30,11 +31,11 @@ func Region(box image.Rectangle) Override {
 // Override is one value the command line lays over a job. It is made by
 // Output, Width, Height, Rays, At, CameraName, Renderer or Quality.
 type Override struct {
-	key    string
-	empty  bool
-	output bool
-	movie  bool
-	apply  func(wire *document) error
+	key       string
+	empty     bool
+	output    bool
+	outputExt string
+	apply     func(wire *document) error
 }
 
 // With is the job with the command line's values laid over it, checked
@@ -54,9 +55,11 @@ func (job Job) With(overrides ...Override) (Job, error) {
 		}
 		if each.output {
 			switch {
+			case strings.EqualFold(each.outputExt, gifExtension):
+				forms.gif = false
 			case !wire.film():
 				forms.picture = false
-			case each.movie:
+			case each.outputExt == movieExtension:
 				forms.movie = false
 			default:
 				forms.frames = false
@@ -72,11 +75,11 @@ func (job Job) With(overrides ...Override) (Job, error) {
 }
 
 // Output writes the job's main output to path, resolved against the
-// working directory: a still's picture, or a film's movie where path
-// ends .mp4 and its frames where it does not. Other roles are kept.
+// working directory. A film selects its movie or GIF by extension and
+// otherwise writes frames. Other roles are kept.
 func Output(path string) Override {
 	return Override{key: "output", empty: path == "", output: true,
-		movie: filepath.Ext(path) == movieExtension,
+		outputExt: filepath.Ext(path),
 		apply: func(wire *document) error {
 			absolute, err := filepath.Abs(path)
 			if err != nil {
@@ -93,8 +96,11 @@ func Output(path string) Override {
 }
 
 // role is where a command line's output goes: a still's picture, or a
-// film's movie or frames by the path's extension.
+// film's GIF, movie or frames by the path's extension.
 func (outputs *outputsWire) role(film bool, path string) *string {
+	if strings.EqualFold(filepath.Ext(path), gifExtension) {
+		return &outputs.GIF
+	}
 	if !film {
 		return &outputs.Picture
 	}

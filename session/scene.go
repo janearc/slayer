@@ -14,6 +14,7 @@ import (
 	"github.com/janearc/slayer/airlight"
 	"github.com/janearc/slayer/emit"
 	"github.com/janearc/slayer/globe"
+	"github.com/janearc/slayer/manufacture"
 	"github.com/janearc/slayer/manufacture/cities"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
@@ -73,6 +74,7 @@ const standVariety = 4
 // stock, where each named thing stands, where every thing stood, and
 // the tally.
 type staging struct {
+	faceSubject    *stagedFace
 	trial          *planTrial
 	firebrandShape *mesh.Mesh
 	unretained     string
@@ -100,6 +102,7 @@ type staging struct {
 	west           float64
 	north          float64
 	lowest         float64
+	worldShift     maths.Vec
 	groundlessAir  bool
 	airAltitude    float64
 	// airedSun is the exact value and insertion index emitted by aired; it
@@ -220,6 +223,24 @@ func staged(given asked) (*thing.World, tally, asked, error) {
 	}
 	if err != nil {
 		return nil, tally{}, given, err
+	}
+	if err := refuseAttachedBoxes(read, given); err != nil {
+		return nil, tally{}, given, err
+	}
+	if err := refuseEpochAttachment(read, given); err != nil {
+		return nil, tally{}, given, err
+	}
+	if err := refuseAttachedActors(read, given); err != nil {
+		return nil, tally{}, given, err
+	}
+	if err := refuseAttachedCloudDecks(read, given); err != nil {
+		return nil, tally{}, given, err
+	}
+	if _, selected := read.FaceCamera(given.camera); selected {
+		if !read.InSpace() || worldOnly(read) || given.detail != nil || given.movingClock ||
+			given.cameraPath || given.glass != nil || given.optics.aperture != 0 || given.wire {
+			return nil, tally{}, given, fmt.Errorf("%s: face camera requires an instantaneous pinhole still of a native space set", given.set)
+		}
 	}
 	if given.detail != nil {
 		return stagedDetail(read, given)
@@ -472,6 +493,9 @@ func (given asked) renderedBy(name string) asked {
 // eye is where the set's camera stands: the one the job names, or else
 // the first, every camera of the set made ready as before.
 func (stage *staging) eye(read set.Set) (maths.Subspace, error) {
+	if fit, found := read.FaceCamera(stage.given.camera); found {
+		return stage.faceEye(fit)
+	}
 	if stage.given.camera != "" {
 		shot, err := namedShot(read, stage.given.camera, stage.where)
 		if err != nil {
@@ -479,6 +503,9 @@ func (stage *staging) eye(read set.Set) (maths.Subspace, error) {
 				err)
 		}
 		stage.given = stage.given.lensOf(shot)
+		if err := stage.given.withShotOptics(shot); err != nil {
+			return maths.Subspace{}, err
+		}
 		if err := stage.given.withShotMedia(shot, worldMetresPerUnit(read)); err != nil {
 			return maths.Subspace{}, fmt.Errorf("%s: %w", stage.given.set, err)
 		}
@@ -487,12 +514,15 @@ func (stage *staging) eye(read set.Set) (maths.Subspace, error) {
 		}
 		return shot.Eye(), nil
 	}
-	shots, err := read.Shots(stage.where)
+	shots, err := read.StaticShots(stage.where)
 	if err != nil || len(shots) == 0 {
 		return maths.Subspace{}, fmt.Errorf("%s: no camera: %v",
 			stage.given.set, err)
 	}
 	stage.given = stage.given.lensOf(shots[0])
+	if err := stage.given.withShotOptics(shots[0]); err != nil {
+		return maths.Subspace{}, err
+	}
 	if err := stage.given.withShotMedia(shots[0], worldMetresPerUnit(read)); err != nil {
 		return maths.Subspace{}, fmt.Errorf("%s: %w", stage.given.set, err)
 	}
@@ -647,6 +677,26 @@ func (given asked) lensOf(shot set.Shot) asked {
 	return given
 }
 
+// withShotOptics installs the named camera's framing where the rest of
+// the draw can honor it.
+func (given *asked) withShotOptics(shot set.Shot) error {
+	optics, has := shot.Optics()
+	if !has {
+		return nil
+	}
+	switch {
+	case given.said.wide:
+		return fmt.Errorf("%s: camera %s has optics that fix its field of view; omit the job's field of view", given.set, shot.Name())
+	case given.glass != nil || given.optics.aperture != 0:
+		return fmt.Errorf("%s: camera %s optics cannot be combined with a lens rig or a job aperture", given.set, shot.Name())
+	case optics.Projection() == "equidistant" && (given.onGPU || given.composite != nil):
+		return fmt.Errorf("%s: camera %s equidistant projection currently requires the CPU renderer", given.set, shot.Name())
+	}
+	given.shotOptics = optics
+	given.wide = optics.Wide(given.width, given.height) / maths.Degree
+	return nil
+}
+
 // namedShot is the set's camera of a name, made ready. A name the set
 // has no camera by is refused, with the names it has.
 func namedShot(read set.Set, name string, where set.Where) (set.Shot,
@@ -698,7 +748,10 @@ func (stage *staging) light(read set.Set) error {
 		return stage.skies(read, way)
 	}
 	if sunDown(read) {
-		stage.world.Sky = sky.Gradient{}
+		world, _ := read.World()
+		if _, authored := world.Sky(); !authored {
+			stage.world.Sky = sky.Gradient{}
+		}
 		return nil
 	}
 	if read.Air() != "" {
@@ -839,8 +892,13 @@ func (stage *staging) terrain(read set.Set) error {
 	if !has {
 		return fmt.Errorf("%s says no terrain", stage.given.set)
 	}
-	asset, err := pinnedAssetAt(ground.From(), ground.File(),
-		filepath.Dir(stage.given.set), fetchFlag)
+	var asset *pinnedAsset
+	var err error
+	if catalogue := ground.Catalogue(); len(catalogue) > 0 {
+		asset, err = pinnedBundledTerrain(ground.From(), ground.File(), catalogue)
+	} else {
+		asset, err = pinnedAssetAt(ground.From(), ground.File(), filepath.Dir(stage.given.set), fetchFlag)
+	}
 	if err != nil {
 		return err
 	}
@@ -866,9 +924,14 @@ func (stage *staging) terrain(read set.Set) error {
 func groundLook(ground set.Terrain, lowest float64) *thing.Material {
 	if level, layers, covered := ground.Cover(); covered {
 		name, source := surfacesNamed(layers)
-		return &thing.Material{Name: name, Source: source,
-			Colour:  surfaceLight(layers[0]),
-			Texture: coveredGround(level, lowest, layers)}
+		west, north, _, _, _ := ground.Window()
+		cover := coveredGround(level, lowest, layers, maths.V(west, 0, -north))
+		material := &thing.Material{Name: name, Source: source,
+			Colour: surfaceLight(layers[0]), Texture: cover}
+		if cover.HasRelief() {
+			material.Finish = cover
+		}
+		return material
 	}
 	red, green, blue, said := ground.Reflectance()
 	if !said {
@@ -951,6 +1014,23 @@ func pinnedAssetAt(key, file, near, flag string) (*pinnedAsset, error) {
 	if err != nil {
 		return nil, err
 	}
+	return checkedShelfAsset(shelf, listed, key, file, flag, list)
+}
+
+func pinnedBundledTerrain(key, file string, raw []byte) (*pinnedAsset, error) {
+	shelf, err := sources.Here()
+	if err != nil {
+		return nil, fmt.Errorf("dataset %q requires a source shelf: %w", key, err)
+	}
+	const catalog = "embedded sources.yaml"
+	list, err := sources.ReadBytes(catalog, raw)
+	if err != nil {
+		return nil, err
+	}
+	return checkedShelfAsset(shelf, catalog, key, file, fetchFlag, list)
+}
+
+func checkedShelfAsset(shelf, listed, key, file, flag string, list sources.List) (*pinnedAsset, error) {
 	source, found := list.Find(key)
 	if !found {
 		return nil, fmt.Errorf("%s is not in %s", key, listFile)
@@ -963,6 +1043,7 @@ func pinnedAssetAt(key, file, near, flag string) (*pinnedAsset, error) {
 		made.sum, made.checked, hashedPath = sum, note, path
 		return sum, err
 	})
+	var err error
 	if made.path, err = hashed.Reads(source, file, flag); err != nil {
 		return nil, err
 	}
@@ -1043,6 +1124,9 @@ func (stage *staging) thingPlace(each set.Thing) (maths.Vec, error) {
 	place, err := stage.at(east, north)
 	if err != nil {
 		return maths.Vec{}, fmt.Errorf("%s: %w", each.Name(), err)
+	}
+	if each.Kind() == manufacture.FineTurfKind {
+		place.Y = stage.groundAt(place.X, place.Z)
 	}
 	place.Y += each.Height()
 	return place, nil
@@ -1359,6 +1443,9 @@ func (stage *staging) putRecipeFacingScaled(kind, recipe, detail string,
 		turn = *facing
 	}
 	at := turnedAt(place, turn)
+	if kind == manufacture.FineTurfKind {
+		at.Orientation = stage.turfOrientation(at)
+	}
 	if scale != 1 {
 		at.Scale = scale
 	}
@@ -1457,6 +1544,10 @@ func (stage *staging) add(one kept, kind string, at maths.Subspace,
 			stage.world.Add(each)
 		}
 		stage.made.faces += one.faces
+	}
+	for _, volume := range one.volumes {
+		volume.Motion = thing.PlaceMotion(volume.Motion, at)
+		stage.world.AddVolume(volume)
 	}
 	stage.made.things++
 	if len(lit) > nothing {

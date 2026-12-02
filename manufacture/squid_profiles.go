@@ -3,7 +3,6 @@ package manufacture
 import (
 	_ "embed"
 	"fmt"
-	"math"
 
 	"github.com/janearc/slayer/manufacture/animals/molluscs/squid"
 	"github.com/janearc/slayer/scene/thing"
@@ -29,11 +28,7 @@ func (book *SquidProfiles) NewSquid(species string, phase float64) ([]thing.Thin
 	if book == nil {
 		return nil, fmt.Errorf("squid: no profile book")
 	}
-	profile, found := book.book.Get(species)
-	if !found {
-		return nil, fmt.Errorf("squid: no species %q", species)
-	}
-	return profile.Build(phase)
+	return book.book.Build(species, phase)
 }
 
 // NewSquidKind makes a reusable scene recipe at an authored phase in radians.
@@ -46,8 +41,8 @@ func (book *SquidProfiles) NewSquidKind(species string, phase float64) (Kind, er
 	if !found {
 		return Kind{}, fmt.Errorf("squid: no species %q", species)
 	}
-	if math.IsNaN(phase) || math.IsInf(phase, 0) || math.Abs(phase) > 100000 {
-		return Kind{}, fmt.Errorf("squid: invalid phase")
+	if err := squid.CheckPhase(phase); err != nil {
+		return Kind{}, err
 	}
 	return Kind{name: species, how: squidKind{profile: profile, phase: phase}}, nil
 }
@@ -56,6 +51,9 @@ type squidKind struct {
 	profile squid.Recipe
 	phase   float64
 }
+
+// owner is the package that builds the squid.
+func (squidKind) owner() string { return packagePath[squid.Recipe]() }
 
 func (row squidKind) made(from seed) (good, error) {
 	if !from.made() {

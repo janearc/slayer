@@ -43,6 +43,22 @@ type CoverLayer struct {
 	source      string
 	height      reach
 	slope       reach
+	mottle      CoverMottle
+	strips      []CoverStrip
+}
+
+// CoverStrip describes a ground ribbon between two map points in metres.
+type CoverStrip struct {
+	FromEast, FromNorth, ToEast, ToNorth, Width float64
+}
+
+// Strips limits the surface to a union of soft-edged strips when supplied.
+func (layer CoverLayer) Strips() []CoverStrip { return slices.Clone(layer.strips) }
+
+// CoverMottle adds multiscale variation and shallow relief to one surface.
+type CoverMottle struct {
+	Span, ReliefM float64
+	Alternate     [3]float64
 }
 
 // reach is a stretch of a number with soft ends: from, until, and the
@@ -70,6 +86,9 @@ func (layer CoverLayer) Name() string { return layer.name }
 // Reflectance is the share of red, green and blue light the surface gives
 // back, in linear light.
 func (layer CoverLayer) Reflectance() [3]float64 { return layer.reflectance }
+
+// Mottle describes surface variation. A zero span leaves a uniform layer.
+func (layer CoverLayer) Mottle() CoverMottle { return layer.mottle }
 
 // Source is where the surface's reflectance came from, in the set's words.
 func (layer CoverLayer) Source() string { return layer.source }
@@ -188,6 +207,8 @@ func (reading reader) coverLayer(item *yaml.Node, first bool) (CoverLayer,
 		"source":      reading.text(&made.source),
 		"height":      reading.reach(&made.height, -deepestSea, highestSea),
 		"slope":       reading.reach(&made.slope, 0, steepest),
+		"mottle":      reading.coverMottle(&made.mottle),
+		"strips":      reading.coverStrips(&made.strips),
 	}, nil)
 	if err == nil {
 		err = reading.all(item, "a surface", "name", "reflectance", "source")
@@ -195,16 +216,58 @@ func (reading reader) coverLayer(item *yaml.Node, first bool) (CoverLayer,
 	if err != nil {
 		return made, err
 	}
-	says := made.height.said || made.slope.said
+	says := made.height.said || made.slope.said || len(made.strips) > 0
 	switch {
 	case first && says:
 		return made, reading.refuse(item, "the first surface is the "+
-			"ground under the others and says no height or slope")
+			"ground under the others and says no height, slope or strips")
 	case !first && !says:
 		return made, reading.refuse(item, "a surface after the first "+
-			"says a height or a slope, or it hides all under it")
+			"says a height, slope or strips, or it hides all under it")
 	}
 	return made, nil
+}
+
+func (reading reader) coverStrips(into *[]CoverStrip) step {
+	return func(name, list *yaml.Node) error {
+		if list.Kind != yaml.SequenceNode || len(list.Content) == 0 {
+			return reading.refuse(list, "strips is a nonempty list of ground ribbons")
+		}
+		for _, row := range list.Content {
+			if row.Kind != yaml.SequenceNode || len(row.Content) != 5 {
+				return reading.refuse(row, "a strip takes [from east, from north, to east, to north, width]")
+			}
+			strip := CoverStrip{}
+			coordinates := []*float64{&strip.FromEast, &strip.FromNorth, &strip.ToEast, &strip.ToNorth}
+			for i, coordinate := range coordinates {
+				if err := reading.number(coordinate, -farthest, farthest)(name, row.Content[i]); err != nil {
+					return err
+				}
+			}
+			if err := reading.number(&strip.Width, .05, 1000)(name, row.Content[4]); err != nil {
+				return err
+			}
+			if strip.FromEast == strip.ToEast && strip.FromNorth == strip.ToNorth {
+				return reading.refuse(row, "a strip needs distinct endpoints")
+			}
+			*into = append(*into, strip)
+		}
+		return nil
+	}
+}
+
+func (reading reader) coverMottle(made *CoverMottle) step {
+	return func(_, value *yaml.Node) error {
+		err := reading.keys(value, map[string]step{
+			"span":      reading.number(&made.Span, .02, 1000),
+			"alternate": reading.three(&made.Alternate, noLight, allLight),
+			"relief":    reading.number(&made.ReliefM, 0, .20),
+		}, nil)
+		if err != nil {
+			return err
+		}
+		return reading.all(value, "a mottle", "span", "alternate")
+	}
 }
 
 // everywhere is the stretch a surface has where its set says none: it

@@ -45,7 +45,8 @@ func TestSpaceKindsAreRead(t *testing.T) {
 	if ring.radius == nil || *ring.radius != (length{1840000, "km"}) ||
 		*ring.width != (length{3, "radii"}) || *ring.walls != (length{1000, "m"}) ||
 		ring.lean == nil || *ring.lean != -45 || ring.sense != -1 ||
-		ring.kelvin == nil || *ring.kelvin != (kelvinRange{1900, 3200}) {
+		ring.kelvin == nil || ring.kelvin.from != 1900 ||
+		ring.kelvin.to != 3200 || ring.kelvin.list != nil {
 		t.Errorf("the orbital is read as %+v", ring)
 	}
 	if gas.thickness == nil || *gas.thickness != 4.5e-5 || *gas.neon != 0 ||
@@ -66,7 +67,12 @@ func TestSpaceKeysBelongToTheirKinds(t *testing.T) {
 		{"corona: {reach: 2, streamers: 1, seed: 1}", "star", "nebula"},
 		{"panels: baseline", "lantern", "star"},
 		{"turning: false", "lantern", "culture-orbital"},
-		{"radius: {value: 1, unit: km}", "culture-orbital", "lantern"},
+		{"radius: {value: 1, unit: km}", "culture-orbital", "nebula"},
+		{"radius: {value: 1, unit: km}", "lantern", "point"},
+		{"radius: {value: 1, unit: km}", "star", "nebula"},
+		{"surface: {kelvin: 4800, green: 38}", "star", "culture-orbital"},
+		{"surface: {kelvin: 4800, green: 38}", "lantern", "point"},
+		{"swarm: " + oneSwarm, "lantern", "star"},
 		{"width: {value: 1, unit: km}", "culture-orbital", "nebula"},
 		{"walls: {value: 1, unit: km}", "culture-orbital", "star"},
 		{"lean: {value: 5, unit: deg}", "culture-orbital", "point"},

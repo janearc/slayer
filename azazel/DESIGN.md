@@ -63,8 +63,7 @@ admission and durable reservation records. These contracts are distinct
 from the live queue's lease and dispatch mechanism.
 
 - [Ordinary admission proposals](ADMISSION-DESIGN.md)
-- [Reservation proposals](RESERVATION-DESIGN.md) and
-  [owned reservation proposals](OWNED-RESERVATIONS.md)
+- [Reservation proposals](RESERVATION-DESIGN.md)
 - [Stop transition draft](STOP-DESIGN.md)
 - [Work limit values](WORK-LIMITS.md)
 - [Locked publication transaction](TRANSACTION.md)

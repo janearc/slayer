@@ -1,0 +1,41 @@
+version: gadget-assembly/v1
+name: klimov-tv3-117vma-display
+title: "Klimov TV3-117VMA-family turboshaft"
+sources:
+  - "https://www.rostec.ru/media/news/vertolety-kamova-ot-kuritsy-ka-15-do-groznogo-alligatora/"
+geometry-notes: "Exterior casing and symbolic rotating discs. The layout, dimensions, display drives and visible rotor geometry are authored for illustration."
+libraries: [libraries/display-power-units.yaml]
+mounts:
+  stand: {at: [0, -0.3248, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  demonstrator-a: {hz: 0.37}
+  demonstrator-b: {hz: 0.61}
+parts:
+  - id: casing
+    parts:
+      - {id: forward-case, at: [0, 0, -0.51373], cover: true, explode: [0.1682, 0.1015, 0], solid: {kind: ring, finish: casting, radius: 0.29, bore: 0.2668, length: 0.6802, sweep-deg: 250}}
+      - {id: mid-case, at: [0, 0, 0.05012], cover: true, explode: [0.1682, 0.1015, 0], solid: {kind: ring, finish: casting, radius: 0.2407, bore: 0.22144, length: 0.42065, sweep-deg: 250}}
+      - {id: aft-case, at: [0, 0, 0.52626], cover: true, explode: [0.1682, 0.1015, 0], solid: {kind: ring, finish: casting, radius: 0.1914, bore: 0.17609, length: 0.5191, sweep-deg: 250}}
+      - {id: lip, at: [0, 0, -0.8771], solid: {kind: ring, finish: fin, radius: 0.28855, bore: 0.24795, length: 0.06802}}
+      - {id: case-join, at: [0, 0, -0.20764], solid: {kind: ring, finish: fin, radius: 0.27463, bore: 0.24911, length: 0.04475}}
+      - {id: aft-join, at: [0, 0, 0.3222], solid: {kind: ring, finish: fin, radius: 0.19523, bore: 0.16652, length: 0.06265}}
+      - {id: end-collar, at: [0, 0, 0.80908], solid: {kind: ring, finish: hot, radius: 0.17417, bore: 0.14355, length: 0.2148}}
+      - {id: service-housing, at: [0, -0.25665, -0.29535], solid: {kind: box, finish: dark, size: [0.1102, 0.0899, 0.4833]}}
+      - {id: case-fastener, at: [0, 0.26506, -0.2327], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.01218, length: 0.08234}}
+      - {id: stand-saddle, at: [0, -0.2378, 0.14857], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.1334, bore: 0.087, length: 0.0812}}
+      - {id: display-output-stub, at: [0, 0, 0.9308], solid: {kind: cylinder, finish: steel, radius: 0.05336, length: 0.4117}}
+      - {id: reduction-case, at: [0, 0, 0.7518], solid: {kind: box, finish: casting, size: [0.2726, 0.2407, 0.2506]}}
+      - {id: inspection-carrier, at: [0, 0, -0.07518], solid: {kind: cylinder, finish: dark, radius: 0.03045, length: 1.5394}}
+      - {id: forward-flange, at: [0, 0, -0.75538], solid: {kind: ring, finish: fin, radius: 0.29609, bore: 0.27753, length: 0.03938}}
+      - {id: service-clamp, at: [0, 0, 0.11635], solid: {kind: ring, finish: dark, radius: 0.252013, bore: 0.231794, length: 0.03759}}
+      - {id: aft-flange-fastener, at: [0, 0.182021, 0.34368], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.00986, length: 0.06623}}
+      - {id: external-service-run, at: [-0.203391,-0.109518,0.03759], solid: {kind: cylinder, finish: fin, radius: 0.0116, length: 0.6444}}
+      - {id: ancillary-bracket, at: [-0.21054,-0.1189,0.01253], solid: {kind: box, finish: dark, size: [0.0609,0.0696,0.179]}}
+      - {id: service-line-coupler, at: [-0.203391,-0.109518,-0.2327], solid: {kind: cylinder, finish: steel, radius: 0.01798, length: 0.03222}}
+  - id: rotating-display
+    explode: [0, 0, 0.716]
+    parts:
+      - {id: disc-1, at: [0, 0, -0.72853], use: display-disc, scale: 0.2813, bind-drives: {wheel: demonstrator-a}}
+      - {id: disc-2, at: [0, 0, -0.15394], use: display-disc, scale: 0.21182, bind-drives: {wheel: demonstrator-b}}
+      - {id: aft-disc, at: [0, 0, 0.5549], use: display-disc, scale: 0.16843, bind-drives: {wheel: demonstrator-b}}

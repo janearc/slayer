@@ -4,11 +4,11 @@ import (
 	"encoding/binary"
 	"math"
 	"os"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/geom"
-	"github.com/janearc/slayer/manufacture"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -51,27 +51,11 @@ func sphereAt(encoded *scene, along float64) {
 		1, 0, false)
 }
 
-// conifersOf stands count default conifers along y, as the scene's own
-// conifer does.
-func conifersOf(t *testing.T, encoded *scene, count int) {
-	t.Helper()
-	for index := range count {
-		at := maths.V(0, float64(index)*100, 0)
-		placed := maths.NewSubspace(at, maths.Identity, 2)
-		tree, err := newGrown(placed,
-			manufacture.DefaultConiferParams(), nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-		encoded.conifer(tree, 0)
-	}
-}
-
-// TestAnalyticTreeNamesEverythingOnce checks that every sphere and conifer
-// is the one leaf of the tree, planes stand before the tree, and every
-// branch's children are inside the nodes written.
+// TestAnalyticTreeNamesEverythingOnce checks that every sphere is the one
+// leaf of the tree, planes stand before the tree, and every branch's
+// children are inside the nodes written.
 func TestAnalyticTreeNamesEverythingOnce(t *testing.T) {
-	const spheres, conifers = 40, 3
+	const spheres = 40
 	encoded := newScene()
 	for index := range spheres {
 		sphereAt(encoded, float64(index)*10)
@@ -79,21 +63,20 @@ func TestAnalyticTreeNamesEverythingOnce(t *testing.T) {
 	placed := maths.NewSubspace(maths.V(0, -1, 0), maths.Identity, 1)
 	encoded.plane(placed,
 		0, false)
-	conifersOf(t, encoded, conifers)
 	if err := encoded.analyticTree(); err != nil {
 		t.Fatal(err)
 	}
 	place := encoded.analyticAt
 	rows := topsRows(t, encoded.tops)
-	if place.loose != 1 || place.nodes != 2*(spheres+conifers)-1 ||
+	if place.loose != 1 || place.nodes != 2*spheres-1 ||
 		len(rows) != place.first+place.loose+place.nodes {
 		t.Fatalf("place %+v for %d rows", place, len(rows))
 	}
-	seen := map[[2]int32]int{}
+	seen := map[int32]int{}
 	for index, row := range rows[place.first:] {
 		leaf := row.info[1] != 0
 		if leaf {
-			seen[[2]int32{row.info[2], row.info[0]}]++
+			seen[row.info[0]]++
 			continue
 		}
 		next := int(row.info[0])
@@ -103,15 +86,8 @@ func TestAnalyticTreeNamesEverythingOnce(t *testing.T) {
 		}
 	}
 	for index := range int32(spheres + 1) {
-		if seen[[2]int32{analyticSphere, index}] != 1 {
-			t.Errorf("sphere %d is in %d leaves", index,
-				seen[[2]int32{analyticSphere, index}])
-		}
-	}
-	for index := range int32(conifers) {
-		if seen[[2]int32{analyticConifer, index}] != 1 {
-			t.Errorf("conifer %d is in %d leaves", index,
-				seen[[2]int32{analyticConifer, index}])
+		if seen[index] != 1 {
+			t.Errorf("sphere %d is in %d leaves", index, seen[index])
 		}
 	}
 }
@@ -135,8 +111,8 @@ func TestAnalyticTreeFollowsTheMeshNodes(t *testing.T) {
 }
 
 // TestAnalyticTreeOfNothingWritesNothing is the anti-test: a world with no
-// spheres and no conifers adds no node and leaves the place nought, which
-// the kernel reads as no work.
+// spheres adds no node and leaves the place nought, which the kernel reads
+// as no work.
 func TestAnalyticTreeOfNothingWritesNothing(t *testing.T) {
 	encoded := newScene()
 	if err := encoded.analyticTree(); err != nil {
@@ -193,58 +169,69 @@ func TestAnalyticBoxIsGrownAtADistantPlace(t *testing.T) {
 	}
 }
 
-// TestConiferReachHoldsEveryFace checks that the sphere the box is made
-// from holds every vertex of the conifer manufacture makes, for plain and
-// for deep and wide-leaning trees.
-func TestConiferReachHoldsEveryFace(t *testing.T) {
-	plain := manufacture.DefaultConiferParams()
-	deep := plain
-	deep.Depth, deep.BranchStart, deep.Sides = mostConiferDepth, 1.2, 12
-	for _, params := range []manufacture.ConiferParams{plain, deep} {
-		reach := coniferReach(params)
-		for _, face := range manufacture.Conifer(geom.Vec3{}, params) {
-			for _, corner := range face.V {
-				far := math.Sqrt(corner[0]*corner[0] + corner[1]*corner[1] +
-					corner[2]*corner[2])
-				if far > reach {
-					t.Fatalf("a vertex %g from the foot, past reach %g",
-						far, reach)
-				}
-			}
-		}
-	}
-}
-
-// TestAnalyticKindsAreTheKernels checks the kinds in the kernel's source
-// are the kinds the encoder writes, and that the walks it names are there.
-func TestAnalyticKindsAreTheKernels(t *testing.T) {
+// TestAnalyticWalksAreTheKernels checks the walks the kernel's source
+// names are the ones it has.
+func TestAnalyticWalksAreTheKernels(t *testing.T) {
 	source, err := os.ReadFile("trace.metal")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, line := range []string{
-		"analytic_sphere = 0;", "analytic_conifer = 1;",
 		"walk_nearest = 0;", "walk_shadow = 1;", "walk_moonlit = 2;"} {
 		if !strings.Contains(string(source), line) {
 			t.Errorf("trace.metal lacks %q", line)
 		}
 	}
-	if analyticSphere != 0 || analyticConifer != 1 {
-		t.Fatal("the encoder's kinds are not the kernel's")
+}
+
+// sceneBufferNames is the scene's buffers by the name the kernels give
+// them, in the order scene.inputs binds them. Slot 8 is bound empty.
+var sceneBufferNames = []string{"header", "spheres", "triangles", "nodes",
+	"materials", "lamps", "volumes", "baked", "unread", "instances", "tops",
+	"sky", "bends", "rays", "boxes", "fields", "heights"}
+
+// bufferSlot is one argument of a kernel: its name and its buffer number.
+var bufferSlot = regexp.MustCompile(`(\w+) \[\[buffer\((\d+)\)\]\]`)
+
+// TestKernelBuffersAreTheScenesInputs checks that the scene's buffers, by
+// number, are the ones the kernels name, and that the kernels bind no
+// buffer for trees. A tree buffer would need a slot in the list, and so
+// would show here.
+func TestKernelBuffersAreTheScenesInputs(t *testing.T) {
+	if got := len(newScene().inputs()); got != len(sceneBufferNames) {
+		t.Fatalf("the scene binds %d buffers, the list has %d", got,
+			len(sceneBufferNames))
+	}
+	for _, name := range []string{"trace.metal", "field.metal"} {
+		source, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bound := map[string]bool{}
+		for _, found := range bufferSlot.FindAllStringSubmatch(
+			string(source), -1) {
+			bound[found[2]+" "+found[1]] = true
+			if strings.Contains(strings.ToLower(found[1]), "tree") {
+				t.Errorf("%s binds %q at %s", name, found[1], found[2])
+			}
+		}
+		for number, buffer := range sceneBufferNames {
+			if !bound[strconv.Itoa(number)+" "+buffer] {
+				t.Errorf("%s does not bind %q at %d", name, buffer, number)
+			}
+		}
 	}
 }
 
-// TestKernelLoopsNoLongerTryEverySphere is the anti-test for the loops this
-// replaces: no loop of the kernel runs over every sphere or every tree.
-func TestKernelLoopsNoLongerTryEverySphere(t *testing.T) {
-	source, err := os.ReadFile("trace.metal")
-	if err != nil {
-		t.Fatal(err)
+// TestKernelBufferListWouldCatchATree is the anti-test: a kernel that
+// bound a tree buffer in slot 8 is seen by the pattern and the list.
+func TestKernelBufferListWouldCatchATree(t *testing.T) {
+	line := "device const Tree *trees [[buffer(8)]],"
+	found := bufferSlot.FindStringSubmatch(line)
+	if found == nil || found[1] != "trees" || found[2] != "8" {
+		t.Fatalf("the pattern read %q from %q", found, line)
 	}
-	for _, loop := range []string{"header->counts.x; index++",
-		"header->more.w; index++", "header->counts.x; index++)"} {
-		if strings.Contains(string(source), loop) {
-			t.Errorf("trace.metal still has a loop %q", loop)
-		}
+	if found[1] == sceneBufferNames[8] {
+		t.Fatal("slot 8 is already named for a tree")
 	}
 }

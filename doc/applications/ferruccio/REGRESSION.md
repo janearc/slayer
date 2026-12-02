@@ -8,10 +8,14 @@ Its PNGs are widget exports from the native draw path.
 bin/ferruccio regress --out /path/to/existing-output-folder \
   --examples ferruccio/examples --sets sets \
   --slayer /path/to/slayer --azazel /path/to/azazel \
-  --azazel-queue /path/to/queue --evidence /path/to/existing-output-folder
+  --azazel-queue /path/to/queue --evidence /path/to/existing-output-folder \
+  --venus "$SLAYER_SETS/venera-13-plain.yaml" \
+  --kilauea "$SLAYER_SETS/kilauea-iki.yaml"
 ```
 
-Use an existing queue and worker. `--dry-run` starts no child. See
+Use an existing queue and worker. The two terrain cases, Venus and Kilauea,
+read sets from the slayer-sets folder, not from `sets`. Without `--venus` and
+`--kilauea` they look in `sets`, do not find them and fail. `--dry-run` starts no child. See
 `bin/ferruccio regress --help` for optional source and runtime paths.
 
 The baseline checks working views and held trackball gestures, plus full

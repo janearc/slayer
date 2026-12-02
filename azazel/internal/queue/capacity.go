@@ -19,7 +19,7 @@ func readCapacity(ctx context.Context, directory string, system CapacitySystem) 
 	if err != nil {
 		return Capacity{}, err
 	}
-	sample := Capacity{Ready: host.Ready, Stop: host.Stop, Reason: host.Reason, Pressure: host.Pressure, Cause: host.Cause}
+	sample := Capacity{Ready: host.Ready, Stop: host.Stop, Reason: host.Reason, Pressure: host.Pressure, Cause: host.Cause, Load: host.Load, LoadKnown: host.LoadKnown}
 	percent, known := system.GPU()
 	if known && percent >= 0 && percent <= 100 {
 		sample.GPU, sample.GPUKnown = percent, true

@@ -50,8 +50,7 @@ identity and hierarchy content belong in cache keys; the
 ### Grouped crowns and analytic representations
 
 Mesh groups keep reusable local assemblies under one placed shape. Some
-vegetation detail choices instead use aggregate crowns or procedural
-conifers. Grouping existing geometry and substituting an aggregate are
+vegetation detail choices instead use aggregate crowns. Grouping existing geometry and substituting an aggregate are
 different operations: the latter changes the represented scene. Keep
 population placement/seed fixed when comparing representations.
 

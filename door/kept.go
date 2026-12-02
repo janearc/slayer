@@ -67,6 +67,9 @@ func stillKey(key diskcache.Key, wanted job.Job) diskcache.Key {
 		return key.Text("kept", "only a set's still").
 			Text("kept", "is kept")
 	}
+	if wanted.BundledSet() {
+		return key.Text("sources", "embedded Vaults scene and profiles")
+	}
 	listed, err := nearestList(filepath.Dir(set))
 	if err != nil {
 		// with no list a set reads nothing from the shelf: staging

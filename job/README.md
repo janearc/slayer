@@ -293,11 +293,19 @@ followed by silence.
 
 By role, each a path: `picture` (a still), `raw` (a still's light, as a
 `.pfm`), `frames` (a film's directory of numbered pictures), `movie` (the
-film as an `.mp4`, with its sound), `note` (one line for the renders page).
-A still writes `picture`; a film writes `frames`, `movie` or both. A job
-with no outputs is drawn to the default place its verb names. MP4
-writing and audio-file decoding use AVFoundation on macOS with cgo.
-use `outputs.frames` for a frame sequence without a movie.
+film as an `.mp4`, with its sound), `gif` (a looping `.gif`), and `note`
+(one line for the renders page). A film can write any combination of
+`frames`, `movie` and `gif`. A job with no outputs uses the verb's default.
+MP4 and audio-file decoding use AVFoundation on macOS with cgo.
+
+Set `outputs: {gif: assembly.gif}` or use `slayer draw job.yaml --out assembly.gif`.
+The GIF uses the film's `fps` and `duration`, accepts 1–100 fps, rounds
+frame delays to centiseconds and loops indefinitely. Each frame gets an
+indexed colour palette. To include sound, also specify `outputs.movie`.
+GIF output streams directly when no cache is configured. With a cache,
+interruptions leave working PNGs for the next draw, and `--keep-frames`
+keeps them after a successful run.
+Wide V12 loop example (wide-v12-loop.yaml, removed with the wide V12 set)
 
 ## Precedence
 
@@ -419,7 +427,8 @@ The note above left these open; each was chosen here.
   writes a float64. The titles are a list in it, in their order.
 - `With` lays each override over the job and checks the whole again, as a
   file is checked. `Output` is a still's picture, or a film's movie when
-  it ends `.mp4` and its frames otherwise; the job's other outputs stay.
+  it ends `.mp4`, its GIF when it ends `.gif`, and its frames otherwise.
+  The job's other outputs stay.
   `CameraName` takes the place of the job's camera and keeps its zoom. An
   empty override is refused.
 - `Lift` takes a `Plan`, a struct of the plain values a sequence plan

@@ -1,8 +1,8 @@
 # heard. - opening direction for screenplay v3
 
-This opening direction belongs to [screenplay v3](SHOOT-v3.md) and its
-[arrangement](MUSIC-v3.md). They replaced the initial ten-bar proposal
-and the 64-bar allocation. See the [film guide](README.md) for the v6 take.
+This opening direction belongs to screenplay v3 and its arrangement. They
+replaced the initial ten-bar proposal and the 64-bar allocation. See the
+[film guide](README.md) for the v6 take.
 
 ## First encounters
 

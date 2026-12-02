@@ -91,7 +91,7 @@ func TestGiantBoundaryClipsAndRefusesSpheresAtTheEyePlane(t *testing.T) {
 }
 
 func TestAzureOrbitShowsAProducerGiantBoundary(t *testing.T) {
-	const file = "../../sets/caprica-binary/working-system.yaml"
+	const file = "../testdata/caprica-working.yaml"
 	data, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)

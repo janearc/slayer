@@ -11,7 +11,7 @@ import (
 // has one. Written 2026-11-20 beside the code and not yet run.
 
 // villageSetFile is the village study set, from the set directory.
-const villageSetFile = "../sets/village-block.yaml"
+const villageSetFile = "testdata/village-block.yaml"
 
 // TestAVillageRecipeSaysItsParcel checks that the study's village recipe
 // is read as a village and made.

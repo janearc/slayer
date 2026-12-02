@@ -20,7 +20,7 @@ All five selections are static. None animates with scene time.
   grey, for seeing the form.
 - `representation: bones`: the bones alone.
 
-`sets/bioforms/walrus-outline.yaml` places the first on pale ground under the
+`walrus-outline.yaml` (in the slayer-sets repository) places the first on pale ground under the
 air's sky and a typed sun, with cameras `side`, `quarter` and `top`.
 `walrus-outline-raised.yaml` does the same for the hauled-out pose. The
 `walrus-fresh-5*.yaml` sets beside them are studio studies of each selection;

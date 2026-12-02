@@ -1,7 +1,7 @@
 # An alga from a profile book
 
 an alga recipe reads a kelp book relative to its set. the
-[kelp forest set](../sets/kelp-forest.yaml) places such a recipe under
+kelp forest set (kelp-forest.yaml, in the slayer-sets repository) places such a recipe under
 `scene.set.things`. the recipe uses this form:
 
 ```yaml

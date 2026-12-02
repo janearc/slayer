@@ -8,7 +8,8 @@
 // exposure or white balance with develop. several are drawn side by
 // side in one picture, each at half the frame.
 //
-//	house [-set sets/shoebox.yaml] [-camera front] [-out out/house.png]
+//	house [-set cmd/house/testdata/shoebox.yaml] [-camera front]
+//	      [-out out/house.png]
 //	house -camera road,garden -at "the box=-1,0,0"
 //
 // -at says where an asset stands that a camera stands off, in the
@@ -25,7 +26,8 @@ import (
 // main reads the set file, draws the cameras asked for, and writes the
 // picture
 func main() {
-	setPath := flag.String("set", "sets/shoebox.yaml", "the set file")
+	setPath := flag.String("set", "cmd/house/testdata/shoebox.yaml",
+		"the set file")
 	cameras := flag.String("camera", "front",
 		"the camera to draw by name, or several with commas between")
 	out := flag.String("out", "out/house.png", "where the picture goes")

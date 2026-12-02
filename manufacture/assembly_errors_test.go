@@ -9,7 +9,6 @@ import (
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/slayer/embers"
 	"github.com/janearc/slayer/flame"
-	"github.com/janearc/slayer/geom"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -105,12 +104,6 @@ func TestFireAssemblyPreservesSourceAndExtentRefusals(t *testing.T) {
 	spec.Layout = FireLayout{Variation: .1}
 	if _, err := sourcePatches(spec); err == nil || !strings.Contains(err.Error(), "single fire takes no layout parameters") {
 		t.Fatalf("ignored single-fire layout setting: %v", err)
-	}
-}
-
-func TestRecursiveConiferStopsBeyondItsRequestedDepth(t *testing.T) {
-	if got := coniferRecursive(geom.Vec3{}, ConiferParams{Depth: 1}, 2); len(got) != 0 {
-		t.Fatalf("out-of-depth call made %d triangles", len(got))
 	}
 }
 

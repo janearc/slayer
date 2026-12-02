@@ -12,11 +12,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/janearc/celestial/bands"
-	"github.com/janearc/libtheme-css/primitives/swatch"
 	"github.com/janearc/slayer/emit"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 )
 
@@ -88,13 +85,7 @@ var mirrored = &thing.Material{Name: "panels",
 // each ring a thing of its own turning about its own pole, and says how
 // many panels there are.
 func (lantern Lantern) Place(world *thing.World) (int, error) {
-	radius := lantern.Radius
-	here := thing.Still(maths.Subspace{Origin: lantern.At})
-	glowing := &thing.Material{Name: "the star",
-		Glow: maths.RGB(3.2, 2.9, 2.4)}
-	world.Add(thing.Thing{Shape: shape.Sphere{Radius: radius},
-		Material: glowing, Motion: here})
-	world.Lamp(lantern.light().When(0))
+	lantern.star().Place(world)
 	if lantern.Beams != nil && lantern.Clock != nil {
 		world.Lamp(lantern.beams().Beams(lantern.Clock))
 	}
@@ -184,13 +175,12 @@ func (lantern Lantern) placeRing(world *thing.World, number int) error {
 
 // light is the star's light: a black body at Kelvin, scaled so its green
 // at the star's radius is Green
-func (lantern Lantern) light() emit.Point {
-	spectrum := bands.Split(swatch.Blackbody(lantern.Kelvin))
-	unit := emit.Point{Light: spectrum}.When(0).Strength.G
-	radius := lantern.Radius
-	scale := lantern.Green * radius * radius / unit
-	return emit.Point{At: lantern.At, Light: spectrum.Scale(scale),
-		Beyond: radius * 1.02}
+func (lantern Lantern) light() emit.Point { return lantern.star().light() }
+
+// star is the lantern's star by itself.
+func (lantern Lantern) star() Star {
+	return Star{At: lantern.At, Radius: lantern.Radius,
+		Kelvin: lantern.Kelvin, Green: lantern.Green}
 }
 
 // beams is the polar emitter at the star, in the star's own light made

@@ -1,0 +1,1 @@
+vaults . :: go run -buildvcs=true ./cmd/slayer vaults

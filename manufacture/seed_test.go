@@ -2,9 +2,9 @@ package manufacture
 
 import "testing"
 
-// a seed's draws are ninja's unit and across, which stay the one place
-// the arithmetic is written: the kernel mirrors that function, so a
-// second copy here would be a second thing to keep in step.
+// a seed's draws are unit and across, which stay the one place the
+// arithmetic is written: a second copy here would be a second thing to
+// keep in step.
 func TestASeedDrawsWhatUnitDraws(t *testing.T) {
 	number := uint64(20261006)
 	from := sow(number)
@@ -67,6 +67,20 @@ func TestTheSameSeedIsTheSameAndAnotherIsNot(t *testing.T) {
 	}
 	if alike > 0 {
 		t.Errorf("%d of 64 draws alike from two seeds", alike)
+	}
+}
+
+func TestUnitIsADeterministicShare(t *testing.T) {
+	number := uint64(42)
+	first := unit(number, 0, 0, 0)
+	second := unit(number, 0, 0, 0)
+
+	if first != second {
+		t.Errorf("unit() should be deterministic")
+	}
+
+	if first < 0 || first > 1 {
+		t.Errorf("unit() should return [0,1], got %.3f", first)
 	}
 }
 

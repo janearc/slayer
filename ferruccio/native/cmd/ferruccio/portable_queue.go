@@ -22,7 +22,7 @@ func defaultRenderQueue(home string, bundled bool) renderQueue {
 	if home == "" {
 		return renderQueue{}
 	}
-	shared := filepath.Join(home, "mesh", "the-vorrh", "renders", "applications", "azazel", "queue")
+	shared := filepath.Join(rendersFolder(home), "applications", "azazel", "queue")
 	if info, err := os.Stat(shared); err == nil && info.IsDir() {
 		return renderQueue{directory: shared}
 	}

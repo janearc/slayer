@@ -67,6 +67,7 @@ func Read(path string) (*Edit, error) {
 	if err := yamlfile.Read(path, raw, &plan); err != nil {
 		return nil, err
 	}
+	plan.placeStages(filepath.Dir(path))
 	if err := resolveFlowGeometry(path, plan.FlowStudy); err != nil {
 		return nil, err
 	}
@@ -120,6 +121,16 @@ func Read(path string) (*Edit, error) {
 		return nil, err
 	}
 	return edit, nil
+}
+
+// placeStages tells each stage the folder of its screenplay, where the
+// sources.yaml that lists its cited terrain is looked for.
+func (plan *Plan) placeStages(folder string) {
+	for index := range plan.Shots {
+		if stage := plan.Shots[index].Stage; stage != nil {
+			stage.near = folder
+		}
+	}
 }
 
 // check keeps this first proof small and refuses non-finite authoring values.

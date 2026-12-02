@@ -9,7 +9,7 @@ import (
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/snakes"
 )
 
-// Each review job must resolve the actual checked species and both cameras
+// Each review job fixture must resolve the actual checked species and both cameras
 // before its two independent Azazel requests can be submitted.
 func TestSnakeReviewJobsResolveProfilesAndBothViews(t *testing.T) {
 	file, raw := snakes.Embedded()
@@ -22,7 +22,7 @@ func TestSnakeReviewJobsResolveProfilesAndBothViews(t *testing.T) {
 	}
 	for _, species := range book.Species() {
 		t.Run(species, func(t *testing.T) {
-			path := filepath.Join("..", "jobs", "bioforms", "snake-review", species+".yaml")
+			path := filepath.Join("testdata", "review", "snake", "job-"+species+".yaml")
 			wanted, err := job.Read(path)
 			if err != nil {
 				t.Fatal(err)

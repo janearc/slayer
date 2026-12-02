@@ -1,0 +1,1 @@
+caprica-place . :: go run -buildvcs=true ./cmd/caprica-place

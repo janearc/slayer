@@ -77,6 +77,29 @@ func (recipe Recipe) Build(phase float64) ([]thing.Thing, error) {
 	return NewSquid(recipe.spec, phase)
 }
 
+// maxPhase is the largest phase, in radians, a recipe takes. It is a
+// numerical bound that keeps the pose maths stable, not a biological one.
+const maxPhase = 100000.0 // defined: the bound the scene recipe sets
+
+// CheckPhase refuses a phase that is not a finite number within the bound.
+// A phase is an illustrative input in radians; it is not a time or a gait.
+func CheckPhase(phase float64) error {
+	if math.IsNaN(phase) || math.IsInf(phase, 0) || math.Abs(phase) > maxPhase {
+		return fmt.Errorf("squid: invalid phase")
+	}
+	return nil
+}
+
+// Build constructs the named species at an illustrative phase, or says why
+// there is none. A nil book holds no species.
+func (book *Book) Build(species string, phase float64) ([]thing.Thing, error) {
+	recipe, found := book.Get(species)
+	if !found {
+		return nil, fmt.Errorf("squid: no species %q", species)
+	}
+	return recipe.Build(phase)
+}
+
 // Get returns the checked recipe for a species.
 func (book *Book) Get(species string) (Recipe, bool) {
 	if book == nil {

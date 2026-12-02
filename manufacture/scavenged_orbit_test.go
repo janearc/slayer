@@ -14,7 +14,7 @@ const (
 	mixLast  = 0x94d049bb133111eb
 )
 
-// orbitSeed is the seed of sets/scavenged-orbit.yaml's one thing, as
+// orbitSeed is the seed of the scavenged-orbit set's one thing, as
 // the session's placement.Seed mixes it for a scene seed of 1, which
 // the set does not change, and a thing seed of 55. It is written out here
 // because that package imports this one.
@@ -29,7 +29,7 @@ func orbitSeed(object uint64) uint64 {
 }
 
 // orbitThing is the seed of the orbit set's one thing, and orbitAsk what
-// the set asks of it, as sets/scavenged-orbit.yaml says.
+// the set asks of it, as that set says (the set is in slayer-sets).
 const orbitThing = 12
 
 var orbitAsk = ClusterAsk{Parts: map[string]float64{"sls-core-tank": 6,

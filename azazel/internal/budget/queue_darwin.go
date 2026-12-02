@@ -17,11 +17,13 @@ const (
 )
 
 type HostObservation struct {
-	Cause    StopCause
-	Ready    bool
-	Stop     bool
-	Reason   string
-	Pressure string
+	Cause     StopCause
+	Ready     bool
+	Stop      bool
+	Reason    string
+	Pressure  string
+	Load      float64
+	LoadKnown bool
 }
 
 // ObserveHost applies the shared development policy to a fresh native sample.
@@ -62,7 +64,13 @@ func observeQueueHost(ctx context.Context, directory string, adapter admissionHo
 	if err != nil {
 		return HostObservation{}, err
 	}
-	return queueHostDecision(policy.assess(sample.sample))
+	observation, err := queueHostDecision(policy.assess(sample.sample))
+	if err != nil {
+		return observation, err
+	}
+	observation.Load = sample.sample.load
+	observation.LoadKnown = sample.sample.loadKnown
+	return observation, nil
 }
 
 // queueHostDecision follows pressure sampling; load and accumulated swap are advisory.

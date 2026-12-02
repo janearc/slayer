@@ -17,9 +17,9 @@ and its attached lights together.
 ## design origins
 
 the factory replaced separate triangle generators with shared forms and
-placement rules. `BranchOf` in
-[the reference conifer](../manufacture/conifer_proper.go) can locate a
-branch by seed, whorl and index without storing the preceding branches.
+placement rules. a conifer is grown as a mesh by
+[the conifer package](../manufacture/plants/conifers/architecture.go), and
+the GPU traces it with its own ray queries, as it does every mesh.
 tapered tubes model trunks and branches. thin blades model leaves and
 needles. seeded perturbations and cleaves give stones their shape.
 

@@ -17,6 +17,7 @@ import (
 
 type sourceReader struct {
 	root       string
+	open       func(string) (io.ReadCloser, error)
 	maxSources int64
 	readBytes  int64
 	sources    map[string]Source
@@ -73,6 +74,9 @@ func (reader *sourceReader) localPath(relative string) (string, string, error) {
 	if clean == "." || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
 		return "", "", fmt.Errorf("oakland: resource path escapes source root")
 	}
+	if reader.open != nil {
+		return clean, filepath.ToSlash(clean), nil
+	}
 	path := filepath.Join(reader.root, clean)
 	resolved, err := filepath.EvalSymlinks(path)
 	if err != nil {
@@ -94,11 +98,16 @@ func (reader *sourceReader) read(relative string) (string, []byte, error) {
 	if contents, ok := reader.contents[canonical]; ok {
 		return canonical, contents, nil
 	}
-	info, err := os.Stat(resolved)
-	if err != nil || !info.Mode().IsRegular() {
-		return "", nil, fmt.Errorf("oakland: resource %q is not a regular file", canonical)
+	var file io.ReadCloser
+	if reader.open != nil {
+		file, err = reader.open(canonical)
+	} else {
+		info, statErr := os.Stat(resolved)
+		if statErr != nil || !info.Mode().IsRegular() {
+			return "", nil, fmt.Errorf("oakland: resource %q is not a regular file", canonical)
+		}
+		file, err = os.Open(resolved)
 	}
-	file, err := os.Open(resolved)
 	if err != nil {
 		return "", nil, fmt.Errorf("oakland: read %q: %w", canonical, err)
 	}
@@ -144,9 +153,19 @@ func readInput(path string, policy Policy) (*sourceReader, gltfInput, string, er
 	if limits == (Limits{}) {
 		limits = DefaultLimits()
 	}
-	reader, err := newSourceReader(policy.Root, limits)
-	if err != nil {
-		return nil, gltfInput{}, "", err
+	var reader *sourceReader
+	if policy.Open != nil {
+		if err := validateLimits(limits); err != nil {
+			return nil, gltfInput{}, "", err
+		}
+		reader = &sourceReader{open: policy.Open, maxSources: limits.SourceBytes,
+			sources: make(map[string]Source), contents: make(map[string][]byte)}
+	} else {
+		var err error
+		reader, err = newSourceReader(policy.Root, limits)
+		if err != nil {
+			return nil, gltfInput{}, "", err
+		}
 	}
 	canonical, raw, err := reader.read(path)
 	if err != nil {

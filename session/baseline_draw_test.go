@@ -7,7 +7,9 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -39,8 +41,7 @@ const shelfFolder = "SLAYER_SHELF"
 // stagedArguments' width, and records the digest of the raw: the ones that
 // say no renderer and draw in a blink. Picked by time, the others take
 // minutes.
-var drawnOnCPU = []string{"set/testdata/built.yaml", "sets/shoebox.yaml",
-	"sets/widow.yaml", "sets/widow-smoke.yaml", "sets/widow-tail.yaml"}
+var drawnOnCPU = []string{"set/testdata/built.yaml"}
 
 // digestText is the sha256 of a text, in hexadecimal.
 func digestText(text []byte) string {
@@ -49,7 +50,9 @@ func digestText(text []byte) string {
 }
 
 // stagedBaselinePaths is the version 1 sets the reader's baseline lists,
-// each by its path from the repository's root, that the reader takes.
+// each by its path from the repository's root, that the reader takes. A
+// path whose file is gone is a world moved out of the repository, and is
+// passed over; a file that is there and unread is still a failure.
 func stagedBaselinePaths(t *testing.T) []string {
 	t.Helper()
 	file, err := os.Open(readBaselineFile)
@@ -62,6 +65,9 @@ func stagedBaselinePaths(t *testing.T) []string {
 	for lines.Scan() {
 		path, _, _ := strings.Cut(lines.Text(), " ")
 		source, err := os.ReadFile(filepath.Join("..", path))
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -169,6 +175,10 @@ func TestVersionOneStagesAsItAlwaysDid(t *testing.T) {
 		})
 	}
 	for path := range recorded {
+		if _, err := os.Stat(filepath.Join("..", path)); errors.Is(err,
+			fs.ErrNotExist) {
+			continue
+		}
 		if !slices.Contains(stagedBaselinePaths(t), path) {
 			t.Errorf("%s is in the staged baseline and the reader no "+
 				"longer takes it", path)

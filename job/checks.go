@@ -2,6 +2,7 @@ package job
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 )
 
@@ -14,7 +15,7 @@ var checks = []check{
 	knownPreset, sceneForm, sceneParameters, scenePlayed, stillOrFilm,
 	filmDuration,
 	filmRate, exactSamples, regionBounds, lensAngle, lensOpening, printOrStock, cameraForm, soundForm,
-	stillOutputs, filmOutputs, stillShutter, stillSound, framesUntraced,
+	stillOutputs, filmOutputs, gifPath, stillShutter, stillSound, framesUntraced,
 	titleSpans,
 }
 
@@ -265,7 +266,7 @@ func stillOutputs(wire document) ([]string, string) {
 		return nil, ""
 	}
 	return roleRefused(map[string]string{"frames": wire.Outputs.Frames,
-		"movie": wire.Outputs.Movie}, "a still writes picture or raw, "+
+		"movie": wire.Outputs.Movie, "gif": wire.Outputs.GIF}, "a still writes picture or raw, "+
 		"and outputs.%s is a film's; say fps and duration to make a film")
 }
 
@@ -275,7 +276,7 @@ func filmOutputs(wire document) ([]string, string) {
 		return nil, ""
 	}
 	return roleRefused(map[string]string{"picture": wire.Outputs.Picture,
-		"raw": wire.Outputs.Raw}, "a film writes frames or movie, and "+
+		"raw": wire.Outputs.Raw}, "a film writes frames, movie or GIF, and "+
 		"outputs.%s is a still's")
 }
 
@@ -283,10 +284,18 @@ func filmOutputs(wire document) ([]string, string) {
 // the words given.
 func roleRefused(roles map[string]string, words string) ([]string,
 	string) {
-	for _, role := range []string{"picture", "raw", "frames", "movie"} {
+	for _, role := range []string{"picture", "raw", "frames", "movie", "gif"} {
 		if roles[role] != "" {
 			return []string{"outputs", role}, fmt.Sprintf(words, role)
 		}
+	}
+	return nil, ""
+}
+
+func gifPath(wire document) ([]string, string) {
+	if wire.Outputs != nil && wire.Outputs.GIF != "" &&
+		!strings.EqualFold(filepath.Ext(wire.Outputs.GIF), gifExtension) {
+		return []string{"outputs", "gif"}, "a GIF output path must end in .gif"
 	}
 	return nil, ""
 }

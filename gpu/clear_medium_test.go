@@ -28,7 +28,7 @@ func TestGPUOpticalPackingCarriesNamedAndInitialState(t *testing.T) {
 	}})
 	media := []trace.InitialMedium{{Index: 1.33, Rank: 2,
 		ClearMedium: medium}}
-	encoded, err := encodeKeptWithInitialMedia(world, nil, maths.Subspace{},
+	encoded, err := encodeKeptWithInitialMedia(world, maths.Subspace{},
 		film.Pinhole{}, 0, 1, 1, nil, media)
 	if err != nil {
 		t.Fatal(err)
@@ -91,7 +91,7 @@ func TestGPUOpticalPackingCarriesExplicitOceanSpotProfile(t *testing.T) {
 		Mean: maths.Vec{}, ExtentMetres: 20, MetresPerUnit: 1,
 		SpotInscatter: true}
 	initial := []trace.InitialMedium{{Index: 1.333, ClearMedium: medium}}
-	encoded, err := encodeKeptWithInitialMedia(world, nil, maths.Subspace{},
+	encoded, err := encodeKeptWithInitialMedia(world, maths.Subspace{},
 		film.Pinhole{}, 0, 1, 1, nil, initial)
 	if err != nil {
 		t.Fatal(err)
@@ -152,7 +152,7 @@ func TestGPURefusesParticipatingClearMediaInsteadOfDroppingScattering(t *testing
 	}
 	world := thing.NewWorld()
 	media := []trace.InitialMedium{{Index: 1.33, ClearMedium: medium}}
-	_, err = encodeKeptWithInitialMedia(world, nil, maths.Subspace{},
+	_, err = encodeKeptWithInitialMedia(world, maths.Subspace{},
 		film.Pinhole{}, 0, 1, 1, nil, media)
 	if err == nil || !strings.Contains(err.Error(), "in-scattering") {
 		t.Fatalf("GPU silently reduced an in-scattering initial medium to extinction: %v", err)
@@ -162,7 +162,7 @@ func TestGPURefusesParticipatingClearMediaInsteadOfDroppingScattering(t *testing
 	boundaryWorld.Add(thing.Thing{Shape: shape.Plane{}, Material: &thing.Material{
 		Through: 1, Index: 1.33, ClearMedium: medium,
 	}})
-	_, err = encodeKeptWithInitialMedia(boundaryWorld, nil, maths.Subspace{},
+	_, err = encodeKeptWithInitialMedia(boundaryWorld, maths.Subspace{},
 		film.Pinhole{}, 0, 1, 1, nil, nil)
 	if err == nil || !strings.Contains(err.Error(), "in-scattering") {
 		t.Fatalf("GPU silently reduced a scattering boundary material to extinction: %v", err)
@@ -183,7 +183,7 @@ func TestGPURefusesCPUOnlyClearCloudComposition(t *testing.T) {
 		Through: 1, Index: 1.33, ClearMedium: water,
 	}})
 	world.AddVolume(thing.NewVolume(cloud, nil))
-	_, err = encodeKeptWithInitialMedia(world, nil, maths.Subspace{},
+	_, err = encodeKeptWithInitialMedia(world, maths.Subspace{},
 		film.Pinhole{}, 0, 1, 1, nil,
 		[]trace.InitialMedium{{Index: 1.33, ClearMedium: water}})
 	if err == nil || !strings.Contains(err.Error(), "local cloud volumes") {

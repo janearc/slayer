@@ -14,7 +14,7 @@ import (
 )
 
 func TestSeededSpaceDisplayKeepsAuthoredSunOnLocalRebuild(t *testing.T) {
-	const path = "../../sets/voyager-1-hero.yaml"
+	const path = "testdata/voyager-1-hero.yaml"
 	source, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -55,7 +55,7 @@ func TestSeededSpaceDisplayKeepsAuthoredSunOnLocalRebuild(t *testing.T) {
 }
 
 func TestWorldOnlySpaceDisplayOmitsSceneSun(t *testing.T) {
-	const path = "../../sets/voyager-1-hero.yaml"
+	const path = "testdata/voyager-1-hero.yaml"
 	source, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -82,7 +82,7 @@ func TestWorldOnlySpaceDisplayOmitsSceneSun(t *testing.T) {
 }
 
 func TestSpaceMoonPreflightKeepsOnlySupportedDirectSource(t *testing.T) {
-	const path = "../../sets/voyager-1-hero.yaml"
+	const path = "testdata/voyager-1-hero.yaml"
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

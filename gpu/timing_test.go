@@ -33,7 +33,7 @@ func hazeWorld() *thing.World {
 func TestAPictureSaysWhereItsTimeWent(t *testing.T) {
 	eye := maths.Subspace{Origin: maths.V(0, 0, -12)}
 	start := time.Now()
-	_, spent, err := sampledTimed(hazeWorld(), nil, eye, film.Pinhole{},
+	_, spent, err := sampledTimed(hazeWorld(), eye, film.Pinhole{},
 		0, 64, 48, 1)
 	whole := time.Since(start)
 	if errors.Is(err, metal.ErrNoDevice) {
@@ -54,7 +54,7 @@ func TestAPictureSaysWhereItsTimeWent(t *testing.T) {
 		t.Errorf("the gpu spent %v of a picture that took %v",
 			spent.bake+spent.trace, whole)
 	}
-	_, plain, err := sampledTimed(sceneWithoutTrees(), nil, eye,
+	_, plain, err := sampledTimed(sceneWithoutTrees(), eye,
 		film.Pinhole{}, 0, 16, 12, 1)
 	if err != nil {
 		t.Fatal(err)

@@ -1,7 +1,7 @@
 // Package research exposes named values from research-derived-data.yml. Callers
 // read the recorded data rather than keeping copies of published numbers in
-// code. Before a build, sources verify checks the values against their pinned
-// sources.
+// code. Before a build, slayer sources verify checks the values against their
+// pinned sources.
 package research
 
 import (

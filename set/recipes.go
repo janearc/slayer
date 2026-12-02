@@ -18,7 +18,9 @@ type Recipe struct {
 	profileKind                                    *manufacture.Kind
 	profileFamily                                  string
 	profileSpecies                                 string
+	animalSchoolCount                              int
 	profileDigest                                  [32]byte
+	profileDependencies                            []profileDependency
 	profilePath                                    string
 	profileBuiltin                                 string
 	treeProfiles                                   *manufacture.PlantProfiles
@@ -31,11 +33,13 @@ type Recipe struct {
 	vacantLotIndex                                 manufacture.CityVacantLotIndexMode
 	design                                         string
 	season                                         string
+	byDate                                         *byDateFoliage
 	script                                         string
 	carries                                        []string
 	diameter, aperture, opening, azimuth, altitude float64
 	segmented                                      bool
 	poseClip                                       bool
+	human                                          bool
 	tower                                          manufacture.TowerSpec
 	bridge                                         manufacture.BridgeSpec
 	street                                         manufacture.StreetSpec
@@ -52,6 +56,9 @@ func (recipe Recipe) HasTreeProfiles() bool { return recipe.treeProfiles != nil 
 
 // HasPoseClip reports a recipe with a checked authored bioform clip.
 func (recipe Recipe) HasPoseClip() bool { return recipe.poseClip }
+
+// HasHumanControls reports a native adult human recipe with authored controls.
+func (recipe Recipe) HasHumanControls() bool { return recipe.human }
 
 // IsPlant reports a checked plant profile recipe.
 func (recipe Recipe) IsPlant() bool {
@@ -75,6 +82,18 @@ func (recipe Recipe) AlgaSpecies() string {
 	}
 	return recipe.profileSpecies
 }
+
+// AnimalFamily names the family in a checked animal recipe, or empty.
+func (recipe Recipe) AnimalFamily() string {
+	if !recipe.IsAnimal() {
+		return ""
+	}
+	return recipe.profileFamily
+}
+
+// AnimalSchoolCount reports the authored fish school size. Zero denotes
+// a single animal recipe.
+func (recipe Recipe) AnimalSchoolCount() int { return recipe.animalSchoolCount }
 
 // AnimalSpecies names the species in a checked animal recipe, or empty.
 func (recipe Recipe) AnimalSpecies() string {
@@ -258,6 +277,27 @@ func (reading reader) quantity(target *float64, unit string, lo, hi float64) ste
 // recipes reads construction independently of placement.
 func (reading reader) recipes(_, node *yaml.Node) error {
 	return reading.each(node, reading.digested(func(name, block *yaml.Node) error {
+		if says(block, "human") {
+			return reading.humanRecipe(name, block)
+		}
+		if says(block, "engine") {
+			return reading.engineRecipe(name, block)
+		}
+		if says(block, "j58-display") {
+			return reading.j58DisplayRecipe(name, block)
+		}
+		if says(block, "jet-display") {
+			return reading.jetDisplayRecipe(name, block)
+		}
+		if says(block, "gadget-engine") {
+			return reading.gadgetEngineRecipe(name, block)
+		}
+		if says(block, "vehicle") {
+			return reading.vehicleRecipe(name, block)
+		}
+		if says(block, "gadget-assembly") {
+			return reading.gadgetAssemblyRecipe(name, block)
+		}
 		if says(block, "animal") {
 			return reading.animalRecipe(name, block)
 		}

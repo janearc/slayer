@@ -42,6 +42,8 @@ type Profile struct {
 	CageLeg                                  [3][3]float64
 	CageLegLengths                           [2]float64
 	CageBends                                [3][3]float64
+	Standing                                 bool
+	Gape                                     float64
 }
 
 type authored struct {
@@ -70,6 +72,8 @@ type authored struct {
 	CageLeg                                  *[3][3]float64 `yaml:"cage-leg"`
 	CageLegLengths                           *[2]float64    `yaml:"cage-leg-lengths"`
 	CageBends                                *[3][3]float64 `yaml:"cage-bends"`
+	Standing                                 *bool
+	Gape                                     *float64
 }
 
 // Book owns validated study profiles.
@@ -105,6 +109,9 @@ func Read(file string, raw []byte) (*Book, error) {
 				return nil, fmt.Errorf("%s: invalid pterosaur bank for %q", file, row.Kind)
 			}
 			p.Bank = *row.Bank
+		}
+		if err := readPterosaurPose(file, row, &p); err != nil {
+			return nil, err
 		}
 		cageRig := row.CageWing != nil || row.CageWingLengths != nil || row.CageLeg != nil || row.CageLegLengths != nil || row.CageBends != nil
 		switch row.Scaffold {

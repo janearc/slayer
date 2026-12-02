@@ -6,7 +6,7 @@ Their apertures are the requested 36, 5 and 24 inches: 0.9144 m,
 
 Use the names as scene kinds or inspect them through the catalogue:
 
-    game run catalogue -- render dobsonian-36 apo-refractor-5 sct-24 \
+    game run slayer -- catalogue render dobsonian-36 apo-refractor-5 sct-24 \
       --out out/personal-telescopes
 
 The Dobsonian has a mirror box, timber rocker, large altitude bearings,

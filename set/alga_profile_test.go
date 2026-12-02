@@ -85,7 +85,7 @@ func TestAlgaRecipeFreezesSourceAndRefusesUnknownVariants(t *testing.T) {
 func TestAuthoredKelpScenesUseAlgaRecipes(t *testing.T) {
 	for _, name := range []string{"kelp-forest.yaml", "kelp-stand.yaml", "kelp-plant.yaml", "kelp-plant-water.yaml"} {
 		t.Run(name, func(t *testing.T) {
-			file := filepath.Join("..", "sets", name)
+			file := filepath.Join("testdata", name)
 			raw, err := os.ReadFile(file)
 			if err != nil {
 				t.Fatal(err)
@@ -112,7 +112,7 @@ func TestBuiltinKelpRecipeUsesEmbeddedBookAfterRelocation(t *testing.T) {
 	}
 	for _, name := range []string{"kelp-plant.yaml", "kelp-stand.yaml", "kelp-plant-water.yaml"} {
 		t.Run(name, func(t *testing.T) {
-			source, err := os.ReadFile(filepath.Join("..", "sets", name))
+			source, err := os.ReadFile(filepath.Join("testdata", name))
 			if err != nil {
 				t.Fatal(err)
 			}

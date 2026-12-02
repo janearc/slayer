@@ -25,6 +25,13 @@ The launcher selects Azazel and the bundled Slayer. See the
 and [installation instructions](howto-run-dis.md) for runtime settings.
 Some scenes need external assets and source data.
 
+The app bundles the golden sets from `sets/` in this checkout. Every other
+set it carries comes from the folder `SLAYER_SETS` names, the slayer-sets
+repository. These scripts take a folder: the build and the image check
+refuse to run when `SLAYER_SETS` is unset or does not name a folder, or when
+a set they need is not in it. They do not take a repository and tag, which
+the setting can hold elsewhere.
+
 ## Checks
 
 ```sh

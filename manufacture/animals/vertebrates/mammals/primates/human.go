@@ -95,43 +95,58 @@ func (spec HumanSpec) check() error {
 
 // Human holds an indexed exterior and its persistent rest binding.
 type Human struct {
-	spec        HumanSpec
-	points      []maths.Vec
-	chart       []maths.Vec
-	faces       [][3]int
-	lashMargins [2]lidMargin
-	digitHair   []digitHairPatch
-	earFaces    [2]int
-	tissue      []tissueMotion
-	binding     *skeleton.Skin
-	diffusion   thing.Subsurface
+	spec         HumanSpec
+	points       []maths.Vec
+	chart        []maths.Vec
+	faces        [][3]int
+	lashMargins  [2]lidMargin
+	headVertices headVertices
+	digitHair    []digitHairPatch
+	earFaces     [2]int
+	tissue       []tissueMotion
+	binding      *skeleton.Skin
+	diffusion    thing.Subsurface
 }
 
-// NewHuman constructs and binds one native adult skin.
-func NewHuman(spec HumanSpec) (*Human, error) {
+// Validate checks the native adult specification without constructing a mesh.
+func (spec HumanSpec) Validate() error {
+	_, err := spec.resolved()
+	return err
+}
+
+func (spec HumanSpec) resolved() (HumanSpec, error) {
 	if err := spec.check(); err != nil {
-		return nil, err
-	}
-	diffusion, err := thing.NewSubsurface(spec.skinDiffusion)
-	if err != nil {
-		return nil, err
+		return HumanSpec{}, err
 	}
 	proportions, err := spec.Proportions.resolved()
 	if err != nil {
-		return nil, err
+		return HumanSpec{}, err
 	}
 	spec.Proportions = proportions
 	vulvar, err := spec.Vulvar.resolved()
 	if err != nil {
-		return nil, err
+		return HumanSpec{}, err
 	}
 	spec.Vulvar = vulvar
 	if spec.auricles != nil {
 		auricles, err := spec.auricles.resolved()
 		if err != nil {
-			return nil, err
+			return HumanSpec{}, err
 		}
 		spec.auricles = &auricles
+	}
+	return spec, nil
+}
+
+// NewHuman constructs and binds one native adult skin.
+func NewHuman(spec HumanSpec) (*Human, error) {
+	spec, err := spec.resolved()
+	if err != nil {
+		return nil, err
+	}
+	diffusion, err := thing.NewSubsurface(spec.skinDiffusion)
+	if err != nil {
+		return nil, err
 	}
 	anatomy := newHumanAnatomy(spec)
 	bones, err := anatomy.skeleton()
@@ -156,7 +171,7 @@ func NewHuman(spec HumanSpec) (*Human, error) {
 		return nil, err
 	}
 	return &Human{spec: spec, points: points, chart: chart, faces: model.faces,
-		lashMargins: model.lashMargins, digitHair: model.digitHair, earFaces: model.earFaces,
+		lashMargins: model.lashMargins, headVertices: model.headVertices, digitHair: model.digitHair, earFaces: model.earFaces,
 		tissue: tissue, binding: binding, diffusion: diffusion}, nil
 }
 

@@ -28,7 +28,7 @@ func TestMain(m *testing.M) {
 
 // widow is a set file that says a world and no ground, so it draws with
 // no shelf of sources.
-const widow = "../../sets/widow.yaml"
+const widow = "testdata/widow.yaml"
 
 // the numbers hillside gives back, and a count of none.
 const (

@@ -12,8 +12,8 @@ pilot at exposure 1 both produced a star field with no discernible planet.
 One center-facing face sample at exposure 1 returned RGB around 4.2–4.5e-6;
 a matched control at exposure 50,000 showed a visible blue-grey disc, with
 coarse angular bands and no discernible fine storm detail at 320 pixels and
-64 weather cells. The visual researcher graded it a staging study, not
-presentation quality. Two-camera coherence remains unverified; a finer
+64 weather cells. The result is a staging study, not presentation
+quality. Two-camera coherence remains unverified; a finer
 256-cell pair is prepared.
 
 The 256-cell pair rendered continuous broad belts from two cameras, but
@@ -73,7 +73,7 @@ existing `giant_look` path and its defaults remain available.
 
 `sets/melancholia.yaml` describes a made-up giant with spectral atmospheric
 columns, latitude zones, haze, and a `weather` block. Its notes explicitly
-say the weather replaces painted vortices. `sets/weather-giant.yaml` is a
+say the weather replaces painted vortices. `weather-giant.yaml` (in the slayer-sets repository) is a
 standalone view. The values (including cells 1024, five-hour day, 1e7 s
 drag, 1e6 s relaxation and 1600 km storms) are chosen for that scene, not
 default parameters or a universal atmosphere. The scene notes also name

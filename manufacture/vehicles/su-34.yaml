@@ -1,0 +1,100 @@
+version: 1
+name: su-34
+paint: [0.31,0.49,0.55]
+trim: [0.29,0.41,0.48]
+mounts:
+  installation/aft-engine-cases-left: {at: [-1.49,1.45,6.3018]}
+  installation/aft-engine-cases-right: {at: [1.49,1.45,6.3018]}
+  propulsion/shoulder-intakes-left: {"at":[-1.23,1.25,-0.7002]}
+  propulsion/shoulder-intakes-right: {"at":[1.23,1.25,-0.7002]}
+  propulsion/aft-engine-cases-left: {"at":[-1.49,1.45,6.3018]}
+  propulsion/aft-engine-cases-right: {"at":[1.49,1.45,6.3018]}
+  propulsion/exhaust-left: {"at":[-1.49,1.45,10.3863]}
+  propulsion/exhaust-right: {"at":[1.49,1.45,10.3863]}
+power-units:
+  - {kind: saturn-al-31f-display, count: 2}
+bays:
+  - {name: aft-engine-cases-left, host-mount: installation/aft-engine-cases-left, guest: saturn-al-31f-display, guest-mount: case-datum, min: [-0.58,-0.56,-1.71], max: [0.58,0.56,1.71], wall: 0.035, clearance: 0.012, display-scale: 0.63}
+  - {name: aft-engine-cases-right, host-mount: installation/aft-engine-cases-right, guest: saturn-al-31f-display, guest-mount: case-datum, min: [-0.58,-0.56,-1.71], max: [0.58,0.56,1.71], wall: 0.035, clearance: 0.012, display-scale: 0.63}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 12}
+    sections:
+      - [-11.67,0.3,1.76,2.02]
+      - [-9.1026,1.02,1.48,2.24]
+      - [-6.5352,1.63,1.08,2.76]
+      - [-3.2676,1.62,0.78,2.86]
+      - [1.167,1.3741,0.7157,2.6648]
+      - [7.7022,1.1476,0.7595,2.402]
+      - [10.9698,0.8305,0.869,1.9859]
+      - [11.67,0.4681,1.1318,1.7012]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-8.169,0.103,2.12,2.226]
+      - [-7.04868,0.78,2.12,2.9468]
+      - [-5.59226,1.14,2.12,3.18]
+      - [-4.13585,0.98,2.12,2.862]
+      - [-2.5674,0.1236,2.12,2.2048]
+  - name: surfaces/leading-edge-roots
+    shape: foil
+    mirror: true
+    sections:
+      - [0.6615,1.96,-6.0684,12.1368,0.38]
+      - [3.0135,1.94,-1.6338,7.9356,0.27]
+      - [4.41,1.91,1.167,5.1348,0.2]
+  - name: surfaces/mainplane
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [1.47,1.92,-3.0342,11.2032,0.56]
+      - [3.7485,1.96,-0.2334,7.9356,0.37]
+      - [7.35,2.04,3.2676,3.29094,0.16]
+  - name: surfaces/canards
+    shape: foil
+    mirror: true
+    sections:
+      - [0.9555,2.17,-5.0181,3.59436,0.27]
+      - [3.6162,2.23,-3.33762,1.9839,0.14]
+  - name: surfaces/tailplanes
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [1.1025,1.63,5.22816,5.92836,0.35]
+      - [4.851,1.54,7.8189,2.77746,0.19]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [1.75,1.87,0]
+    turn-deg: [0,0,86]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,2.94084,7.2354,0.34]
+      - [2.2,0,5.2515,4.9014,0.21]
+      - [3.8,0,7.30542,2.47404,0.13]
+  - name: propulsion/shoulder-intakes
+    shape: duct
+    at: [1.23,1.25,-0.7002]
+    size: [0.87,0.68,4.18]
+    count: 18
+    mirror: true
+  - name: propulsion/aft-engine-cases
+    shape: duct
+    fit-cover: true
+    at: [1.49,1.45,6.3018]
+    size: [0.89,0.62,8.45]
+    count: 0
+    mirror: true
+    finish: trim
+  - name: propulsion/exhaust
+    shape: duct
+    at: [1.49,1.45,10.3863]
+    size: [0.69,0.57,1.37]
+    count: 0
+    mirror: true
+    finish: metal

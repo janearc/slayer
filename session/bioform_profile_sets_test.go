@@ -13,7 +13,7 @@ import (
 
 func readBioformProfileSet(t *testing.T, name string) set.Set {
 	t.Helper()
-	path := filepath.Join("..", "sets", "bioforms", name)
+	path := filepath.Join("testdata", name)
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -23,31 +23,6 @@ func readBioformProfileSet(t *testing.T, name string) set.Set {
 		t.Fatal(err)
 	}
 	return read
-}
-
-func TestBioformAnimalSetsReadTheirProfiles(t *testing.T) {
-	for _, name := range []string{
-		"fish-bones.yaml", "fish-natives.yaml", "fish-sea.yaml", "fish-skin.yaml",
-		"birds-standing.yaml", "birds-gliding.yaml", "birds-honopu.yaml",
-		"bird-grey-heron-standing.yaml", "bird-grey-heron-standing-quarter.yaml",
-		"bird-grey-heron-wing.yaml", "bird-grey-heron-gliding.yaml",
-		"bird-grey-heron-outline.yaml", "bird-grey-heron-outline-above.yaml",
-		"bird-grey-heron-bones.yaml", "bird-great-frigatebird-gliding.yaml",
-		"bird-white-tailed-tropicbird-gliding.yaml",
-	} {
-		t.Run(name, func(t *testing.T) {
-			read := readBioformProfileSet(t, name)
-			if len(read.Things()) == 0 {
-				t.Fatal("no placements")
-			}
-			for _, each := range read.Things() {
-				recipe, found := read.Recipe(each.Recipe())
-				if !found || !recipe.IsAnimal() {
-					t.Fatalf("%s does not use an animal profile", each.Name())
-				}
-			}
-		})
-	}
 }
 
 func TestMigratedBioformSchoolAndBirdStageTheirSpecifiedGeometry(t *testing.T) {

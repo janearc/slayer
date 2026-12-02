@@ -578,7 +578,7 @@ func TestAWakeIsBoxedOnlyWhenItsGasShinesByATexture(t *testing.T) {
 	}{{"plain", nebulaGas(), 0},
 		{"glowing", glowingGas(), 0},
 		{"textured", &thing.Material{Name: "banded", Shine: banded{}}, 1}} {
-		_, spent, err := sampledTimed(wakeLit(t, set, each.material), nil,
+		_, spent, err := sampledTimed(wakeLit(t, set, each.material),
 			eye, lens, 0, 8, 8, 1)
 		if errors.Is(err, metal.ErrNoDevice) {
 			t.Skip("no gpu here")

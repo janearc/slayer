@@ -211,13 +211,16 @@ func familyOf(how maker) string {
 		return "submarine"
 	case boatRow:
 		return "boat"
-	case j58Engine:
+	case j58Engine, engineGadget, mechanicalEngine, jetDisplay, VEngineAssembly, *mechanismProfile, mechanismView:
 		return "engine"
+	case engineComponentMaker:
+		return "engine component"
 	case scaleHuman:
 		return "scale reference"
 	case whaleSwim, whaleStill, reptileStudy, sealKind,
 		birdKind, fishRow, snakeKind, sauropodKind, adultHumanStudy,
-		adultHumanReachClip, adultIrisStudy, chestMaterialStudy, nativeChestStudy:
+		adultHumanReachClip, adultIrisStudy, chestMaterialStudy, nativeChestStudy,
+		squidKind, theropodKind, coralMaker, torsoMaker:
 		return "animal"
 	case tissueStudy:
 		return "material study"
@@ -233,7 +236,9 @@ func familyOf(how maker) string {
 		return "summit instrument"
 	case personalTelescope:
 		return "personal telescope"
-	case physicalSpruce, conifer, seasonalPlant, columnarCactus, shootKind, fern:
+	case physicalSpruce, conifer, seasonalPlant, columnarCactus, shootKind, fern,
+		yoshinoCherry, americanElm, basinMeadow, basinFineTurf, yoshinoBlossom,
+		fallenCherryPetals, floweringSpecimen:
 		return "plant"
 	case kelpRow:
 		return "alga"
@@ -241,6 +246,8 @@ func familyOf(how maker) string {
 		return "site equipment"
 	case truck:
 		return "truck"
+	case *builtinVehicle:
+		return "vehicle"
 	case beamhead, spot, maser:
 		return "light"
 	case fire, pyre, log, can:
@@ -251,7 +258,8 @@ func familyOf(how maker) string {
 		return "macrostructure"
 	case landformMaker:
 		return "landform"
-	case cityFamily, frontageRow, retailBlockRow:
+	case cityFamily, frontageRow, retailBlockRow, tidalMemorial,
+		washingtonMonument:
 		return "city building"
 	case cityMaker, clusteredCityMaker, scavengedRow, superblockRow,
 		pierRow, villageRow, streetRow, lashedStreetRow, signRow:

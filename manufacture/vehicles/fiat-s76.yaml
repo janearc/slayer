@@ -1,0 +1,168 @@
+version: 1
+name: fiat-s76
+paint: [0.65,0.066,0.04]
+trim: [0.43,0.14,0.084]
+mounts:
+  installation/engine: {at: [0,0.64,-0.88]}
+  power/front-left: {"at":[-0.34,0.61,-1.57]}
+  power/front-right: {"at":[0.34,0.61,-1.57]}
+  power/rear-left: {"at":[-0.34,0.61,-0.16]}
+  power/rear-right: {"at":[0.34,0.61,-0.16]}
+  power/input: {"at":[0,0.61,-0.16],"turn-deg":[0,180,0]}
+power-units:
+  - {kind: fiat-s76-four-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: fiat-s76-four-display, guest-mount: case-datum, min: [-0.41,-0.29,-0.69], max: [0.41,0.84,0.69], wall: 0.035, clearance: 0.012, display-scale: 0.88}
+parts:
+  - name: chassis/ladder-crossmembers
+    shape: box
+    at: [0,0.39,-1.43]
+    size: [0.79,0.1,0.104]
+    finish: dark
+    repeat: 5
+    step: [0,0,0.69]
+  - name: chassis/rails
+    shape: beam
+    radius: 0.043
+    mirror: true
+    finish: dark
+    points:
+      - [0.41,0.406,-2]
+      - [0.445,0.394,-1.36]
+      - [0.446,0.401,0.91]
+      - [0.4,0.42,1.83]
+  - name: body/tall-bonnet
+    shape: body
+    fit-cover: true
+    panels: {along: 2, around: 10}
+    count: 12
+    sections:
+      - [-2.17,0.415,0.49,1.24]
+      - [-2.06,0.455,0.51,1.34]
+      - [-1.5,0.47,0.51,1.37]
+      - [-0.49,0.46,0.5,1.39]
+      - [0.44,0.43,0.48,1.4]
+  - name: body/brass-radiator
+    shape: box
+    at: [0,0.995,-2.119]
+    size: [0.738,0.774,0.098]
+    finish: brass
+  - name: body/radiator-mesh
+    shape: box
+    at: [0,0.992,-2.178]
+    size: [0.65,0.66,0.023]
+    finish: dark
+  - name: body/radiator-stays
+    shape: box
+    at: [0.275,0.992,-2.194]
+    size: [0.014,0.619,0.008]
+    mirror: true
+    finish: brass
+  - name: body/bonnet-side-louvres
+    shape: box
+    fit-cover: true
+    at: [0.405,1.036,-1.45]
+    size: [0.043,0.248,0.021]
+    mirror: true
+    repeat: 15
+    step: [0,0,0.114]
+    finish: trim
+  - name: cockpit/two-place-tub
+    shape: tub
+    sections:
+      - [0.41,0.36,0.53,0.99,0.22,0.68]
+      - [0.66,0.36,0.52,0.98,0.23,0.69]
+      - [1.29,0.35,0.51,0.94,0.22,0.69]
+      - [1.6,0.32,0.55,0.9,0.19,0.7]
+  - name: body/tail
+    shape: body
+    panels: {along: 2, around: 10}
+    count: 12
+    sections:
+      - [1.52,0.37,0.55,1.03]
+      - [1.89,0.327,0.56,0.947]
+      - [2.19,0.127,0.65,0.842]
+  - name: cockpit/leather-seat-bases
+    shape: box
+    at: [0.164,0.929,0.804]
+    size: [0.285,0.12,0.421]
+    finish: dark
+  - name: cockpit/leather-seat-backs
+    shape: box
+    at: [0.165,1.111,1.012]
+    size: [0.285,0.374,0.077]
+    finish: trim
+    turn-deg: [15,0,0]
+  - name: cockpit/steering-column
+    shape: beam
+    radius: 0.032
+    finish: brass
+    points:
+      - [0.183,0.786,0.21]
+      - [0.183,1.428,0.64]
+  - name: cockpit/steering-wheel
+    shape: wheel
+    at: [0.183,1.418,0.624]
+    size: [0.192,0.035,0]
+    count: 4
+    turn-deg: [-17,-90,0]
+    rate-hz: 0
+  - name: chassis/front-leaf-springs
+    shape: beam
+    radius: 0.035
+    mirror: true
+    finish: metal
+    points:
+      - [0.39,0.425,-2.02]
+      - [0.45,0.39,-1.61]
+      - [0.4,0.47,-1.18]
+  - name: chassis/rear-leaf-springs
+    shape: beam
+    radius: 0.033
+    mirror: true
+    finish: metal
+    points:
+      - [0.36,0.462,1]
+      - [0.45,0.42,1.47]
+      - [0.34,0.48,1.97]
+  - name: chassis/axles
+    shape: beam
+    radius: 0.049
+    mirror: true
+    finish: metal
+    points:
+      - [0.16,0.47,-1.55]
+      - [0.715,0.469,-1.55]
+  - name: chassis/rear-axles
+    shape: beam
+    radius: 0.056
+    mirror: true
+    finish: metal
+    points:
+      - [0.19,0.48,1.46]
+      - [0.73,0.481,1.46]
+  - name: power/side-pipes
+    shape: beam
+    radius: 0.053
+    repeat: 4
+    step: [0,0,0.26]
+    finish: exhaust
+    points:
+      - [0.35,0.97,-1.09]
+      - [0.51,0.94,-0.918]
+      - [0.515,0.65,-0.68]
+      - [0.51,0.59,0.32]
+  - name: chassis/front-wheels
+    shape: wheel
+    at: [0.715,0.469,-1.55]
+    size: [0.469,0.167,0]
+    count: 32
+    mirror: true
+    finish: metal
+  - name: chassis/rear-wheels
+    shape: wheel
+    at: [0.73,0.481,1.46]
+    size: [0.481,0.184,0]
+    count: 32
+    mirror: true
+    finish: metal

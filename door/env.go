@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"sync"
@@ -25,6 +26,10 @@ type Given struct {
 	Build, Built, Who, Sessions string
 	// Environment looks a variable up, as os.LookupEnv does.
 	Environment func(name string) (string, bool)
+	// SettingSources records values installed from the configuration file.
+	SettingSources map[string]SettingSource
+	// BeforeVerb prepares process diagnostics after Puzzlemouth routes a call.
+	BeforeVerb func(string, bool) (func(), error)
 	// Now is the clock.
 	Now func() time.Time
 	// Directory is the working directory, absolute: out/ is under it.
@@ -37,12 +42,14 @@ type Given struct {
 // Env is the door's surroundings, checked: made by NewEnv, read by the
 // verbs, never changed.
 type Env struct {
-	ctx         context.Context
-	build       stamp
-	environment func(string) (string, bool)
-	now         func() time.Time
-	directory   string
-	progress    io.Writer
+	ctx            context.Context
+	build          stamp
+	environment    func(string) (string, bool)
+	settingSources map[string]SettingSource
+	beforeVerb     func(string, bool) (func(), error)
+	now            func() time.Time
+	directory      string
+	progress       io.Writer
 }
 
 // stamp is the four words that say which build is running.
@@ -75,7 +82,7 @@ func NewEnv(given Given) (Env, error) {
 		progress = os.Stderr
 	}
 	return Env{ctx: given.Context, environment: given.Environment,
-		now: given.Now, directory: given.Directory, progress: progress,
+		settingSources: maps.Clone(given.SettingSources), beforeVerb: given.BeforeVerb, now: given.Now, directory: given.Directory, progress: progress,
 		build: stamp{given.Build, given.Built, given.Who,
 			given.Sessions}}, nil
 }
@@ -90,6 +97,10 @@ func (made stamp) hillside() session.Stamp {
 // says something.
 func (env Env) lookup(name string) (string, bool) {
 	value, set := env.environment(name)
+	if name == rendersVariable && !set {
+		cache, _ := env.environment("SLAYER_CACHE")
+		return sharedRenderRoot(cache)
+	}
 	return value, set && value != ""
 }
 

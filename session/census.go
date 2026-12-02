@@ -99,6 +99,9 @@ func eyeOf(given asked) *Eye {
 		made.Lens, made.Wide = lensRig, nothing
 	case given.optics.aperture > nothing:
 		made.Lens = lensJob
+	case given.shotOptics.Projection() != "":
+		made.Lens = given.shotOptics.Projection()
+		made.Wide = given.shotOptics.Wide(given.width, given.height) / maths.Degree
 	}
 	return &made
 }

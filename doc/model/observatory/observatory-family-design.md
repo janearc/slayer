@@ -56,7 +56,7 @@ Site rotation, guide-star launchers and weather belong to the scene.
 To inspect the templates without downloading terrain:
 
 ```sh
-game run catalogue -- render palomar keck-i keck-ii subaru rubin elt griffith \
+game run slayer -- catalogue render palomar keck-i keck-ii subaru rubin elt griffith \
   --out out/ground-book
 ```
 

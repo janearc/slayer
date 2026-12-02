@@ -161,7 +161,7 @@ func Example_assess() {
 		Environment: func(string) (string, bool) { return "", false },
 		Now:         noon, Directory: here})
 	var said strings.Builder
-	Tool(env).Run([]string{"assess", "../sets/widow.yaml", "--dry-run"},
+	Tool(env).Run([]string{"assess", "testdata/widow.yaml", "--dry-run"},
 		&said, &said)
 	shown := strings.ReplaceAll(said.String(), here, ".")
 	fmt.Print(shown)

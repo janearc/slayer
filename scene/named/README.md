@@ -96,22 +96,18 @@ editor can show them.
 | duration | Go's duration text (`24h`, `1.5s`), or a `time.Duration` |
 | one of a list | one of the names listed |
 
-## Commands and parameters
+## Parameters
 
-Each command parses its flags as before and calls `Build`. Where a flag's
-name would collide with a job's own key, the parameter has a plain name of
-its own.
-
-| Command | Flag | Parameter |
-|---|---|---|
-| swarm | `-wide` | `band-width` |
-| swarm | `-from` | `distance` |
-| orbital | `-from` | `distance` |
-
-The rest keep their flag's name. Flags that are film, time or output
-(`-w`, `-h`, `-n`, `-at`, `-out`, `-gpu`, the orbital's `-eye`, `-look`,
-`-up` and `-wide`, the ring's false-colour flags, moonrise's `-wide`,
-`-preview` and `-stops`) stay in the command.
+A named scene takes its parameters from the job and is made by `Build`.
+Where a parameter's natural name would collide with a job's own key, it
+has a plain name of its own. The swarm scene, a beamed star ringed by
+orbits of panels, takes `band-width` and `distance`; the orbital takes
+`distance`, which its command gives as `-from`. The orbital's, the
+ring's and moonrise's other parameters keep their command's flag name.
+Flags that are film, time or output (`-w`, `-h`, `-n`, `-at`, `-out`,
+`-gpu`, the orbital's `-eye`, `-look`, `-up` and `-wide`, the ring's
+false-colour flags, moonrise's `-wide`, `-preview` and `-stops`) stay in
+those commands.
 
 ## Playing zappy
 

@@ -47,8 +47,6 @@ import (
 // first; see package treebolt.
 
 const (
-	// treeBucket is the bucket the trees are kept in
-	treeBucket = treebolt.Bucket
 	// fewestCached is the fewest faces worth a tree in the file; a
 	// smaller mesh grows in less time than a look at the file takes
 	fewestCached = 4096

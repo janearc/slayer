@@ -13,7 +13,7 @@ import (
 
 // TestBoundedRegressionRefusesPhysicalMoonrise preserves the actual optical contract.
 func TestBoundedRegressionRefusesPhysicalMoonrise(t *testing.T) {
-	path := filepath.Join("..", "..", "..", "..", "sets", "kilauea-iki-moonrise.yaml")
+	path := filepath.Join("..", "..", "..", "..", "sets", "moonlake.yaml")
 	original, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

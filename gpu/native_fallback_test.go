@@ -24,7 +24,7 @@ func TestNativeCountsExposeARefinementFaultMaskedBySoftware(t *testing.T) {
 		Orientation: maths.LookAt(from, maths.Vec{})}
 	lens := film.Pinhole{}
 	const width, height = 32, 24
-	encoded, err := encodeGrown(world, nil, eye, lens, 0, width, height)
+	encoded, err := encodeCells(world, eye, lens, 0, width, height)
 	if err != nil {
 		t.Fatal(err)
 	}

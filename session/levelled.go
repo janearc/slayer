@@ -32,8 +32,15 @@ func (stage *staging) seen() (strategies.Eye, error) {
 	if err != nil {
 		return strategies.Eye{}, fmt.Errorf("the leveller: %w", err)
 	}
+	given := stage.given.lensOf(shot)
+	if err := given.withShotOptics(shot); err != nil {
+		return strategies.Eye{}, err
+	}
+	if given.shotOptics.Projection() == "equidistant" {
+		return strategies.Eye{}, fmt.Errorf("the leveller currently requires rectilinear camera optics")
+	}
 	eye := strategies.Eye{Place: shot.Eye(),
-		Wide:   stage.given.lensOf(shot).wide * maths.Degree,
+		Wide:   given.wide * maths.Degree,
 		Across: stage.given.width, Down: stage.given.height}
 	stage.sight = &eye
 	return eye, nil

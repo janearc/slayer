@@ -5,7 +5,6 @@ import (
 
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/reptiles/snakes"
 	"github.com/janearc/slayer/maths"
-	"github.com/janearc/slayer/maths/noise"
 )
 
 // SnakeProfiles owns a checked book of snake profiles.
@@ -79,16 +78,14 @@ func (book *SnakeProfiles) NewMadtsoiaBai() (Kind, error) {
 
 type snakeKind struct{ profile snakes.Profile }
 
+// owner is the package that builds the snakes.
+func (snakeKind) owner() string { return packagePath[snakes.Profile]() }
+
 func (row snakeKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
-	profile := row.profile
-	if from.number != 0 {
-		profile.Pattern.Mottle.Seed = noise.Mix(profile.Pattern.Mottle.Seed ^ from.number)
-		profile.Pattern.Warp.Seed = noise.Mix(profile.Pattern.Warp.Seed ^ from.number)
-	}
-	result, err := snakes.Build(profile)
+	result, err := snakes.BuildSeeded(row.profile, from.number)
 	if err != nil {
 		return good{}, err
 	}

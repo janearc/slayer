@@ -33,7 +33,7 @@ func previewOptions(action string, call pzm.Call) map[string]any {
 	options := map[string]any{}
 	if action == "tune" {
 		options["reset"] = call.On("reset")
-		for _, key := range []string{"gpu-jobs", "gpu-start-seconds", "pressure-policy"} {
+		for _, key := range []string{"cpu-jobs", "gpu-jobs", "gpu-start-seconds", "pressure-policy"} {
 			options[key] = call.Value(key)
 		}
 	}

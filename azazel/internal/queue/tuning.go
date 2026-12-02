@@ -8,6 +8,7 @@ import (
 
 // Tuning is durable control reread by running coordinators and supervisors.
 type Tuning struct {
+	CPUJobs         int    `json:"cpu_jobs,omitempty"`
 	GPUJobs         int    `json:"gpu_jobs,omitempty"`
 	GPUStartSeconds int    `json:"gpu_start_seconds,omitempty"`
 	Pressure        string `json:"pressure,omitempty"`
@@ -15,7 +16,7 @@ type Tuning struct {
 
 // valid reports whether every control is within its allowed range.
 func (t Tuning) valid() bool {
-	return t.GPUJobs >= 0 && t.GPUJobs <= maximumGPUJobs && t.GPUStartSeconds >= 0 && t.GPUStartSeconds <= 3600 && (t.Pressure == "" || t.Pressure == "stop" || t.Pressure == "observe")
+	return t.CPUJobs >= 0 && t.CPUJobs <= maximumTunableCPUJobs && t.GPUJobs >= 0 && t.GPUJobs <= maximumGPUJobs && t.GPUStartSeconds >= 0 && t.GPUStartSeconds <= 3600 && (t.Pressure == "" || t.Pressure == "stop" || t.Pressure == "observe")
 }
 
 // ResetTuning restores worker defaults without changing active attempts.
@@ -29,6 +30,9 @@ func (s Store) Tune(ctx context.Context, change Tuning) error {
 		return fmt.Errorf("invalid or empty tuning")
 	}
 	return s.transact(ctx, false, func(state *Snapshot) error {
+		if change.CPUJobs != 0 {
+			state.Tuning.CPUJobs = change.CPUJobs
+		}
 		if change.GPUJobs != 0 {
 			state.Tuning.GPUJobs = change.GPUJobs
 		}

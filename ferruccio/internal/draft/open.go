@@ -28,7 +28,7 @@ func Open(name string, source []byte) (*Document, error) {
 			kind = "legacy-set"
 		} else if member(root, "details") != nil || member(root, "sample-limit") != nil || member(root, "face-limit") != nil {
 			kind, schemaFile = "catalogue", "catalogue.schema.json"
-			identity = "https://github.com/janearc/slayer/cmd/catalogue/plan.schema.json"
+			identity = "https://github.com/janearc/slayer/catalogue/plan.schema.json"
 		}
 	}
 	raw, err := assets.Read(schemaFile)

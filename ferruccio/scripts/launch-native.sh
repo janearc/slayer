@@ -5,8 +5,9 @@ root=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 evidence=${FERRUCCIO_EVIDENCE:-}
 slayer=${FERRUCCIO_SLAYER:-}
 if [ -n "${HOME:-}" ]; then
-    if [ -z "$evidence" ]; then evidence="$HOME/mesh/the-vorrh/renders/frames"; fi
-    if [ -z "$slayer" ]; then slayer="$HOME/mesh/the-vorrh/renders/applications/slayer/bin/slayer"; fi
+    renders=${SLAYER_RENDERS:-$HOME/slayer/renders}
+    if [ -z "$evidence" ]; then evidence="$renders/frames"; fi
+    if [ -z "$slayer" ]; then slayer="$renders/applications/slayer/bin/slayer"; fi
 fi
 game=${GAME_BIN:-game5}
 case "$game" in

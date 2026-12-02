@@ -24,8 +24,8 @@ func TestCPUProfileUsesTestsLaneAndExplicitRenderer(t *testing.T) {
 // TestCatalogueProfileKeepsProducerAndGPULane preserves its renderer authority.
 func TestCatalogueProfileKeepsProducerAndGPULane(t *testing.T) {
 	plan := Plan{Kind: "catalogue", Input: "settings.yaml", Directory: "out", Specimen: "subaru", Profile: Profile{Width: 320, Height: 200, CPURenderer: true}}
-	got, err := plan.arguments(Tools{Game: "game5", Catalogue: "catalogue"})
-	want := []string{"catalogue", "render", "subaru", "--plan", "settings.yaml", "--out", filepath.Join("out", "book")}
+	got, err := plan.arguments(Tools{Game: "game5", Slayer: "slayer"})
+	want := []string{"slayer", "catalogue", "render", "subaru", "--plan", "settings.yaml", "--out", filepath.Join("out", "book")}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("catalogue arguments %v, %v", got, err)
 	}

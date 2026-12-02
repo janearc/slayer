@@ -24,7 +24,7 @@ type scene struct {
 	gravity                           bool
 	volumeCells                       int
 	header, spheres, triangles, nodes packer
-	materials, lamps, volumes, trees  packer
+	materials, lamps, volumes         packer
 	instances, tops, sky, bends       packer
 	// fields is every height field's placement and sizes, and heights
 	// their samples, flat, each field's run beginning at its first.
@@ -50,13 +50,13 @@ type scene struct {
 	// the picture's would not fit in one input (see rays.go)
 	rays    packer
 	through *through
-	// analytic is every sphere and conifer as the analytic tree is to hold
-	// it, and analyticAt where its nodes went in tops (analytic.go)
+	// analytic is every sphere as the analytic tree is to hold it, and
+	// analyticAt where its nodes went in tops (analytic.go)
 	analytic   []analyticItem
 	analyticAt analyticPlace
 	counts     struct {
-		spheres, triangles, nodes, lamps, volumes, trees int
-		instances, tops, beams, shells, fields           int
+		spheres, triangles, nodes, lamps, volumes int
+		instances, tops, beams, shells, fields    int
 	}
 	materialOf map[*thing.Material]int
 	// faces is every mesh's faces in its own space and their trees,
@@ -188,12 +188,13 @@ func (refused unsupported) Error() string {
 	return "gpu: cannot draw " + refused.what + " yet"
 }
 
-// inputs is the scene's buffers in the order the kernel binds them.
+// inputs is the scene's buffers in the order the kernel binds them. Slot 8
+// is bound empty, so that the later buffers keep their numbers.
 func (encoded *scene) inputs() [][]byte {
 	inputs := [][]byte{encoded.header.bytes, encoded.spheres.bytes,
 		encoded.triangles.bytes, encoded.nodes.bytes,
 		encoded.materials.bytes, encoded.lampsRead(),
-		encoded.volumes.bytes, encoded.baked.bytes, encoded.trees.bytes,
+		encoded.volumes.bytes, encoded.baked.bytes, nil,
 		encoded.instances.bytes, encoded.tops.bytes, encoded.sky.bytes,
 		encoded.bends.bytes, encoded.rays.bytes, encoded.boxes.bytes,
 		encoded.fields.bytes, encoded.heights.bytes}
@@ -420,29 +421,29 @@ func refuseLamp(lamp thing.Lamp, lamps int) error {
 // width and height that are already the samples', not the pixels'.
 func encode(world *thing.World, eye maths.Subspace, lens film.Sensor,
 	at time.Duration, width, height int) (*scene, error) {
-	return encodeGrown(world, nil, eye, lens, at, width, height)
+	return encodeCells(world, eye, lens, at, width, height)
 }
 
-// encodeGrown is encode with conifers the kernel grows.
-func encodeGrown(world *thing.World, trees []grown, eye maths.Subspace,
+// encodeCells is encode with the cells of the volume grid given.
+func encodeCells(world *thing.World, eye maths.Subspace,
 	lens film.Sensor, at time.Duration, width,
 	height int, volumeCells ...int) (*scene, error) {
-	return encodeKept(world, trees, eye, lens, at, width, height, nil, volumeCells...)
+	return encodeKept(world, eye, lens, at, width, height, nil, volumeCells...)
 }
 
-// encodeKept is encodeGrown taking slayer's meshes' face trees from a
+// encodeKept is encodeCells taking slayer's meshes' face trees from a
 // retained drawer's keeper, where it is given one.
-func encodeKept(world *thing.World, trees []grown, eye maths.Subspace,
+func encodeKept(world *thing.World, eye maths.Subspace,
 	lens film.Sensor, at time.Duration, width, height int,
 	keeper *keptTrees, volumeCells ...int) (*scene, error) {
-	return encodeKeptWithInitialMedia(world, trees, eye, lens, at, width,
+	return encodeKeptWithInitialMedia(world, eye, lens, at, width,
 		height, keeper, nil, volumeCells...)
 }
 
 // encodeKeptWithInitialMedia is encodeKept with the explicit camera stack
 // used by the CPU tracer. Named optical data is packed only when either the
 // world or the supplied stack needs it.
-func encodeKeptWithInitialMedia(world *thing.World, trees []grown,
+func encodeKeptWithInitialMedia(world *thing.World,
 	eye maths.Subspace, lens film.Sensor, at time.Duration, width, height int,
 	keeper *keptTrees, media []trace.InitialMedium,
 	volumeCells ...int) (*scene, error) {
@@ -495,7 +496,6 @@ func encodeKeptWithInitialMedia(world *thing.World, trees []grown,
 	if err := encoded.volumesOf(world, at); err != nil {
 		return nil, err
 	}
-	encoded.conifers(trees)
 	if err := encoded.analyticTree(); err != nil {
 		return nil, err
 	}

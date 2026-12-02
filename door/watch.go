@@ -111,7 +111,7 @@ func (watcher watching) live(call pzm.Call, given string,
 // the call's flags laid over it.
 func readerOf(call pzm.Call, directory string) (func(string) (job.Job,
 	error), error) {
-	laid, err := overridesOf(call, directory)
+	laid, err := overridesOf(call, directory, "")
 	if err != nil {
 		return nil, err
 	}

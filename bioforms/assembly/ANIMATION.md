@@ -72,7 +72,5 @@ collision, muscle, or volume conservation model in this composition.
 For a maker that adds tissue or builds several parts, keep that maker's
 native assembly. `primates.Human.WithClip` pairs the clip with the native
 skin. At each time the maker uses one sample for the skin, the head frame
-that carries the eyes, and the triangles that carry the groom. The
-[studio reach](../../doc/native-human-study.md#timed-reach) demonstrates
-this path in a Slayer set. Timed makers can use
+that carries the eyes, and the triangles that carry the groom. Timed makers can use
 `manufacture.PrepareDeformation` to retain rest data between frames.

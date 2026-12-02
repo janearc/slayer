@@ -149,7 +149,7 @@ func validateTheme(name string) error {
 
 // runtimeFlags keeps renderer location and scoped configuration explicit.
 func runtimeFlags() []pzm.Flag {
-	return []pzm.Flag{pzm.Switch("background", verb.NoShort, "proof only: nonactivating native startup on macOS"), pzm.Value("display", verb.NoShort, "rendered, solid, edges or wire"), pzm.Value("preview-transport", verb.NoShort, "slayer or azazel; default azazel"), pzm.Value("starter", verb.NoShort, "directory containing source.yaml, preview.png and receipt.json"), pzm.Value("azazel", verb.NoShort, "operator Azazel executable"), pzm.Value("azazel-queue", verb.NoShort, "operator Azazel queue path"), pzm.Value("agent", verb.NoShort, "submitted agent identity, default ferruccio"), pzm.Value("evidence", verb.NoShort, "existing parent directory for new preview evidence"), pzm.Value("slayer", verb.NoShort, "Slayer executable"), pzm.Value("catalogue", verb.NoShort, "catalogue specimen renderer executable"), pzm.Value("game", verb.NoShort, "Game5 executable"), pzm.Value("game-home", verb.NoShort, "scoped Game configuration home"), pzm.Value("shelf", verb.NoShort, "optional Slayer source shelf"), pzm.Value("data", verb.NoShort, "optional external scene data folder"), pzm.Value("cache", verb.NoShort, "shared Slayer cache directory"), pzm.Value("examples", verb.NoShort, "directory of existing YAML examples"), pzm.Value("composition", verb.NoShort, "play, observe or compose"), pzm.Value("theme", verb.NoShort, "checked Chroma colourway"), pzm.Value("renderer", verb.NoShort, "cpu or gpu for your own renders; default cpu"), pzm.Value("processors", verb.NoShort, "2, 4, 8 or all for your own renders; default 2")}
+	return []pzm.Flag{pzm.Switch("background", verb.NoShort, "proof only: nonactivating native startup on macOS"), pzm.Value("display", verb.NoShort, "rendered, solid, edges or wire"), pzm.Value("preview-transport", verb.NoShort, "slayer or azazel; default azazel"), pzm.Value("starter", verb.NoShort, "directory containing source.yaml, preview.png and receipt.json"), pzm.Value("azazel", verb.NoShort, "operator Azazel executable"), pzm.Value("azazel-queue", verb.NoShort, "operator Azazel queue path"), pzm.Value("agent", verb.NoShort, "submitted agent identity, default ferruccio"), pzm.Value("evidence", verb.NoShort, "existing parent directory for new preview evidence"), pzm.Value("slayer", verb.NoShort, "Slayer executable"), pzm.Value("game", verb.NoShort, "Game5 executable"), pzm.Value("game-home", verb.NoShort, "scoped Game configuration home"), pzm.Value("shelf", verb.NoShort, "optional Slayer source shelf"), pzm.Value("data", verb.NoShort, "optional external scene data folder"), pzm.Value("cache", verb.NoShort, "shared Slayer cache directory"), pzm.Value("examples", verb.NoShort, "directory of existing YAML examples"), pzm.Value("composition", verb.NoShort, "play, observe or compose"), pzm.Value("theme", verb.NoShort, "checked Chroma colourway"), pzm.Value("renderer", verb.NoShort, "cpu or gpu for your own renders; default cpu"), pzm.Value("processors", verb.NoShort, "2, 4, 8 or all for your own renders; default 2")}
 }
 
 // settingsSource says where this launch reads and saves its settings: the
@@ -410,11 +410,27 @@ func evidenceDirectory(explicit string) string {
 	if err != nil {
 		return ""
 	}
-	shared := filepath.Join(home, "mesh", "the-vorrh", "renders", "frames")
+	shared := filepath.Join(rendersFolder(home), "frames")
 	if info, err := os.Stat(shared); err == nil && info.IsDir() {
 		return shared
 	}
 	return filepath.Join(home, "Library", "Application Support", "Ferruccio", "Renders")
+}
+
+// Variables Slayer reads for the folders Ferruccio shares with it.
+const (
+	rendersVariable = "SLAYER_RENDERS" // defined: Slayer's renders folder
+	cacheVariable   = "SLAYER_CACHE"   // defined: Slayer's cache folder
+	shelfVariable   = "SLAYER_SHELF"   // defined: Slayer's sources shelf
+)
+
+// rendersFolder is the folder SLAYER_RENDERS names, or ~/slayer/renders
+// where it is unset.
+func rendersFolder(home string) string {
+	if configured := os.Getenv(rendersVariable); configured != "" {
+		return configured
+	}
+	return filepath.Join(home, "slayer", "renders")
 }
 
 // cacheDirectory reuses the shared cache where it exists; elsewhere it
@@ -427,7 +443,10 @@ func cacheDirectory(explicit string) string {
 	if err != nil {
 		return ""
 	}
-	shared := filepath.Join(home, "mesh", "the-vorrh", "renders", "cache")
+	shared := os.Getenv(cacheVariable)
+	if shared == "" {
+		shared = filepath.Join(rendersFolder(home), "cache")
+	}
 	if info, err := os.Stat(shared); err == nil && info.IsDir() {
 		return shared
 	}
@@ -440,7 +459,10 @@ func sourceShelf() string {
 	if err != nil {
 		return ""
 	}
-	shared := filepath.Join(home, "mesh", "the-vorrh", "data", "slayer", "sources")
+	shared := os.Getenv(shelfVariable)
+	if shared == "" {
+		shared = filepath.Join(home, "slayer", "data", "sources")
+	}
 	if info, err := os.Stat(shared); err == nil && info.IsDir() {
 		return shared
 	}
@@ -514,7 +536,7 @@ func run(call pzm.Call, file string, proof bool) error {
 		Transport: transport, Azazel: client, Queue: queue.directory,
 		ManageWorker: bundled,
 		Agent:        queueAgent(call.Value("agent")), Slayer: resolved.Value(settings.Slayer),
-		Catalogue: call.Value("catalogue"), Game: call.Value("game"),
+		Game:     call.Value("game"),
 		GameHome: call.Value("game-home"), Shelf: sourceShelf(),
 		Cache: cache,
 	}

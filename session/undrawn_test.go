@@ -79,6 +79,8 @@ func undrawnRows() []undrawnRow {
 		{"thing.corona", "corona:", "", "", undrawnSet(undrawnThing("a", "star", origin+"        corona: {reach: 4, streamers: 7, seed: 3}\n"))},
 		{"thing.panels", "panels:", "", "", undrawnSet(undrawnThing("a", "lantern", origin+"        panels: baseline\n"))},
 		{"thing.turning", "turning:", "", "", undrawnSet(undrawnThing("a", "lantern", origin+"        turning: true\n"))},
+		{"thing.surface", "surface:", "", "", undrawnSet(undrawnThing("a", "star", origin+"        surface: {kelvin: 5772, green: 1}\n"))},
+		{"thing.swarm", "swarm:", "", "", undrawnSet(undrawnThing("a", "lantern", origin+"        swarm: {orbits: 2, panels: 3, band-width: 1, turn: {value: 60, unit: s}}\n"))},
 		{"thing.radius", "radius:", "", "", orbital("        radius: {value: 5, unit: km}\n")},
 		{"thing.width", "width: {value", "", "", orbital("        width: {value: 5, unit: km}\n")},
 		{"thing.walls", "walls:", "", "", orbital("        walls: {value: 5, unit: km}\n")},

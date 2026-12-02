@@ -1,3 +1,8 @@
-# plain `game check` and `go test ./...` run the non draw tier. test-draw runs only the tests the plain build
-# lacks, one package at a time; test-all is every test, the same way.
-test-hot . :: go run ./tools/tiers hot
+# plain `game check` and `go test ./...` run the non draw tier. test-hot runs
+# the non draw tests of the packages on slayer's hot paths, on every edit
+# and for every mutant. the list is from the hot path review of 12 November:
+# the highest fan-in, and on the main drawing path. keep it under a minute.
+# maths (39 hot functions, 2206 callers), maths/noise, maths/hexes, set (reads
+# every scene file), scene/thing, scene/swatches, scene/medium, scene/shape,
+# render/colour, render/frame, trace (the ray tracer), flame, job, diskcache.
+test-hot . :: go test -count=1 ./maths ./maths/noise ./maths/hexes ./set ./scene/thing ./scene/swatches ./scene/medium ./scene/shape ./render/colour ./render/frame ./trace ./flame ./job ./diskcache

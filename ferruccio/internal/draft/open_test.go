@@ -478,12 +478,12 @@ func TestOpenLegacySceneAndCheckRefusesDuplicateNestedKey(t *testing.T) {
 }
 
 func TestReferencedSetOnlyReadsJobScenePath(t *testing.T) {
-	source := strings.Replace(string(exampleSource(t, "first-picture.yaml")), "scene: {smoke: 1}", "scene: {set: ../sets/harbor.yaml}", 1)
+	source := strings.Replace(string(exampleSource(t, "first-picture.yaml")), "scene: {smoke: 1}", "scene: {set: ../sets/moonlake.yaml}", 1)
 	document, err := Open("job.yaml", []byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := document.ReferencedSet(); got != "../sets/harbor.yaml" {
+	if got := document.ReferencedSet(); got != "../sets/moonlake.yaml" {
 		t.Fatalf("reference = %q", got)
 	}
 	document, err = Open("set.yaml", []byte(poseSource))

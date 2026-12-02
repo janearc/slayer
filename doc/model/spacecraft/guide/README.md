@@ -84,7 +84,5 @@ NASA meshes. their source records describe the inputs and material choices.
 [New Horizons source record](../../../../manufacture/new-horizons/SOURCES.md)
 
 see [making models](../../../making-models.md) for the public factory API
-and how to add a kind. the [catalogue menu](../../../../cmd/catalogue/menu.yaml)
+and how to add a kind. the [catalogue menu](../../../../catalogue/menu.yaml)
 records each kind’s sources, limitations and supported detail levels.
-[maturity-2026-11-17.txt](maturity-2026-11-17.txt) records the geometry and
-provenance counts measured for these models on that date.

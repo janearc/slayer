@@ -8,7 +8,7 @@ import (
 
 // weatheredSet is the set file the weathering tests read, which says every
 // kind of agent the portofino study uses.
-const weatheredSet = "../sets/weathering-portofino-old.yaml"
+const weatheredSet = "testdata/weathering-portofino-old.yaml"
 
 // readWeathered is the weathering study's text, and a copy of it read.
 func readWeathered(t *testing.T) (string, Weathering) {

@@ -11,9 +11,9 @@ import (
 // ageSets are the three superblock sets and the age the weathering of each
 // should come to, which follows the accretion the block is made at.
 var ageSets = map[string]float64{
-	"../sets/superblock-planned.yaml":  5,
-	"../sets/superblock-half.yaml":     25,
-	"../sets/superblock-accreted.yaml": 45,
+	"testdata/superblock-planned.yaml":  5,
+	"testdata/superblock-half.yaml":     25,
+	"testdata/superblock-accreted.yaml": 45,
 }
 
 // readAge is a set read from a file with one replacement made, and its
@@ -48,7 +48,7 @@ func TestTheWeatheringsAgeFollowsTheBlocksAccretion(t *testing.T) {
 
 func TestAnAgeThatFollowsAThingTheSetDoesNotHaveIsRefused(t *testing.T) {
 	making := &staging{given: asked{set: "age", seed: 3}}
-	read, layer := readAge(t, "../sets/superblock-accreted.yaml",
+	read, layer := readAge(t, "testdata/superblock-accreted.yaml",
 		"from: block", "from: nothing")
 	if got, err := making.weatheredAge(read, layer); err == nil {
 		t.Errorf("an age of %v was found for a thing that is not there", got)

@@ -1,1 +1,1 @@
-demo . :: go run ./cmd/demo show
+demo . :: go run ./cmd/slayer demo show

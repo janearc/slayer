@@ -212,8 +212,8 @@ must not speed up the song or its cues.
 
 ```sh
 game build
-game run beats -- analyse song.opus --out score.yaml
-game run beats -- analyse song.opus --drums drums.wav --out stem-score.yaml
+game run slayer -- beats song.opus --out score.yaml
+game run slayer -- beats song.opus --drums drums.wav --out stem-score.yaml
 ```
 
 The optional drum stem must keep the original decode's sample rate and

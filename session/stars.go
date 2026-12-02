@@ -91,6 +91,10 @@ func surfaceOf(shine generate.Shine, glow maths.Light, limb,
 	if !shine.Molten {
 		return &thing.Material{Name: shine.Name, Glow: glow, Limb: limb}
 	}
+	if shine.Surface == "mottled" {
+		return &thing.Material{Name: shine.Name, Limb: limb,
+			Shine: texture.NewMottledLava(lavaSeed, radius, glow)}
+	}
 	return &thing.Material{Name: shine.Name, Limb: limb,
 		Shine: texture.NewLava(lavaSeed, radius, glow)}
 }

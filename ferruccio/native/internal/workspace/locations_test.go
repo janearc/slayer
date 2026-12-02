@@ -10,12 +10,12 @@ import (
 
 // TestRuntimePathsSurviveRendererWorkingDirectory protects relative CLI settings.
 func TestRuntimePathsSurviveRendererWorkingDirectory(t *testing.T) {
-	options := Options{Evidence: "shared evidence", Examples: "examples", Tools: preview.Tools{Game: "../bin/engine/game5", Slayer: "../bin/engine/slayer", Catalogue: "../bin/engine/catalogue", GameHome: "../bin/engine/gamehome", Shelf: "../shelf"}}
+	options := Options{Evidence: "shared evidence", Examples: "examples", Tools: preview.Tools{Game: "../bin/engine/game5", Slayer: "../bin/engine/slayer", GameHome: "../bin/engine/gamehome", Shelf: "../shelf"}}
 	resolved, err := locations(options)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for label, path := range map[string]string{"evidence": resolved.Evidence, "game": resolved.Tools.Game, "slayer": resolved.Tools.Slayer, "catalogue": resolved.Tools.Catalogue, "home": resolved.Tools.GameHome, "shelf": resolved.Tools.Shelf, "examples": resolved.Examples} {
+	for label, path := range map[string]string{"evidence": resolved.Evidence, "game": resolved.Tools.Game, "slayer": resolved.Tools.Slayer, "home": resolved.Tools.GameHome, "shelf": resolved.Tools.Shelf, "examples": resolved.Examples} {
 		if !filepath.IsAbs(path) {
 			t.Errorf("%s remains relative: %s", label, path)
 		}

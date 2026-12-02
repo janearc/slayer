@@ -13,7 +13,7 @@ import (
 // A profile-backed frontage must use the original species' spacing data;
 // otherwise it is treated like an unspaced terrace and changes the stand.
 func TestMigratedPlantFrontagesKeepSpeciesSpacing(t *testing.T) {
-	path := filepath.Join("..", "sets", "groningen.yaml")
+	path := filepath.Join("testdata", "canal-trees.yaml")
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

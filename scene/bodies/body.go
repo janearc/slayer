@@ -428,3 +428,17 @@ func (body Body) Aimed(sun, trail maths.Vec) Body {
 	}
 	return body
 }
+
+// WithShiftedTailSources translates the world-space points tails stream
+// away from. Tail trail vectors and the original body stay unchanged.
+func (body Body) WithShiftedTailSources(shift maths.Vec) Body {
+	if shift == (maths.Vec{}) || len(body.tails) == 0 {
+		return body
+	}
+	body.tails = append([]Tail(nil), body.tails...)
+	for i := range body.tails {
+		body.tails[i].sun = body.tails[i].sun.Add(shift)
+		hold(&body.complaint, vecComplaint("translated tail source", body.tails[i].sun))
+	}
+	return body
+}

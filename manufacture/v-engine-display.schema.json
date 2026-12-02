@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cylinders", "bank-angle-deg", "bore-mm", "stroke-mm", "valves-per-cylinder", "plugs-per-cylinder"],
+  "properties": {
+    "cylinders": {"enum": [4, 6, 8, 10, 12, 14, 16]},
+    "bank-angle-deg": {"type": "number", "minimum": 60, "maximum": 150},
+    "bore-mm": {"type": "number", "minimum": 20, "maximum": 300},
+    "stroke-mm": {"type": "number", "minimum": 10, "maximum": 450},
+    "valves-per-cylinder": {"type": "integer", "minimum": 2, "maximum": 6},
+    "plugs-per-cylinder": {"type": "integer", "minimum": 0, "maximum": 3},
+    "direct-injection": {"type": "boolean"},
+    "hydraulic-valvetrain": {"type": "boolean"},
+    "crank-centrifugal-supercharger": {"type": "boolean"},
+    "supercharger-volute-in": {"type": "number", "minimum": 2, "maximum": 20},
+    "supercharger-outlet-in": {"type": "number", "minimum": 1, "maximum": 12},
+    "supercharger-flow-cfm": {"type": "number", "minimum": 1, "maximum": 20000},
+    "hot-v-twin-turbos": {"type": "boolean"},
+    "turbo-compressor-mm": {"type": "number", "minimum": 20, "maximum": 300},
+    "turbo-turbine-mm": {"type": "number", "minimum": 20, "maximum": 300},
+    "structural-air-water-intercoolers": {"type": "boolean"},
+    "crank-generator": {"type": "boolean"},
+    "electric-dry-sump": {"type": "boolean"},
+    "exhaust-injection-displays": {"type": "boolean"},
+    "exploded-cylinder-bank": {"type": "boolean"},
+    "rotating-throw": {
+      "type": "object",
+      "required": ["cheek-spacing-mm", "rod-seat-width-mm", "bank-stagger-mm"],
+      "additionalProperties": false,
+      "properties": {
+        "cheek-spacing-mm": {"type": "number", "exclusiveMinimum": 0},
+        "rod-seat-width-mm": {"type": "number", "exclusiveMinimum": 0},
+        "bank-stagger-mm": {"type": "number", "exclusiveMinimum": 0},
+        "crank-phases-deg": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {"type": "number", "minimum": 0, "exclusiveMaximum": 360}
+        },
+        "left-crankpin-lead-deg": {"type": "number", "minimum": -180, "maximum": 180},
+        "firing-order": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1, "maximum": 16}
+        }
+      }
+    }
+  }
+}

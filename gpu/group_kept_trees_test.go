@@ -50,7 +50,7 @@ func requireSameInputs(t *testing.T, one, two *scene) {
 
 func encodeGroupFrame(t *testing.T, world *thing.World, keeper *keptTrees) *scene {
 	t.Helper()
-	encoded, err := encodeKept(world, nil, maths.Subspace{}, nil, 0, 8, 8, keeper)
+	encoded, err := encodeKept(world, maths.Subspace{}, nil, 0, 8, 8, keeper)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ func TestGroupedMutableReferenceMeshTracksChangesAndKeepsSmoothRefusal(t *testin
 
 	reference.Smooth = true
 	reference.Normals = []maths.Vec{maths.ZAxis, maths.ZAxis, maths.ZAxis}
-	if _, err := encodeKept(world, nil, maths.Subspace{}, nil, 0, 8, 8, keeper); err == nil ||
+	if _, err := encodeKept(world, maths.Subspace{}, nil, 0, 8, 8, keeper); err == nil ||
 		!strings.Contains(err.Error(), "a smooth reference mesh in a group") {
 		t.Fatalf("mutated smooth group member refusal changed: %v", err)
 	}

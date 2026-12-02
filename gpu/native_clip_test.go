@@ -199,7 +199,7 @@ func TestHeaderBoundsHoldEveryStandingCorner(t *testing.T) {
 		Material: &thing.Material{Colour: maths.Grey(0.5)}})
 	from := maths.V(0, 4, 16)
 	eye := maths.Subspace{Origin: from, Orientation: maths.LookAt(from, maths.Vec{})}
-	encoded, err := encodeGrown(world, nil, eye, film.Pinhole{}, 0, 8, 8)
+	encoded, err := encodeCells(world, eye, film.Pinhole{}, 0, 8, 8)
 	if err != nil {
 		t.Fatal(err)
 	}

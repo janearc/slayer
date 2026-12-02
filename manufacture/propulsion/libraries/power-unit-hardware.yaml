@@ -1,0 +1,165 @@
+# Reusable sectional mechanisms in a metre-based reference size.
+# Each profile authors installation geometry and display rates.
+version: gadget-library/v1
+templates:
+  external-gear-pump:
+    - {id: casing, at: [0.027, 0, -0.001], cover: true, explode: [0, 0, -0.035], solid: {kind: box, finish: casting, size: [0.14, 0.083, 0.026]}}
+    - {id: end-plate, at: [0.027, 0, 0.017], cover: true, explode: [0, 0, 0.035], solid: {kind: box, finish: steel, size: [0.14, 0.083, 0.005]}}
+    - {id: inlet, at: [-0.044, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.013, bore: 0.009, length: 0.023}}
+    - {id: outlet, at: [0.098, 0, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.012, bore: 0.008, length: 0.023}}
+    - {id: drive-bush, at: [0, 0, -0.019], solid: {kind: ring, finish: brass, radius: 0.016, bore: 0.0102, length: 0.008}}
+    - {id: idler-bush, at: [0.054, 0, -0.019], solid: {kind: ring, finish: brass, radius: 0.016, bore: 0.0102, length: 0.008}}
+    - {id: flange-screw, at: [-0.027, -0.034, 0.021], repeat: {count: 3, step: [0.054, 0, 0]}, solid: {kind: cylinder, finish: steel, radius: 0.004, length: 0.01}}
+    - {id: upper-flange-screw, at: [-0.027, 0.034, 0.021], repeat: {count: 3, step: [0.054, 0, 0]}, solid: {kind: cylinder, finish: steel, radius: 0.004, length: 0.01}}
+    - id: driving-gear
+      joint: {kind: spin, drive: input}
+      parts:
+        - {id: gear, solid: {kind: gear, finish: steel, radius: 0.027, bore: 0.01, length: 0.02, teeth: 18}}
+        - {id: keyed-shaft, at: [0, 0, -0.012], solid: {kind: cylinder, finish: steel, radius: 0.01, length: 0.044}}
+    - id: idler
+      at: [0.054, 0, 0]
+      joint: {kind: spin, drive: input, ratio: -1, phase-deg: 10}
+      parts:
+        - {id: gear, solid: {kind: gear, finish: steel, radius: 0.027, bore: 0.01, length: 0.02, teeth: 18}}
+        - {id: journal, solid: {kind: cylinder, finish: steel, radius: 0.01, length: 0.042}}
+  centrifugal-service-pump:
+    - {id: back-plate, at: [0, 0, -0.017], solid: {kind: ring, finish: casting, radius: 0.052, bore: 0.012, length: 0.008}}
+    - {id: casing, cover: true, explode: [0, 0, 0.04], solid: {kind: ring, finish: casting, radius: 0.053, bore: 0.045, length: 0.03}}
+    - {id: cover, at: [0, 0, 0.019], cover: true, explode: [0, 0, 0.047], solid: {kind: ring, finish: casting, radius: 0.052, bore: 0.021, length: 0.009}}
+    - {id: suction, at: [0, 0, 0.035], solid: {kind: ring, finish: fin, radius: 0.025, bore: 0.019, length: 0.032}}
+    - {id: discharge, at: [0.049, -0.034, 0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: fin, radius: 0.015, bore: 0.011, length: 0.037}}
+    - {id: shaft-seal, at: [0, 0, -0.025], solid: {kind: ring, finish: dark, radius: 0.015, bore: 0.0082, length: 0.009}}
+    - {id: flange-screw, at: [0, 0.049, 0.021], repeat: {count: 8, turn-deg: 45}, solid: {kind: cylinder, finish: steel, radius: 0.0025, length: 0.011}}
+    - id: impeller
+      joint: {kind: spin, drive: input}
+      parts:
+        - {id: shaft, at: [0, 0, -0.013], solid: {kind: cylinder, finish: steel, radius: 0.008, length: 0.072}}
+        - {id: back-disc, at: [0, 0, -0.007], solid: {kind: ring, finish: brass, radius: 0.042, bore: 0.0081, length: 0.004}}
+        - {id: vane, at: [0, 0.012, 0], rotate-deg: [0, 0, 22], repeat: {count: 7, turn-deg: 51.428571}, solid: {kind: blade, finish: brass, size: [0.003, 0.029, 0.009], taper: 0.68}}
+  sealed-filter:
+    - {id: base, at: [0, 0, 0.035], solid: {kind: ring, finish: casting, radius: 0.037, bore: 0.009, length: 0.008}}
+    - {id: gasket, at: [0, 0, 0.031], solid: {kind: ring, finish: dark, radius: 0.033, bore: 0.030, length: 0.003}}
+    - {id: shell, cover: true, explode: [0, 0, -0.04], solid: {kind: ring, finish: paint, radius: 0.036, bore: 0.033, length: 0.066}}
+    - {id: end-cap, at: [0, 0, -0.035], cover: true, solid: {kind: cylinder, finish: paint, radius: 0.036, length: 0.004}}
+    - {id: element-core, solid: {kind: ring, finish: steel, radius: 0.015, bore: 0.011, length: 0.053}}
+    - {id: filter-element, solid: {kind: ring, finish: ceramic, radius: 0.029, bore: 0.016, length: 0.054, sweep-deg: 295}}
+    - {id: element-end-cap, at: [0, 0, -0.029], repeat: {count: 2, step: [0, 0, 0.058]}, solid: {kind: ring, finish: steel, radius: 0.030, bore: 0.011, length: 0.004}}
+    - {id: bypass-spring, at: [0, 0, 0.018], solid: {kind: helix, finish: steel, radius: 0.008, wire: 0.0007, turns: 5, length: 0.018}}
+  rotating-electrical-machine:
+    - {id: shell, cover: true, explode: [0, 0, 0.065], solid: {kind: ring, finish: casting, radius: 0.061, bore: 0.055, length: 0.092}}
+    - {id: bearing, at: [0, 0, -0.046], repeat: {count: 2, step: [0, 0, 0.092]}, solid: {kind: ring, finish: steel, radius: 0.018, bore: 0.0102, length: 0.009}}
+    - {id: stator-core, solid: {kind: ring, finish: fin, radius: 0.054, bore: 0.044, length: 0.077, sweep-deg: 288}}
+    - {id: slot-winding, at: [0, 0.046, 0], repeat: {count: 9, turn-deg: 32}, solid: {kind: helix, finish: copper, radius: 0.006, wire: 0.00072, turns: 9, length: 0.08}}
+    - {id: connection-box, at: [0.064, 0, 0.028], cover: true, solid: {kind: box, finish: paint, size: [0.023, 0.039, 0.032]}}
+    - {id: terminal, at: [0.066, -0.011, 0.03], repeat: {count: 3, step: [0, 0.011, 0]}, solid: {kind: box, finish: brass, size: [0.016, 0.004, 0.015]}}
+    - id: shaft-and-field
+      joint: {kind: spin, drive: input}
+      parts:
+        - {id: shaft, solid: {kind: cylinder, finish: steel, radius: 0.01, length: 0.153}}
+        - {id: field-core, solid: {kind: cylinder, finish: steel, radius: 0.029, length: 0.059}}
+        - {id: field-winding, solid: {kind: helix, finish: copper, radius: 0.031, wire: 0.0011, turns: 15, length: 0.051}}
+        - {id: pole-shoe, at: [0, 0.036, 0], repeat: {count: 6, turn-deg: 60}, solid: {kind: box, finish: steel, size: [0.015, 0.008, 0.058]}}
+        - {id: pulley, at: [0, 0, -0.065], solid: {kind: ring, finish: steel, radius: 0.032, bore: 0.0101, length: 0.017}}
+        - {id: cooling-fan, at: [0, 0.02, -0.039], rotate-deg: [0, 0, 22], repeat: {count: 8, turn-deg: 45}, solid: {kind: blade, finish: fin, size: [0.0027, 0.019, 0.011], taper: 0.7}}
+  single-coil:
+    - {id: case, cover: true, solid: {kind: ring, finish: paint, radius: 0.021, bore: 0.018, length: 0.056}}
+    - {id: core, solid: {kind: cylinder, finish: steel, radius: 0.006, length: 0.051}}
+    - {id: secondary-winding, solid: {kind: helix, finish: copper, radius: 0.009, wire: 0.0003, turns: 38, length: 0.042}}
+    - {id: primary-winding, solid: {kind: helix, finish: copper, radius: 0.014, wire: 0.0007, turns: 16, length: 0.042}}
+    - {id: high-voltage-tower, at: [0, 0, 0.035], solid: {kind: ring, finish: ceramic, radius: 0.009, bore: 0.004, length: 0.022}}
+    - {id: terminal, at: [0.013, 0, 0.03], repeat: {count: 2, turn-deg: 180}, solid: {kind: cylinder, finish: brass, radius: 0.0024, length: 0.01}}
+  distributor-six:
+    - {id: cap, at: [0, 0, 0.012], cover: true, explode: [0, 0, 0.032], solid: {kind: ring, finish: paint, radius: 0.041, bore: 0.035, length: 0.038}}
+    - {id: tower, at: [0, 0.03, 0.031], repeat: {count: 6, turn-deg: 60}, solid: {kind: ring, finish: ceramic, radius: 0.0065, bore: 0.004, length: 0.023}}
+    - {id: cap-contact, at: [0, 0.03, 0.018], repeat: {count: 6, turn-deg: 60}, solid: {kind: cylinder, finish: brass, radius: 0.0025, length: 0.009}}
+    - {id: centre-brush, at: [0, 0, 0.023], solid: {kind: cylinder, finish: dark, radius: 0.003, length: 0.014}}
+    - {id: housing, at: [0, 0, -0.019], solid: {kind: ring, finish: casting, radius: 0.034, bore: 0.009, length: 0.019}}
+    - {id: bush, at: [0, 0, -0.026], solid: {kind: ring, finish: brass, radius: 0.009, bore: 0.0052, length: 0.018}}
+    - id: rotor
+      joint: {kind: spin, drive: input, ratio: 0.5}
+      parts:
+        - {id: shaft, at: [0, 0, -0.02], solid: {kind: cylinder, finish: steel, radius: 0.005, length: 0.057}}
+        - {id: arm, at: [0, 0.012, 0.005], solid: {kind: box, finish: ceramic, size: [0.013, 0.032, 0.008]}}
+        - {id: wiper, at: [0, 0.027, 0.011], solid: {kind: box, finish: brass, size: [0.009, 0.006, 0.003]}}
+  direct-injector:
+    - {id: body, cover: true, explode: [-0.01, 0, 0], solid: {kind: ring, finish: steel, radius: 0.009, bore: 0.007, length: 0.028}}
+    - {id: inlet, at: [0, 0, 0.015], solid: {kind: ring, finish: steel, radius: 0.006, bore: 0.003, length: 0.008}}
+    - {id: connector, at: [0.011, 0, 0.008], solid: {kind: box, finish: paint, size: [0.011, 0.009, 0.009]}}
+    - {id: terminal, at: [0.014, -0.002, 0.008], repeat: {count: 2, step: [0, 0.004, 0]}, solid: {kind: box, finish: brass, size: [0.006, 0.001, 0.0015]}}
+    - {id: solenoid, at: [0, 0, 0.005], solid: {kind: helix, finish: copper, radius: 0.0058, wire: 0.00035, turns: 16, length: 0.013}}
+    - {id: spring, at: [0, 0, 0.009], solid: {kind: helix, finish: steel, radius: 0.0023, wire: 0.0002, turns: 5, length: 0.006}}
+    - {id: nozzle-body, at: [0, 0, -0.019], solid: {kind: ring, finish: steel, radius: 0.0043, bore: 0.0024, length: 0.018, sweep-deg: 260}}
+    - {id: combustion-seal, at: [0, 0, -0.021], solid: {kind: ring, finish: dark, radius: 0.0051, bore: 0.0043, length: 0.002}}
+    - {id: needle-seat, at: [0, 0, -0.024], solid: {kind: ring, finish: steel, radius: 0.0034, bore: 0.001, length: 0.002, sweep-deg: 270}}
+    - id: needle-and-armature
+      joint: {kind: pulse, drive: engine-cycle, ratio: 0.5, travel-m: 0.0006, width-deg: 36}
+      parts:
+        - {id: needle, at: [0, 0, -0.009], solid: {kind: cylinder, finish: steel, radius: 0.0009, length: 0.029}}
+        - {id: armature, at: [0, 0, 0.006], solid: {kind: cylinder, finish: steel, radius: 0.0035, length: 0.004}}
+  mechanical-spray-nozzle:
+    - {id: adapter, at: [0, 0, 0.018], solid: {kind: ring, finish: brass, radius: 0.007, bore: 0.004, length: 0.014}}
+    - {id: body, at: [0, 0, 0.004], solid: {kind: ring, finish: steel, radius: 0.006, bore: 0.004, length: 0.022, sweep-deg: 270}}
+    - {id: retainer, at: [0, 0, -0.005], solid: {kind: ring, finish: steel, radius: 0.0065, bore: 0.0054, length: 0.004}}
+    - {id: seat, at: [0, 0, -0.009], solid: {kind: ring, finish: brass, radius: 0.0044, bore: 0.0017, length: 0.006}}
+    - {id: spray-tip, at: [0, 0, -0.012], solid: {kind: ring, finish: steel, radius: 0.0034, bore: 0.0009, length: 0.005}}
+  surface-condenser:
+    - {id: shell, cover: true, explode: [0, 0.26, 0], solid: {kind: ring, finish: casting, radius: 0.30, bore: 0.27, length: 0.85}}
+    - {id: near-waterbox, at: [0, 0, -0.48], cover: true, explode: [0, 0, -0.18], solid: {kind: ring, finish: casting, radius: 0.28, bore: 0.13, length: 0.09}}
+    - {id: far-waterbox, at: [0, 0, 0.48], cover: true, explode: [0, 0, 0.18], solid: {kind: ring, finish: casting, radius: 0.28, bore: 0.13, length: 0.09}}
+    - {id: tubesheet, at: [0, 0, -0.42], repeat: {count: 2, step: [0, 0, 0.84]}, solid: {kind: ring, finish: steel, radius: 0.28, bore: 0.22, length: 0.023}}
+    - {id: baffle, at: [0, 0, -0.24], repeat: {count: 3, step: [0, 0, 0.24]}, solid: {kind: ring, finish: steel, radius: 0.267, bore: 0.20, length: 0.009, sweep-deg: 250}}
+    - {id: inner-tube, at: [0, 0.09, 0], repeat: {count: 10, turn-deg: 36}, solid: {kind: ring, finish: brass, radius: 0.010, bore: 0.008, length: 0.86}}
+    - {id: intermediate-tube, at: [0, 0.145, 0], repeat: {count: 16, turn-deg: 22.5}, solid: {kind: ring, finish: brass, radius: 0.010, bore: 0.008, length: 0.86}}
+    - {id: outer-tube, at: [0, 0.192, 0], repeat: {count: 20, turn-deg: 18}, solid: {kind: ring, finish: brass, radius: 0.010, bore: 0.008, length: 0.86}}
+    - {id: waterbox-stud, at: [0, 0.265, -0.445], repeat: {count: 16, turn-deg: 22.5}, solid: {kind: cylinder, finish: steel, radius: 0.008, length: 0.047}}
+    - {id: aft-waterbox-stud, at: [0, 0.265, 0.445], repeat: {count: 16, turn-deg: 22.5}, solid: {kind: cylinder, finish: steel, radius: 0.008, length: 0.047}}
+    - {id: steam-inlet, at: [0, 0.29, -0.12], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: casting, radius: 0.14, bore: 0.119, length: 0.12}}
+    - {id: hotwell, at: [0, -0.29, 0.03], solid: {kind: box, finish: fin, size: [0.28, 0.125, 0.50]}}
+    - {id: hotwell-drain, at: [0, -0.36, 0], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.049, bore: 0.036, length: 0.092}}
+  fuel-pressure-pump:
+    - {id: housing, cover: true, solid: {kind: ring, finish: casting, radius: 0.029, bore: 0.022, length: 0.044}}
+    - {id: follower-guide, at: [0, 0, -0.023], solid: {kind: ring, finish: steel, radius: 0.016, bore: 0.009, length: 0.018}}
+    - {id: return-spring, at: [0, 0, -0.011], solid: {kind: helix, finish: steel, radius: 0.010, wire: 0.001, turns: 6, length: 0.017}}
+    - {id: plunger-barrel, at: [0, 0, 0.012], solid: {kind: ring, finish: steel, radius: 0.010, bore: 0.0056, length: 0.018, sweep-deg: 270}}
+    - {id: inlet-union, at: [0.025, 0, 0.014], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: brass, radius: 0.009, bore: 0.005, length: 0.026}}
+    - {id: delivery-union, at: [0, 0, 0.030], solid: {kind: ring, finish: steel, radius: 0.008, bore: 0.003, length: 0.016}}
+    - id: plunger-and-tappet
+      joint: {kind: pulse, drive: input, ratio: 0.5, travel-m: 0.003, width-deg: 72}
+      parts:
+        - {id: plunger, at: [0, 0, 0.001], solid: {kind: cylinder, finish: steel, radius: 0.0055, length: 0.031}}
+        - {id: tappet, at: [0, 0, -0.018], solid: {kind: cylinder, finish: fin, radius: 0.0086, length: 0.014}}
+  side-feed-port-injector:
+    - {id: outer-shell, at: [0, 0, 0.004], cover: true, solid: {kind: ring, finish: paint, radius: 0.010, bore: 0.0076, length: 0.030, sweep-deg: 323}}
+    - {id: radial-feed-screen, at: [0, 0, 0.004], solid: {kind: ring, finish: fin, radius: 0.0099, bore: 0.0084, length: 0.008, sweep-deg: 282}}
+    - {id: upper-gallery-seal, at: [0, 0, 0.012], solid: {kind: ring, finish: dark, radius: 0.0115, bore: 0.0098, length: 0.003}}
+    - {id: lower-gallery-seal, at: [0, 0, -0.0035], solid: {kind: ring, finish: dark, radius: 0.0115, bore: 0.0098, length: 0.003}}
+    - {id: connector, at: [0.010, 0, 0.018], cover: true, solid: {kind: box, finish: paint, size: [0.013, 0.011, 0.010]}}
+    - {id: terminal, at: [0.015, -0.002, 0.018], repeat: {count: 2, step: [0, 0.004, 0]}, solid: {kind: box, finish: brass, size: [0.007, 0.0015, 0.001]}}
+    - {id: winding, at: [0, 0, 0.007], solid: {kind: helix, finish: copper, radius: 0.0071, wire: 0.00035, turns: 14, length: 0.014}}
+    - {id: spring, at: [0, 0, 0.011], solid: {kind: helix, finish: steel, radius: 0.0026, wire: 0.00024, turns: 5, length: 0.006}}
+    - {id: nozzle, at: [0, 0, -0.015], solid: {kind: ring, finish: steel, radius: 0.005, bore: 0.0025, length: 0.017, sweep-deg: 270}}
+    - {id: nozzle-seat, at: [0, 0, -0.018], solid: {kind: ring, finish: steel, radius: 0.0035, bore: 0.0012, length: 0.0028}}
+    - id: needle-and-armature
+      joint: {kind: pulse, drive: engine-cycle, ratio: 0.5, travel-m: 0.0009, width-deg: 47}
+      parts:
+        - {id: needle, at: [0, 0, -0.008], solid: {kind: cylinder, finish: steel, radius: 0.0011, length: 0.022}}
+        - {id: armature, at: [0, 0, 0.005], solid: {kind: cylinder, finish: steel, radius: 0.0034, length: 0.0045}}
+  mechanical-unit-injector:
+    - {id: barrel, at: [0, 0, 0.01], cover: true, solid: {kind: ring, finish: steel, radius: 0.012, bore: 0.009, length: 0.034}}
+    - {id: control-rack, at: [0.015, 0, 0.009], solid: {kind: box, finish: steel, size: [0.019, 0.005, 0.006]}}
+    - {id: control-sleeve, at: [0, 0, 0.008], solid: {kind: ring, finish: steel, radius: 0.009, bore: 0.006, length: 0.014}}
+    - {id: follower-spring, at: [0, 0, 0.022], solid: {kind: helix, finish: steel, radius: 0.0078, wire: 0.00075, turns: 5, length: 0.019}}
+    - {id: tip-body, at: [0, 0, -0.019], solid: {kind: ring, finish: steel, radius: 0.007, bore: 0.003, length: 0.021, sweep-deg: 274}}
+    - {id: retaining-nut, at: [0, 0, -0.009], solid: {kind: ring, finish: fin, radius: 0.011, bore: 0.008, length: 0.009}}
+    - id: tappet-and-plunger
+      joint: {kind: pulse, drive: input, travel-m: -0.0028, width-deg: 54}
+      parts:
+        - {id: plunger, at: [0, 0, 0.007], solid: {kind: cylinder, finish: steel, radius: 0.004, length: 0.036}}
+        - {id: follower, at: [0, 0, 0.032], solid: {kind: cylinder, finish: steel, radius: 0.008, length: 0.008}}
+        - {id: follower-pin, at: [0, 0, 0.034], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: steel, radius: 0.0025, length: 0.018}}
+  intake-throttle:
+    - {id: casting, solid: {kind: ring, finish: casting, radius: 0.034, bore: 0.025, length: 0.042}}
+    - {id: body-seal, at: [0, 0, -0.022], solid: {kind: ring, finish: dark, radius: 0.033, bore: 0.025, length: 0.003}}
+    - {id: throat-plate, at: [0, 0, 0], rotate-deg: [0, 34, 0], solid: {kind: cylinder, finish: brass, radius: 0.024, length: 0.002}}
+    - {id: throttle-spindle, at: [0, 0, 0], rotate-deg: [90, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.0032, length: 0.082}}
+    - {id: end-bearing, at: [0, 0.033, 0], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.008, bore: 0.0033, length: 0.01}}

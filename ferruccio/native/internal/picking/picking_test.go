@@ -125,7 +125,7 @@ func TestDragRefusesExactlyParallelRayAndUnavailableScene(t *testing.T) {
 }
 
 func TestActualPlaygroundSelectsCenterAndDragsInMetres(t *testing.T) {
-	source, err := os.ReadFile("../../../../sets/ferruccio-playground.yaml")
+	source, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

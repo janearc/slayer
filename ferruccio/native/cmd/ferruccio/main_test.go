@@ -226,11 +226,13 @@ func TestQueueProofDescriptionIsUnwrapped(t *testing.T) {
 
 // TestEvidenceDestinationHasSharedDefaultAndExplicitPrecedence never falls back to temporary output.
 func TestEvidenceDestinationHasSharedDefaultAndExplicitPrecedence(t *testing.T) {
-	home, err := os.UserHomeDir()
-	if err != nil {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv(rendersVariable, "")
+	shared := filepath.Join(home, "slayer", "renders", "frames")
+	if err := os.MkdirAll(shared, 0700); err != nil {
 		t.Fatal(err)
 	}
-	shared := filepath.Join(home, "mesh", "the-vorrh", "renders", "frames")
 	for _, fixture := range []struct{ environment, explicit, want string }{
 		{"", "", shared},
 		{"shared parent with 'quotes' $value\nline", "", "shared parent with 'quotes' $value\nline"},
@@ -247,6 +249,9 @@ func TestPortableDefaultsUseExistingSharedFoldersOrUserOutput(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("FERRUCCIO_EVIDENCE", "")
+	t.Setenv(rendersVariable, "")
+	t.Setenv(cacheVariable, "")
+	t.Setenv(shelfVariable, "")
 	want := filepath.Join(home, "Library", "Application Support", "Ferruccio", "Renders")
 	if got := evidenceDirectory(""); got != want {
 		t.Fatalf("portable output %q, want %q", got, want)
@@ -260,11 +265,11 @@ func TestPortableDefaultsUseExistingSharedFoldersOrUserOutput(t *testing.T) {
 	if got := sourceShelf(); got != "" {
 		t.Fatalf("invented a source shelf: %q", got)
 	}
-	shared := filepath.Join(home, "mesh", "the-vorrh", "renders")
+	shared := filepath.Join(home, "slayer", "renders")
 	queue := filepath.Join(shared, "applications", "azazel", "queue")
 	frames := filepath.Join(shared, "frames")
 	cache := filepath.Join(shared, "cache")
-	shelf := filepath.Join(home, "mesh", "the-vorrh", "data", "slayer", "sources")
+	shelf := filepath.Join(home, "slayer", "data", "sources")
 	for _, path := range []string{queue, frames, cache, shelf} {
 		if err := os.MkdirAll(path, 0700); err != nil {
 			t.Fatal(err)
@@ -281,6 +286,40 @@ func TestPortableDefaultsUseExistingSharedFoldersOrUserOutput(t *testing.T) {
 	}
 	if got := sourceShelf(); got != shelf {
 		t.Fatalf("shared shelf = %q, want %q", got, shelf)
+	}
+}
+
+// TestSlayerVariablesChooseTheSharedFolders keeps Ferruccio on the folders
+// Slayer itself reads, over the folders under the user's home.
+func TestSlayerVariablesChooseTheSharedFolders(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("FERRUCCIO_EVIDENCE", "")
+	renders := filepath.Join(t.TempDir(), "renders")
+	cache := filepath.Join(t.TempDir(), "cache")
+	shelf := filepath.Join(t.TempDir(), "shelf")
+	queue := filepath.Join(renders, "applications", "azazel", "queue")
+	frames := filepath.Join(renders, "frames")
+	for _, path := range []string{queue, frames, cache, shelf,
+		filepath.Join(home, "slayer", "renders", "frames")} {
+		if err := os.MkdirAll(path, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv(rendersVariable, renders)
+	t.Setenv(cacheVariable, cache)
+	t.Setenv(shelfVariable, shelf)
+	if got := evidenceDirectory(""); got != frames {
+		t.Fatalf("evidence %q, want %q", got, frames)
+	}
+	if got := defaultRenderQueue(home, false).directory; got != queue {
+		t.Fatalf("queue %q, want %q", got, queue)
+	}
+	if got := cacheDirectory(""); got != cache {
+		t.Fatalf("cache %q, want %q", got, cache)
+	}
+	if got := sourceShelf(); got != shelf {
+		t.Fatalf("shelf %q, want %q", got, shelf)
 	}
 }
 

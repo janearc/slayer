@@ -4,6 +4,7 @@
 package session
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
@@ -36,7 +37,9 @@ import (
 
 // asked is what the command was asked to draw, and how
 type asked struct {
-	detail *WorkingDetail
+	faceFitted   bool
+	frameContext context.Context
+	detail       *WorkingDetail
 	// preparedSet freezes imported geometry under the job's source identity.
 	preparedSet *set.Set
 	// oceanSpectrum is the continuous spectrum model estimate captured while
@@ -62,6 +65,7 @@ type asked struct {
 	apart, exposure        float64
 	variety                int
 	from, wide, tilt       float64
+	shotOptics             set.CameraOptics
 	width, height, samples int
 	exactSamples           int
 	region                 *image.Rectangle
@@ -135,6 +139,8 @@ type asked struct {
 	// cameraPath is a job-authored moving eye. A fixed explicit initial
 	// medium cannot follow it safely, so set staging refuses the combination.
 	cameraPath bool
+	// movingClock is a film or shutter that samples more than a still epoch.
+	movingClock bool
 	// initialMedia is an explicit set-camera start stack; air is the zero value.
 	initialMedia []trace.InitialMedium
 	// wire is the job's film asking for the edges of what the first
@@ -247,8 +253,8 @@ var (
 	duskLow    = maths.RGB(0.02, 0.03, 0.06)
 	duskHigh   = maths.RGB(0.005, 0.008, 0.02)
 	soil       = maths.RGB(0.2, 0.17, 0.1)
-	// how the light becomes a picture: slayer's swarm command's own
-	// film, a knee and a top
+	// how the light becomes a picture: the swarm scene's own film,
+	// a knee and a top
 	developing = colour.Tone{Knee: 0.7, Top: 8}
 )
 
@@ -876,6 +882,9 @@ func lensFor(given asked) film.Sensor {
 	}
 	if given.optics.opened != nil {
 		return *given.optics.opened
+	}
+	if given.shotOptics.Projection() != "" {
+		return given.shotOptics.Sensor(given.width, given.height)
 	}
 	return film.Pinhole{Wide: given.wide * maths.Degree}
 }

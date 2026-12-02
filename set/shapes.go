@@ -48,16 +48,18 @@ type Wisp struct {
 	seed                         float64
 }
 
-// LocalCloudDeck is an authored finite cloud field in metre world units.
+// LocalCloudDeck is an authored finite cloud field defined in metres.
+// Its base is relative to the named body when Body returns a name.
 // The base is its centre at the bottom; size is east, north and height.
 type LocalCloudDeck struct {
-	name                                       string
+	name, body                                 string
 	base, size                                 [3]float64
 	colour                                     Colour
 	coverage, extinction, scale, seed, feather float64
 }
 
 func (made LocalCloudDeck) Name() string     { return made.name }
+func (made LocalCloudDeck) Body() string     { return made.body }
 func (made LocalCloudDeck) Base() maths.Vec  { return fromMap(made.base) }
 func (made LocalCloudDeck) Size() [3]float64 { return made.size }
 func (made LocalCloudDeck) Colour() Colour   { return made.colour }
@@ -72,6 +74,7 @@ func (reading reader) localCloudDecks(_, value *yaml.Node) error {
 		var source string
 		over := math.SmallestNonzeroFloat64
 		err := reading.keys(block, map[string]step{
+			"body":       reading.onlyTwo(reading.text(&made.body)),
 			"base":       reading.three(&made.base, -farthest, farthest),
 			"size":       reading.three(&made.size, over, farthest),
 			"colour":     reading.colour(&made.colour),

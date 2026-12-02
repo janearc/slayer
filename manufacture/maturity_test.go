@@ -247,6 +247,9 @@ func TestEachKindIsInTheFamilyItBelongsTo(t *testing.T) {
 	want := [][2]string{
 		{"gargoyle-orca-granite", "architectural ornament"},
 		{"gargoyle-cornice-granite", "architectural ornament"},
+		{"f-14", "vehicle"},
+		{"fiat-s76", "vehicle"},
+		{"kamaz", "vehicle"},
 		{"frontage", "city building"},
 		{"retail-block", "city building"},
 		{"street", "city"},

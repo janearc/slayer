@@ -181,16 +181,17 @@ which family builders those APIs call.
 
 - `NewCrocodylian` — [purussaurus.go](../manufacture/animals/vertebrates/reptiles/crocodylians/purussaurus.go)
 
-## `manufacture/animals/vertebrates/reptiles/hatzegopteryx`
-
-- `NewCage` — [cage.go](../manufacture/animals/vertebrates/reptiles/hatzegopteryx/cage.go)
-- `NewComposite` — [composite.go](../manufacture/animals/vertebrates/reptiles/hatzegopteryx/composite.go)
-- `NewDensity` — [density.go](../manufacture/animals/vertebrates/reptiles/hatzegopteryx/density.go)
-
 ## `manufacture/animals/vertebrates/reptiles/pliosaurs`
 
 - `NewComposite` — [baseline.go](../manufacture/animals/vertebrates/reptiles/pliosaurs/baseline.go)
 - `NewContinuous` — [continuous.go](../manufacture/animals/vertebrates/reptiles/pliosaurs/continuous.go)
+
+## `manufacture/animals/vertebrates/reptiles/pterosaurs`
+
+- `NewCage` — [cage.go](../manufacture/animals/vertebrates/reptiles/pterosaurs/cage.go)
+- `NewComposite` — [composite.go](../manufacture/animals/vertebrates/reptiles/pterosaurs/composite.go)
+- `NewDensity` — [density.go](../manufacture/animals/vertebrates/reptiles/pterosaurs/density.go)
+- `Lofted.Build` — [kind.go](../manufacture/animals/vertebrates/reptiles/pterosaurs/kind.go)
 
 ## `manufacture/animals/vertebrates/reptiles/snakes`
 

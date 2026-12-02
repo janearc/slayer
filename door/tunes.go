@@ -413,7 +413,7 @@ func serveOn(ctx context.Context, out io.Writer, listener net.Listener,
 }
 
 // declareTunes adds tunes to the tool: it writes beside the tunes.
-func declareTunes(made *pzm.Tool, env Env) {
+func declareTunes(made verbDeclarations, env Env) {
 	writes := verb.WritesTo("the library folder: votes, films, stills " +
 		"or the page")
 	serves := verb.NewFacts(writes, verb.Changes, verb.ThisMachine,

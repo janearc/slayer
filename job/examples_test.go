@@ -15,8 +15,8 @@ type example struct {
 	still bool
 }
 
-// crowdExamples are the three restir crowd jobs, which stand in jobs/ with
-// the working render jobs and not in doc/examples/jobs/.
+// crowdExamples are the three restir crowd jobs kept as fixtures, outside
+// doc/examples/jobs/.
 var crowdExamples = map[string]example{
 	"restir-crowd-1k.yaml":   {formSet, true},
 	"restir-crowd-10k.yaml":  {formSet, true},
@@ -36,11 +36,12 @@ var examples = map[string]example{
 	"city-clustered-night-10000.yaml": {formSet, true},
 	"city-grid-10000.yaml":            {formSet, true},
 	"macrostructures.yaml":            {formSet, true},
+	"ocean-school.yaml":               {formNamed, true},
 }
 
 // TestTheExampleJobsRead holds every example in doc/examples/jobs/, and
-// the crowd jobs in jobs/, to a job that is read, of its form, with every
-// file it reads there to read.
+// the crowd job fixtures in testdata/crowd/, to a job that is read, of its
+// form, with every file it reads there to read.
 func TestTheExampleJobsRead(t *testing.T) {
 	paths, err := filepath.Glob(
 		filepath.Join("..", "doc", "examples", "jobs", "*.yaml"))
@@ -49,7 +50,7 @@ func TestTheExampleJobsRead(t *testing.T) {
 			len(paths), len(examples), err)
 	}
 	for name := range crowdExamples {
-		paths = append(paths, filepath.Join("..", "jobs", name))
+		paths = append(paths, filepath.Join("testdata", "crowd", name))
 	}
 	for _, path := range paths {
 		want, listed := examples[filepath.Base(path)]

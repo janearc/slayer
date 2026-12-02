@@ -13,7 +13,7 @@ import (
 
 // A camera-specific lens must drive display and picking, as it does the final draw.
 func TestCameraLensOverridesFilmInWorkingGeometry(t *testing.T) {
-	raw, err := os.ReadFile("../../../../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func TestCameraLensOverridesFilmInWorkingGeometry(t *testing.T) {
 
 // Zoom must edit the lens that actually wins in the producer.
 func TestZoomEditsTheAuthoredCameraLens(t *testing.T) {
-	raw, err := os.ReadFile("../../../../sets/ferruccio-playground.yaml")
+	raw, err := os.ReadFile("testdata/ferruccio-playground.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

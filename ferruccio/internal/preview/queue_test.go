@@ -30,7 +30,7 @@ func queuedPlan(t *testing.T) (*Plan, Tools) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = plan.Close() })
-	return plan, Tools{Azazel: "/tools/azazel", Queue: "/queue/team", Agent: "preview-owner", Slayer: "/tools/slayer", Catalogue: "/tools/catalogue"}
+	return plan, Tools{Azazel: "/tools/azazel", Queue: "/queue/team", Agent: "preview-owner", Slayer: "/tools/slayer"}
 }
 
 func queueJSON(t *testing.T, value any) []byte {
@@ -690,8 +690,8 @@ func TestQueueCatalogueUsesBoundedNativeCatalogueCLI(t *testing.T) {
 		if err := json.Unmarshal(raw, &request); err != nil {
 			t.Fatal(err)
 		}
-		want := []string{"render", "subaru", "--plan", plan.Input, "--out", filepath.Join(plan.Directory, "book")}
-		if request.Command != tools.Catalogue || request.Lane != "gpu" || !reflect.DeepEqual(request.Args, want) {
+		want := []string{"catalogue", "render", "subaru", "--plan", plan.Input, "--out", filepath.Join(plan.Directory, "book")}
+		if request.Command != tools.Slayer || request.Lane != "gpu" || !reflect.DeepEqual(request.Args, want) {
 			t.Fatalf("catalogue request %+v", request)
 		}
 		return queueJSON(t, queueJob{Sequence: 41, Request: request, State: "queued"}), nil

@@ -6,6 +6,7 @@ import (
 
 	"github.com/janearc/slayer/emit"
 	"github.com/janearc/slayer/manufacture"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/janearc/slayer/manufacture/cities"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
@@ -31,12 +32,14 @@ type stocked struct {
 // kept is a made thing, meshed once where it stands at the origin, the
 // faces it keeps, and its lamps wherever it stands.
 type kept struct {
-	deform func(time.Duration) ([]thing.Thing, error)
-	things []thing.Thing
-	faces  int
-	stored int
-	lamps  func(at maths.Subspace) ([]emit.Lit, error)
-	bounds maths.Box
+	humanPose *primates.HumanPose
+	deform    func(time.Duration) ([]thing.Thing, error)
+	things    []thing.Thing
+	volumes   []thing.Volume
+	faces     int
+	stored    int
+	lamps     func(at maths.Subspace) ([]emit.Lit, error)
+	bounds    maths.Box
 }
 
 // stock is the things a hillside has made, by which they are.
@@ -162,7 +165,15 @@ func keptOf(given asked, one placement.Specimen) (kept, error) {
 	}
 	lamps := localLamps{lights: one.Descriptions(),
 		exposure: given.exposure, moment: given.at}
-	return kept{things: things, faces: facesOf(things),
+	var humanPose *primates.HumanPose
+	var volumes []thing.Volume
+	if carrier, ok := one.(interface{ LocalVolumes() []thing.Volume }); ok {
+		volumes = carrier.LocalVolumes()
+	}
+	if native, ok := one.(interface{ HumanPose() *primates.HumanPose }); ok {
+		humanPose = native.HumanPose()
+	}
+	return kept{humanPose: humanPose, things: things, volumes: volumes, faces: facesOf(things),
 		stored: storedFaces(things), lamps: lamps.at,
 		bounds: one.Bounds()}, nil
 }
@@ -238,7 +249,7 @@ func lampOf(light emit.Described, at, toward maths.Vec, beyond float64,
 func stood(things []thing.Thing, at maths.Subspace) []thing.Thing {
 	moved := make([]thing.Thing, len(things))
 	for i, each := range things {
-		each.Motion = thing.Still(each.At(0).Within(at))
+		each.Motion = thing.PlaceMotion(each.Motion, at)
 		moved[i] = each
 	}
 	return moved

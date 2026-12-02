@@ -77,7 +77,7 @@ func declaredGreedy(row maker) bool {
 		voyagerMaker, *voyagerMaker, home, *home, civicObservatory, *civicObservatory, gargoyleRow, *gargoyleRow,
 		signRow, *signRow, jimo, *jimo, summitInstrument, *summitInstrument, bubblesRow, *bubblesRow,
 		groundObservatory, *groundObservatory, bivouacRow, *bivouacRow, gargoyleCorniceRow, *gargoyleCorniceRow, lunarModule, *lunarModule,
-		j58Engine, *j58Engine, j58Stand, *j58Stand, cityMaker, *cityMaker, saucer, *saucer,
+		cityMaker, *cityMaker, saucer, *saucer,
 		yurtRow, *yurtRow, newHorizonsVTAD, *newHorizonsVTAD, truck, *truck, hatzGargoyleKind, *hatzGargoyleKind,
 		coralMaker, *coralMaker, scavengedRow, *scavengedRow, pyre, *pyre, soho, *soho,
 		yardEquipment, *yardEquipment, guideLauncher, *guideLauncher, stone, *stone, fern, *fern,
@@ -90,7 +90,7 @@ func declaredGreedy(row maker) bool {
 		beamhead, *beamhead, optical, *optical, mariner10, *mariner10, frontageRow, *frontageRow,
 		columnarCactus, *columnarCactus, fishRow, *fishRow, clusteredCityMaker, *clusteredCityMaker, terraceRow, *terraceRow,
 		conifer, *conifer, macrostructureMaker, *macrostructureMaker, whaleSwim, *whaleSwim, whaleStill, *whaleStill,
-		theropodKind, *theropodKind, sealKind, *sealKind, squidKind, *squidKind, reptileStudy, *reptileStudy:
+		jetDisplay, *jetDisplay, theropodKind, *theropodKind, sealKind, *sealKind, squidKind, *squidKind, reptileStudy, *reptileStudy:
 		return true
 	default:
 		return false

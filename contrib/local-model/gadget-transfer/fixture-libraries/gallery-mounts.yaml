@@ -1,0 +1,9 @@
+version: gadget-library/v1
+templates:
+  gallery-plinth:
+    - {id: foot, at: [0, 0, -0.018], solid: {kind: box, finish: casting, size: [0.18, 0.13, 0.022]}}
+    - {id: support, at: [0, 0, 0.017], solid: {kind: box, finish: steel, size: [0.095, 0.08, 0.05]}}
+    - {id: cap, at: [0, 0, 0.052], cover: true, explode: [0, 0, 0.03], solid: {kind: box, finish: brass, size: [0.145, 0.11, 0.016]}}
+  curatorial-label:
+    - {id: rail, at: [0, 0, -0.013], solid: {kind: box, finish: casting, size: [0.17, 0.042, 0.024]}}
+    - {id: plate, at: [0, 0, 0.005], cover: true, explode: [0, 0, 0.027], solid: {kind: box, finish: paint, size: [0.145, 0.03, 0.009]}}

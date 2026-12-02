@@ -229,7 +229,7 @@ func runRegressionCase(call pzm.Call, binary, root, pinnedSlayer string, c regre
 			args = append(args, "--render")
 		}
 	}
-	for _, flag := range []string{"preview-transport", "azazel", "azazel-queue", "agent", "evidence", "slayer", "catalogue", "game", "game-home", "shelf", "cache", "examples", "theme"} {
+	for _, flag := range []string{"preview-transport", "azazel", "azazel-queue", "agent", "evidence", "slayer", "game", "game-home", "shelf", "cache", "examples", "theme"} {
 		value := call.Value(flag)
 		if flag == "slayer" {
 			value = pinnedSlayer

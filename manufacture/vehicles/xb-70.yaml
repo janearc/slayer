@@ -1,0 +1,104 @@
+version: 1
+name: xb-70
+paint: [0.88,0.86,0.82]
+trim: [0.56,0.58,0.59]
+mounts:
+  installation/exhaust-bank-left-1: {at: [-1.05,2.21,22.2048]}
+  installation/exhaust-bank-left-2: {at: [-3.07,2.21,22.2048]}
+  installation/exhaust-bank-left-3: {at: [-5.09,2.21,22.2048]}
+  installation/exhaust-bank-right-1: {at: [1.05,2.21,22.2048]}
+  installation/exhaust-bank-right-2: {at: [3.07,2.21,22.2048]}
+  installation/exhaust-bank-right-3: {at: [5.09,2.21,22.2048]}
+  propulsion/exhaust-bank-left-1: {"at":[-1.05,2.21,25.7748]}
+  propulsion/exhaust-bank-left-2: {"at":[-3.07,2.21,25.7748]}
+  propulsion/exhaust-bank-left-3: {"at":[-5.09,2.21,25.7748]}
+  propulsion/exhaust-bank-right-1: {"at":[1.05,2.21,25.7748]}
+  propulsion/exhaust-bank-right-2: {"at":[3.07,2.21,25.7748]}
+  propulsion/exhaust-bank-right-3: {"at":[5.09,2.21,25.7748]}
+power-units:
+  - {kind: yj93-power-unit, count: 6}
+bays:
+  - {name: exhaust-bank-left-1, host-mount: installation/exhaust-bank-left-1, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-left-2, host-mount: installation/exhaust-bank-left-2, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-left-3, host-mount: installation/exhaust-bank-left-3, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-right-1, host-mount: installation/exhaust-bank-right-1, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-right-2, host-mount: installation/exhaust-bank-right-2, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+  - {name: exhaust-bank-right-3, host-mount: installation/exhaust-bank-right-3, guest: yj93-power-unit, guest-mount: mount, min: [-0.55,-0.52,-2.11], max: [0.55,0.52,2.11], wall: 0.035, clearance: 0.012, display-scale: 0.55}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 12}
+    sections:
+      - [-28.2,0.0396,3.6626,3.6968]
+      - [-24.252,0.756,3.4232,4.1414]
+      - [-18.048,1.422,2.9102,4.9964]
+      - [-3.948,1.674,2.8076,5.27]
+      - [16.356,1.8,2.4314,5.0648]
+      - [27.072,1.386,2.4656,4.1414]
+      - [28.2,0.936,2.6708,3.8336]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-22.56,0.105,4.28,4.409]
+      - [-20.9808,0.756,4.28,5.2862]
+      - [-18.92784,1.05,4.28,5.57]
+      - [-16.87488,0.903,4.28,4.9637]
+      - [-14.664,0.126,4.28,4.3832]
+  - name: surfaces/delta-and-droop-tips
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [0.32,3.9,-8.178,36.378,0.84]
+      - [4.64,3.82,-5.358,32.994,0.76]
+      - [11.04,3.59,7.05,20.304,0.53]
+  - name: surfaces/folded-wing-tips
+    shape: foil
+    panels: {along: 3, around: 8}
+    at: [11.04,3.59,0]
+    turn-deg: [0,0,-65]
+    mirror: true
+    sections:
+      - [0,0,7.05,20.304,0.53]
+      - [4.96,0,16.356,9.588,0.28]
+  - name: surfaces/canards
+    shape: foil
+    mirror: true
+    sections:
+      - [0.8,5,-13.9872,7.896,0.27]
+      - [6.4,4.92,-10.8288,3.4968,0.15]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [2.8,4,0]
+    turn-deg: [0,0,88]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,16.356,11.844,0.54]
+      - [4.1,0,19.74,7.1628,0.3]
+      - [6,0,21.996,4.2864,0.17]
+  - name: propulsion/exhaust-bank
+    shape: duct
+    fit-cover: true
+    at: [1.05,2.21,25.7748]
+    size: [0.98,0.77,4.2]
+    count: 0
+    mirror: true
+    repeat: 3
+    step: [2.02,0,0]
+    finish: metal
+  - name: airframe/underslung-intake-trunk
+    shape: body
+    count: 8
+    sections:
+      - [-8,4.4,1.84,3.61]
+      - [-2,6.9,1.5,4.35]
+      - [19,6.48,1.32,4.04]
+      - [27.3,5.82,1.36,3.39]
+  - name: airframe/intake-shadow
+    shape: box
+    at: [0,2.6,-8.01]
+    size: [8.65,1.33,0.14]
+    finish: dark

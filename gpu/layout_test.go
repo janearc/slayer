@@ -11,7 +11,6 @@ import (
 
 	"github.com/janearc/slayer/emit"
 	"github.com/janearc/slayer/film"
-	"github.com/janearc/slayer/manufacture"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/metal"
 	"github.com/janearc/slayer/scene/medium"
@@ -54,7 +53,7 @@ kernel void layout(constant Header *header [[buffer(0)]],
                    device const Lamp *lamps [[buffer(5)]],
                    device const Volume *volumes [[buffer(6)]],
                    device const float *baked [[buffer(7)]],
-                   device const Tree *trees [[buffer(8)]],
+                   device const float *unread [[buffer(8)]],
                    device const Instance *instances [[buffer(9)]],
                    device const Node *tops [[buffer(10)]],
                    device const float4 *sky [[buffer(11)]],
@@ -73,7 +72,6 @@ kernel void layout(constant Header *header [[buffer(0)]],
 	Material made = materials[1];
 	Lamp lamp = lamps[1];
 	Volume volume = volumes[1];
-	Tree conifer = trees[1];
 	Instance placed = instances[1];
 	Node top = tops[1];
 `)
@@ -94,7 +92,6 @@ const (
 	someNodes     = 5
 	someLamps     = 6
 	someVolumes   = 2
-	someTrees     = 7
 	someStandings = 8
 	someTops      = 9
 )
@@ -227,34 +224,6 @@ func writeVolumes(encoded *scene) []reading {
 		float64(bakeSide))...)
 }
 
-// writeConifers adds conifers under a turned space, and says what the
-// second holds
-func writeConifers(encoded *scene) []reading {
-	turned := maths.About(maths.V(0, 1, 1).Unit(), 0.3)
-	for index := range someTrees {
-		k := float64(index)
-		place := maths.Subspace{Origin: maths.V(1+k, 2+k, 3+k),
-			Orientation: turned, Scale: 2 + k}
-		params := manufacture.DefaultConiferParams()
-		params.Height, params.BaseRadius = 4+k, 5+k
-		params.TaperRate, params.DepthScale = 0.5+k, 0.25+k
-		params.BranchStart = 1.5 + k
-		params.Depth, params.Sides = index%mostConiferDepth, 8+index
-		encoded.conifer(grown{place: place, params: params}, 9+index)
-	}
-	table := fields("conifer.origin", xyzw, 2, 3, 4, 3)
-	along := []maths.Vec{maths.XAxis, maths.YAxis, maths.ZAxis}
-	for axis, way := range along {
-		name := "conifer." + string("xyz"[axis])
-		more := fields(name, xyz, point(turned.Out(way))...)
-		table = append(table, more...)
-	}
-	table = append(table, fields("conifer.shape", xyzw, 5, 6, 1.5,
-		1.25)...)
-	table = append(table, fields("conifer.lean", xyz[:1], 2.5)...)
-	return append(table, fields("conifer.info", xyz, 1, 9, 10)...)
-}
-
 // writeStandings adds meshes standing under a turned space, and boxes
 // of their tree, and says what the second of each holds
 func writeStandings(encoded *scene) []reading {
@@ -325,7 +294,7 @@ func writeHeader(encoded *scene) []reading {
 	table = append(table, fields("header->counts", xyzw, someSpheres,
 		someTriangles, someNodes, someLamps)...)
 	table = append(table, fields("header->more", xyzw, someVolumes,
-		strides, shades, someTrees)...)
+		strides, shades, 0)...)
 	table = append(table, fields("header->tuning", xyz, lift, faint,
 		evenly)...)
 	table = append(table, fields("header->tops", xyzw, someStandings,
@@ -344,7 +313,6 @@ func TestTheKernelReadsWhatTheGoSideWrote(t *testing.T) {
 	table = append(table, writeLamps(encoded)...)
 	table = append(table, writeTree(encoded)...)
 	table = append(table, writeVolumes(encoded)...)
-	table = append(table, writeConifers(encoded)...)
 	table = append(table, writeStandings(encoded)...)
 	table = append(table, writeHeader(encoded)...)
 	table = append(table, writeLampStore(encoded)...)

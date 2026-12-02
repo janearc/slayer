@@ -1,0 +1,3 @@
+convert-jlens-check . :: gofmt -w cmd/convert-jlens
+convert-jlens-check . :: go test -p 1 ./cmd/convert-jlens
+convert-jlens-check . :: go vet ./cmd/convert-jlens

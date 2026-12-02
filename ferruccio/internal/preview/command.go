@@ -15,13 +15,13 @@ func (plan *Plan) arguments(tools Tools) ([]string, error) {
 		if plan.Profile.Full {
 			return nil, fmt.Errorf("full render is not supported for catalogue plans")
 		}
-		if tools.Catalogue == "" {
-			return nil, fmt.Errorf("configure the catalogue executable before rendering specimen settings")
+		if tools.Slayer == "" {
+			return nil, fmt.Errorf("configure the Slayer executable before rendering specimen settings")
 		}
 		if err := validSpecimen(plan.Specimen); err != nil {
 			return nil, err
 		}
-		return []string{tools.Catalogue, "render", plan.Specimen, "--plan", plan.Input, "--out", filepath.Join(plan.Directory, "book")}, nil
+		return []string{tools.Slayer, "catalogue", "render", plan.Specimen, "--plan", plan.Input, "--out", filepath.Join(plan.Directory, "book")}, nil
 	}
 	if tools.Slayer == "" {
 		return nil, fmt.Errorf("configure the Slayer executable before rendering")

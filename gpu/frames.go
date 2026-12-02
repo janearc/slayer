@@ -405,7 +405,7 @@ func (frames *Frames) perCall(take shot, mode traversal) (*frame.Frame,
 	if take.shutter().over(take.eye) {
 		return nil, timing{}, errShutterOverRays
 	}
-	return sampledLightingGridWithInitialMedia(take.world, nil, take.eye,
+	return sampledLightingGridWithInitialMedia(take.world, take.eye,
 		take.lens, take.at, take.width, take.height, take.side, mode,
 		cellsFor(mode), take.initialMedia)
 }

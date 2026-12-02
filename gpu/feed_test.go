@@ -27,7 +27,7 @@ type feeding struct {
 	inputs        [][]byte
 }
 
-// swarmToFeed is the swarm command's own scene at its defaults: a star
+// swarmToFeed is the swarm scene at its defaults: a star
 // of radius one in sixty orbits of panels, in haze, seen from 26 radii,
 // at 1280 by 720 and one ray a pixel
 func swarmToFeed(b *testing.B) feeding {

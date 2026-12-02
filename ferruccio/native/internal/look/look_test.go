@@ -224,14 +224,14 @@ func TestQuoteKeepsOddNamesOnOneLine(t *testing.T) {
 }
 
 func TestPathForAndPlaceNeverNameTheSetItself(t *testing.T) {
-	if got := PathFor("/a/sets/neon-street.yaml"); got != "/a/sets/neon-street.looks.txt" {
+	if got := PathFor("/a/sets/moonlake.yaml"); got != "/a/sets/moonlake.looks.txt" {
 		t.Fatalf("got %s", got)
 	}
 	if strings.HasSuffix(PathFor("/a/neon-street.yml"), ".yaml") || strings.HasSuffix(PathFor("/a/neon-street.yml"), ".yml") {
 		t.Fatal("a looks file has a yaml name, so a folder of sets would take it for one")
 	}
-	saved, err := Place("/a/sets/neon-street.yaml", "/evidence", false)
-	if err != nil || saved != "/a/sets/neon-street.looks.txt" {
+	saved, err := Place("/a/sets/moonlake.yaml", "/evidence", false)
+	if err != nil || saved != "/a/sets/moonlake.looks.txt" {
 		t.Fatalf("a saved set's look went to %q, %v", saved, err)
 	}
 	example, err := Place("/tmp/atelier-example-1/fizz.yaml", "/evidence", true)

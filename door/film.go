@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/janearc/slayer/interfaces/file"
+	"github.com/janearc/slayer/interfaces/gif"
 	"github.com/janearc/slayer/interfaces/movie"
 	"github.com/janearc/slayer/internal/observability"
 	"github.com/janearc/slayer/render/progress"
@@ -54,6 +55,7 @@ type filming struct {
 	// first frame.
 	settings *movie.Settings
 	reel     reel // nil until the first picture, and where no movie
+	gif      *gif.Writer
 	sound    movie.Sound
 	meter    *progress.Meter
 	total    spent
@@ -176,7 +178,7 @@ func (going *filming) ledger() error {
 			"of this job; drawing again")
 	}
 	if err == nil && at.work {
-		err = book.plan(at.movie)
+		err = book.plan(at.animationPath())
 	}
 	return err
 }
@@ -206,16 +208,21 @@ func (going *filming) done() bool {
 	run := going.run
 	return going.book != nil && going.book.complete(going.frames) &&
 		(run.at.movie == "" || going.book.screened(run.at.movie,
-			run.keys.movie))
+			run.keys.movie)) &&
+		(run.at.gif == "" || going.book.gifKept(run.at.gif, run.keys.frames))
 }
 
 // nothingLeft is the line of a film with nothing left to draw.
 func (going *filming) nothingLeft() string {
-	if going.run.at.movie == "" {
+	at := going.run.at
+	if at.animationPath() == "" {
 		return "every frame is this job's already; nothing to draw"
 	}
-	return "every frame and the movie are this job's already; nothing " +
-		"to draw"
+	what := at.animationLabel()
+	if at.movie != "" && at.gif != "" {
+		what = "movie and GIF"
+	}
+	return "every frame and the " + what + " are this job's already; nothing to draw"
 }
 
 // said writes a line on the verb's output.
@@ -240,7 +247,7 @@ func (going *filming) frame(tools kit, index int) error {
 	if observability.Enabled() {
 		if kept {
 			observability.Add("slayer_frames_kept_total", 1)
-			if going.run.at.movie != "" {
+			if going.run.at.animationPath() != "" {
 				observability.Observe("slayer_frame_kept_read_seconds", cost.write.Seconds())
 			}
 		} else if going.book != nil {
@@ -268,7 +275,7 @@ func (going *filming) picture(tools kit, index int, name string) (
 	run := going.run
 	if going.book != nil && going.book.kept(name) {
 		going.kept++
-		if run.at.movie == "" {
+		if run.at.animationPath() == "" {
 			return nil, spent{}, true, nil
 		}
 		reading := run.now()
@@ -308,6 +315,9 @@ func filmTime(index, rate int) time.Duration {
 
 // encode hands a picture to the movie, opening it at the first.
 func (going *filming) encode(index int, picture *image.RGBA) error {
+	if err := writeGIF(going.run, &going.gif, index, picture); err != nil {
+		return err
+	}
 	if going.run.at.movie == "" {
 		return nil
 	}
@@ -359,11 +369,14 @@ func (going *filming) framesLine() (string, error) {
 		return "", fmt.Errorf("%s: the working frames are removed and "+
 			"the folder is not: %w", going.book.folder, err)
 	}
-	return "removed the working frames, the movie being written", nil
+	return "removed the working frames, the " + run.at.animationLabel() + " being written", nil
 }
 
 // abort throws the movie away and gives the reason it stopped.
 func (going *filming) abort(reason error) error {
+	if going.gif != nil {
+		reason = errors.Join(reason, going.gif.Abort())
+	}
 	if going.reel == nil {
 		return reason
 	}
@@ -376,12 +389,25 @@ func (going *filming) finish() error {
 	run := going.run
 	if going.reel != nil {
 		if err := going.reel.Close(); err != nil {
+			if going.gif != nil {
+				return errors.Join(err, going.gif.Abort())
+			}
+			return err
+		}
+	}
+	if going.gif != nil {
+		if err := going.gif.Close(); err != nil {
 			return err
 		}
 	}
 	if going.reel != nil && going.book != nil {
 		if err := going.book.filmed(run.at.movie,
 			run.keys.movie); err != nil {
+			return err
+		}
+	}
+	if going.gif != nil && going.book != nil {
+		if err := going.book.noteGIF(run.at.gif, run.keys.frames); err != nil {
 			return err
 		}
 	}
@@ -397,6 +423,9 @@ func (going *filming) finish() error {
 	lines = append(lines, framed)
 	if going.reel != nil {
 		lines = append(lines, "wrote "+run.at.movie)
+	}
+	if going.gif != nil {
+		lines = append(lines, "wrote "+run.at.gif)
 	}
 	for _, line := range lines {
 		if _, err := fmt.Fprintln(run.out, line); err != nil {

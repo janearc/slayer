@@ -14,10 +14,10 @@ import (
 // writes it and everyone reads it.
 const flatReadable = 0o644
 
-// flatSet is a set of the sets directory, as its text.
+// flatSet is a set of the testdata directory, as its text.
 func flatSet(t *testing.T, name string) string {
 	t.Helper()
-	written, err := os.ReadFile(filepath.Join("..", "sets", name))
+	written, err := os.ReadFile(filepath.Join("testdata", name))
 	if err != nil {
 		t.Fatal(err)
 	}

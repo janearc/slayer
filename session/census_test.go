@@ -14,7 +14,7 @@ import (
 // is the eye the still is drawn from, without drawing.
 func TestTheCensusOfAStillIsItsStagedWorld(t *testing.T) {
 	t.Setenv("SLAYER_CACHE", t.TempDir())
-	setPath, err := filepath.Abs("../sets/widow.yaml")
+	setPath, err := filepath.Abs("testdata/widow.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

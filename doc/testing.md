@@ -7,7 +7,8 @@ exercises your change.
 |---|---|
 | `game test -- ./job ./camera` | focused non-draw tests |
 | `game check` | formatting, vet and non-draw tests |
-| `game run test-draw` | draw-tier tests, one package at a time |
+| `game run test-hot` | non-draw tests of the hot-path packages |
+| `game run test-draw` | packages with draw tests, one at a time |
 | `game run test-all` | both tiers, with real draws |
 
 the [physics harness](../burning-trousers/README.md) checks the

@@ -4,9 +4,9 @@ import (
 	"errors"
 	"maps"
 	"sort"
-	"time"
 
 	"github.com/janearc/celestial/measure"
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/primates"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
@@ -24,6 +24,8 @@ type good struct {
 	// native keeps already indexed, locally placed surfaces intact, including
 	// their rest coordinates and material. They are immutable after making.
 	native     []thing.Thing
+	volumes    []thing.Volume
+	humanPose  *primates.HumanPose
 	dressed    looks
 	lights     []lit
 	extent     *maths.Box
@@ -31,22 +33,9 @@ type good struct {
 	groupParts map[slot]int
 }
 
-// nativeWithin composes a native part's local time-varying placement with
-// its enclosing placement without taking a premature phase-zero snapshot.
-type nativeWithin struct {
-	local thing.Motion
-	place maths.Subspace
-}
-
-// At is the part's placement at a time: its own motion at that time, set
-// inside the enclosing place.
-func (motion nativeWithin) At(at time.Duration) maths.Subspace {
-	local := maths.Local()
-	if motion.local != nil {
-		local = motion.local.At(at)
-	}
-	return local.Within(motion.place)
-}
+// HumanPose returns the native pose used to manufacture the leading skin part.
+// Other manufactured objects have no native human pose.
+func (made good) HumanPose() *primates.HumanPose { return made.humanPose }
 
 // lit is a light a thing carries: the light, where on the thing it is, which
 // way it shines, and how far out from there its light starts, in the thing's
@@ -139,6 +128,7 @@ func gather(things ...good) (good, error) {
 			all.groupParts[renumbered[of]] = one.partCounts()[of]
 		}
 		all.native = append(all.native, one.native...)
+		all.volumes = append(all.volumes, one.volumes...)
 		all.lights = append(all.lights, one.lights...)
 	}
 	// Only assemblies with a prescribed physical extent need metadata.
@@ -188,9 +178,15 @@ func (made good) placed(space maths.Subspace) (good, error) {
 	if len(made.native) > 0 {
 		moved := append([]thing.Thing(nil), made.native...)
 		for i := range moved {
-			moved[i].Motion = nativeWithin{local: moved[i].Motion, place: space}
+			moved[i].Motion = thing.PlaceMotion(moved[i].Motion, space)
 		}
 		made.native = moved
+	}
+	if len(made.volumes) > 0 {
+		made.volumes = made.LocalVolumes()
+		for i := range made.volumes {
+			made.volumes[i].Motion = thing.PlaceMotion(made.volumes[i].Motion, space)
+		}
 	}
 	if len(made.groups) > 0 {
 		groups := map[slot]*shape.MeshGroup{}
@@ -314,7 +310,7 @@ func (made good) thingsWithTouching(at maths.Subspace, separate bool) ([]thing.T
 	skins, shadings := made.skins(), made.shadings()
 	var things []thing.Thing
 	for _, one := range made.native {
-		one.Motion = thing.Still(one.At(0).Within(at))
+		one.Motion = thing.PlaceMotion(one.Motion, at)
 		things = append(things, one)
 	}
 	for _, of := range made.slots() {
@@ -404,4 +400,9 @@ func (made good) withMeshGroups(members map[slot][]shape.MeshMember) (good, erro
 	}
 	made.groups = groups
 	return made, nil
+}
+
+// LocalVolumes returns the optical fields an authored display carries.
+func (made good) LocalVolumes() []thing.Volume {
+	return append([]thing.Volume(nil), made.volumes...)
 }

@@ -3,43 +3,80 @@ package set
 import (
 	"crypto/sha256"
 	"fmt"
+	"slices"
 
 	"github.com/janearc/slayer/manufacture"
 	yaml "gopkg.in/yaml.v3"
 )
 
+// plantSaid is what a plant recipe says: its plant block's family, file,
+// species and representation, and beside it the season and the bloom.
+type plantSaid struct {
+	family, file, species, representation string
+	season, bloom                         string
+}
+
+// stage is the stage a recipe says explicitly: its season when that is
+// a leaf stage, full leaf when it says only a bloom, and its bloom.
+func (said plantSaid) stage() manufacture.TreeStage {
+	leaves := manufacture.LeafFull
+	if slices.Contains(manufacture.LeafStageNames(), said.season) {
+		leaves = said.season
+	}
+	return manufacture.TreeStage{Leaves: leaves, Bloom: said.bloom}
+}
+
+// staging is whether a recipe asks for a stage: a leaf stage as its
+// season, or a bloom.
+func (said plantSaid) staging() bool {
+	return said.bloom != "" ||
+		slices.Contains(manufacture.LeafStageNames(), said.season)
+}
+
 // plantRecipe reads the named species from an external book exactly once.
 // The bytes and checked book stay with the set for staging and cache keys.
+// A recipe that names a species and no file or family is a tree drawn by
+// stage.
 func (reading reader) plantRecipe(name, block *yaml.Node) error {
-	var file, species, season, family, representation string
+	var said plantSaid
 	if err := reading.keys(block, map[string]step{
 		"plant": reading.block(map[string]step{
-			"family":         reading.word(&family, "seasonal", "conifer", "fern", "cactus"),
-			"file":           reading.text(&file),
-			"species":        reading.text(&species),
-			"representation": reading.word(&representation, "shoot"),
+			"family":         reading.word(&said.family, plantFamilies...),
+			"file":           reading.text(&said.file),
+			"species":        reading.text(&said.species),
+			"representation": reading.word(&said.representation, parameterNamed(plantParameters, "representation").Words...),
 		}),
-		"season": reading.word(&season, manufacture.SeasonNames()...),
+		"season": reading.word(&said.season, parameterNamed(plantParameters, "season").Words...),
+		"bloom":  reading.word(&said.bloom, parameterNamed(plantParameters, "bloom").Words...),
 	}, nil); err != nil {
 		return err
 	}
 	if err := reading.all(block, "a plant recipe", "plant"); err != nil {
 		return err
 	}
-	if file == "" || species == "" {
+	if said.file == "" && said.family == "" && said.species != "" {
+		return reading.stagedRecipe(name, block, said)
+	}
+	if said.file == "" || said.species == "" {
 		return fmt.Errorf("%s: plant recipe %s needs file and species", reading.file, name.Value)
 	}
+	return reading.bookRecipe(name, block, said)
+}
+
+// bookRecipe is a plant recipe of a species from a family's book.
+func (reading reader) bookRecipe(name, block *yaml.Node, said plantSaid) error {
+	family := said.family
 	if family == "" {
 		family = "seasonal"
 	}
 	var path, builtin string
 	var raw []byte
 	var err error
-	if file == BuiltinProfileBook {
+	if said.file == BuiltinProfileBook {
 		builtin = "plant:" + family
 		path, raw, err = manufacture.EmbeddedPlantBook(family)
 	} else {
-		path, raw, err = reading.profileFile(file)
+		path, raw, err = reading.profileFile(said.file)
 	}
 	if err != nil {
 		return err
@@ -48,14 +85,7 @@ func (reading reader) plantRecipe(name, block *yaml.Node) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
-	options := manufacture.PlantOptions{Species: species}
-	if says(block, "season") {
-		options.Season = &season
-	}
-	if says(valueNode(block, "plant"), "representation") {
-		options.Representation = &representation
-	}
-	row, err := book.New(options)
+	row, dated, err := plantFromBook(book, block, said)
 	if err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
@@ -64,7 +94,79 @@ func (reading reader) plantRecipe(name, block *yaml.Node) error {
 		profilePath = ""
 	}
 	reading.set.recipes[name.Value] = Recipe{kind: "plant-profile", profileFamily: family,
-		profileSpecies: species, profileKind: &row, profileDigest: sha256.Sum256(raw), profilePath: profilePath, profileBuiltin: builtin}
+		profileSpecies: said.species, profileKind: &row, profileDigest: sha256.Sum256(raw), profilePath: profilePath, profileBuiltin: builtin,
+		byDate: dated}
 
+	return nil
+}
+
+// plantFromBook is the species a recipe names from its book, at the
+// season or stage it says, or kept to be worked by date.
+func plantFromBook(book *manufacture.PlantBook, block *yaml.Node,
+	said plantSaid) (manufacture.Kind, *byDateFoliage, error) {
+	options := manufacture.PlantOptions{Species: said.species}
+	if slices.Contains(manufacture.SeasonNames(), said.season) {
+		options.Season = &said.season
+	}
+	if says(valueNode(block, "plant"), "representation") {
+		options.Representation = &said.representation
+	}
+	row, err := book.New(options)
+	if err != nil {
+		return manufacture.Kind{}, nil, err
+	}
+	return stagedPlant(row, said)
+}
+
+// stagedPlant is a plant at the stage its recipe says, or kept with its
+// recipe's bloom to be worked by date. A bloom said beside by-date is
+// checked against the plant now, so a plant without flowers refuses it
+// when the set is read.
+func stagedPlant(row manufacture.Kind, said plantSaid) (manufacture.Kind,
+	*byDateFoliage, error) {
+	if said.season == byDate {
+		if said.bloom != "" {
+			if _, err := manufacture.WithStage(row, said.stage()); err != nil {
+				return manufacture.Kind{}, nil, err
+			}
+		}
+		dated, err := byDateOf(row, said.bloom)
+		return row, dated, err
+	}
+	if !said.staging() {
+		return row, nil, nil
+	}
+	staged, err := manufacture.WithStage(row, said.stage())
+	return staged, nil, err
+}
+
+// stagedRecipe is a plant recipe of a tree drawn by stage: it names the
+// tree's binomial and no file, and takes a leaf stage, a bloom, or
+// by-date, never summer, autumn or winter. With none it is in full leaf.
+func (reading reader) stagedRecipe(name, block *yaml.Node,
+	said plantSaid) error {
+	if said.representation != "" {
+		return reading.refuse(valueNode(block, "plant"), "plant recipe %s "+
+			"is a tree drawn by stage, which has no representation",
+			name.Value)
+	}
+	if slices.Contains(manufacture.SeasonNames(), said.season) {
+		return reading.refuse(valueNode(block, "season"), "plant recipe %s "+
+			"is a tree drawn by stage, and takes a stage, one of %v, or "+
+			"by-date, not the season %s", name.Value,
+			manufacture.LeafStageNames(), said.season)
+	}
+	row, err := manufacture.StagedTree(said.species)
+	if err != nil {
+		return reading.refuse(valueNode(block, "plant"), "plant recipe %s "+
+			"names no file, so it is a tree drawn by stage: %v", name.Value,
+			err)
+	}
+	row, dated, err := stagedPlant(row, said)
+	if err != nil {
+		return reading.refuse(block, "plant recipe %s: %v", name.Value, err)
+	}
+	reading.set.recipes[name.Value] = Recipe{kind: "plant-profile",
+		profileSpecies: said.species, profileKind: &row, byDate: dated}
 	return nil
 }

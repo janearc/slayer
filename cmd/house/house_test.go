@@ -12,7 +12,7 @@ import (
 // the shoebox's set reads and builds: its boxes in their materials, its
 // four bulbs, the night's flood and saturn's sun, and saturn.
 func TestTheShoeboxIsBuilt(t *testing.T) {
-	written, err := os.ReadFile("../../sets/shoebox.yaml")
+	written, err := os.ReadFile("testdata/shoebox.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

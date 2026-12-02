@@ -1,0 +1,14 @@
+version: gadget-assembly/v1
+name: planetary-stage-study
+title: Fixed-ring planetary reduction study
+sources:
+  - https://khkgears.net/pdf/2025/internal-gears.pdf
+geometry-notes: "Generic fixed-ring reduction. The 24-tooth sun drives three 18-tooth planets inside a stationary 60-tooth ring. The carrier is the output. Trapezoidal visual teeth illustrate placement and kinematics."
+libraries: [planetary.yaml]
+drives:
+  demo-input: {hz: 1}
+mounts:
+  input-shaft: {at: [0, 0, -0.025], on: reduction/sun-input/shaft, rotate-deg: [0, 180, 0]}
+  output-shaft: {at: [0, 0, 0.0245], on: reduction/output-carrier/output-shaft}
+parts:
+  - {id: reduction, use: planetary-stage, bind-drives: {input: demo-input}}

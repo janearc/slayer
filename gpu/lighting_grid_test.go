@@ -15,10 +15,10 @@ import (
 
 // sampledLightingGrid keeps the approximation resolution explicit for its
 // accuracy study. Public renderers use the fixed production lightCells.
-func sampledLightingGrid(world *thing.World, trees []grown, eye maths.Subspace,
+func sampledLightingGrid(world *thing.World, eye maths.Subspace,
 	lens film.Sensor, at time.Duration, width, height, side int,
 	mode traversal, lightingCells int, volumeCells ...int) (*frame.Frame, timing, error) {
-	return sampledLightingGridWithInitialMedia(world, trees, eye, lens, at,
+	return sampledLightingGridWithInitialMedia(world, eye, lens, at,
 		width, height, side, mode, lightingCells, nil, volumeCells...)
 }
 
@@ -34,7 +34,7 @@ func TestSmokeLightingGridResolutionStudy(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, cells := range []int{32, 64, 65, 128} {
-		cached, _, err := sampledLightingGrid(world, nil, eye, lens, 0, 96, 64, 2, cachedTraversal, cells)
+		cached, _, err := sampledLightingGrid(world, eye, lens, 0, 96, 64, 2, cachedTraversal, cells)
 		if err != nil {
 			t.Fatal(err)
 		}

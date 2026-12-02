@@ -4,7 +4,8 @@ import "github.com/janearc/slayer/research"
 
 // Grass applies the calibrated example from Mandel et al., section 7.1.
 // These coefficients describe that proxy experiment, not a tree species.
-// sources verify holds the printed mantissas to the pinned PDF page.
+// slayer sources verify holds the printed mantissas to the pinned PDF
+// page.
 //
 // Powers, units and roles are checked against the final section 7.1 list
 // and held by TestGrassProxyCoefficientsHoldTheirPublishedPowers.

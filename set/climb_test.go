@@ -12,7 +12,7 @@ import (
 // the sets directory.
 func steepCoast(t *testing.T) string {
 	t.Helper()
-	data, err := os.ReadFile("../sets/terraces-on-a-steep-coast.yaml")
+	data, err := os.ReadFile("testdata/terraces-on-a-steep-coast.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

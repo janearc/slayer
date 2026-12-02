@@ -1,0 +1,10 @@
+version: 1
+name: scania-r
+base-truck: scania-r
+mounts:
+  installation/engine: {at: [0,1.15,1.79]}
+power-units:
+  - {kind: scania-dc13-display, count: 1}
+bays:
+  - {name: engine-bay, host-mount: installation/engine, guest: scania-dc13-display, guest-mount: case-datum, min: [-0.55,-0.31,-0.74], max: [0.55,0.66,0.74], wall: 0.045, clearance: 0.018}
+parts: []

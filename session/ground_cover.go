@@ -28,14 +28,28 @@ func surfacesNamed(layers []set.CoverLayer) (name, source string) {
 // datum, and the ground is laid so its lowest height stands at nought, so
 // the sea stands at level less lowest in the ground's own space.
 func coveredGround(level, lowest float64,
-	layers []set.CoverLayer) texture.Cover {
+	layers []set.CoverLayer, datum maths.Vec) texture.Cover {
 	sea := level - lowest
-	cover := texture.NewCover(surfaceLight(layers[0]), sea)
+	cover := texture.NewCover(surfaceLight(layers[0]), sea).WithMottle(surfaceMottle(layers[0]), datum)
 	for _, layer := range layers[1:] {
-		cover = cover.Over(surfaceLight(layer), surfaceRange(layer.Height),
-			surfaceRange(layer.Slope))
+		var strips []texture.GroundStrip
+		for _, strip := range layer.Strips() {
+			strips = append(strips, texture.GroundStrip{
+				From:  maths.V(strip.FromEast, 0, -strip.FromNorth),
+				To:    maths.V(strip.ToEast, 0, -strip.ToNorth),
+				Width: strip.Width,
+			})
+		}
+		cover = cover.OverStrips(surfaceLight(layer), surfaceRange(layer.Height),
+			surfaceRange(layer.Slope), surfaceMottle(layer), strips)
 	}
 	return cover
+}
+
+func surfaceMottle(layer set.CoverLayer) texture.Mottle {
+	mottle := layer.Mottle()
+	rgb := mottle.Alternate
+	return texture.Mottle{Span: mottle.Span, ReliefM: mottle.ReliefM, Alternate: maths.RGB(rgb[0], rgb[1], rgb[2])}
 }
 
 // surfaceLight is the colour a cover's surface gives back.

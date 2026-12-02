@@ -14,7 +14,7 @@ import (
 // the traced first and then those drawn as maps
 var (
 	tracedNames = []string{"swarm", "zappy", "orbital", "ring", "moonrise",
-		"magnetar"}
+		"magnetar", "ocean-school"}
 	everyName = append(slices.Clone(tracedNames), "weather")
 )
 

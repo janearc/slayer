@@ -53,6 +53,9 @@ func (book *SauropodProfiles) NewBrachiosaurus() (Kind, error) {
 
 type sauropodKind struct{ profile sauropods.Profile }
 
+// owner is the package that builds the sauropods.
+func (sauropodKind) owner() string { return packagePath[sauropods.Profile]() }
+
 func (row sauropodKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

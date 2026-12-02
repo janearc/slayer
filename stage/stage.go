@@ -50,6 +50,19 @@ func World(said set.World) (*thing.World, error) {
 // sun and a spot's aim name no place, so they do not move. On a refusal
 // the world may hold some of what was added, so a caller drops it.
 func Add(world *thing.World, said set.World, shift maths.Vec) error {
+	if len(said.ReliefPatches()) > 0 {
+		return fmt.Errorf("sampled relief requires the epoch-checked CPU scene route")
+	}
+	return addWorld(world, said, shift)
+}
+
+// AddEpochCPUWorld adds the world after the caller has validated an epoch-zero
+// CPU full-scene request and will stage its actors in the same shifted frame.
+func AddEpochCPUWorld(world *thing.World, said set.World, shift maths.Vec) error {
+	return addWorld(world, said, shift)
+}
+
+func addWorld(world *thing.World, said set.World, shift maths.Vec) error {
 	worn := map[string]*thing.Material{}
 	for _, each := range said.Materials() {
 		made, err := material(each, said.Unit())

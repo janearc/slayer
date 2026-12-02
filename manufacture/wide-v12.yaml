@@ -1,0 +1,27 @@
+# The Wide V12 concept. Package sizes and finishes are authored display geometry.
+cylinders: 12
+bank-angle-deg: 120
+bore-mm: 125
+stroke-mm: 45
+valves-per-cylinder: 5
+plugs-per-cylinder: 3
+direct-injection: true
+hydraulic-valvetrain: true
+crank-centrifugal-supercharger: true
+supercharger-volute-in: 12
+supercharger-outlet-in: 6
+supercharger-flow-cfm: 4400
+hot-v-twin-turbos: true
+turbo-compressor-mm: 128
+turbo-turbine-mm: 78
+structural-air-water-intercoolers: true
+crank-generator: true
+electric-dry-sump: true
+exhaust-injection-displays: true
+rotating-throw:
+  cheek-spacing-mm: 68
+  rod-seat-width-mm: 18
+  bank-stagger-mm: 32.5
+  crank-phases-deg: [0, 240, 120, 120, 240, 0]
+  left-crankpin-lead-deg: 60
+  firing-order: [1, 12, 5, 8, 3, 10, 6, 7, 2, 11, 4, 9]

@@ -40,8 +40,9 @@ type runner struct {
 	// env is what the run reads its cache home from; keeps is whether a
 	// still's picture is read from the cache and kept there, which only
 	// the real workshop's are; fresh draws regardless of the cache.
-	env          Env
-	keeps, fresh bool
+	env           Env
+	keeps, fresh  bool
+	validateLight func(frame.Frame) error
 }
 
 // kit is what a job's frames are drawn with.
@@ -212,9 +213,13 @@ func (run runner) unclaimed() error {
 	if _, err := os.Stat(run.at.picture); err != nil {
 		return nil
 	}
-	given, err := os.ReadFile(run.given)
-	if err != nil {
-		return err
+	given := run.wanted.SetBundle()
+	if given == nil {
+		var err error
+		given, err = os.ReadFile(run.given)
+		if err != nil {
+			return err
+		}
 	}
 	kept, err := os.ReadFile(run.at.copied)
 	if err == nil && bytes.Equal(given, kept) {
@@ -229,6 +234,12 @@ func (run runner) unclaimed() error {
 func (run runner) copied() error {
 	if run.at.copied == "" {
 		return nil
+	}
+	if bundled := run.wanted.SetBundle(); bundled != nil {
+		if err := os.MkdirAll(filepath.Dir(run.at.copied), folderMode); err != nil {
+			return err
+		}
+		return replaced(run.at.copied, bundled)
 	}
 	return copyFile(run.given, run.at.copied)
 }
@@ -326,6 +337,14 @@ func (run runner) frame(tools kit, index int, at time.Duration) (made,
 		}
 	}
 	drew := run.now()
+	if run.validateLight != nil {
+		if light.Light() == nil {
+			return made{}, errors.New("render did not return a light frame")
+		}
+		if err := run.validateLight(*light.Light()); err != nil {
+			return made{}, err
+		}
+	}
 	picture, err := tools.developer.Develop(index,
 		[]*frame.Frame{light.Light()})
 	if err != nil {

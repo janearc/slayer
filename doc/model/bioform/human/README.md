@@ -124,9 +124,7 @@ the free portion of an ear constructed with `WithAuricles`.
 The share is reserved from ordinary diffuse reflection across the
 material, including at hits too thick for the transmission path. The study
 coefficients are illustrative. See [finite-layer optics](../tissue-layers.md)
-for the transport limits and [the ear study]
-(../../../native-human-study.md#local-backlight-on-the-left-ear) for a
-matched scene using the native material.
+for the transport limits.
 
 [pigment]: ../../../../bioforms/README.md
 
@@ -225,7 +223,7 @@ These ranges describe the model's sculpting controls. They do not
 encode shape classes or statistical norms. The mesh and pigment share
 the same canonical areolar coordinates as the skin moves with the pose.
 
-The [chest form study](../../../../sets/bioforms/chest-forms.yaml) uses three
+The chest form study (chest-forms.yaml, in the slayer-sets repository) uses three
 authored specimens with matched lighting and front and three-quarter views.
 
 The female proximal thighs grow out of a common curved saddle under the

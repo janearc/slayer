@@ -188,8 +188,8 @@ func TestRealSceneSharedBatchDraw(t *testing.T) {
 	}
 }
 
-// playground is the scene the workspace tests also draw.
-const playground = "../../../../sets/ferruccio-playground.yaml"
+// playground is the scene these tests draw, a copy kept under testdata.
+const playground = "testdata/ferruccio-playground.yaml"
 
 // openView gives a test a working view on a real Metal device and the
 // playground scene, both released when the test ends.

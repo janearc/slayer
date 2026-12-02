@@ -83,7 +83,11 @@ type craftPart struct {
 // a recipe can give a script.
 var recipeKinds = []string{"space-observatory", "tower", "bridge", "street",
 	"lashed-street", manufacture.VillageKind, "composition", "sign-roof", "sign-screen",
-	"sign-blade", "sign-awning"}
+	"sign-blade", "sign-awning", manufacture.VEngineDisplayKind, "j58", "j58-test-stand",
+	"f110", "yj93", "f119", "xa102", "f135", manufacture.WS110DisplayKind, manufacture.A12DisplayKind,
+	"merlin-v12", "shvetsov-ash-73tk", "kuznetsov-nk-12", "desmosedici-stradale", "detroit-diesel-8v-71",
+	"rb26dett", "sr20det", "mazda-13b", "mazda-20b", manufacture.GadgetAssemblyKind,
+	manufacture.VehicleProfileKind}
 
 // craftParts are the keys of a thing a scene in space refuses.
 var craftParts = []craftPart{
@@ -120,7 +124,7 @@ func (stage *staging) afloat(read set.Set) error {
 		return err
 	}
 	for _, each := range read.Things() {
-		if err := stage.craft(each); err != nil {
+		if err := stage.afloatThing(read, each); err != nil {
 			return fmt.Errorf("%s: %s: %w", stage.given.set, each.Name(), err)
 		}
 	}
@@ -132,6 +136,21 @@ func (stage *staging) afloat(read set.Set) error {
 		stage.recordAuthor(start, "scene.set.stands", each.Name())
 	}
 	return nil
+}
+
+// afloatThing stands one thing of a scene in space: built from its own
+// keys where its kind is one the stage builds that way, and made by the
+// manufactory where not. A made thing that says place, which only the
+// stage's own kinds draw, is refused.
+func (stage *staging) afloatThing(read set.Set, each set.Thing) error {
+	if place, own := cosmicKinds[each.Kind()]; own {
+		return place(stage, read, each)
+	}
+	if each.PlacedAt() != "" {
+		return fmt.Errorf("place is drawn for a star or a lantern, and " +
+			"this thing is made by the manufactory: say east and north")
+	}
+	return stage.craft(each)
 }
 
 // flatGround is the height, in the scene's metres, of the ground a stand
@@ -259,7 +278,7 @@ func (stage *staging) craft(each set.Thing) error {
 			if recipe, found := stage.recipes.Recipe(each.Recipe()); found {
 				_, burns := recipe.Fire()
 				if burns || recipe.IsPlant() || recipe.IsAnimal() || recipe.IsAlga() ||
-					recipe.HasTreeProfiles() || recipe.HasPoseClip() {
+					recipe.HasTreeProfiles() || recipe.HasPoseClip() || recipe.HasHumanControls() {
 					continue
 				}
 			}
@@ -299,6 +318,7 @@ func (stage *staging) craft(each set.Thing) error {
 		return err
 	}
 	stage.recordThingAuthor(start, each.Name())
+	stage.captureFace(each, one, start)
 	return nil
 }
 

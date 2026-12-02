@@ -7,14 +7,14 @@ sampling, backend, detail and shortcut settings with the profile.
 
 ## Before starting a job
 
-`game run workload-preflight -- report` compares an exact-key recorded process
+`slayer workload-preflight` compares an exact-key recorded process
 lifetime peak with explicit host capacity, current use, process count and
 headroom. It gives evidence-based advice, not an upper bound or admission
 promise. It does not derive a complete identity or host readings from a job
 and will report unknown if evidence is missing.
 
 See [workload profiles](../render/workload/README.md) for the command, input
-contract and excluded memory. `scene-complexity` measures constructed geometry,
+contract and excluded memory. `slayer scene-complexity` measures constructed geometry,
 but constructing a scene can itself be expensive and is not a safe substitute
 for an upfront peak estimate.
 

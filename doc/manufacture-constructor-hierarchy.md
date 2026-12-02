@@ -139,9 +139,9 @@ AnimalBook.New
     │   └── pliosaurs.NewContinuous
     ├── NewPurussaurus -> crocodylians.NewCrocodylian
     └── NewHatzegopteryx
-        ├── hatzegopteryx.NewComposite
-        ├── hatzegopteryx.NewCage
-        └── hatzegopteryx.NewDensity
+        ├── pterosaurs.NewComposite
+        ├── pterosaurs.NewCage
+        └── pterosaurs.NewDensity
 ```
 
 Snake profiles select one static specimen from a shared body and head builder.
@@ -197,6 +197,5 @@ KindNamed                       -> registered makers such as stone, fire,
 ```
 
 These are existing construction paths, not a claim that every structure or
-spacecraft already shares a single parent constructor. The earlier
-[proposal and historical inventory](constructor-hierarchy-review.md) records
-additional desired boundaries and the reasons they still need work.
+spacecraft already shares a single parent constructor. Further boundaries
+remain desired and still need work.

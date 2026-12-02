@@ -51,7 +51,7 @@ func nativeDrawn(t *testing.T, world *thing.World, eye maths.Subspace,
 	lens film.Pinhole, width, height int, limit time.Duration,
 	change func(string) string) (*frame.Frame, error) {
 	t.Helper()
-	encoded, err := encodeGrown(world, nil, eye, lens, 0, width, height)
+	encoded, err := encodeCells(world, eye, lens, 0, width, height)
 	if err != nil {
 		t.Fatal(err)
 	}

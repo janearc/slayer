@@ -1,0 +1,17 @@
+version: gadget-library/v1
+templates:
+  radial-master-rod:
+    - {id: crankpin-eye, rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.076, bore: 0.0362, length: 0.023}}
+    - {id: beam, at: [0, 0, 0.176], solid: {kind: box, finish: steel, size: [0.016, 0.024, 0.287]}}
+    - {id: wrist-eye, at: [0, 0, 0.343], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.018, bore: 0.0092, length: 0.022}}
+  radial-link-rod:
+    - {id: articulation-eye, rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.0116, bore: 0.0064, length: 0.013}}
+    - {id: beam, at: [0, 0, 0.140], solid: {kind: box, finish: steel, size: [0.013, 0.013, 0.267]}}
+    - {id: wrist-eye, at: [0, 0, 0.286], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.017, bore: 0.0092, length: 0.018}}
+  radial-piston:
+    - {id: crown, at: [0, 0, 0.025], solid: {kind: cylinder, finish: steel, radius: 0.0765, length: 0.008}}
+    - {id: skirt, solid: {kind: ring, finish: steel, radius: 0.0759, bore: 0.070, length: 0.051, sweep-deg: 330}}
+    - {id: compression-ring, at: [0, 0, 0.019], repeat: {count: 2, step: [0, 0, -0.0055]}, solid: {kind: ring, finish: dark, radius: 0.0771, bore: 0.0749, length: 0.0018}}
+    - {id: oil-ring, at: [0, 0, 0.007], solid: {kind: ring, finish: dark, radius: 0.077, bore: 0.0751, length: 0.0024}}
+    - {id: wrist-pin, rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: steel, radius: 0.009, length: 0.139}}
+    - {id: wrist-boss, at: [-0.056, 0, 0], rotate-deg: [0, 90, 0], repeat: {count: 2, step: [0.112, 0, 0]}, solid: {kind: ring, finish: steel, radius: 0.018, bore: 0.0091, length: 0.02}}

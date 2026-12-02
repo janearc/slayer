@@ -1,10 +1,10 @@
 # Caprica look book
 
-`game build caprica-lookbook` builds a local Pzm tool. Once all twelve
-images and raw light files exist, use:
+`slayer caprica-lookbook` makes the look book. Once all twelve images
+and raw light files exist, use:
 
 ```
-bin/caprica-lookbook make --manifest /absolute/path/lookbook.json --out /absolute/path/lookbook.html
+bin/slayer caprica-lookbook --manifest /absolute/path/lookbook.json --out /absolute/path/lookbook.html
 ```
 
 The UTF-8 JSON manifest has `Title`, `Introduction`, `ArtDirection`, a

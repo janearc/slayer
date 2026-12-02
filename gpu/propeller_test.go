@@ -69,7 +69,7 @@ func TestPropellerClearCloudStillRequiresSharedWaterTransport(t *testing.T) {
 	world := thing.NewWorld()
 	world.Add(thing.Thing{Shape: shape.Plane{}, Material: &thing.Material{Through: 1, Index: 1.33, ClearMedium: water}})
 	world.AddVolume(thing.NewVolume(cloud, nil))
-	_, err = encodeKeptWithInitialMedia(world, nil, maths.Subspace{}, film.Pinhole{}, 0, 1, 1, nil, []trace.InitialMedium{{Index: 1.33, ClearMedium: water}})
+	_, err = encodeKeptWithInitialMedia(world, maths.Subspace{}, film.Pinhole{}, 0, 1, 1, nil, []trace.InitialMedium{{Index: 1.33, ClearMedium: water}})
 	if err == nil || !strings.Contains(err.Error(), "local cloud volumes") {
 		t.Fatalf("analytic kernel bypassed water/cloud refusal: %v", err)
 	}

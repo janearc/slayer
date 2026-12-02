@@ -47,7 +47,7 @@ native masks, render density and diameter are authored.
 [Vellus hair physiology](https://pubmed.ncbi.nlm.nih.gov/1993141/),
 [Body-site follicle measurements](https://pubmed.ncbi.nlm.nih.gov/14962084/)
 
-The [vellus study](../../../../sets/bioforms/groom-study/vellus.yaml)
+The vellus study (groom-study/vellus.yaml, in the slayer-sets repository)
 uses 15 candidates per square centimetre before masking, a 2.6 mm
 length scale and a 32 µm geometric diameter scale for close views under
 raking light.
@@ -86,7 +86,7 @@ separate materials and seeds. The small skin clearance is applied
 along each shaft against nearby skin, and lashes have static curves.
 [3D eyelash reconstruction](https://doi.org/10.1111/cgf.15040)
 
-The [face groom study](../../../../sets/bioforms/groom-study/facial-hair.yaml)
+The face groom study (groom-study/facial-hair.yaml)
 uses the `adult-human-facial-hair` set kind. The three cameras frame the
 brows and lids in front, three-quarter and side views.
 
@@ -159,7 +159,7 @@ pointed temple margins, and a fine speckled surface. The retained bare
 controls show the underlying contour. At `7fb6379f` the guides made the outline rounder and shortened the
 scalp gap to a patch with radial spokes. The new tangent field and
 lock-specific lift await comparison from the same cameras. The
-[sampling comparisons](../../../../sets/bioforms/groom-study/SCALP-FLOW.md)
+sampling comparisons (groom-study/SCALP-FLOW.md)
 separate low strand coverage and directional shading from changes to
 the underlying groom.
 [Disney production hair pipeline](https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf),
@@ -171,7 +171,7 @@ curvature of the posed scalp. The seeded clusters share shaft lift
 and bend, with blended joins between neighbouring clusters. These are
 artistic profile controls. Their effects on the temples, early shaft
 direction and crown still need the
-[matched scalp views](../../../../sets/bioforms/groom-study/SCALP-FLOW.md).
+matched scalp views (groom-study/SCALP-FLOW.md).
 
 `ScalpHair.Length`, `SideLength` and `NapeLength` control different
 parts of the cut and blend on the canonical scalp. `Curl` and
@@ -199,7 +199,7 @@ measuring its arc. Local displacements carry through the
 canonical chart and the rooted pose frame. The tail shape and
 variation are chosen. The current implementation has no
 gravity solve or collision constraints between strands. View the
-[matched short and medium study](../../../../sets/bioforms/groom-study/MEDIUM.md)
+matched short and medium study (groom-study/MEDIUM.md)
 for the intended comparisons.
 
 The medium cut uses a narrower, irregular strip of scalp at the
@@ -207,7 +207,7 @@ part, a rearward sweep before the shafts separate, and staggered
 lengths with neighbouring locks. Main shafts taper late along the
 cut. The free ends turn toward the rear neck in the authored shape.
 These remain static geometry choices. The
-[medium study notes](../../../../sets/bioforms/groom-study/MEDIUM.md)
+medium study notes (groom-study/MEDIUM.md)
 record the baseline and planned comparison.
 
 For the medium cut, sparse guide targets now interpolate along

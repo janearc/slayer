@@ -87,7 +87,7 @@ const (
 	standLeastFlex = 2         // defined: two flexures are the fewest that hold a rail level
 )
 
-var j58StandRead, j58StandError = readJ58Stand(j58StandRaw, j58Read)
+var j58StandRead, j58StandError = readJ58Stand(j58StandRaw, j58Display)
 
 // readJ58Stand reads the stand's sizes and checks them against the
 // engine it holds, so that making it afterwards cannot fail.
@@ -418,7 +418,7 @@ func (stand j58StandSizes) bellmouth(assembly *instrumentAssembly,
 }
 
 // j58Stand is the maker of the test stand.
-type j58Stand struct{}
+type j58Stand struct{ engine *j58Sizes }
 
 // made keeps quick as the stand's default detail.
 func (row j58Stand) made(from seed) (good, error) {
@@ -431,7 +431,7 @@ func (row j58Stand) madeAt(from seed, detail string) (good, error) {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, errGood
 	}
-	stand, engine := j58StandRead, j58Read
+	stand, engine := j58StandRead, row.displayEngine()
 	assembly := stand.stood(engine, detail)
 	if err := assembly.shareRepeats(); err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one

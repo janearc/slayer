@@ -69,6 +69,17 @@ func TestDrawFilmWithoutSoundIsSilent(t *testing.T) {
 	}
 }
 
+func TestDrawGIFFilmAlsoWritesMovie(t *testing.T) {
+	dir := t.TempDir()
+	path := written(t, dir, "film.yaml", filmJob(t, "outputs: {movie: film.mp4, gif: loop.gif}\n"))
+	drew(t, envIn(t, context.Background(), dir), path)
+	assertLoop(t, filepath.Join(dir, "loop.gif"), filmFrames(t))
+	facts, err := movie.Probe(filepath.Join(dir, "film.mp4"))
+	if err != nil || facts.Frames() != filmFrames(t) {
+		t.Fatalf("movie alongside GIF has %d frames: %v", facts.Frames(), err)
+	}
+}
+
 // an audio file is read from its from onward, and a from past its end
 // is refused by the file's name.
 func TestSoundFromAFile(t *testing.T) {

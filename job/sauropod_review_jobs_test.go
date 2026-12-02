@@ -13,7 +13,7 @@ import (
 	"github.com/janearc/slayer/mesh"
 )
 
-// Resolve the actual jobs and profiles, and check full-view camera frusta
+// Resolve the review job fixtures and profiles, and check full-view camera frusta
 // against each built part's bounds without drawing or submitting anything.
 func TestSauropodReviewJobsResolveProfilesAndFrameBothViews(t *testing.T) {
 	file, raw := sauropods.Embedded()
@@ -30,7 +30,7 @@ func TestSauropodReviewJobsResolveProfilesAndFrameBothViews(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			path := filepath.Join("..", "jobs", "bioforms", "sauropod-review", species+".yaml")
+			path := filepath.Join("testdata", "review", "sauropod", "job-"+species+".yaml")
 			wanted, err := job.Read(path)
 			if err != nil {
 				t.Fatal(err)

@@ -47,12 +47,14 @@ func (model *humanMesh) compact() {
 	reindex := make([]int, len(used))
 	kept := model.vertices[:0]
 	for i, vertex := range model.vertices {
+		reindex[i] = len(kept)
 		if used[i] {
-			reindex[i] = len(kept)
 			kept = append(kept, vertex)
 		}
 	}
 	model.vertices = kept
+	model.headVertices.first = reindex[model.headVertices.first]
+	model.headVertices.crown = reindex[model.headVertices.crown]
 	for i, face := range model.faces {
 		for j, index := range face {
 			model.faces[i][j] = reindex[index]

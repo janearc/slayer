@@ -5,3 +5,5 @@
 #
 # slayer frickin slays.
 name slayer
+# The package-wide test binary includes authored geometry and ocean checks.
+timeout 60m

@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/noise"
 )
 
 // the numbers a cover is read with
@@ -48,6 +49,15 @@ func (stretch Range) Weight(value float64) float64 {
 type coverLayer struct {
 	colour        maths.Light
 	height, slope Range
+	mottle        Mottle
+	strips        coverStrips
+}
+
+// Mottle describes an optional alternative colour at several spatial scales.
+// ReliefM specifies visible relief at the finest scale in metres.
+type Mottle struct {
+	Span, ReliefM float64
+	Alternate     maths.Light
 }
 
 // Cover is ground coloured by rule from where a point stands and which way
@@ -60,9 +70,11 @@ type coverLayer struct {
 // surface faces. Asked by At alone, with no way, it takes the ground to be
 // level.
 type Cover struct {
-	sea    float64
-	base   maths.Light
-	layers []coverLayer
+	sea        float64
+	base       maths.Light
+	layers     []coverLayer
+	baseMottle Mottle
+	datum      maths.Vec
 }
 
 // compile-time check that a Cover is read by its way.
@@ -78,8 +90,25 @@ func NewCover(base maths.Light, sea float64) Cover {
 // where the height holds and where the slope holds. It leaves the cover it
 // is called on as it was.
 func (cover Cover) Over(colour maths.Light, height, slope Range) Cover {
+	return cover.OverMottle(colour, height, slope, Mottle{})
+}
+
+// WithMottle textures the base colour in stable datum coordinates.
+func (cover Cover) WithMottle(mottle Mottle, datum maths.Vec) Cover {
+	cover.baseMottle = mottle
+	cover.datum = datum
+	return cover
+}
+
+// OverMottle layers a surface which may also carry mottling.
+func (cover Cover) OverMottle(colour maths.Light, height, slope Range, mottle Mottle) Cover {
+	return cover.OverStrips(colour, height, slope, mottle, nil)
+}
+
+// OverStrips layers a mottled surface within a union of ground ribbons.
+func (cover Cover) OverStrips(colour maths.Light, height, slope Range, mottle Mottle, strips []GroundStrip) Cover {
 	layers := append(append([]coverLayer(nil), cover.layers...),
-		coverLayer{colour: colour, height: height, slope: slope})
+		coverLayer{colour: colour, height: height, slope: slope, mottle: mottle, strips: indexCoverStrips(strips)})
 	cover.layers = layers
 	return cover
 }
@@ -87,7 +116,7 @@ func (cover Cover) Over(colour maths.Light, height, slope Range) Cover {
 // At is the cover at a point in the thing's own space, taking the ground
 // there to lie level.
 func (cover Cover) At(point maths.Vec) maths.Light {
-	return cover.paint(point.Y-cover.sea, coverLevel)
+	return cover.paint(point, coverLevel, 0)
 }
 
 // Facing is the cover at a point: its place in its own space, in the
@@ -95,7 +124,12 @@ func (cover Cover) At(point maths.Vec) maths.Light {
 // normal's lean from up, so a normal that turns toward the eye from
 // under a ledge reads as the ground does.
 func (cover Cover) Facing(local, _, normal maths.Vec) maths.Light {
-	return cover.paint(local.Y-cover.sea, leanOf(normal))
+	return cover.FacingWithin(local, maths.Vec{}, normal, 0)
+}
+
+// FacingWithin filters colour variation at the size of the ray footprint.
+func (cover Cover) FacingWithin(local, _, normal maths.Vec, footprint float64) maths.Light {
+	return cover.paint(local, leanOf(normal), footprint)
 }
 
 // leanOf is a normal's slope, rise over run: how far the ground it stands
@@ -105,11 +139,76 @@ func leanOf(normal maths.Vec) float64 {
 }
 
 // paint is the cover at a height above the sea and a slope.
-func (cover Cover) paint(height, slope float64) maths.Light {
-	colour := cover.base
+func (cover Cover) paint(point maths.Vec, slope, footprint float64) maths.Light {
+	height := point.Y - cover.sea
+	place := point.Add(cover.datum)
+	colour := cover.baseMottle.colour(cover.base, place, footprint)
 	for _, layer := range cover.layers {
-		share := layer.height.Weight(height) * layer.slope.Weight(slope)
-		colour = colour.Scale(1 - share).Add(layer.colour.Scale(share))
+		weight := layer.height.Weight(height) * layer.slope.Weight(slope) * layer.strips.weight(place)
+		if weight > 0 {
+			paint := layer.mottle.colour(layer.colour, place, footprint)
+			colour = colour.Scale(1 - weight).Add(paint.Scale(weight))
+		}
 	}
 	return colour
+}
+
+func (mottle Mottle) colour(base maths.Light, point maths.Vec, footprint float64) maths.Light {
+	if mottle.Span <= 0 {
+		return base
+	}
+	share := .5 + .6*mottle.grain(point, footprint, 28*mottle.Span, 42) +
+		.46*mottle.grain(point, footprint, 4.4*mottle.Span, 49) +
+		.32*mottle.grain(point, footprint, mottle.Span, 51)
+	share = min(1, max(0, share))
+	return base.Scale(1 - share).Add(mottle.Alternate.Scale(share))
+}
+
+func (Mottle) grain(point maths.Vec, footprint, metres float64, seed uint64) float64 {
+	visible := Detail(footprint, metres)
+	if visible == 0 {
+		return 0
+	}
+	return visible * noise.Gradient(seed, point.X/metres, 0.72, point.Z/metres)
+}
+
+// HasRelief reports whether the cover requests visible surface relief.
+func (cover Cover) HasRelief() bool {
+	if cover.baseMottle.ReliefM > 0 {
+		return true
+	}
+	for _, layer := range cover.layers {
+		if layer.mottle.ReliefM > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// FinishAt perturbs the shading normal without adding triangles or raising
+// the actual ground. Nearby blade meshes supply depth and silhouette.
+func (cover Cover) FinishAt(point maths.Vec, footprint float64) (maths.Vec, float64) {
+	height := point.Y - cover.sea
+	place := point.Add(cover.datum)
+	slope := cover.baseMottle.slope(place, footprint)
+	for _, layer := range cover.layers {
+		weight := layer.height.Weight(height) * layer.strips.weight(place)
+		if weight > 0 {
+			slope = slope.Scale(1 - weight).Add(layer.mottle.slope(place, footprint).Scale(weight))
+		}
+	}
+	return slope, 0
+}
+
+func (mottle Mottle) slope(point maths.Vec, footprint float64) maths.Vec {
+	if mottle.ReliefM <= 0 || mottle.Span <= 0 {
+		return maths.Vec{}
+	}
+	const seed = 55
+	step := .13 * mottle.Span
+	lift := mottle.ReliefM / (2 * step)
+	x, z := maths.V(step, 0, 0), maths.V(0, 0, step)
+	grain := func(at maths.Vec) float64 { return mottle.grain(at, footprint, mottle.Span, seed) }
+	return maths.V(lift*(grain(point.Add(x))-grain(point.Sub(x))), 0,
+		lift*(grain(point.Add(z))-grain(point.Sub(z))))
 }

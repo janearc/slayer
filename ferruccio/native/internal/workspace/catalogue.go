@@ -37,9 +37,6 @@ func (work *Workspace) rendererConfiguredAt(tools preview.Tools, folder string) 
 	if tools.Azazel == "" || tools.Queue == "" {
 		return false
 	}
-	if work.state.document.Kind() == "catalogue" {
-		return tools.Catalogue != ""
-	}
 	return tools.Slayer != ""
 }
 

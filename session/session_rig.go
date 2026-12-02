@@ -108,7 +108,11 @@ var errRigZoom = errors.New("a film with a rig sees through the rig's " +
 // rigZoom refuses a job's zoom on a set staged through a rig.
 func rigZoom(wanted job.Job, given asked) error {
 	lens, _ := wanted.Camera()
-	if _, zoomed := lens.Zoom(); zoomed && given.glass != nil {
+	_, zoomed := lens.Zoom()
+	if zoomed && given.shotOptics.Projection() != "" {
+		return fmt.Errorf("%s: named camera optics fix the field of view; omit the job's zoom", given.set)
+	}
+	if zoomed && given.glass != nil {
 		return fmt.Errorf("%s: %w", given.set, errRigZoom)
 	}
 	return nil

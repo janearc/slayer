@@ -10,7 +10,7 @@ import (
 )
 
 func TestAuthoredOrcaActuallyDrawsDifferentFilmFrames(t *testing.T) {
-	path, err := filepath.Abs("../sets/bioforms/orca-clean-05.yaml")
+	path, err := filepath.Abs("testdata/orca-clean-05.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

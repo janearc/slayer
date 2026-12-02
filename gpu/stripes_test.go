@@ -74,7 +74,7 @@ func TestAPictureDrawnInStripesIsThePictureDrawnWhole(t *testing.T) {
 	baking := bakeSide
 	bakeSide = noBake
 	defer restoreBakeSide(baking)
-	whole, _, err := sampledBackend(world, nil, eye, glass, noTime,
+	whole, _, err := sampledBackend(world, eye, glass, noTime,
 		stripedWidth, stripedHeight, stripedSide, softwareTraversal)
 	if err != nil {
 		t.Fatal(err)
@@ -87,7 +87,7 @@ func TestAPictureDrawnInStripesIsThePictureDrawnWhole(t *testing.T) {
 		if lensed.whole() || lensed.stripe() != bands*rows {
 			t.Fatalf("the hall's rays should take stripes of %d bands", bands)
 		}
-		striped, _, err := sampledBackend(world, nil, eye, glass, noTime,
+		striped, _, err := sampledBackend(world, eye, glass, noTime,
 			stripedWidth, stripedHeight, stripedSide, softwareTraversal)
 		if err != nil {
 			t.Fatal(err)

@@ -37,6 +37,7 @@ type manifest struct {
 	Frames  map[string]string `json:"frames"`
 	Planned string            `json:"planned,omitempty"`
 	Movie   *filmed           `json:"movie,omitempty"`
+	GIF     *filmed           `json:"gif,omitempty"`
 }
 
 // filmed is the movie made from a folder's frames: its file, the key of
@@ -268,6 +269,21 @@ func (book *ledger) screened(path, key string) bool {
 // filmed records the movie at path, made for key, and writes the ledger.
 func (book *ledger) filmed(path, key string) error {
 	book.record.Movie = &filmed{Path: path, Key: key, Sum: fileSum(path)}
+	return book.write()
+}
+
+func (book *ledger) gifKept(path, key string) bool {
+	made := book.record.GIF
+	return made != nil && made.Path == path && made.Key == key &&
+		made.Sum != "" && fileSum(path) == made.Sum
+}
+
+func (book *ledger) noteGIF(path, key string) error {
+	sum := fileSum(path)
+	if sum == "" {
+		return fmt.Errorf("gif: cannot read finished animation %s", path)
+	}
+	book.record.GIF = &filmed{Path: path, Key: key, Sum: sum}
 	return book.write()
 }
 

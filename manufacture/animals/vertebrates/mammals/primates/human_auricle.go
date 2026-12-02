@@ -17,6 +17,14 @@ type AuricleForm struct {
 	Height, Width, Projection, BackTilt, Asymmetry float64
 }
 
+// AuricleControls returns the authored ear controls, including preset values.
+func (spec HumanSpec) AuricleControls() AuricleForm {
+	if spec.auricles == nil {
+		return AuricleForm{}
+	}
+	return *spec.auricles
+}
+
 // WithAuricles replaces the lateral head relief with connected external ears.
 func (spec HumanSpec) WithAuricles(form AuricleForm) HumanSpec {
 	spec.auricles = &form

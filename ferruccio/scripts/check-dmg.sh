@@ -9,6 +9,9 @@ set -eu
 if [ "$#" -ne 2 ]; then
     echo "usage: check-dmg.sh IMAGE MOUNTPOINT" >&2; exit 2
 fi
+if [ ! -d "${SLAYER_SETS:-}" ]; then
+    echo "check-dmg: set SLAYER_SETS to the folder of the slayer-sets repository" >&2; exit 2
+fi
 image=$1
 mount=$2
 root=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
@@ -73,7 +76,12 @@ for file in oakland-larson/set.yaml oakland-larson/two-metre-human.gltf \
     library/bioforms/adult-human-neutral.yaml library/bioforms/adult-human-reaching.yaml \
     library/bioforms/adult-human-male.yaml; do
     case "$file" in
-        library/bioforms/*) source="$root/sets/${file#library/}" ;;
+        library/bioforms/*)
+            source="$SLAYER_SETS/${file#library/}"
+            if [ ! -f "$source" ]; then
+                echo "check-dmg: the set ${file#library/} is not in SLAYER_SETS ($SLAYER_SETS)" >&2; exit 1
+            fi
+            ;;
         *) source="$root/ferruccio/examples/$file" ;;
     esac
 

@@ -1,0 +1,32 @@
+# One propeller's vapour cavity, the volume Ferruccio's cached working
+# view does not draw. The test cuts the block under vapor-cavities, up to
+# the set boundary, and puts it in a scene of its own.
+$schema: https://github.com/janearc/slayer/schemas/ecosystem-v2.json
+scene:
+  name: vapour cavity study
+  setting: space
+  light: none
+  world:
+    unit: 1
+    vapor-cavities:
+      main-screw:
+        colour: {srgb_linear: [0.84, 0.84, 0.84]}
+        origin: [-1563.6499322482755, 174.87683967682938, -55.25]
+        axis: [0.342, -0.94, 0]
+        blades: 5
+        tip-radius: 2.1
+        rpm: 300
+        slipstream-mps: 20
+        length-m: 40
+        core-radius-m: 0.12
+        density-per-m: 0.8
+        fragment-scale-m: 0.5
+        fragment-contrast: 1
+        fragment-seed: 705
+        pressure-deficit-pa: 12000
+        recovery-pa-per-m: 1000
+        visual-onset: true
+        clear-water: true
+        source: "chosen visual core, phase, breakup and recovery controls; not CFD or an onset prediction"
+  set:
+    things: {}

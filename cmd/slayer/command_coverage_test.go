@@ -26,6 +26,7 @@ func TestMain(m *testing.M) {
 	// the cache home the command and the tests keep what they work out
 	// in, removed with the rest, so nothing is kept in a real cache.
 	os.Setenv("SLAYER_CACHE", filepath.Join(directory, "cache"))
+	os.Setenv("SLAYER_CONFIG", filepath.Join(directory, "no-personal-config"))
 	coverageCommand = filepath.Join(directory, "slayer")
 	if err = commandtest.Build(".", ".", coverageCommand, testing.CoverMode()); err != nil {
 		os.RemoveAll(directory)

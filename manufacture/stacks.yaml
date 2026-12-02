@@ -6,7 +6,7 @@
 #
 # read says where a section's numbers come from, in words, for a person.
 # It is not a pinned source: a number here has been read off a page and
-# has not been held to that page's bytes by cmd/sources, as the numbers
+# has not been held to that page's bytes by slayer sources, as the numbers
 # in research/research-derived-data.yml are. Where read says "picked",
 # nobody read the number anywhere. Looks are picked throughout: no
 # section's surface here is from a measurement of that craft. A section

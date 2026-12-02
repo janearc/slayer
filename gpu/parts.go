@@ -797,7 +797,7 @@ var headerStruct = structure{"Header", []field{
 	floatField("back", ""),
 	floatField("lens", "half the view's tangent, aspect, width, height"),
 	intField("counts", "spheres, triangles, nodes, lamps"),
-	intField("more", "volumes, strides, shades, trees"),
+	intField("more", "volumes, strides, shades; w is nought"),
 	floatField("tuning", "lift, faint, evenly, spread"),
 	intField("tops", "mesh standings, the boxes of their tree"),
 	intField("look", "whether rays are given in x; narrow beam count "+
@@ -830,7 +830,7 @@ var headerStruct = structure{"Header", []field{
 	floatField("glow_high", ""),
 	intField("glow_grid", "its cells across x, y, z and its first "+
 		"RGB number in the boxes; -1 for no glow"),
-	intField("analytic", "where the sphere and conifer tree's nodes "+
+	intField("analytic", "where the sphere tree's nodes "+
 		"begin in the tops, how many leaves with no box come first, "+
 		"and how many nodes of the tree follow them"),
 	intField("lamp_tree", "the nodes of the lamp tree in x, and the "+
@@ -851,8 +851,7 @@ func (encoded *scene) camera(eye maths.Subspace, lens film.Sensor,
 	for name, numbers := range (values{
 		"counts": wholes(counts.spheres, counts.triangles, counts.nodes,
 			counts.lamps),
-		"more": wholes(counts.volumes, strides, shades,
-			counts.trees),
+		"more":   wholes(counts.volumes, strides, shades),
 		"tuning": {lift, faint, evenly, encoded.spread},
 		"tops":   wholes(counts.instances, counts.tops),
 		"analytic": wholes(encoded.analyticAt.first,

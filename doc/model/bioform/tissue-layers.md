@@ -115,7 +115,7 @@ transmission.
 
 ## Backlit slab study
 
-[`thin-tissue-study.yaml`](../../../sets/bioforms/thin-tissue-study.yaml)
+`thin-tissue-study.yaml` (in the slayer-sets repository)
 places an opaque 2 mm control and transmitting 2, 4 and 8 mm slabs in
 one frame, from left to right. The directional backlight is white and
 a weak front light gives the control a lit surface. A small opaque
@@ -128,8 +128,3 @@ tests the normal-column approximation on plane-parallel slabs.
 The native human ear is currently a relief on the head shell. A study
 of transmission through a pinna needs a separately resolved thin
 surface on that form.
-
-```sh
-game run slayer -- draw sets/bioforms/thin-tissue-study.yaml \
-  --renderer cpu --camera backlit --out thin-tissue-study.png
-```

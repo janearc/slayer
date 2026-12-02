@@ -17,8 +17,8 @@ import (
 //
 // from zero, freshly broken, to one, worn smooth, which is exactly the
 // ellipsoid of its axes. a pebble, a cobble and a boulder are all this. the
-// making is ninja-gaiden's, from lesson/debris.go.txt, with maths/noise in
-// place of its own.
+// making follows lesson/debris.go.txt, with maths/noise in place of that
+// file's own noise.
 //
 // its longest axis lies along x, its shortest stands up, and its seed is which
 // stone it is.
@@ -103,8 +103,8 @@ func newLump(long, middle, short measure.Length, worn float64,
 }
 
 // how a stone is roughened and broken. these are tuning, not
-// measurement: ninja-gaiden's, set by eye against a picture of a
-// mountainside on 2026-10-06. each is what a stone not worn at all
+// measurement: set by eye against a picture of a mountainside on
+// 2026-10-06. each is what a stone not worn at all
 // gets, and a worn one gets less, down to none.
 const (
 	// roughest is how much of its radius noise may take from a stone.

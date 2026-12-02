@@ -2,7 +2,7 @@
 // a sentence says no other.
 //
 // A Number is either registered, read from research by its name (and so
-// held to its source by sources verify), or computed here from
+// held to its source by slayer sources verify), or computed here from
 // registered and defined values by a function with a test. Each knows
 // how it is written on screen and where it came from.
 //

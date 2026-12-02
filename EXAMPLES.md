@@ -16,20 +16,14 @@ look for `out/first-picture.png`, `out/first-picture.pfm` and
 `out/first-film.mp4`. a PFM is a raw image that can be
 [developed again](door/README.md) with different print settings.
 
-## local model scene edits
-
-The [local model fixture](contrib/local-model/BRIEF.md) turns a text
-request into a bounded film and camera edit and renders a preview
-with Slayer.
-
 ## scenes to try
 
 | scene | what it shows | input |
 | --- | --- | --- |
 | lantern | a star lights haze through the gaps in a rotating swarm of panels | [lantern portrait job](doc/examples/jobs/lantern-portrait.yaml) |
 | orbital | two inhabited rings turn in opposite directions around a beamed star | [orbital portrait job](doc/examples/jobs/orbital-portrait.yaml) |
-| Webb at L2 | seeded models of Webb and the Larson with a distant sun and the Larson’s own lights | [Webb set](sets/webb-at-l2.yaml) |
-| shoebox | a house, its materials and its cameras built from YAML | [shoebox set](sets/shoebox.yaml) |
+| Webb at L2 | seeded models of Webb and the Larson with a distant sun and the Larson’s own lights | Webb set (webb-at-l2.yaml, in the slayer-sets repository) |
+| shoebox | a house, its materials and its cameras built from YAML | shoebox set (shoebox.yaml) |
 | hillside | an observatory and a seeded forest on surveyed volcanic ground | [observatory set and setup](doc/observatory-ecosystem.md) |
 | macrostructures | a gallery of seeded arcologies, spires and bridges | [macrostructures job](doc/examples/jobs/macrostructures.yaml) |
 
@@ -37,11 +31,6 @@ both sets and jobs can go straight to `slayer draw`. check a file and its
 render setup without tracing a frame with `slayer assess FILE`. the
 portrait jobs request Metal. the observatory also needs its elevation
 model. see [renderer modes](doc/modes.md) and [set authoring](doc/sets.md).
-
-```sh
-game run slayer -- assess sets/webb-at-l2.yaml --width 320 --height 180 --rays 1
-game run slayer -- draw sets/webb-at-l2.yaml --width 320 --height 180 --rays 1 --out out/webb.png
-```
 
 ## smoke scenes
 

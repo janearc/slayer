@@ -1,1 +1,1 @@
-catalogue . :: ./bin/catalogue
+catalogue . :: ./bin/slayer catalogue --help

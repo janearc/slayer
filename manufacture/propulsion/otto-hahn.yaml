@@ -1,0 +1,187 @@
+# Metres and display-time hertz. See gadgets/propulsion/README.md, in the slayer-sets repository, for evidence and views.
+version: gadget-assembly/v1
+name: otto-hahn
+title: "Otto Hahn propulsion train"
+sources:
+  - "https://www-pub.iaea.org/MTCD/Publications/PDF/te_1242_prn.pdf"
+  - "https://www.emsa.europa.eu/tags/download/7997/5366/23.html"
+geometry-notes: "West German nuclear ore carrier and research ship, steam-turbine mechanical drive. Educational propulsion-train schematic. Sealed reactor envelopes and observable energy-conversion boundary. Turbine row/blade counts, shapes and placement are illustrative; approximate relationships only. Secondary-side condenser and circulator cutaways are schematic machinery studies."
+libraries: [libraries/power-unit-hardware.yaml]
+mounts:
+  sea-water-inlet: {at: [0, 0, 0.0577475], on: condensate-and-seawater/sea-water-inlet}
+  sea-water-return: {at: [0, 0, 0.0663765], on: condensate-and-seawater/sea-water-return}
+  shaft-output-1: {at: [0, 0, 0.7371], on: drive-line-1/output-shaft}
+drives:
+  circulating-water: {hz: 1.25}
+  steam-shaft: {hz: 1.5}
+  feed-pump: {hz: 2}
+parts:
+  - id: sealed-reactor-module-1
+    at: [0, 0.4823, -2.002]
+    explode: [0, 0.455, -0.2457]
+    parts:
+      - {id: shield-envelope, at: [0, 0, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: casting, radius: 0.5005, length: 1.2376}}
+      - {id: upper-cover, at: [0, 0.637, 0], rotate-deg: [-90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.5278, length: 0.1183}}
+      - {id: lower-mount-ring, at: [0, -0.5551, 0], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: steel, radius: 0.5642, bore: 0.4459, length: 0.1092}}
+      - id: cover-fasteners
+        at: [0, 0.6643, 0]
+        rotate-deg: [-90, 0, 0]
+        parts:
+          - {id: stud, at: [0, 0.4823, 0], repeat: {count: 16, turn-deg: 22.5}, solid: {kind: cylinder, finish: steel, radius: 0.02821, length: 0.1001}}
+      - {id: external-steam-pipe, at: [0.3367, 0.3367, 0.546], solid: {kind: ring, finish: hot, radius: 0.06461, bore: 0.0455, length: 0.7371}}
+      - {id: external-return-pipe, at: [-0.3094, -0.2912, 0.5551], solid: {kind: ring, finish: fin, radius: 0.06188, bore: 0.04186, length: 0.7553}}
+  - id: high-pressure-turbine
+    at: [0, 0.2548, -0.8736]
+    parts:
+      - id: fixed-row-1
+        at: [0, 0, -0.274365]
+        parts:
+          - {id: diaphragm, at: [0, 0, 0], solid: {kind: ring, finish: fin, radius: 0.2556969, bore: 0.23058381, length: 0.03731, sweep-deg: 260}}
+          - {id: nozzle-vane, at: [0, 0.17807462, 0], rotate-deg: [0, -30, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.02366, 0.061641216, 0.05096], taper: 0.8}}
+      - id: fixed-row-2
+        at: [0, 0, -0.133315]
+        parts:
+          - {id: diaphragm, at: [0, 0, 0], solid: {kind: ring, finish: fin, radius: 0.27852698, bore: 0.25117165, length: 0.03731, sweep-deg: 260}}
+          - {id: nozzle-vane, at: [0, 0.19397414, 0], rotate-deg: [0, -30, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.02366, 0.067144896, 0.05096], taper: 0.8}}
+      - id: fixed-row-3
+        at: [0, 0, 0.007735]
+        parts:
+          - {id: diaphragm, at: [0, 0, 0], solid: {kind: ring, finish: fin, radius: 0.30135706, bore: 0.27175949, length: 0.03731, sweep-deg: 260}}
+          - {id: nozzle-vane, at: [0, 0.20987366, 0], rotate-deg: [0, -30, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.02366, 0.072648576, 0.05096], taper: 0.8}}
+      - id: fixed-row-4
+        at: [0, 0, 0.148785]
+        parts:
+          - {id: diaphragm, at: [0, 0, 0], solid: {kind: ring, finish: fin, radius: 0.32418714, bore: 0.29234733, length: 0.03731, sweep-deg: 260}}
+          - {id: nozzle-vane, at: [0, 0.22577318, 0], rotate-deg: [0, -30, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.02366, 0.078152256, 0.05096], taper: 0.8}}
+      - {id: upper-case, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.36528128, bore: 0.34147277, length: 1.001, sweep-deg: 180}}
+      - {id: lower-case, at: [0, 0, 0], rotate-deg: [0, 0, 180], solid: {kind: ring, finish: casting, radius: 0.36528128, bore: 0.34147277, length: 1.001, sweep-deg: 180}}
+      - id: rotor
+        joint: {kind: spin, drive: steam-shaft, ratio: 1}
+        explode: [0, 0.5915, 0]
+        parts:
+          - {id: shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.081536, length: 1.1011}}
+          - id: moving-row-1
+            at: [0, 0, -0.211575]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.10273536, length: 0.031231549}}
+              - {id: blade, at: [0, 0.10222168, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0086754304, 0.12607912, 0.043377152], taper: 0.8}}
+          - id: moving-row-2
+            at: [0, 0, -0.070525]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.11190816, length: 0.034020081}}
+              - {id: blade, at: [0, 0.11134862, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0094500224, 0.13733618, 0.047250112], taper: 0.8}}
+          - id: moving-row-3
+            at: [0, 0, 0.070525]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.12108096, length: 0.036808612}}
+              - {id: blade, at: [0, 0.12047556, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.010224614, 0.14859324, 0.051123072], taper: 0.8}}
+          - id: moving-row-4
+            at: [0, 0, 0.211575]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.13025376, length: 0.039597143}}
+              - {id: blade, at: [0, 0.12960249, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.010999206, 0.15985031, 0.054996032], taper: 0.8}}
+  - id: low-pressure-turbine
+    at: [0, 0.2548, 0.273]
+    parts:
+      - id: fixed-row-1
+        at: [0, 0, -0.34489]
+        parts:
+          - {id: diaphragm, at: [0, 0, 0], solid: {kind: ring, finish: fin, radius: 0.4566016, bore: 0.4117568, length: 0.03731, sweep-deg: 260}}
+          - {id: nozzle-vane, at: [0, 0.3179904, 0], rotate-deg: [0, -30, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.02366, 0.1100736, 0.05096], taper: 0.8}}
+      - id: fixed-row-2
+        at: [0, 0, -0.20384]
+        parts:
+          - {id: diaphragm, at: [0, 0, 0], solid: {kind: ring, finish: fin, radius: 0.489216, bore: 0.441168, length: 0.03731, sweep-deg: 260}}
+          - {id: nozzle-vane, at: [0, 0.340704, 0], rotate-deg: [0, -30, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.02366, 0.117936, 0.05096], taper: 0.8}}
+      - id: fixed-row-3
+        at: [0, 0, -0.06279]
+        parts:
+          - {id: diaphragm, at: [0, 0, 0], solid: {kind: ring, finish: fin, radius: 0.5218304, bore: 0.4705792, length: 0.03731, sweep-deg: 260}}
+          - {id: nozzle-vane, at: [0, 0.3634176, 0], rotate-deg: [0, -30, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.02366, 0.1257984, 0.05096], taper: 0.8}}
+      - id: fixed-row-4
+        at: [0, 0, 0.07826]
+        parts:
+          - {id: diaphragm, at: [0, 0, 0], solid: {kind: ring, finish: fin, radius: 0.5544448, bore: 0.4999904, length: 0.03731, sweep-deg: 260}}
+          - {id: nozzle-vane, at: [0, 0.3861312, 0], rotate-deg: [0, -30, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.02366, 0.1336608, 0.05096], taper: 0.8}}
+      - id: fixed-row-5
+        at: [0, 0, 0.21931]
+        parts:
+          - {id: diaphragm, at: [0, 0, 0], solid: {kind: ring, finish: fin, radius: 0.5870592, bore: 0.5294016, length: 0.03731, sweep-deg: 260}}
+          - {id: nozzle-vane, at: [0, 0.4088448, 0], rotate-deg: [0, -30, 0], repeat: {count: 15, turn-deg: 24}, solid: {kind: blade, finish: fin, size: [0.02366, 0.1415232, 0.05096], taper: 0.8}}
+      - {id: upper-case, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.652288, bore: 0.6097728, length: 1.001, sweep-deg: 180}}
+      - {id: lower-case, at: [0, 0, 0], rotate-deg: [0, 0, 180], solid: {kind: ring, finish: casting, radius: 0.652288, bore: 0.6097728, length: 1.001, sweep-deg: 180}}
+      - id: rotor
+        joint: {kind: spin, drive: steam-shaft, ratio: 1}
+        explode: [0, 0.5915, 0]
+        parts:
+          - {id: shaft, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.1456, length: 1.1011}}
+          - id: moving-row-1
+            at: [0, 0, -0.2821]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.183456, length: 0.055770624}}
+              - {id: blade, at: [0, 0.18253872, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.01549184, 0.22514128, 0.0774592], taper: 0.8}}
+          - id: moving-row-2
+            at: [0, 0, -0.14105]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.19656, length: 0.05975424}}
+              - {id: blade, at: [0, 0.1955772, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.0165984, 0.2412228, 0.082992], taper: 0.8}}
+          - id: moving-row-3
+            at: [0, 0, 0]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.209664, length: 0.063737856}}
+              - {id: blade, at: [0, 0.20861568, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.01770496, 0.25730432, 0.0885248], taper: 0.8}}
+          - id: moving-row-4
+            at: [0, 0, 0.14105]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.222768, length: 0.067721472}}
+              - {id: blade, at: [0, 0.22165416, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.01881152, 0.27338584, 0.0940576], taper: 0.8}}
+          - id: moving-row-5
+            at: [0, 0, 0.2821]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.235872, length: 0.071705088}}
+              - {id: blade, at: [0, 0.23469264, 0], rotate-deg: [0, 32, 0], repeat: {count: 17, turn-deg: 21.176471}, solid: {kind: blade, finish: steel, size: [0.01991808, 0.28946736, 0.0995904], taper: 0.8}}
+  - id: feedwater-system
+    at: [0.7189, 0.1001, -0.2821]
+    explode: [0.2275, 0, 0]
+    parts:
+      - {id: pump-cover, at: [0, 0, 0], cover: true, solid: {kind: cylinder, finish: casting, radius: 0.180544, length: 0.273}}
+      - id: feedwater-impeller
+        joint: {kind: spin, drive: feed-pump, ratio: 1}
+        parts:
+          - id: impeller
+            at: [0, 0, 0]
+            parts:
+              - {id: disc, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.0760032, length: 0.029185229}}
+              - {id: blade, at: [0, 0.075623184, 0], rotate-deg: [0, 39, 0], repeat: {count: 12, turn-deg: 30}, solid: {kind: blade, finish: steel, size: [0.006418048, 0.093272816, 0.04053504], taper: 0.8}}
+      - {id: suction, at: [0, 0, -0.273], solid: {kind: ring, finish: fin, radius: 0.08736, bore: 0.0605696, length: 0.364}}
+      - {id: discharge, at: [0.2275, 0, 0.0728], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: fin, radius: 0.069888, bore: 0.0454272, length: 0.5278}}
+      - {id: condenser, use: surface-condenser, at: [0.6916, -0.091, 0.5915], scale: 1.3275294}
+  - id: condensate-and-seawater
+    at: [0.7189, 0.1001, -0.2821]
+    explode: [0.2920565, 0, 0]
+    parts:
+      - {id: circulating-water-pump, use: centrifugal-service-pump, at: [0.6916, -0.091, -0.2315682], scale: 2.9205647, bind-drives: {input: circulating-water}}
+      - {id: hotwell-extraction-pump, use: centrifugal-service-pump, at: [0.6916, -0.5821859, 0.8039047], scale: 2.1240471, bind-drives: {input: feed-pump}, rotate-deg: [-90, 0, 0]}
+      - {id: sea-water-inlet, at: [0.6916, -0.091, -0.0682821], solid: {kind: ring, finish: steel, radius: 0.0783242, bore: 0.0531012, length: 0.1154951}}
+      - {id: sea-water-return, at: [0.6916, -0.091, 1.3349165], solid: {kind: ring, finish: steel, radius: 0.1208052, bore: 0.0915995, length: 0.1327529}}
+      - {id: hotwell-return-leg, at: [0.6916, -0.5689106, 0.6937198], solid: {kind: ring, finish: steel, radius: 0.0610664, bore: 0.0411534, length: 0.3053318}}
+  - id: drive-line-1
+    at: [0, 0.2457, 1.3559]
+    explode: [0, 0, 0.2821]
+    parts:
+      - {id: reduction-housing, at: [0, 0, 0], cover: true, solid: {kind: ring, finish: casting, radius: 0.3458, bore: 0.2821, length: 0.6734, sweep-deg: 322}}
+      - {id: output-shaft, at: [0, 0, 0.3913], joint: {kind: spin, drive: steam-shaft, ratio: 0.33333333}, solid: {kind: cylinder, finish: steel, radius: 0.07007, length: 1.4742}}
+      - {id: bearing-carrier, at: [0, 0, 0.5642], solid: {kind: ring, finish: steel, radius: 0.1456, bore: 0.07098, length: 0.1183}}
+      - id: screw
+        at: [0, 0, 1.0738]
+        joint: {kind: spin, drive: steam-shaft, ratio: 0.33333333}
+        parts:
+          - {id: hub, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.1365, length: 0.2457}}
+          - {id: blade, at: [0, 0.1274, 0], rotate-deg: [0, 34, 0], repeat: {count: 4, turn-deg: 90}, solid: {kind: blade, finish: brass, size: [0.07007, 0.3913, 0.1638], taper: 0.6}}
+  - id: mounting-and-steam-header
+    parts:
+      - {id: equipment-bed, at: [0, -0.3913, -0.182], solid: {kind: box, finish: dark, size: [2.1203, 0.06825, 5.0141]}}
+      - {id: shaft-bed, at: [0, -0.3094, 1.4287], solid: {kind: box, finish: fin, size: [1.1921, 0.1092, 1.3832]}}
+      - {id: steam-header-1, at: [0.3367, 0.819, -0.91], solid: {kind: ring, finish: hot, radius: 0.07007, bore: 0.04914, length: 0.7826}}
+      - {id: steam-manifold-1, at: [0.16835, 0.819, -0.5278], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: hot, radius: 0.07007, bore: 0.04914, length: 0.4459}}
+      - {id: steam-chest-feed, at: [0, 0.6279, -0.5278], rotate-deg: [-90, 0, 0], solid: {kind: ring, finish: hot, radius: 0.06825, bore: 0.04732, length: 0.4459}}

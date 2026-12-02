@@ -1892,21 +1892,6 @@ func thirtyFive() (*thing.World, maths.Subspace) {
 	return w, maths.Subspace{Origin: from, Orientation: maths.LookAt(from, maths.V(14, 5, 0))}
 }
 
-// thirtyFiveHyakutake is hyakutake for the test's second frame: the
-// head at the left and the longest ion tail ever seen, five hundred
-// million kilometres, streaming out of the frame, two million
-// kilometres to the unit.
-func thirtyFiveHyakutake() (*thing.World, maths.Subspace) {
-	w := dark()
-	c := sure(template.Hyakutake())
-	sun := maths.V(-65, -20, 0)
-	w.Lamp(thing.Sun(sun, swatches.Light(swatches.Daylight).Scale(1.2)))
-	c = c.Aimed(sun, maths.V(0, 0, 1))
-	placed(c.Place(w, maths.Vec{}, 5e-7, 2))
-	from := maths.V(20, 8, 50)
-	return w, maths.Subspace{Origin: from, Orientation: maths.LookAt(from, maths.V(18, 5, 0))}
-}
-
 // thirtySix is the thirty-sixth milestone: the photon ring. the quasar
 // template's hole and disc, no jets, the hole's mass one unit so the
 // horizon is two and the shadow five and a bit, seen from fifty units

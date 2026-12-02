@@ -1,0 +1,45 @@
+version: gadget-assembly/v1
+name: fiat-s76-four-display
+title: "Fiat S76 28.4-litre inline four"
+sources:
+  - "https://www.goodwood.com/grr/event-coverage/festival-of-speed/video-the-beasts-best-view/"
+geometry-notes: "Exterior and flywheel demonstration. Cylinder layout follows the vehicle’s engine family; casting, accessories and time-sampled drive are illustrative."
+mounts:
+  stand: {at: [0, -0.11952, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  flywheel: {hz: 0.37}
+parts:
+  - id: lower-case
+    parts:
+      - {id: crankcase, at: [0, 0.15687, 0], solid: {kind: box, finish: casting, size: [0.61254, 0.3486, 1.17528]}}
+      - {id: sump, at: [0, -0.05229, 0], solid: {kind: box, finish: dark, size: [0.68724, 0.11454, 1.15536]}}
+      - {id: flywheel-cover, at: [0, 0.12948, 0.61752], cover: true, solid: {kind: cylinder, finish: casting, radius: 0.31125, length: 0.05229}}
+  - id: bank-1
+    at: [0, 0.01245, 0]
+    rotate-deg: [0, 0, 0]
+    explode: [0.3735, 0.3735, 0]
+    parts:
+      - {id: water-jacket, at: [0, 0.40089, 0], cover: true, solid: {kind: box, finish: casting, size: [0.36105, 0.5229, 1.00596]}}
+      - {id: head, at: [0, 0.6723, 0], cover: true, solid: {kind: box, finish: fin, size: [0.39591, 0.11952, 1.03883]}}
+      - {id: cover, at: [0, 0.75696, 0], cover: true, solid: {kind: box, finish: paint, size: [0.36603, 0.0747, 0.96612]}}
+      - {id: port, at: [0.19671, 0.65238, -0.3735], repeat: {count: 4, step: [0, 0, 0.249]}, solid: {kind: box, finish: hot, size: [0.05727, 0.07719, 0.10707]}}
+      - {id: cutaway-cylinder, at: [0, 0.43077, -0.3735], rotate-deg: [90, 0, 0], repeat: {count: 4, step: [0, 0, 0.249]}, solid: {kind: cylinder, finish: steel, radius: 0.07221, length: 0.17032}}
+      - {id: deck-bolt, at: [-0.13695, 0.81174, -0.3735], rotate-deg: [90, 0, 0], repeat: {count: 4, step: [0, 0, 0.249]}, solid: {kind: cylinder, finish: brass, radius: 0.01544, length: 0.03486}}
+  - id: exterior-manifolds
+    parts:
+      - {id: header-1, at: [-0.310005,0.37101,0.020916], solid: {kind: cylinder, finish: hot, radius: 0.061005, length: 1.02588}}
+      - {id: header-branch-1, at: [-0.257304,0.37101,-0.3735], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.249]}, solid: {kind: cylinder, finish: hot, radius: 0.038346, length: 0.136402}}
+      - {id: head-fastener-1, at: [-0.232504,0.44073,-0.3735], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.249]}, solid: {kind: cylinder, finish: brass, radius: 0.015189, length: 0.04731}}
+      - {id: header-2, at: [0.310005,0.37101,0.020916], solid: {kind: cylinder, finish: fin, radius: 0.048804, length: 1.02588}}
+      - {id: header-branch-2, at: [0.257304,0.37101,-0.3735], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.249]}, solid: {kind: cylinder, finish: fin, radius: 0.038346, length: 0.136402}}
+      - {id: head-fastener-2, at: [0.232504,0.44073,-0.3735], rotate-deg: [0, 90, 0], repeat: {count: 4, step: [0,0,0.249]}, solid: {kind: cylinder, finish: brass, radius: 0.015189, length: 0.04731}}
+  - id: flywheel
+    at: [0, 0.12948, 0]
+    joint: {kind: spin, drive: flywheel}
+    explode: [0, 0, 0.4482]
+    parts:
+      - {id: crank-line, at: [0, 0, 0], solid: {kind: cylinder, finish: steel, radius: 0.05627, length: 1.30476}}
+      - {id: flywheel-rim, at: [0, 0, 0.63744], solid: {kind: ring, finish: steel, radius: 0.28137, bore: 0.19422, length: 0.06474}}
+      - {id: arm, at: [0, 0.14442, 0.63744], repeat: {count: 6, turn-deg: 60}, solid: {kind: box, finish: fin, size: [0.07221, 0.19173, 0.04482]}}
+      - {id: accessory-pulley, at: [0, 0, -0.62748], solid: {kind: cylinder, finish: dark, radius: 0.14193, length: 0.04482}}

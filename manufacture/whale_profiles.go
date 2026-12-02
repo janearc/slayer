@@ -2,7 +2,6 @@ package manufacture
 
 import (
 	"fmt"
-	"math"
 	"time"
 
 	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/whales"
@@ -56,6 +55,9 @@ func (book *WhaleProfiles) NewOrca(pose, representation string) (Kind, error) {
 
 type whaleSwim struct{ profile whales.Profile }
 
+// owner is the package that builds the whales.
+func (whaleSwim) owner() string { return packagePath[whales.Profile]() }
+
 func (row whaleSwim) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -71,7 +73,7 @@ func (row whaleSwim) madeAtTime(from seed, detail string, at time.Duration) (goo
 	if detail != "quick" {
 		return good{}, fmt.Errorf("whale: unsupported complexity %q", detail)
 	}
-	parts, err := row.profile.Swim(2*math.Pi*at.Seconds()/row.profile.Cycle, maths.Local())
+	parts, err := row.profile.SwimAtTime(at, maths.Local())
 	return orcaMade(parts, err)
 }
 
@@ -79,6 +81,9 @@ type whaleStill struct {
 	profile whales.Profile
 	bones   bool
 }
+
+// owner is the package that builds the whales.
+func (whaleStill) owner() string { return packagePath[whales.Profile]() }
 
 func (row whaleStill) made(from seed) (good, error) {
 	if !from.made() {

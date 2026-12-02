@@ -13,7 +13,8 @@ import (
 
 func TestLaunchQueuePrefersTheSharedPath(t *testing.T) {
 	home := t.TempDir()
-	shared := filepath.Join(home, "mesh", "the-vorrh", "renders", "applications", "azazel", "queue")
+	t.Setenv(rendersVariable, "")
+	shared := filepath.Join(home, "slayer", "renders", "applications", "azazel", "queue")
 	if err := os.MkdirAll(shared, 0o700); err != nil {
 		t.Fatal(err)
 	}

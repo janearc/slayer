@@ -1,1 +1,1 @@
-catalogue-resources . :: go run ./cmd/catalogue resources
+catalogue-resources . :: go run ./cmd/slayer catalogue resources

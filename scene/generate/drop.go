@@ -21,7 +21,9 @@ import (
 // drawn: at thousands of times the Earth's gravity it is metres thick.
 type Drop struct {
 	Name string
-	Mass measure.Mass
+	// Surface chooses an art-directed appearance; empty or plates is the default.
+	Surface string
+	Mass    measure.Mass
 	// Temperature is the magma's, in kelvin.
 	Temperature measure.Temperature
 	// Age is how long since it melted, in years. The heat that melted it
@@ -111,6 +113,9 @@ const hierarchyPower = 2.0 / 5.0
 // with a crust. It refuses a mass under the hydrogen-burning limit and a
 // temperature that is not above nought.
 func (drop Drop) Shine() (Shine, error) {
+	if drop.Surface != "" && drop.Surface != "plates" && drop.Surface != "mottled" {
+		return Shine{}, fmt.Errorf("generate: %s has unknown lava surface %q", drop.Name, drop.Surface)
+	}
 	if drop.Mass.InSolarMasses() < leastDrop {
 		return Shine{}, fmt.Errorf("generate: %s weighs %.4g solar "+
 			"masses, under the hydrogen-burning limit of %v: it is not "+
@@ -123,6 +128,7 @@ func (drop Drop) Shine() (Shine, error) {
 	shine, err := Remnant{Name: drop.Name, Mass: drop.Mass,
 		Temperature: drop.Temperature, Radius: radius}.Shine()
 	shine.Molten = true
+	shine.Surface = drop.Surface
 	return shine, err
 }
 
@@ -134,6 +140,9 @@ func (drop Drop) Shine() (Shine, error) {
 // caller that draws the drop says each line.
 func (drop Drop) MadeUp() []string {
 	var lines []string
+	if drop.Surface == "mottled" {
+		lines = append(lines, fmt.Sprintf("made up: %s mottled surface is a static artistic study", drop.Name))
+	}
 	if float64(drop.Age) > heatLastsYears {
 		lines = append(lines, fmt.Sprintf("made up: %s is molten at %.0f "+
 			"K, and its heat, the decay of aluminium-26 and iron-60 "+

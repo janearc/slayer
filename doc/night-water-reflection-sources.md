@@ -1,8 +1,8 @@
 # Night water reflection sources
 
-These publications are registered in the root `sources.yaml`. `sources
-fetch KEY` brings a paper to the local citation shelf, and `sources path
-KEY` shows where it is. The sources are research references; listing a
+These publications are registered in the root `sources.yaml`. `slayer
+sources fetch KEY` brings a paper to the local citation shelf, and
+`slayer sources path KEY` shows where it is. The sources are research references; listing a
 paper does not mean its model is implemented or its assumptions verified.
 The paper bytes stay on the shelf, outside the repository.
 

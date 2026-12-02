@@ -1,0 +1,32 @@
+# One generic fixed-ring stage. Z is the shaft axis in the installed frame.
+version: gadget-library/v1
+templates:
+  planetary-stage:
+    - {id: ring-gear, solid: {kind: gear, finish: casting, radius: 0.060, rim: 0.071, length: 0.011, teeth: 60}}
+    - {id: housing, solid: {kind: ring, finish: dark, radius: 0.076, bore: 0.0705, length: 0.05, sweep-deg: 300}, cover: true, explode: [-0.09, 0, 0]}
+    - {id: front-lid, at: [0, 0, -0.023], solid: {kind: ring, finish: fin, radius: 0.072, bore: 0.013, length: 0.005}, cover: true, explode: [0, 0, -0.089]}
+    - {id: back-lid, at: [0, 0, 0.022], solid: {kind: ring, finish: fin, radius: 0.072, bore: 0.021, length: 0.005, sweep-deg: 260}, cover: true, explode: [0, 0, 0.07]}
+    - {id: cover-fastener, at: [0, 0.073, -0.024], repeat: {count: 8, turn-deg: 45}, solid: {kind: cylinder, finish: steel, radius: 0.0026, length: 0.007}, cover: true, explode: [0, 0, -0.089]}
+    - id: sun-input
+      joint: {kind: spin, drive: input}
+      explode: [0, 0, -0.049]
+      parts:
+        - {id: sun, solid: {kind: gear, finish: brass, radius: 0.024, bore: 0.0095, length: 0.010, teeth: 24}}
+        - {id: shaft, at: [0, 0, -0.021], solid: {kind: cylinder, finish: steel, radius: 0.0098, length: 0.050}}
+        - {id: input-shoulder, at: [0, 0, -0.027], solid: {kind: ring, finish: fin, radius: 0.018, bore: 0.0095, length: 0.008}}
+    - id: output-carrier
+      joint: {kind: planet-carrier, drive: input, sun-teeth: 24, planet-teeth: 18, ring-teeth: 60}
+      explode: [0.043, 0, 0.068]
+      parts:
+        - {id: output-shaft, at: [0, 0, 0.034], solid: {kind: cylinder, finish: steel, radius: 0.012, length: 0.049}}
+        - {id: output-flange, at: [0, 0, 0.048], solid: {kind: ring, finish: fin, radius: 0.026, bore: 0.0117, length: 0.007}}
+        - {id: web-hub, at: [0, 0, 0.014], solid: {kind: cylinder, finish: fin, radius: 0.016, length: 0.008}}
+        - {id: carrier-arm, at: [0, 0.027, 0.014], repeat: {count: 3, turn-deg: 120}, solid: {kind: box, finish: fin, size: [0.012, 0.038, 0.006]}}
+        - {id: planet-pin, at: [0, 0.042, 0.006], repeat: {count: 3, turn-deg: 120}, solid: {kind: cylinder, finish: steel, radius: 0.005, length: 0.025}}
+        - id: planet
+          at: [0, 0.042, 0]
+          repeat: {count: 3, turn-deg: 120}
+          joint: {kind: planet-spin, drive: input, sun-teeth: 24, planet-teeth: 18, ring-teeth: 60}
+          parts:
+            - {id: gear, solid: {kind: gear, finish: steel, radius: 0.018, bore: 0.0051, length: 0.010, teeth: 18}}
+            - {id: thrust-washer, at: [0, 0, 0.007], solid: {kind: ring, finish: brass, radius: 0.009, bore: 0.0052, length: 0.002}}

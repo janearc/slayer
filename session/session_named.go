@@ -27,6 +27,7 @@ package session
 // a new one for each new time (see worldChanged).
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -40,6 +41,7 @@ import (
 	"github.com/janearc/slayer/maths"
 	scenes "github.com/janearc/slayer/scene/named"
 	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/section"
 	"github.com/janearc/slayer/trace"
 )
 
@@ -64,8 +66,9 @@ func notesOf(scene *scenes.Scene) io.Writer {
 // namedFramer draws a named scene: its world, built once, told each
 // frame's time where it keeps its own, from its eye or the job's path.
 type namedFramer struct {
-	built *scenes.Built
-	plan  sequencePlan
+	built      *scenes.Built
+	defaultAsk asked
+	plan       sequencePlan
 	// sheet plays the scene's channels where the job gives one, from
 	// music whose first sample is at the scene time music
 	sheet *cuesheet.Sheet
@@ -118,6 +121,9 @@ func openNamed(wanted job.Job, given asked) (*Session, error) {
 	defaults := scene.Defaults()
 	given = given.namedBy(defaults, built)
 	source := &namedFramer{built: built, plan: cameraPlan(wanted)}
+	if built.StagesForCamera() && (given.onGPU || given.wire) {
+		return nil, placed(wanted, fmt.Errorf("the %s scene requires ordinary CPU tracing", scene.Name()))
+	}
 	if err := given.withNamedMedia(built, wanted); err != nil {
 		return nil, placed(wanted, err)
 	}
@@ -125,6 +131,9 @@ func openNamed(wanted job.Job, given asked) (*Session, error) {
 		if source.frames, err = gpu.NewFrames(framesMode(given)); err != nil {
 			return nil, err
 		}
+	}
+	if built.StagesForCamera() {
+		source.defaultAsk = given
 	}
 	tone := defaults.Tone()
 	if given.said.exposure {
@@ -328,6 +337,18 @@ func (source *namedFramer) staged(at time.Duration, given asked) (
 		return drawnLight{}, err
 	}
 	world := source.built.World()
+	if source.built.StagesForCamera() {
+		ctx := given.frameContext
+		if ctx == nil {
+			ctx = context.Background()
+		}
+		world, err = source.built.FrameWorld(ctx, at, section.FrameObservation{
+			Width: given.width, Height: given.height, Eye: *given.eye, Sensor: lensFor(given),
+		})
+		if err != nil {
+			return drawnLight{}, err
+		}
+	}
 	given.footprint(world)
 	return drawnLight{world: world, given: given}, nil
 }
@@ -359,6 +380,10 @@ func (source *namedFramer) light(at time.Duration, given asked) (
 
 // inspect advances the named source to a time, for inspection.
 func (source *namedFramer) inspect(at time.Duration) (*thing.World, error) {
+	if source.built.StagesForCamera() {
+		staged, err := source.staged(at, source.defaultAsk)
+		return staged.world, err
+	}
 	if _, err := source.advance(at); err != nil {
 		return nil, err
 	}

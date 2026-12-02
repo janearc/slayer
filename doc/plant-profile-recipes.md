@@ -15,21 +15,213 @@ scene:
       season: autumn
 ```
 
-`file` and `species` are required. `family` selects the construction policy;
-it may be `seasonal`, `conifer`, `fern`, or `cactus`, and defaults to
-`seasonal` when omitted. use `file: "@builtin"` to select the book
-embedded for the family. the corresponding file examples are
-`manufacture/plants/seasonal/profiles.yaml`, `manufacture/plants/conifers/conifer-profiles.yaml`,
-`manufacture/plants/ferns/fern-profiles.yaml`, and `manufacture/plants/cacti/cactus-profiles.yaml`.
+`file` and `species` are required, but for a tree drawn by stage (below).
+`family` selects the construction policy; it may be `seasonal`,
+`conifer`, `fern`, or `cactus`, and defaults to `seasonal` when omitted.
+
+Use `file: "@builtin"` to select the book embedded for the family. The
+corresponding file examples are:
+
+- `manufacture/plants/seasonal/profiles.yaml`
+- `manufacture/plants/conifers/conifer-profiles.yaml`
+- `manufacture/plants/ferns/fern-profiles.yaml`
+- `manufacture/plants/cacti/cactus-profiles.yaml`
+
 The species must exist in the selected family's book. `season` is optional
-for seasonal plants and may be `summer`, `autumn`, or `winter`; the other
-families reject it. A new species can be added as a profile without adding a
-Go kind. Each profile says who authored it and when;
-`status: picked` records a modelling choice, while `status: read` or
-`status: derived` also requires a `source`. The reader checks the whole book
-and refuses an
-invalid file, missing species or unknown recipe key. It never falls back to a
-built-in species when a requested file cannot be read.
+for seasonal plants and may be `summer`, `autumn`, `winter`, a leaf stage
+(below), or `by-date` (below); the other families reject it.
+
+A new species can be added as a profile without adding a Go kind. Each
+profile says who authored it and when; `status: picked` records a
+modelling choice, while `status: read` or `status: derived` also requires
+a `source`.
+
+The reader checks the whole book and refuses an invalid file, missing
+species or unknown recipe key. It never falls back to a built-in species
+when a requested file cannot be read.
+
+## A tree drawn by stage
+
+Three trees of the Tidal Basin are drawn at every stage of their year: the
+Yoshino cherry, the American elm and the London plane. A recipe names the
+tree by its binomial, with no file and no family, and says its stage:
+
+```yaml
+scene:
+  recipes:
+    yoshino:
+      plant: {species: Prunus × yedoensis}
+      season: leaf-out
+      bloom: in-bloom
+    elm:
+      plant: {species: Ulmus americana}
+      season: falling
+    plane:
+      plant: {species: Platanus × acerifolia}
+      season: by-date
+```
+
+`season` is a leaf stage, or `by-date` (below). With none the tree is in
+full leaf. A tree drawn by stage refuses `summer`, `autumn` and `winter`,
+saying the stages it takes. It also refuses a `representation`, and a
+species it does not draw, naming the three it does.
+
+| leaf stage | drawn |
+|------------|-------|
+| dormant | bare wood |
+| bud-break | bare twigs, a small sparse bud at each leaf's place |
+| leaf-out | leaves at 70% of full length, 90% of them out; the Yoshino's in its `leaf-out` colours |
+| full-leaf | the full crown in summer green |
+| colouring | the full crown in the species' autumn colours |
+| falling | 35% of the autumn crown, fallen leaves on the ground |
+
+`bloom` is for the Yoshino, the one of the three that flowers: `none`,
+`in-bloom` (flowers open on the wood, over whatever leaves the stage has)
+or `petals-down` (the bloom over, petals on the ground under the crown).
+The elm and the plane refuse it; their flowers are not drawn.
+
+Bud-break is drawn as a leaf an eighth grown in a bud colour, at about a
+third of the leaves' places. A bud tint on the bare tree was the other
+way; it was not taken, since a tint on the bark colours the trunk, which
+does not change, and the twig tips are where the colour shows.
+
+The Yoshino's leaf colours at each stage that draws leaves, three to a
+palette, are authored too:
+
+| palette | stage | the Yoshino's leaf colours |
+|---------|-------|----------------------------|
+| bud | bud-break | swelling buds |
+| leaf-out | leaf-out | bronze, reddish green, yellow-green |
+| green | full-leaf | summer, light and dark |
+| autumn | colouring, falling | amber, copper, late green |
+
+The elm and the plane have no `leaf-out` palette; leafing out they wear
+their summer greens. A full Yoshino crown lays a leaf up to .4 m past
+where its spray's twig ends; thin, that leaves leaves floating clear. So a
+Yoshino in bud or leafing out hangs each leaf at its twig's tip, with a
+twig to it. So does a Yoshino in full leaf, colouring or falling, and its
+crown is fuller: 22 leaves to a spray where the old row had nine, each
+1.3 times as long, lying .4 of the usual distance from its twig's end. A twigged Yoshino's
+finest twigs are three times as thick as the old row's, so wood shows
+under the leaves.
+
+Its leaves also glow, so seen from below they stay lit and soft: a
+quarter of their colour leafing out, .3 in full leaf, .32 in autumn.
+A Yoshino hull leafing out draws its leaves whole, so a distant crown
+keeps its colour.
+
+The shares, the colours, the glow, the fullness of the crown and the
+litter are authored, by eye.
+The litter is about 1,400 leaves
+near, 450 as a hull, over a disc of eight tenths of the crown's reach; a
+plane's lobed leaf on the ground is drawn with the elm's leaf outline.
+
+The stages the old kinds drew are drawn by them, unchanged:
+`yoshino-cherry` is the Yoshino dormant in bloom, and
+`yoshino-cherry-bare` its dormant stage. The Yoshino colouring is no
+longer the `yoshino-cherry-autumn` row but the staged crown above; that
+row is still made as it was.
+
+`american-elm`, `american-elm-autumn` and `american-elm-bare` are the elm
+in full leaf, colouring and dormant. The plane at those three stages is
+its profile at summer, autumn and winter.
+
+The plane's profile is the Tidal Basin set's authored backdrop plane,
+copied into the manufactory with its binomial
+(`manufacture/london-plane.yaml`). A seasonal plant from a book takes a
+leaf stage too, drawn the same way, and refuses a bloom.
+
+In Go, `manufacture.StagedTree(binomial)` gives a tree in full leaf,
+`manufacture.WithStage(row, TreeStage{Leaves, Bloom})` draws a tree or a
+seasonal plant at a stage, and `manufacture.StagedSpecies` lists the
+three.
+
+## A plant by date
+
+`season: by-date` asks [gophernology](https://github.com/janearc/gophernology)
+what the plant's leaves and flowers are doing on the scene's date at its
+location, and draws the stage that answer gives:
+
+```yaml
+scene:
+  location: {lat: 38.8483, lon: -77.0342}
+  date: "2026-10-10"
+  climate-normals: climate/normals-USW00013743.csv
+  recipes:
+    oak:
+      plant: {family: seasonal, file: "@builtin", species: valley-oak}
+      season: by-date
+```
+
+It needs four things, and refuses a set that lacks any of them, saying which:
+
+- `species` in the plant's profile, or the tree drawn by stage: the
+  binomial gophernology knows the plant by, such as `Quercus lobata` for
+  `valley-oak`.
+- the scene's `date`.
+- the scene's `location`, `lat` and `lon`. The place is taken to be at sea
+  level, since a scene on the ground says no height of its own.
+- the scene's `climate-normals`: one station's file of NOAA's 1991-2020
+  daily normals, from the normals-daily access directory, relative to the
+  set. The station must be within 25 km of the location and 100 m of height.
+  The file is read with the set, at most 1 MiB, and joins its sources as a
+  profile book does.
+
+One table, `drawnStages` in `set/by_date.go`, gives the stage drawn from
+gophernology's leaf stage and, for a tree that flowers, its bloom status:
+
+| gophernology's leaf stage | leaves drawn | pre-bloom | in-bloom | post-bloom |
+|---------------------------|--------------|-----------|----------|------------|
+| dormant | dormant | none | in-bloom | none |
+| bud-break | bud-break | none | in-bloom | petals-down |
+| leaf-out | leaf-out | none | in-bloom | petals-down |
+| full-leaf | full-leaf | none | in-bloom | none |
+| colouring | colouring | none | in-bloom | none |
+| leaf-fall | falling | none | in-bloom | none |
+
+Petals lie on the ground after the bloom only while the leaves break or
+open. In full leaf they are gone, and a dormant tree after its bloom is
+the tree past its leaf fall. This is authored: gophernology says when
+the bloom ends, not how long its petals lie.
+
+A plant that draws no flowers is drawn with none, and its bloom is not
+asked. A profile with `deciduous: false` is in full leaf whatever the
+stage. A dormant, full-leaf or colouring seasonal plant is drawn as it is
+at winter, summer or autumn.
+
+A stage gophernology does not know is refused, never guessed: the refusal
+names the species, the date, the place, the stages it could be, and each
+end of the stage with its day or gophernology's reason for having none
+(`no_model`, `threshold_not_met`, `missing_climate`, `out_of_range`).
+
+For a tree that flowers, a bloom status gophernology does not know is
+refused the same way, naming both ends of it with their reasons. A
+`bloom:` the recipe says beside `by-date` wins over the date's and asks
+nothing of gophernology's bloom.
+
+A species gophernology does not have, or a place with no station near
+enough, is refused in gophernology's own words.
+
+The stage worked joins the recipe's digest, so the same recipe on a day
+of another stage is a different recipe. An explicit season or leaf stage
+is drawn as it says and asks nothing of the date.
+
+A scene that names `climate-normals` with no plant by date is refused,
+since nothing reads them.
+
+As of gophernology v0.0.1 no plant can be drawn by date. None of the
+species the built-in profiles name is in gophernology's catalogue, nor is
+the American elm, so each is refused as not in it.
+
+The Yoshino and the London plane are in it with no fitted events, so each
+is refused for `no_model`. By date draws a plant once its species has fits
+there.
+
+`species` is optional in a seasonal profile, and nothing in the plant's
+shape reads it. The built-in book names it where the row's kind is a
+binomial, and for the valley oak; alder, poplar, manzanita, chaparral brush
+and joshua tree name none, since each is a genus, a habit or a name two
+species share.
 
 Fern profiles include an `anatomy` block for crown span and radius, stalk and
 leaflet taper, and leaflet reach, shortening, girth and minimum width. All
@@ -105,4 +297,7 @@ families expose `ReadConiferProfiles`, `ReadFernProfiles`, and
 `ReadCactusProfiles`, with corresponding `NewConifer`, `NewFern`, and
 `NewCactus` methods. Named methods such as `book.NewValleyOak()` select a
 known species without embedding its data in the constructor.
-`manufacture.WithSeason` applies a season where supported.
+
+`manufacture.WithSeason` applies a season where supported, and
+`manufacture.FoliageOf` gives a seasonal plant's or a staged tree's
+species, whether its leaves fall, and whether it draws flowers.

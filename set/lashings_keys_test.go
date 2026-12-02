@@ -10,7 +10,7 @@ import (
 
 // lashingsSetFile is the lashings set the key tests change, from the set
 // directory.
-const lashingsSetFile = "../sets/lashings-street-10.yaml"
+const lashingsSetFile = "testdata/lashings-street-10.yaml"
 
 // lashingsRecipe is the recipe line of that set the tests change.
 const lashingsRecipe = "      density: 1.0\n"

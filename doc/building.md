@@ -185,9 +185,8 @@ machine, submit work through [Azazel](azazel.md).
 |---|---|
 | `game check` | formatting, vet and non-draw tests |
 | `game run test-hot` | host tests of selected hot-path packages |
-| `game run test-draw` | all draw-only tests, serial packages |
+| `game run test-draw` | the packages with draw tests, serial |
 | `game run test-all` | every test, including real draws |
-| `game run check-tiers` | test inventory consistency |
 | `game cover` | instrumented tests and per-file coverage gate |
 | `game lint --look` | configured lint findings |
 | `game sweep` | distribution checks of the committed tree |

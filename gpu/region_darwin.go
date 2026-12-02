@@ -26,7 +26,7 @@ func sampledRegion(world *thing.World, eye maths.Subspace, lens film.Sensor,
 	if err != nil {
 		return nil, Profile{}, err
 	}
-	encoded, _, err := prepared(world, nil, eye, lens, at,
+	encoded, _, err := prepared(world, eye, lens, at,
 		[2]int{fineWidth, fineHeight}, softwareTraversal, cellsFor(softwareTraversal), nil, &spent)
 	if err != nil {
 		return nil, Profile{}, err

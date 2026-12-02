@@ -2477,3 +2477,18 @@ func TestSmoke39AWindscreenCatchesTheSky(t *testing.T) {
 
 // Light is the same everywhere.
 func (g glow) Light(maths.Vec) maths.Light { return maths.Grey(float64(g)) }
+
+// thirtyFiveHyakutake is hyakutake for the test's second frame: the
+// head at the left and the longest ion tail ever seen, five hundred
+// million kilometres, streaming out of the frame, two million
+// kilometres to the unit.
+func thirtyFiveHyakutake() (*thing.World, maths.Subspace) {
+	w := dark()
+	c := sure(template.Hyakutake())
+	sun := maths.V(-65, -20, 0)
+	w.Lamp(thing.Sun(sun, swatches.Light(swatches.Daylight).Scale(1.2)))
+	c = c.Aimed(sun, maths.V(0, 0, 1))
+	placed(c.Place(w, maths.Vec{}, 5e-7, 2))
+	from := maths.V(20, 8, 50)
+	return w, maths.Subspace{Origin: from, Orientation: maths.LookAt(from, maths.V(18, 5, 0))}
+}

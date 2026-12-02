@@ -41,8 +41,8 @@ edit:
       # a big hit inside the span flashes to white for one frame
       on-hit: flash
     # a slayer scene as a shot, rendered for exactly this span
-    - scene: sets/widow-smoke.yaml
-      camera: eye
+    - scene: sets/moonlake.yaml
+      camera: down
       from: {section: verse, bar: 1}
       to: {section: verse, bar: 5}
     # the breaks: each word of the title is a section of its own. the

@@ -1,0 +1,114 @@
+version: 1
+name: mig-29
+paint: [0.5,0.55,0.51]
+trim: [0.29,0.4,0.38]
+mounts:
+  installation/exhaust-cases-left: {at: [-1.18,1.12,6.09664]}
+  installation/exhaust-cases-right: {at: [1.18,1.12,6.09664]}
+  propulsion/intake-tunnels-left: {"at":[-1.194,0.87,-3.15]}
+  propulsion/intake-tunnels-right: {"at":[1.194,0.87,-3.15]}
+  propulsion/exhaust-cases-left: {"at":[-1.18,1.12,6.09664]}
+  propulsion/exhaust-cases-right: {"at":[1.18,1.12,6.09664]}
+  propulsion/exhaust-left: {"at":[-1.18,1.12,7.91524]}
+  propulsion/exhaust-right: {"at":[1.18,1.12,7.91524]}
+power-units:
+  - {kind: klimov-rd-33-display, count: 2}
+bays:
+  - {name: exhaust-cases-left, host-mount: installation/exhaust-cases-left, guest: klimov-rd-33-display, guest-mount: case-datum, min: [-0.47,-0.47,-1.46], max: [0.47,0.47,1.46], wall: 0.035, clearance: 0.012, display-scale: 0.64}
+  - {name: exhaust-cases-right, host-mount: installation/exhaust-cases-right, guest: klimov-rd-33-display, guest-mount: case-datum, min: [-0.47,-0.47,-1.46], max: [0.47,0.47,1.46], wall: 0.035, clearance: 0.012, display-scale: 0.64}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 12}
+    fit-opening: [5,7]
+    sections:
+      - [-8.66,0.02332,1.468,1.484]
+      - [-7.9672,0.265,1.356,1.596]
+      - [-6.2352,0.6784,1.068,1.82]
+      - [-3.8104,0.9964,0.7,2.14]
+      - [-1.3856,1.06,0.62,2.22]
+      - [3.8104,0.9858,0.7,2.06]
+      - [6.5816,0.8162,0.796,1.868]
+      - [8.66,0.2544,1.084,1.532]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-6.062,0.056,1.73,1.832]
+      - [-5.28606,0.4032,1.73,2.5256]
+      - [-4.27735,0.56,1.73,2.75]
+      - [-3.26863,0.4816,1.73,2.444]
+      - [-2.18232,0.0672,1.73,1.8116]
+  - name: surfaces/leading-edge-extensions
+    shape: foil
+    mirror: true
+    sections:
+      - [0.4544,1.71,-4.6764,8.66,0.27]
+      - [1.3632,1.63,-2.9444,7.4476,0.27]
+      - [2.7832,1.61,1.2124,3.2908,0.16]
+  - name: surfaces/mainplane
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [0.7952,1.56,-2.4248,8.81588,0.34]
+      - [2.9536,1.62,0.1732,5.9754,0.25]
+      - [5.68,1.76,3.08296,2.23428,0.13]
+  - name: surfaces/tailplanes
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [0.9656,1.36,4.5032,3.897,0.29]
+      - [3.6352,1.43,6.04468,2.35552,0.171]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [1.43,1.51,0]
+    turn-deg: [0,0,72]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,2.30356,5.9754,0.282]
+      - [1.69,0,3.68916,4.38196,0.205]
+      - [3.07,0,5.24796,2.58068,0.1]
+  - name: propulsion/intake-tunnels
+    shape: duct-loft
+    at: [1.43,1.12,0]
+    mirror: true
+    sections:
+      - [-3.15,0.02,0.03,0.49,0.43,0.19,0.04,-27]
+      - [-2.93,0.02,0.025,0.51,0.44,0.2,0.045,-25]
+      - [-2.15,0.04,0.02,0.54,0.45,0.21,0.05,-8]
+      - [-0.81,0.04,0.01,0.58,0.47,0.22,0.055,0]
+      - [1.7,0.02,0,0.62,0.49,0.23,0.055,0]
+      - [3.5,0,-0.01,0.64,0.5,0.24,0.055,0]
+      - [4.1,0,-0.01,0.64,0.5,0.24,0.055,0]
+  - name: propulsion/fan-face
+    shape: rotor
+    at: [1.223,0.974,-1.59]
+    size: [0.502,0.1,0.038]
+    count: 16
+    rate-hz: 0.63
+    mirror: true
+    finish: dark
+  - name: propulsion/intake-recess
+    shape: box
+    at: [1.45,1.12,-1.1]
+    size: [1.02,0.88,0.062]
+    mirror: true
+    finish: dark
+  - name: propulsion/exhaust-cases
+    shape: duct
+    fit-cover: true
+    at: [1.18,1.12,6.09664]
+    size: [0.8,0.61,5.75]
+    count: 0
+    mirror: true
+  - name: propulsion/exhaust
+    shape: duct
+    at: [1.18,1.12,7.91524]
+    size: [0.64,0.5,1.25]
+    count: 0
+    mirror: true
+    finish: metal

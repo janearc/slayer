@@ -6,4 +6,6 @@
 # before slayer builds or is checked, every measured number in its
 # research data is held to its source: pinned, on the citation shelf
 # (shelf/ in the tree unless SLAYER_SHELF names another), on its page.
-pre-build . :: go run ./cmd/sources verify
+# slayer is not built yet, so it is run from source: slayer sources
+# verify, the verify word of slayer's sources verb.
+pre-build . :: go run ./cmd/slayer sources verify

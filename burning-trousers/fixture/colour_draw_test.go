@@ -120,8 +120,8 @@ func drawnUnder(t *testing.T, colour, glow maths.Light) [3]float64 {
 func sodium() map[int]float64 { return map[int]float64{589: 1, 590: 1} }
 
 // held is how far from the truth slayer may draw blue paint under sodium,
-// in just-noticeable differences, where the bar is one. it is loosened, with
-// sign-off on 2026-11-01, to what was measured that day, 4.29.
+// in just-noticeable differences, where the bar is one. it is loosened to
+// 4.29, what was measured on 2026-11-01.
 //
 // celestial carries light in 24 bands an octave. both sodium lines fall in
 // the band from 574.7 to 591.6 nanometres, one number weighed at its

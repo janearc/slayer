@@ -57,7 +57,7 @@ var scaleOf = branching.ScaleOf
 
 // along is the limb's parts on runs already worked out, for a limb of
 // a size: every piece in every sleeve, piece by piece, and within a
-// piece sleeve by sleeve, which is ninja's order.
+// piece sleeve by sleeve.
 func limbAlong(made limb, of size, runs []place) ([]part, error) {
 	var parts []part
 	for piece, run := range runs {

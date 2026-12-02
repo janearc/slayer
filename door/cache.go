@@ -56,7 +56,7 @@ const usedLayout = "2006-01-02 15:04"
 const mebibyte = 1 << 20
 
 // declareCache adds cache to the tool.
-func declareCache(made *pzm.Tool, env Env) {
+func declareCache(made verbDeclarations, env Env) {
 	keeps := verb.NewFacts(verb.WritesTo("the disk caches' folders"),
 		verb.Changes, verb.ThisMachine, verb.NoOne, verb.Light)
 	made.Verb("cache", verb.NoShort, "say what the disk caches hold, "+

@@ -141,8 +141,7 @@ the woody axes rather than floating beside an image of a branch.
 Coast redwood uses flat needles in two ranks; giant sequoia uses overlapping
 leaves in three rows. Some leaf length ranges have botanical sources;
 spacing, width, recursion budgets and much of the crown remain authored.
-The named spruce/Norway entries now use radial needle shoots too, while
-legacy conifer references remain for comparison.
+The named spruce/Norway entries use radial needle shoots too.
 
 Read
 [recursive foliage](model/vegetation/conifer-foliage.md) and

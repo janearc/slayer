@@ -85,7 +85,7 @@ func TestEveryLatticeItemFacesAlongItsLaneTheSameWay(t *testing.T) {
 	}
 }
 
-// The park of sets/winnebago-field.yaml: a disc of radius 564 m with a
+// The park of the winnebago-field set: a disc of radius 564 m with a
 // hole of 12 m. Its count is an output, and is logged for the set's
 // comment; it can be no more than the ground over the pitch and its lane.
 func TestTheParkOfTheFieldSetFitsFewerThanTheGroundOverAPitch(t *testing.T) {

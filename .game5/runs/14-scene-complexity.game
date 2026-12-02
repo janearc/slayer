@@ -1,1 +1,1 @@
-scene-complexity . :: ./bin/scene-complexity
+scene-complexity . :: ./bin/slayer scene-complexity --help

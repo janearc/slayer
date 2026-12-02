@@ -1,0 +1,39 @@
+version: gadget-assembly/v1
+name: soloviev-d30f6-display
+title: "Soloviev D-30F6 turbofan"
+sources:
+  - "https://uecrus.com/about/structure/ao-odk-star/history/1971-1991/"
+geometry-notes: "Exterior casing and symbolic rotating discs. The layout, dimensions, display drives and visible rotor geometry are authored for illustration."
+libraries: [libraries/display-power-units.yaml]
+mounts:
+  stand: {at: [0, -0.7616, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  demonstrator-a: {hz: 0.37}
+  demonstrator-b: {hz: 0.61}
+parts:
+  - id: casing
+    parts:
+      - {id: forward-case, at: [0, 0, -1.28576], cover: true, explode: [0.3944, 0.238, 0], solid: {kind: ring, finish: casting, radius: 0.68, bore: 0.6256, length: 1.7024, sweep-deg: 250}}
+      - {id: mid-case, at: [0, 0, 0.12544], cover: true, explode: [0.3944, 0.238, 0], solid: {kind: ring, finish: casting, radius: 0.5712, bore: 0.5255, length: 1.0528, sweep-deg: 250}}
+      - {id: aft-case, at: [0, 0, 1.31712], cover: true, explode: [0.3944, 0.238, 0], solid: {kind: ring, finish: casting, radius: 0.6528, bore: 0.60058, length: 1.2992, sweep-deg: 250}}
+      - {id: lip, at: [0, 0, -2.1952], solid: {kind: ring, finish: fin, radius: 0.6766, bore: 0.5814, length: 0.17024}}
+      - {id: case-join, at: [0, 0, -0.51968], solid: {kind: ring, finish: fin, radius: 0.64396, bore: 0.58412, length: 0.112}}
+      - {id: aft-join, at: [0, 0, 0.8064], solid: {kind: ring, finish: fin, radius: 0.66586, bore: 0.56794, length: 0.1568}}
+      - {id: end-collar, at: [0, 0, 2.02496], solid: {kind: ring, finish: hot, radius: 0.59405, bore: 0.4896, length: 0.5376}}
+      - {id: service-housing, at: [0, -0.6018, -0.7392], solid: {kind: box, finish: dark, size: [0.2584, 0.2108, 1.2096]}}
+      - {id: case-fastener, at: [0, 0.62152, -0.5824], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.02856, length: 0.20608}}
+      - {id: stand-saddle, at: [0, -0.5576, 0.37184], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.3128, bore: 0.204, length: 0.1904}}
+      - {id: inspection-carrier, at: [0, 0, -0.18816], solid: {kind: cylinder, finish: dark, radius: 0.0714, length: 3.8528}}
+      - {id: forward-flange, at: [0, 0, -1.89056], solid: {kind: ring, finish: fin, radius: 0.69428, bore: 0.65076, length: 0.09856}}
+      - {id: service-clamp, at: [0, 0, 0.2912], solid: {kind: ring, finish: dark, radius: 0.598046, bore: 0.550066, length: 0.09408}}
+      - {id: aft-flange-fastener, at: [0, 0.620813, 0.86016], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.02312, length: 0.16576}}
+      - {id: external-service-run, at: [-0.482664,-0.259896,0.09408], solid: {kind: cylinder, finish: fin, radius: 0.0272, length: 1.6128}}
+      - {id: ancillary-bracket, at: [-0.49368,-0.2788,0.03136], solid: {kind: box, finish: dark, size: [0.1428,0.1632,0.448]}}
+      - {id: service-line-coupler, at: [-0.482664,-0.259896,-0.5824], solid: {kind: cylinder, finish: steel, radius: 0.04216, length: 0.08064}}
+  - id: rotating-display
+    explode: [0, 0, 1.792]
+    parts:
+      - {id: disc-1, at: [0, 0, -1.82336], use: display-disc, scale: 0.6596, bind-drives: {wheel: demonstrator-a}}
+      - {id: disc-2, at: [0, 0, -0.38528], use: display-disc, scale: 0.50266, bind-drives: {wheel: demonstrator-b}}
+      - {id: aft-disc, at: [0, 0, 1.3888], use: display-disc, scale: 0.57446, bind-drives: {wheel: demonstrator-b}}

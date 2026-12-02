@@ -18,7 +18,7 @@ import (
 
 func TestStageExistingFizzCarriesReadOnlyBounds(t *testing.T) {
 	t.Setenv("SLAYER_CACHE", t.TempDir())
-	path, err := filepath.Abs("../../../../sets/fizz.yaml")
+	path, err := filepath.Abs("testdata/fizz.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +53,7 @@ func TestStageExistingFizzCarriesReadOnlyBounds(t *testing.T) {
 }
 
 func TestLocalWorkingOpenReportsOmittedVolumeBounds(t *testing.T) {
-	study, err := os.ReadFile("../../../../sets/guide/step-8.yaml")
+	study, err := os.ReadFile("testdata/vapor-cavity-study.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

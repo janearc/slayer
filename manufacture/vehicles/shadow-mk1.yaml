@@ -1,0 +1,186 @@
+version: 1
+name: shadow-mk1
+paint: [0.058,0.081,0.142]
+trim: [0.58,0.63,0.72]
+mounts:
+  installation/engine: {at: [0,0.31,0.96]}
+  power/front-left: {"at":[-0.3,0.28,0.62]}
+  power/front-right: {"at":[0.3,0.28,0.62]}
+  power/rear-left: {"at":[-0.3,0.28,1.21]}
+  power/rear-right: {"at":[0.3,0.28,1.21]}
+  power/input: {"at":[0,0.28,1.21],"turn-deg":[0,180,0]}
+power-units:
+  - {kind: shadow-chevrolet-v8-display, count: 1}
+bays:
+  - {name: engine, host-mount: installation/engine, guest: shadow-chevrolet-v8-display, guest-mount: case-datum, min: [-0.41,-0.19,-0.38], max: [0.41,0.44,0.38], wall: 0.035, clearance: 0.012, display-scale: 0.78}
+parts:
+  - name: body/lowline
+    shape: body
+    panels: {along: 2, around: 10}
+    count: 12
+    sections:
+      - [-2.03,0.31,0.105,0.18]
+      - [-1.76,0.39,0.095,0.228]
+      - [-0.98,0.42,0.081,0.275]
+      - [-0.41,0.40,0.088,0.282]
+      - [0.61,0.42,0.089,0.285]
+      - [1.65,0.43,0.104,0.273]
+      - [2.01,0.35,0.133,0.245]
+  - name: body/driver-pod
+    shape: body
+    sections:
+      - [-1.62,0.092,0.13,0.257]
+      - [-0.94,0.26,0.15,0.37]
+      - [-0.56,0.365,0.17,0.44]
+      - [0.57,0.37,0.22,0.446]
+      - [1.58,0.23,0.18,0.36]
+  - name: body/screen
+    shape: body
+    finish: glass
+    count: 12
+    sections:
+      - [-0.99,0.16,0.304,0.37]
+      - [-0.73,0.24,0.339,0.457]
+      - [-0.49,0.276,0.349,0.483]
+  - name: cockpit/seat
+    shape: box
+    at: [0,0.417,-0.14]
+    size: [0.38,0.1,0.48]
+    finish: dark
+  - name: cockpit/seat-back
+    shape: box
+    at: [0,0.514,0.087]
+    size: [0.37,0.29,0.1]
+    finish: dark
+    turn-deg: [15,0,0]
+  - name: chassis/roll-hoop
+    shape: beam
+    radius: 0.024
+    finish: metal
+    points:
+      - [-0.18,0.373,0.16]
+      - [-0.1674,0.66336,0.16]
+      - [-0.1422,0.691,0.16]
+      - [0.1422,0.691,0.16]
+      - [0.1674,0.66336,0.16]
+      - [0.18,0.373,0.16]
+  - name: chassis/roll-hoop-stays
+    shape: beam
+    radius: 0.019
+    mirror: true
+    finish: metal
+    points:
+      - [0.1422,0.691,0.16]
+      - [0.43,0.31,0.58]
+  - name: body/front-cooling-slot
+    shape: box
+    at: [0,0.137,-2.035]
+    size: [0.72,0.067,0.022]
+    finish: dark
+  - name: body/number-panel
+    shape: box
+    at: [0,0.243,-1.65]
+    size: [0.32,0.017,0.28]
+    finish: trim
+  - name: chassis/front-wheels
+    shape: wheel
+    at: [0.795,0.171,-1.31]
+    size: [0.171,0.232,0]
+    count: 5
+    mirror: true
+    finish: metal
+  - name: chassis/rear-wheels
+    shape: wheel
+    at: [0.78,0.223,1.33]
+    size: [0.223,0.361,0]
+    count: 5
+    mirror: true
+    finish: metal
+  - name: chassis/front-lower-wishbone
+    shape: beam
+    radius: 0.019
+    mirror: true
+    finish: metal
+    points:
+      - [0.42,0.042,-1.58]
+      - [0.755,0.086,-1.31]
+      - [0.42,0.042,-1]
+  - name: chassis/front-upper-wishbone
+    shape: beam
+    radius: 0.01653
+    mirror: true
+    finish: dark
+    points:
+      - [0.42,0.291,-1.56]
+      - [0.735,0.246,-1.31]
+      - [0.42,0.301,-1.09]
+  - name: chassis/front-pushrod
+    shape: beam
+    radius: 0.01539
+    mirror: true
+    finish: trim
+    points:
+      - [0.2646,0.426,-1.345]
+      - [0.72,0.121,-1.25]
+  - name: chassis/rear-lower-wishbone
+    shape: beam
+    radius: 0.019
+    mirror: true
+    finish: metal
+    points:
+      - [0.42,0.094,1.06]
+      - [0.74,0.138,1.33]
+      - [0.42,0.094,1.64]
+  - name: chassis/rear-upper-wishbone
+    shape: beam
+    radius: 0.01653
+    mirror: true
+    finish: dark
+    points:
+      - [0.42,0.343,1.08]
+      - [0.72,0.298,1.33]
+      - [0.42,0.353,1.55]
+  - name: chassis/rear-pushrod
+    shape: beam
+    radius: 0.01539
+    mirror: true
+    finish: trim
+    points:
+      - [0.2646,0.478,1.295]
+      - [0.705,0.173,1.39]
+  - name: body/rear-wing-pylons
+    shape: beam
+    radius: 0.027
+    mirror: true
+    finish: metal
+    points:
+      - [0.31,0.265,1.23]
+      - [0.3,1.13,1.62]
+  - name: body/high-rear-wing
+    shape: foil
+    mirror: true
+    finish: trim
+    sections:
+      - [0,1.09,1.42,0.442,0.082]
+      - [0.893,1.09,1.48,0.405,0.067]
+  - name: body/rear-wing-endplates
+    shape: box
+    at: [0.881,1.088,1.67]
+    size: [0.039,0.244,0.52]
+    mirror: true
+    finish: dark
+  - name: body/rear-cooling
+    shape: box
+    at: [0.4,0.314,1.27]
+    size: [0.36,0.13,0.4]
+    mirror: true
+    finish: dark
+  - name: power/exhaust-pair
+    shape: beam
+    radius: 0.048
+    mirror: true
+    finish: exhaust
+    points:
+      - [0.37,0.218,0.89]
+      - [0.4,0.217,1.31]
+      - [0.48,0.208,1.94]

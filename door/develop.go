@@ -422,7 +422,7 @@ func balance(light *frame.Frame, kelvin float64) error {
 }
 
 // declareDevelop adds develop to the tool: it writes its pictures.
-func declareDevelop(made *pzm.Tool, env Env, shop workshop) {
+func declareDevelop(made verbDeclarations, env Env, shop workshop) {
 	writes := verb.WritesTo("the developed pictures, at --out or " +
 		"under out/")
 	prints := verb.NewFacts(writes, verb.Changes, verb.ThisMachine,

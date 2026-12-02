@@ -25,7 +25,7 @@ const (
 func readSimplifiedStreet(t *testing.T, before, after string) (set.Set,
 	error) {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("..", "sets", simplifiedStreet))
+	raw, err := os.ReadFile(filepath.Join("testdata", simplifiedStreet))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func TestARecipeThatAsksForWhatTheSignsCannotKeepIsRefused(t *testing.T) {
 }
 
 func TestASetThatSaysNoScriptIsReadAsItWas(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join("..", "sets", "neon-street.yaml"))
+	raw, err := os.ReadFile(filepath.Join("testdata", "neon-street.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}

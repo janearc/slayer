@@ -55,7 +55,7 @@ func ExactWithInitialMedia(mode Mode, world *thing.World, eye maths.Subspace,
 	if _, ok := pinholeOf(lens); !ok {
 		return nil, Profile{}, unsupported{"exact samples through a non-pinhole lens"}
 	}
-	encoded, firsts, err := preparedWithInitialMedia(world, nil, eye, lens, at,
+	encoded, firsts, err := preparedWithInitialMedia(world, eye, lens, at,
 		[2]int{fineWidth, height}, selected, cellsFor(selected), nil, media, &spent)
 	if err != nil {
 		return nil, spent.profile(time.Since(started)), err

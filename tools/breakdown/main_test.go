@@ -17,7 +17,7 @@ func TestAFilesKindIsToldByItsName(t *testing.T) {
 		"metal/bridge.h":          "headers",
 		"occultation/fit.c":       "c",
 		"doc/sets.md":             "markdown",
-		"sets/fizz.yaml":          "yaml",
+		"sets/moonlake.yaml":      "yaml",
 		"manufacture/shoot.yml":   "yaml",
 		"improv/moonlake/film.sh": "shell",
 		".game":                   "gamefile",

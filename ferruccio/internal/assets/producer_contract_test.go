@@ -17,9 +17,9 @@ func TestProducerContractsMatchSlayer(t *testing.T) {
 		"job.schema.json":            "job/job.schema.json",
 		"ecosystem.schema.json":      "set/ecosystem.schema.json",
 		"ecosystem-v2.schema.json":   "set/ecosystem-v2.schema.json",
-		"catalogue.schema.json":      "cmd/catalogue/plan.schema.json",
-		"catalogue-menu.schema.json": "cmd/catalogue/menu.schema.json",
-		"catalogue-menu.yaml":        "cmd/catalogue/menu.yaml",
+		"catalogue.schema.json":      "catalogue/plan.schema.json",
+		"catalogue-menu.schema.json": "catalogue/menu.schema.json",
+		"catalogue-menu.yaml":        "catalogue/menu.yaml",
 	}
 	for asset, source := range contracts {
 		t.Run(asset, func(t *testing.T) {

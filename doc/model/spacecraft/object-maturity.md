@@ -5,13 +5,13 @@ and where its numbers came from. This page says what the report counts,
 how to read it, and what it cannot tell you.
 
 ```sh
-game run maturity -- -family spacecraft
-game run maturity -- -numbers hubble webb
+game run maturity -- --family spacecraft
+game run maturity -- --numbers hubble webb
 ```
 
 [`manufacture.MaturityReport`](../../../manufacture/maturity.go) provides
 the fields below, one row per kind, in alphabetical order. use the
-[catalogue inventory](model-maturity.md) for component counts and source
+[slayer catalogue inventory](model-maturity.md) for component counts and source
 notes, including profile-backed catalogue entries.
 
 ## What each column is

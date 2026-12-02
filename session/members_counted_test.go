@@ -11,7 +11,7 @@ import (
 // sightedStaging is a stage whose camera is the one of lookingNorth.
 func sightedStaging(t *testing.T) *staging {
 	t.Helper()
-	raw, err := os.ReadFile("../sets/mangrove-study.yaml")
+	raw, err := os.ReadFile("testdata/mangrove-recipe.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

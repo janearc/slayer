@@ -153,11 +153,11 @@ func importReceiptPath(wanted job.Job, at places) (string, error) {
 		}
 		return at.picture + ".imports.json", nil
 	}
-	if at.work {
-		if at.movie == "" {
+	if at.work || (at.frames == "" && at.gif != "") {
+		if at.animationPath() == "" {
 			return "", fmt.Errorf("import receipt: working frames have no movie path")
 		}
-		return at.movie + ".imports.json", nil
+		return at.animationPath() + ".imports.json", nil
 	}
 	if at.frames == "" {
 		return "", fmt.Errorf("import receipt: film has no persistent frames path")

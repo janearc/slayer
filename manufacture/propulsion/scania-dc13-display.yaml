@@ -1,0 +1,173 @@
+version: gadget-assembly/v1
+name: scania-dc13-display
+title: "Scania DC13 truck power unit"
+sources:
+  - "https://www.scania.com/uk/en/home/products/trucks/r-series/r-series-specifications.html"
+geometry-notes: "R-series DC13 truck. Published engine family and cylinder layout. Dressed exterior, castings, mounts, cylinder linkage and drive rates use display geometry."
+mounts:
+  case-datum: {at: [0, 0, 0]}
+  crank-output: {at: [0, 0, 0.01729], on: cranktrain/shaft/flywheel}
+drives:
+  crank: {hz: 0.68}
+  compressor: {hz: 2.37}
+parts:
+  - id: cranktrain
+    parts:
+      - id: shaft
+        at: [0,0.052,0]
+        joint: {kind: spin, drive: crank}
+        parts:
+          - {id: flywheel, at: [0,0,0.4732], solid: {kind: ring, finish: steel, radius: 0.1508, bore: 0.039, length: 0.03276}}
+          - {id: pulley, at: [0,0,-0.4732], solid: {kind: cylinder, finish: dark, radius: 0.1144, length: 0.0455}}
+          - {id: output-shaft, at: [0,0,0], solid: {kind: cylinder, finish: steel, radius: 0.02548, length: 1.0192}}
+          - {id: flywheel-fastener, at: [0,0.07592,0.49868], repeat: {count: 8, turn-deg: 45}, solid: {kind: cylinder, finish: brass, radius: 0.00624, length: 0.01638}}
+          - {id: crank-pin-1, at: [0,0.039,-0.325], solid: {kind: cylinder, finish: steel, radius: 0.0208, length: 0.039}}
+          - {id: web-front-1, at: [0,0.0156,-0.3549], rotate-deg: [0,0,0], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: web-rear-1, at: [0,0.0156,-0.2951], rotate-deg: [0,0,0], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: crank-pin-2, at: [-0.033775,-0.0195,-0.195], solid: {kind: cylinder, finish: steel, radius: 0.0208, length: 0.039}}
+          - {id: web-front-2, at: [-0.01351,-0.0078,-0.2249], rotate-deg: [0,0,120], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: web-rear-2, at: [-0.01351,-0.0078,-0.1651], rotate-deg: [0,0,120], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: crank-pin-3, at: [0.033775,-0.0195,-0.065], solid: {kind: cylinder, finish: steel, radius: 0.0208, length: 0.039}}
+          - {id: web-front-3, at: [0.01351,-0.0078,-0.0949], rotate-deg: [0,0,240], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: web-rear-3, at: [0.01351,-0.0078,-0.0351], rotate-deg: [0,0,240], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: crank-pin-4, at: [0.033775,-0.0195,0.065], solid: {kind: cylinder, finish: steel, radius: 0.0208, length: 0.039}}
+          - {id: web-front-4, at: [0.01351,-0.0078,0.0351], rotate-deg: [0,0,240], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: web-rear-4, at: [0.01351,-0.0078,0.0949], rotate-deg: [0,0,240], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: crank-pin-5, at: [-0.033775,-0.0195,0.195], solid: {kind: cylinder, finish: steel, radius: 0.0208, length: 0.039}}
+          - {id: web-front-5, at: [-0.01351,-0.0078,0.1651], rotate-deg: [0,0,120], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: web-rear-5, at: [-0.01351,-0.0078,0.2249], rotate-deg: [0,0,120], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: crank-pin-6, at: [0,0.039,0.325], solid: {kind: cylinder, finish: steel, radius: 0.0208, length: 0.039}}
+          - {id: web-front-6, at: [0,0.0156,0.2951], rotate-deg: [0,0,0], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+          - {id: web-rear-6, at: [0,0.0156,0.3549], rotate-deg: [0,0,0], solid: {kind: box, finish: steel, size: [0.0572,0.1196,0.01248]}}
+      - id: cylinder-1
+        at: [0,0.052,-0.325]
+        parts:
+          - id: connecting-rod
+            joint: {kind: rod, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 0}
+            parts:
+              - {id: big-end, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.03432, bore: 0.02106, length: 0.0312}}
+              - {id: beam, at: [0,0,0.07], solid: {kind: box, finish: steel, size: [0.01716,0.01872,0.1092]}}
+              - {id: small-end, at: [0,0,0.14], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.02392, bore: 0.01352, length: 0.0234}}
+          - id: piston
+            joint: {kind: piston, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 0}
+            parts:
+              - {id: crown, at: [0,0,0.038272], solid: {kind: cylinder, finish: steel, radius: 0.0832, length: 0.015808}}
+              - {id: skirt, at: [0,0,0], solid: {kind: ring, finish: steel, radius: 0.081536, bore: 0.069056, length: 0.063232}}
+              - {id: wrist-pin, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: steel, radius: 0.013, length: 0.12896}}
+              - {id: ring, at: [0,0,0.0208], repeat: {count: 3, step: [0, 0, 0.006157]}, solid: {kind: ring, finish: dark, radius: 0.084032, bore: 0.078208, length: 0.003494}}
+      - id: cylinder-2
+        at: [0,0.052,-0.195]
+        parts:
+          - id: connecting-rod
+            joint: {kind: rod, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 120}
+            parts:
+              - {id: big-end, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.03432, bore: 0.02106, length: 0.0312}}
+              - {id: beam, at: [0,0,0.07], solid: {kind: box, finish: steel, size: [0.01716,0.01872,0.1092]}}
+              - {id: small-end, at: [0,0,0.14], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.02392, bore: 0.01352, length: 0.0234}}
+          - id: piston
+            joint: {kind: piston, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 120}
+            parts:
+              - {id: crown, at: [0,0,0.038272], solid: {kind: cylinder, finish: steel, radius: 0.0832, length: 0.015808}}
+              - {id: skirt, at: [0,0,0], solid: {kind: ring, finish: steel, radius: 0.081536, bore: 0.069056, length: 0.063232}}
+              - {id: wrist-pin, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: steel, radius: 0.013, length: 0.12896}}
+              - {id: ring, at: [0,0,0.0208], repeat: {count: 3, step: [0, 0, 0.006157]}, solid: {kind: ring, finish: dark, radius: 0.084032, bore: 0.078208, length: 0.003494}}
+      - id: cylinder-3
+        at: [0,0.052,-0.065]
+        parts:
+          - id: connecting-rod
+            joint: {kind: rod, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 240}
+            parts:
+              - {id: big-end, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.03432, bore: 0.02106, length: 0.0312}}
+              - {id: beam, at: [0,0,0.07], solid: {kind: box, finish: steel, size: [0.01716,0.01872,0.1092]}}
+              - {id: small-end, at: [0,0,0.14], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.02392, bore: 0.01352, length: 0.0234}}
+          - id: piston
+            joint: {kind: piston, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 240}
+            parts:
+              - {id: crown, at: [0,0,0.038272], solid: {kind: cylinder, finish: steel, radius: 0.0832, length: 0.015808}}
+              - {id: skirt, at: [0,0,0], solid: {kind: ring, finish: steel, radius: 0.081536, bore: 0.069056, length: 0.063232}}
+              - {id: wrist-pin, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: steel, radius: 0.013, length: 0.12896}}
+              - {id: ring, at: [0,0,0.0208], repeat: {count: 3, step: [0, 0, 0.006157]}, solid: {kind: ring, finish: dark, radius: 0.084032, bore: 0.078208, length: 0.003494}}
+      - id: cylinder-4
+        at: [0,0.052,0.065]
+        parts:
+          - id: connecting-rod
+            joint: {kind: rod, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 240}
+            parts:
+              - {id: big-end, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.03432, bore: 0.02106, length: 0.0312}}
+              - {id: beam, at: [0,0,0.07], solid: {kind: box, finish: steel, size: [0.01716,0.01872,0.1092]}}
+              - {id: small-end, at: [0,0,0.14], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.02392, bore: 0.01352, length: 0.0234}}
+          - id: piston
+            joint: {kind: piston, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 240}
+            parts:
+              - {id: crown, at: [0,0,0.038272], solid: {kind: cylinder, finish: steel, radius: 0.0832, length: 0.015808}}
+              - {id: skirt, at: [0,0,0], solid: {kind: ring, finish: steel, radius: 0.081536, bore: 0.069056, length: 0.063232}}
+              - {id: wrist-pin, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: steel, radius: 0.013, length: 0.12896}}
+              - {id: ring, at: [0,0,0.0208], repeat: {count: 3, step: [0, 0, 0.006157]}, solid: {kind: ring, finish: dark, radius: 0.084032, bore: 0.078208, length: 0.003494}}
+      - id: cylinder-5
+        at: [0,0.052,0.195]
+        parts:
+          - id: connecting-rod
+            joint: {kind: rod, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 120}
+            parts:
+              - {id: big-end, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.03432, bore: 0.02106, length: 0.0312}}
+              - {id: beam, at: [0,0,0.07], solid: {kind: box, finish: steel, size: [0.01716,0.01872,0.1092]}}
+              - {id: small-end, at: [0,0,0.14], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.02392, bore: 0.01352, length: 0.0234}}
+          - id: piston
+            joint: {kind: piston, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 120}
+            parts:
+              - {id: crown, at: [0,0,0.038272], solid: {kind: cylinder, finish: steel, radius: 0.0832, length: 0.015808}}
+              - {id: skirt, at: [0,0,0], solid: {kind: ring, finish: steel, radius: 0.081536, bore: 0.069056, length: 0.063232}}
+              - {id: wrist-pin, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: steel, radius: 0.013, length: 0.12896}}
+              - {id: ring, at: [0,0,0.0208], repeat: {count: 3, step: [0, 0, 0.006157]}, solid: {kind: ring, finish: dark, radius: 0.084032, bore: 0.078208, length: 0.003494}}
+      - id: cylinder-6
+        at: [0,0.052,0.325]
+        parts:
+          - id: connecting-rod
+            joint: {kind: rod, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 0}
+            parts:
+              - {id: big-end, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.03432, bore: 0.02106, length: 0.0312}}
+              - {id: beam, at: [0,0,0.07], solid: {kind: box, finish: steel, size: [0.01716,0.01872,0.1092]}}
+              - {id: small-end, at: [0,0,0.14], rotate-deg: [0, 90, 0], solid: {kind: ring, finish: steel, radius: 0.02392, bore: 0.01352, length: 0.0234}}
+          - id: piston
+            joint: {kind: piston, drive: crank, throw-m: 0.039, rod-m: 0.14, bore-deg: 0, phase-deg: 0}
+            parts:
+              - {id: crown, at: [0,0,0.038272], solid: {kind: cylinder, finish: steel, radius: 0.0832, length: 0.015808}}
+              - {id: skirt, at: [0,0,0], solid: {kind: ring, finish: steel, radius: 0.081536, bore: 0.069056, length: 0.063232}}
+              - {id: wrist-pin, at: [0,0,0], rotate-deg: [0, 90, 0], solid: {kind: cylinder, finish: steel, radius: 0.013, length: 0.12896}}
+              - {id: ring, at: [0,0,0.0208], repeat: {count: 3, step: [0, 0, 0.006157]}, solid: {kind: ring, finish: dark, radius: 0.084032, bore: 0.078208, length: 0.003494}}
+  - id: crankcase
+    parts:
+      - {id: sump, at: [0,-0.072,0], cover: true, solid: {kind: box, finish: dark, size: [0.3432,0.092,0.7917]}}
+      - {id: bedplate, at: [0,0.005,0], cover: true, solid: {kind: box, finish: casting, size: [0.3484,0.052,0.91]}}
+      - {id: bellhousing, at: [0,0.052,0.46683], cover: true, solid: {kind: ring, finish: casting, radius: 0.1768, bore: 0.156, length: 0.1092}}
+      - {id: timing-cover, at: [0,0.052,-0.4459], cover: true, solid: {kind: box, finish: dark, size: [0.2964,0.24,0.0728]}}
+      - {id: fasteners-left, at: [-0.16016,0,-0.4004], rotate-deg: [90, 0, 0], repeat: {count: 12, step: [0,0,0.0728]}, solid: {kind: cylinder, finish: steel, radius: 0.00936, length: 0.0336}}
+      - {id: fasteners-right, at: [0.16016,0,-0.4004], rotate-deg: [90, 0, 0], repeat: {count: 12, step: [0,0,0.0728]}, solid: {kind: cylinder, finish: steel, radius: 0.00936, length: 0.0336}}
+  - id: bank-1
+    at: [0,0.052,0]
+    rotate-deg: [0,0,0]
+    parts:
+      - {id: head, at: [0,0.392,0], cover: true, solid: {kind: box, finish: casting, size: [0.3068,0.0676,0.8008]}}
+      - {id: rocker-cover, at: [0,0.436,0], cover: true, solid: {kind: box, finish: paint, size: [0.2756,0.0372,0.7735]}}
+      - {id: deck-fasteners-left, at: [-0.12064,0.458,-0.325], rotate-deg: [90, 0, 0], repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: cylinder, finish: steel, radius: 0.00884, length: 0.0184}}
+      - {id: deck-fasteners-right, at: [0.12064,0.458,-0.325], rotate-deg: [90, 0, 0], repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: cylinder, finish: steel, radius: 0.00884, length: 0.0184}}
+      - {id: liner, at: [0,0.244,-0.325], rotate-deg: [90, 0, 0], cover: true, repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: ring, finish: steel, radius: 0.102336, bore: 0.085696, length: 0.216}}
+      - {id: injector, at: [0,0.48,-0.325], rotate-deg: [90, 0, 0], repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: cylinder, finish: brass, radius: 0.01144, length: 0.056}}
+      - {id: intake-rail, at: [0.1716,0.3136,0], solid: {kind: cylinder, finish: fin, radius: 0.03328, length: 0.7826}}
+      - {id: exhaust-rail, at: [-0.1716,0.294,0], solid: {kind: cylinder, finish: hot, radius: 0.03744, length: 0.8099}}
+      - {id: intake-runner, at: [0.1456,0.3136,-0.325], rotate-deg: [0, 90, 0], repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: cylinder, finish: fin, radius: 0.02288, length: 0.0832}}
+      - {id: exhaust-runner, at: [-0.1456,0.294,-0.325], rotate-deg: [0, 90, 0], repeat: {count: 6, step: [0,0,0.13]}, solid: {kind: cylinder, finish: hot, radius: 0.02496, length: 0.0832}}
+      - {id: water-jacket, at: [0,0.228,0], cover: true, solid: {kind: box, finish: casting, size: [0.26,0.228,0.7553]}}
+  - id: accessories
+    parts:
+      - {id: turbo-housing, at: [-0.182,0.288,0.2639], solid: {kind: ring, finish: casting, radius: 0.07436, bore: 0.04836, length: 0.1365}}
+      - {id: turbo-backplate, at: [-0.182,0.288,0.34398], solid: {kind: cylinder, finish: hot, radius: 0.0546, length: 0.06279}}
+      - {id: air-elbow, at: [-0.182,0.348,0.29666], solid: {kind: box, finish: fin, size: [0.0988,0.088,0.11193]}}
+      - {id: oil-filter, at: [0.182,0.084,0.1911], rotate-deg: [90, 0, 0], solid: {kind: cylinder, finish: dark, radius: 0.0416, length: 0.124}}
+      - {id: control-housing, at: [0.1976,0.116,-0.2275], solid: {kind: box, finish: fin, size: [0.0676,0.16,0.2275]}}
+      - id: compressor
+        at: [-0.182,0.288,0.2639]
+        joint: {kind: spin, drive: compressor}
+        parts:
+          - {id: hub, at: [0,0,0], solid: {kind: cylinder, finish: steel, radius: 0.01612, length: 0.09191}}
+          - {id: blade, at: [0,0.03016,0], repeat: {count: 11, turn-deg: 32.727273}, solid: {kind: box, finish: steel, size: [0.00624,0.03068,0.0364]}}

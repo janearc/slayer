@@ -67,6 +67,12 @@ type Set struct {
 	anchor      *anchorOf
 	globe       *globeOf
 	sky         *starSky
+
+	// climateNormals is the climate normals file the scene names, which
+	// season: by-date works a plant's foliage from, and normalsSource
+	// its path and digest once read; each is nothing when it names none.
+	climateNormals string
+	normalsSource  *profileDependency
 }
 
 // Light is how the set is lit: ambient, the moon, or the sun.
@@ -124,11 +130,15 @@ func (made Set) Stands() []Stand { return slices.Clone(made.stands) }
 type camera struct {
 	name, title, eye  string
 	pointTo           string
+	body              string
 	alpha             float64 // degrees up from level
 	from              string
 	standoff          [3]float64 // metres from the asset it stands off
 	at, lookAt        *[3]float64
+	up                *[3]float64
 	wide              float64 // degrees its own lens sees across, or none
+	face              *FaceCamera
+	optics            CameraOptics
 	duration          *durationOf
 	instrument        string
 	relative          *relativePlace
@@ -153,8 +163,10 @@ type step func(name, value *yaml.Node) error
 
 // reader is a set file being read into a set.
 type reader struct {
-	file string
-	set  *Set
+	profileAsset  func(string) (string, []byte, error)
+	bundleImports bool
+	file          string
+	set           *Set
 	// second is whether the file names the version 2 schema, and so may
 	// say the keys that only version 2 has.
 	second bool
@@ -169,6 +181,27 @@ type reader struct {
 // or stands off from an asset the set does not have. Keys it knows and cannot
 // render yet are kept as Unrendered, and the read goes on.
 func Read(file string, source []byte) (Set, error) {
+	return readSet(file, source, nil, false)
+}
+
+// ReadWithProfileAssets resolves profile references using only the supplied
+// loader. This mode refuses mesh imports and file-based compositions.
+func ReadWithProfileAssets(file string, source []byte, load func(string) (string, []byte, error)) (Set, error) {
+	if load == nil {
+		return Set{}, fmt.Errorf("%s: isolated set needs a profile loader", file)
+	}
+	return readSet(file, source, load, false)
+}
+
+// ReadWithBundleAssets resolves profile and mesh references inside the bundle.
+func ReadWithBundleAssets(file string, source []byte, load func(string) (string, []byte, error)) (Set, error) {
+	if load == nil {
+		return Set{}, fmt.Errorf("%s: bundled set needs an asset loader", file)
+	}
+	return readSet(file, source, load, true)
+}
+
+func readSet(file string, source []byte, load func(string) (string, []byte, error), bundleImports bool) (Set, error) {
 	top, err := parse(file, source)
 	if err != nil {
 		return Set{}, err
@@ -177,7 +210,7 @@ func Read(file string, source []byte) (Set, error) {
 		return Set{}, err
 	}
 	made := Set{complexity: "quick", recipes: map[string]Recipe{}, weather: map[string]Mist{}}
-	reading := reader{file: file, set: &made, second: saysVersionTwo(top),
+	reading := reader{file: file, set: &made, second: saysVersionTwo(top), profileAsset: load, bundleImports: bundleImports,
 		importProvenance: says(valueNode(valueNode(top, "scene"), "world"), "imports")}
 	err = reading.keys(top, map[string]step{"scene": reading.scene,
 		"$schema": reading.only(EcosystemSchema, ecosystemV2Schema)}, nil)

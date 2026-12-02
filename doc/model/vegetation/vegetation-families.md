@@ -162,8 +162,8 @@ set:
 
 A stand makes four distinct trees and repeats them, so a shore wants
 several stands of a kind, each with a seed of its own. See
-[the mangrove shore](../../../sets/mangrove-shore.yaml) and
-[the study](../../../sets/mangrove-study.yaml). The bands in them are picked
+the mangrove shore (mangrove-shore.yaml, in the slayer-sets repository) and
+the study (mangrove-study.yaml). The bands in them are picked
 and are not any shore's tide.
 
 ## Native kinds of the island and coast sets
@@ -184,7 +184,7 @@ hanging leaves of its crown. Tree heath's needle leaves are lance blades
 five millimetres long, in pairs, not the whorls the plant bears.
 
 Kinds the forms cannot make are left out: palms, pines and reeds. See
-[the study](../../../sets/native-flora-study.yaml), one of each.
+the study (native-flora-study.yaml), one of each.
 
 ## Rendering boundary
 

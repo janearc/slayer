@@ -17,6 +17,7 @@ import (
 // that draws the job is what holds it.
 const (
 	inputSet     = "set"
+	inputBundle  = "bundle"
 	inputFrames  = "frames"
 	inputTheme   = "theme"
 	inputTune    = "tune"

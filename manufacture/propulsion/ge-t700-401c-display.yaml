@@ -1,0 +1,41 @@
+version: gadget-assembly/v1
+name: ge-t700-401c-display
+title: "GE T700-401C turboshaft"
+sources:
+  - "https://www.geaerospace.com/news/press-releases/defense-engines/ge-receives-t700-401cah-1z-contract"
+geometry-notes: "Exterior casing and symbolic rotating discs. The layout, dimensions, display drives and visible rotor geometry are authored for illustration."
+libraries: [libraries/display-power-units.yaml]
+mounts:
+  stand: {at: [0, -0.28336, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  demonstrator-a: {hz: 0.37}
+  demonstrator-b: {hz: 0.61}
+parts:
+  - id: casing
+    parts:
+      - {id: forward-case, at: [0, 0, -0.47929], cover: true, explode: [0.14674, 0.08855, 0], solid: {kind: ring, finish: casting, radius: 0.253, bore: 0.23276, length: 0.6346, sweep-deg: 250}}
+      - {id: mid-case, at: [0, 0, 0.04676], cover: true, explode: [0.14674, 0.08855, 0], solid: {kind: ring, finish: casting, radius: 0.23276, bore: 0.21414, length: 0.39245, sweep-deg: 250}}
+      - {id: aft-case, at: [0, 0, 0.49098], cover: true, explode: [0.14674, 0.08855, 0], solid: {kind: ring, finish: casting, radius: 0.17963, bore: 0.16526, length: 0.4843, sweep-deg: 250}}
+      - {id: lip, at: [0, 0, -0.8183], solid: {kind: ring, finish: fin, radius: 0.25174, bore: 0.21632, length: 0.06346}}
+      - {id: case-join, at: [0, 0, -0.19372], solid: {kind: ring, finish: fin, radius: 0.23959, bore: 0.21733, length: 0.04175}}
+      - {id: aft-join, at: [0, 0, 0.3006], solid: {kind: ring, finish: fin, radius: 0.18322, bore: 0.15628, length: 0.05845}}
+      - {id: end-collar, at: [0, 0, 0.75484], solid: {kind: ring, finish: hot, radius: 0.16346, bore: 0.13472, length: 0.2004}}
+      - {id: service-housing, at: [0, -0.2239, -0.27555], solid: {kind: box, finish: dark, size: [0.09614, 0.07843, 0.4509]}}
+      - {id: case-fastener, at: [0, 0.23124, -0.2171], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.01063, length: 0.07682}}
+      - {id: stand-saddle, at: [0, -0.20746, 0.13861], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.11638, bore: 0.0759, length: 0.07084}}
+      - {id: display-output-stub, at: [0, 0, 0.8684], solid: {kind: cylinder, finish: steel, radius: 0.04655, length: 0.3841}}
+      - {id: reduction-case, at: [0, 0, 0.7014], solid: {kind: box, finish: casting, size: [0.23782, 0.20999, 0.2338]}}
+      - {id: inspection-carrier, at: [0, 0, -0.07014], solid: {kind: cylinder, finish: dark, radius: 0.026565, length: 1.4362}}
+      - {id: forward-flange, at: [0, 0, -0.70474], solid: {kind: ring, finish: fin, radius: 0.258313, bore: 0.242121, length: 0.03674}}
+      - {id: service-clamp, at: [0, 0, 0.10855], solid: {kind: ring, finish: dark, radius: 0.2437, bore: 0.224148, length: 0.03507}}
+      - {id: aft-flange-fastener, at: [0, 0.170828, 0.32064], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.008602, length: 0.06179}}
+      - {id: external-service-run, at: [-0.196682,-0.105906,0.03507], solid: {kind: cylinder, finish: fin, radius: 0.01012, length: 0.6012}}
+      - {id: ancillary-bracket, at: [-0.183678,-0.10373,0.01169], solid: {kind: box, finish: dark, size: [0.05313,0.06072,0.167]}}
+      - {id: service-line-coupler, at: [-0.196682,-0.105906,-0.2171], solid: {kind: cylinder, finish: steel, radius: 0.015686, length: 0.03006}}
+  - id: rotating-display
+    explode: [0, 0, 0.668]
+    parts:
+      - {id: disc-1, at: [0, 0, -0.67969], use: display-disc, scale: 0.24541, bind-drives: {wheel: demonstrator-a}}
+      - {id: disc-2, at: [0, 0, -0.14362], use: display-disc, scale: 0.20483, bind-drives: {wheel: demonstrator-b}}
+      - {id: aft-disc, at: [0, 0, 0.5177], use: display-disc, scale: 0.15807, bind-drives: {wheel: demonstrator-b}}

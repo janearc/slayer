@@ -10,7 +10,7 @@ import (
 
 // bridgeSetFile is the bridge set the bare tests change, from the set
 // directory.
-const bridgeSetFile = "../sets/bridge-of-buildings.yaml"
+const bridgeSetFile = "testdata/bridge-of-buildings.yaml"
 
 // bridgeRecipe is the recipe of that set, whose depth line the tests change.
 const bridgeRecipe = "      depth: 2\n"

@@ -1,0 +1,43 @@
+version: gadget-assembly/v1
+name: rolls-royce-trent-900-display
+title: "Rolls-Royce Trent 900 turbofan"
+sources:
+  - "https://www.rolls-royce.com/products-and-services/civil-aerospace/widebody/trent-900.aspx"
+geometry-notes: "Exterior casing and symbolic rotating discs. The layout, dimensions, display drives and visible rotor geometry are authored for illustration."
+libraries: [libraries/display-power-units.yaml]
+mounts:
+  stand: {at: [0, -1.68, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  demonstrator-a: {hz: 0.37}
+  demonstrator-b: {hz: 0.61}
+  demonstrator-c: {hz: 0.49}
+parts:
+  - id: casing
+    parts:
+      - {id: forward-case, at: [0, 0, -1.54119], cover: true, explode: [0.87, 0.525, 0], solid: {kind: ring, finish: casting, radius: 1.5, bore: 1.38, length: 2.0406, sweep-deg: 250}}
+      - {id: mid-case, at: [0, 0, 0.15036], cover: true, explode: [0.87, 0.525, 0], solid: {kind: ring, finish: casting, radius: 0.975, bore: 0.897, length: 1.26195, sweep-deg: 250}}
+      - {id: aft-case, at: [0, 0, 1.57878], cover: true, explode: [0.87, 0.525, 0], solid: {kind: ring, finish: casting, radius: 1.05, bore: 0.966, length: 1.5573, sweep-deg: 250}}
+      - {id: lip, at: [0, 0, -2.6313], solid: {kind: ring, finish: fin, radius: 1.4925, bore: 1.2825, length: 0.20406}}
+      - {id: case-join, at: [0, 0, -0.62292], solid: {kind: ring, finish: fin, radius: 1.4205, bore: 1.2885, length: 0.13425}}
+      - {id: aft-join, at: [0, 0, 0.9666], solid: {kind: ring, finish: fin, radius: 1.071, bore: 0.9135, length: 0.18795}}
+      - {id: end-collar, at: [0, 0, 2.42724], solid: {kind: ring, finish: hot, radius: 0.9555, bore: 0.7875, length: 0.6444}}
+      - {id: service-housing, at: [0, -1.3275, -0.88605], solid: {kind: box, finish: dark, size: [0.57, 0.465, 1.4499]}}
+      - {id: case-fastener, at: [0, 1.371, -0.6981], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.063, length: 0.24702}}
+      - {id: stand-saddle, at: [0, -1.23, 0.44571], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.69, bore: 0.45, length: 0.42}}
+      - {id: fan-case-bridge, at: [0, 0, -1.7721], solid: {kind: ring, finish: dark, radius: 1.509, bore: 1.38, length: 0.2148}}
+      - {id: accessory-drive, at: [0, -0.9, 0.4833], solid: {kind: box, finish: casting, size: [0.675, 0.435, 1.2888]}}
+      - {id: inspection-carrier, at: [0, 0, -0.22554], solid: {kind: cylinder, finish: dark, radius: 0.1575, length: 4.6182}}
+      - {id: forward-flange, at: [0, 0, -2.26614], solid: {kind: ring, finish: fin, radius: 1.5315, bore: 1.4355, length: 0.11814}}
+      - {id: service-clamp, at: [0, 0, 0.34905], solid: {kind: ring, finish: dark, radius: 1.020825, bore: 0.938925, length: 0.11277}}
+      - {id: aft-flange-fastener, at: [0, 0.99855, 1.03104], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.051, length: 0.19869}}
+      - {id: external-service-run, at: [-0.823875,-0.443625,0.11277], solid: {kind: cylinder, finish: fin, radius: 0.06, length: 1.9332}}
+      - {id: ancillary-bracket, at: [-1.089,-0.615,0.03759], solid: {kind: box, finish: dark, size: [0.315,0.36,0.537]}}
+      - {id: service-line-coupler, at: [-0.823875,-0.443625,-0.6981], solid: {kind: cylinder, finish: steel, radius: 0.093, length: 0.09666}}
+  - id: rotating-display
+    explode: [0, 0, 2.148]
+    parts:
+      - {id: disc-1, at: [0, 0, -2.18559], use: display-disc, scale: 1.455, bind-drives: {wheel: demonstrator-a}}
+      - {id: disc-2, at: [0, 0, -0.46182], use: display-disc, scale: 0.858, bind-drives: {wheel: demonstrator-b}}
+      - {id: disc-3, at: [0, 0, 0.86457], use: display-disc, scale: 0.9135, bind-drives: {wheel: demonstrator-c}}
+      - {id: aft-disc, at: [0, 0, 1.6647], use: display-disc, scale: 0.924, bind-drives: {wheel: demonstrator-c}}

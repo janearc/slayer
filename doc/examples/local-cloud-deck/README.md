@@ -7,19 +7,18 @@ simulated condensation or weather dynamics. Its dimensions, coverage, density,
 scale, colour, camera and lights are artistic choices. The first render does
 not establish GPU/CPU equivalence.
 
-Job 585 produced a visible pale bank with a lumpy upper edge, but it was
-soft, low contrast and filled most of the frame. The independent visual
-assessment also saw broad flat grey patches. The image alone cannot separate
-scene optics and noise from the GPU bake. This 260×260×60 m box is sampled
-at 96 cells along its longest sides (about 2.7 m cells, ~23 vertically),
-with trilinear reads; the noise scale is 35 m. `study-cpu-job.yaml` asks
-the same scene at the same resolution and one ray on CPU, which samples the
-field directly. It is a matched visual comparison, not a claim of backend
+The first GPU render showed a visible pale bank with a lumpy upper edge, but
+it was soft, low contrast and filled most of the frame, with broad flat grey
+patches. The image alone cannot separate scene optics and noise from the GPU
+bake. This 260×260×60 m box is sampled at 96 cells along its longest sides
+(about 2.7 m cells, ~23 vertically), with trilinear reads; the noise scale is
+35 m. The same scene drawn on CPU at the same resolution with one ray samples
+the field directly. It is a matched visual comparison, not a claim of backend
 parity or an isolated measure of all causes of softness.
 
-Job 588, the CPU comparison, was also soft, with broadly similar pale lobes.
-That makes scene field, lighting or framing plausible contributors, though a
-single CPU/GPU pair does not identify a sole cause. `billows-v2.yaml` is an
+The CPU comparison was also soft, with broadly similar pale lobes. That makes
+scene field, lighting or framing plausible contributors, though a single
+CPU/GPU pair does not identify a sole cause. `billows-v2.yaml` is an
 unrendered artistic attempt at greater separation and depth: coverage drops
 from 0.65 to 0.4, the deck grows from 60 to 85 m high, the camera moves back,
 and a stronger side key replaces the flatter light while fill is reduced.

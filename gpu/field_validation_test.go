@@ -108,7 +108,7 @@ func TestGravityCompletePropagatesStageFailures(t *testing.T) {
 			device := &failedFieldKernel{err: failure}
 			switch stage {
 			case "encode":
-				ops.encode = func(*thing.World, []grown, maths.Subspace, film.Sensor, time.Duration, int, int, ...int) (*scene, error) {
+				ops.encode = func(*thing.World, maths.Subspace, film.Sensor, time.Duration, int, int, ...int) (*scene, error) {
 					return nil, failure
 				}
 			case "bake":

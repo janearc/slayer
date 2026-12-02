@@ -1,0 +1,95 @@
+version: 1
+name: su-57
+paint: [0.44,0.53,0.58]
+trim: [0.29,0.36,0.4]
+mounts:
+  installation/tail-nacelles-left: {at: [-1.44,1.24,6.03]}
+  installation/tail-nacelles-right: {at: [1.44,1.24,6.03]}
+  propulsion/intake-ducts-left: {"at":[-1.18,1.03,-0.201]}
+  propulsion/intake-ducts-right: {"at":[1.18,1.03,-0.201]}
+  propulsion/tail-nacelles-left: {"at":[-1.44,1.24,6.03]}
+  propulsion/tail-nacelles-right: {"at":[1.44,1.24,6.03]}
+  propulsion/exhaust-shrouds-left: {"at":[-1.44,1.24,9.3063]}
+  propulsion/exhaust-shrouds-right: {"at":[1.44,1.24,9.3063]}
+power-units:
+  - {kind: saturn-al-41f1-display, count: 2}
+bays:
+  - {name: tail-nacelles-left, host-mount: installation/tail-nacelles-left, guest: saturn-al-41f1-display, guest-mount: case-datum, min: [-0.58,-0.56,-1.71], max: [0.58,0.56,1.71], wall: 0.035, clearance: 0.012, display-scale: 0.65}
+  - {name: tail-nacelles-right, host-mount: installation/tail-nacelles-right, guest: saturn-al-41f1-display, guest-mount: case-datum, min: [-0.58,-0.56,-1.71], max: [0.58,0.56,1.71], wall: 0.035, clearance: 0.012, display-scale: 0.65}
+parts:
+  - name: airframe/fuselage
+    shape: body
+    panels: {along: 2, around: 12}
+    count: 12
+    sections:
+      - [-10.05,0.0441,1.4844,1.5016]
+      - [-8.04,0.5586,1.29004,1.8284]
+      - [-5.226,1.1025,1.0028,2.2584]
+      - [-2.412,1.47,0.676,2.31]
+      - [2.814,1.4553,0.59,2.138]
+      - [6.834,1.2642,0.7792,1.966]
+      - [10.05,0.5733,0.8996,1.6048]
+  - name: airframe/canopy
+    shape: body
+    finish: glass
+    sections:
+      - [-6.231,0.071,1.83,1.941]
+      - [-5.3466,0.5112,1.83,2.6958]
+      - [-4.19688,0.71,1.83,2.94]
+      - [-3.04716,0.6106,1.83,2.4183]
+      - [-1.809,0.0852,1.83,1.9188]
+  - name: surfaces/broad-chines
+    shape: foil
+    panels: {along: 2, around: 6}
+    mirror: true
+    sections:
+      - [0.3525,1.51,-6.0903,10.452,0.34]
+      - [2.0445,1.53,-3.819,8.844,0.27]
+      - [3.4545,1.5,-0.804,5.628,0.17]
+  - name: surfaces/trapezoid-wings
+    shape: foil
+    panels: {along: 2, around: 8}
+    mirror: true
+    sections:
+      - [1.41,1.46,-3.1155,11.055,0.48]
+      - [3.3135,1.5,-1.608,9.045,0.32]
+      - [7.05,1.62,3.015,2.4723,0.14]
+  - name: surfaces/tailplanes
+    shape: foil
+    panels: {along: 3, around: 6}
+    mirror: true
+    sections:
+      - [1.551,1.24,5.025,4.7235,0.31]
+      - [4.7235,1.13,7.035,2.0502,0.19]
+  - name: surfaces/fin
+    shape: foil
+    panels: {along: 2, around: 6}
+    at: [1.84,1.38,0]
+    turn-deg: [0,0,65]
+    mirror: true
+    finish: trim
+    sections:
+      - [0,0,2.814,5.628,0.3]
+      - [1.5,0,4.02,4.3617,0.19]
+      - [2.31,0,5.4873,2.3919,0.132]
+  - name: propulsion/intake-ducts
+    shape: duct
+    at: [1.18,1.03,-0.201]
+    size: [0.83,0.66,3.75]
+    count: 17
+    mirror: true
+  - name: propulsion/tail-nacelles
+    shape: duct
+    fit-cover: true
+    at: [1.44,1.24,6.03]
+    size: [0.812,0.58,7.36]
+    count: 0
+    mirror: true
+    finish: trim
+  - name: propulsion/exhaust-shrouds
+    shape: duct
+    at: [1.44,1.24,9.3063]
+    size: [0.66,0.48,1.76]
+    count: 0
+    mirror: true
+    finish: metal

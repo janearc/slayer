@@ -1,7 +1,9 @@
 package set
 
 import (
+	"bytes"
 	"fmt"
+	"io"
 	"maps"
 	"math"
 	"path/filepath"
@@ -105,13 +107,20 @@ func (reading reader) imported() error {
 	if world == nil || len(world.imports) == 0 {
 		return nil
 	}
-	root, err := filepath.Abs(filepath.Dir(reading.file))
-	if err != nil {
-		return err
+	if reading.profileAsset != nil && !reading.bundleImports {
+		return fmt.Errorf("%s: isolated set does not support mesh imports", reading.file)
 	}
-	root, err = filepath.EvalSymlinks(root)
-	if err != nil {
-		return err
+	root := filepath.Dir(reading.file)
+	var err error
+	if !reading.bundleImports {
+		root, err = filepath.Abs(root)
+		if err != nil {
+			return err
+		}
+		root, err = filepath.EvalSymlinks(root)
+		if err != nil {
+			return err
+		}
 	}
 	known := map[string]bool{}
 	for _, material := range world.materials {
@@ -130,6 +139,15 @@ func (reading reader) imported() error {
 		part.asset = cache[key]
 		if part.asset == nil {
 			policy := oakland.Policy{Root: root, Scene: part.scene, TargetHeight: part.height, Limits: oakland.DefaultLimits()}
+			if reading.bundleImports {
+				policy.Open = func(path string) (io.ReadCloser, error) {
+					_, data, err := reading.profileAsset(path)
+					if err != nil {
+						return nil, err
+					}
+					return io.NopCloser(bytes.NewReader(data)), nil
+				}
+			}
 			if part.height > 0 {
 				policy.HeightUnit = "m"
 			}

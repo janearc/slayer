@@ -13,7 +13,7 @@ func (r Request) validate() error {
 	if r.Agent == "" || r.Key == "" || len(r.Agent) > 128 || len(r.Key) > 128 ||
 		!filepath.IsAbs(r.Command) || !filepath.IsAbs(r.Directory) ||
 		r.TimeoutSeconds <= 0 || r.TimeoutSeconds > 7*24*3600 ||
-		r.Lane != "gpu" && r.Lane != "tests" && r.Lane != "mutants" ||
+		r.Lane != "gpu" && r.Lane != "render" && r.Lane != "tests" && r.Lane != "mutants" ||
 		len(r.Args) > 256 || len(r.Inputs) > 128 {
 		return fmt.Errorf("request needs agent, key, absolute command and directory, lane and timeout")
 	}

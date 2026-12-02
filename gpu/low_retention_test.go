@@ -18,12 +18,12 @@ func TestLowRetentionMatchesFullEncodeAcrossFrames(t *testing.T) {
 		world := fanWorld(t, flat, frame)
 		at := time.Duration(frame) * fanStep
 		t.Setenv("SLAYER_LOW_RETENTION", "")
-		want, err := encodeKept(world, nil, eye, nil, at, fanAcross, fanDown, nil)
+		want, err := encodeKept(world, eye, nil, at, fanAcross, fanDown, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Setenv("SLAYER_LOW_RETENTION", "1")
-		got, err := encodeKept(world, nil, eye, nil, at, fanAcross, fanDown, keeper)
+		got, err := encodeKept(world, eye, nil, at, fanAcross, fanDown, keeper)
 		if err != nil {
 			t.Fatal(err)
 		}

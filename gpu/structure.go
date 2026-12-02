@@ -122,8 +122,7 @@ func (buffer *packer) row(made structure, given values) {
 var structures = []structure{sphereStruct,
 	triangleStruct, bendStruct, nodeStruct,
 	materialStruct, lampStruct, volumeStruct,
-	headerStruct, treeStruct, whorledStruct, instanceStruct,
-	fieldStruct}
+	headerStruct, instanceStruct, fieldStruct}
 
 // treeStack is how many boxes the kernel's walk of the tree can hold
 // waiting. A walk holds at most one box more than the tree's depth, and
@@ -209,8 +208,6 @@ constexpr constant int per_base = %d;
 constexpr constant int per_record = %d;
 constexpr constant int records = %d;
 constexpr constant float nowhere = %g;
-constexpr constant int conifer_stack = %d;
-constexpr constant int most_conifer_depth = %d;
 constexpr constant int lamps_asked = %d;
 constexpr constant int lamps_every = %d;
 constexpr constant int lamps_marched = %d;
@@ -242,7 +239,7 @@ constexpr constant float clip_share = %g;
 constexpr constant float clip_rounding = %g;
 constexpr constant int glow_on = %d;
 `, max(volumes, 1), treeStack, per+perRecord*records, per, perRecord,
-		records, nowhere, coniferStack, mostConiferDepth, lampsAsked,
+		records, nowhere, lampsAsked,
 		lampsEvery, lampsMarched, nodeFloats, boxedKind, boxedAir, boxedClouds, shellKind, float64(beamZero), float64(beamWhole), beamHalf,
 		beamstep.Radii(), beamstep.RadialSamples(),
 		beamstep.MaximumSplits(), polarKind, floodKind, float64(beamWhole), beamHalf,

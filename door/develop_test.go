@@ -413,7 +413,7 @@ func Example_develop() {
 		Environment: func(string) (string, bool) { return "", false },
 		Now:         noon, Directory: here})
 	var said strings.Builder
-	Tool(env).Run([]string{"develop", "../sets/widow.yaml",
+	Tool(env).Run([]string{"develop", "testdata/widow.yaml",
 		"testdata/frame-000042.pfm", "--dry-run"}, &said, &said)
 	shown := strings.ReplaceAll(said.String(), here, ".")
 	fmt.Print(shown)

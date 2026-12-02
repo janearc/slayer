@@ -2,7 +2,7 @@
 # source, read from that source and never typed from memory (since
 # 2026-10-18). each names its source by its key in sources.yaml,
 # where in it, the page as the file counts pages, and the text printed
-# there. sources verify holds every entry to its pinned source before a
+# there. slayer sources verify holds every entry to its pinned source before a
 # build: the source on the shelf at its hash, the text on its page, and
 # the value the text says.
 

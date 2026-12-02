@@ -21,7 +21,7 @@ var unshifted maths.Vec
 // a world, and no terrain, planet, things or stands for hillside to stand
 // anything on.
 func worldOnly(read set.Set) bool {
-	return stage.WorldOnly(read)
+	return stage.WorldOnly(read) || attachedActorsWorld(read)
 }
 
 // saysFilm is whether a film says anything: a size, a lens, an exposure,
@@ -65,7 +65,8 @@ func refused(given asked, err error) drawing {
 
 // stagedWorld is a set drawn from its world half alone, staged as stage.World
 // stages it: the set's own lamps and sky, and no light of hillside's.
-// Its eye is the first camera's and its lens the film's. A film that
+// The job selects a named camera or the first camera; a body-local
+// camera may set the origin and its own lens. A film that
 // says a print is developed by it, with the film's exposure; the lens is
 // the film's width, which a film that says none leaves as the pinhole's
 // own.
@@ -74,13 +75,31 @@ func stagedWorld(read set.Set, given asked) drawing {
 	if err := refuseWorldOnlyOceanSun(read, given.set); err != nil {
 		return refused(given, err)
 	}
-	world, err := stage.World(said)
+	camera := given.camera
+	if camera == "" {
+		if cameras := read.Cameras(); len(cameras) > 0 {
+			camera = cameras[0]
+		}
+	}
+	shot, shift, framed, err := read.FramedWorldShot(camera)
 	if err != nil {
+		return refused(given, fmt.Errorf("%s: %w", given.set, err))
+	}
+	world := thing.NewWorld()
+	if framed {
+		if err := refuseBodyLocalWorld(read, said, given); err != nil {
+			return refused(given, fmt.Errorf("%s: camera %s: %w", given.set, camera, err))
+		}
+	}
+	if err := stage.AddEpochCPUWorld(world, said, shift); err != nil {
 		return refused(given, fmt.Errorf("%s: %w", given.set, err))
 	}
 	world.VolumeIllumination = read.VolumeIllumination()
 	making := &staging{given: given, world: world,
-		places: map[string]maths.Vec{}}
+		places: map[string]maths.Vec{}, worldShift: shift}
+	if err := making.attachBodyActors(read, said, framed); err != nil {
+		return refused(given, fmt.Errorf("%s: %w", given.set, err))
+	}
 	if read.Light() == "moon" {
 		if world.Sky != nil {
 			return refused(given, fmt.Errorf("%s: world-only light: moon cannot replace an authored world sky", given.set))
@@ -97,9 +116,14 @@ func stagedWorld(read set.Set, given asked) drawing {
 		ocean.SunRoute, ocean.SunLampIndex, ocean.FillLampIndex =
 			tag.route, tag.sun, tag.fill
 	}
-	shot, err := worldOnlyShot(read, given.camera)
-	if err != nil {
-		return refused(given, fmt.Errorf("%s: %w", given.set, err))
+	if !framed {
+		shot, err = worldOnlyShot(read, given.camera)
+		if err != nil {
+			return refused(given, fmt.Errorf("%s: %w", given.set, err))
+		}
+	}
+	if err := making.given.withShotOptics(shot); err != nil {
+		return refused(given, err)
 	}
 	if err = making.given.withShotMedia(shot, said.Unit()); err != nil {
 		return refused(given, fmt.Errorf("%s: %w", given.set, err))
@@ -114,8 +138,11 @@ func stagedWorld(read set.Set, given asked) drawing {
 	eye := shot.Eye()
 	given.eye = &eye
 	film, _ := read.Film()
-	if !given.said.wide {
+	if !given.said.wide && given.shotOptics.Projection() == "" {
 		given.wide = film.Wide()
+		if framed {
+			given = given.lensOf(shot)
+		}
 	}
 	given.print = filmPrint(film)
 	if exposure, says := worldExposure(given, film); says {

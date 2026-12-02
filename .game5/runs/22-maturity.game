@@ -1,1 +1,1 @@
-maturity . :: go run ./tools/maturity
+maturity . :: go run ./cmd/slayer catalogue maturity

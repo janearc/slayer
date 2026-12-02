@@ -11,6 +11,9 @@ type birdKind struct {
 	profile *birds.Specimen
 }
 
+// owner is the package that builds the birds.
+func (birdKind) owner() string { return packagePath[birds.Specimen]() }
+
 func (kind birdKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

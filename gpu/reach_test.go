@@ -89,7 +89,7 @@ func apart(t *testing.T, exact, fast *frame.Frame) (summed, worst float64) {
 func drawnFastAt(t *testing.T, world *thing.World, eye maths.Subspace,
 	cells int) *frame.Frame {
 	t.Helper()
-	picture, _, err := sampledLightingGrid(world, nil, eye,
+	picture, _, err := sampledLightingGrid(world, eye,
 		film.Pinhole{Wide: 50 * maths.Degree}, 0, reachWidth, reachHeight,
 		reachSide, fastTraversal, cells)
 	mustDevice(t, err)

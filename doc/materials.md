@@ -2,8 +2,7 @@
 
 materials carry composition and, where available, bulk density,
 optical readings and attenuation coefficients. a surface finish
-uses those readings to make the rendered surface. for mass and volume
-accounting of solids, see [porous specimens](model/material/specimens.md).
+uses those readings to make the rendered surface.
 
 ## What a material carries
 

@@ -143,7 +143,7 @@ func TestTheSuperblockSetsOfThePicturesRead(t *testing.T) {
 	for _, name := range []string{"superblock-kowloon.yaml",
 		"superblock-planned.yaml", "superblock-half.yaml",
 		"superblock-accreted.yaml"} {
-		raw, err := os.ReadFile("../sets/" + name)
+		raw, err := os.ReadFile("testdata/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}

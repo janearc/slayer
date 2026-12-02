@@ -98,6 +98,12 @@ func displayShot(read set.Set) (*DisplayScene, error) {
 	if shots[0].Lens().Wide > 0 {
 		wide = shots[0].Lens().Wide
 	}
+	if optics, has := shots[0].Optics(); has {
+		if optics.Projection() != "rectilinear" {
+			return nil, fmt.Errorf("working display currently requires rectilinear camera optics")
+		}
+		wide = optics.Wide(width, height)
+	}
 	lens, err := film.PinholeOf(wide)
 	if err != nil {
 		return nil, err

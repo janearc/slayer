@@ -1,0 +1,37 @@
+version: gadget-assembly/v1
+name: ge-j79-display
+title: "GE J79 turbojet"
+sources:
+  - "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198067/AFmuseum/lockheed-f-104c-starfighter/"
+geometry-notes: "Exterior casing and symbolic rotating discs. The layout, dimensions, display drives and visible rotor geometry are authored for illustration."
+libraries: [libraries/display-power-units.yaml]
+mounts:
+  stand: {at: [0, -0.6048, 0]}
+  case-datum: {at: [0, 0, 0]}
+drives:
+  demonstrator-a: {hz: 0.37}
+parts:
+  - id: casing
+    parts:
+      - {id: forward-case, at: [0, 0, -1.39195], cover: true, explode: [0.3132, 0.189, 0], solid: {kind: ring, finish: casting, radius: 0.54, bore: 0.4968, length: 1.843, sweep-deg: 250}}
+      - {id: mid-case, at: [0, 0, 0.1358], cover: true, explode: [0.3132, 0.189, 0], solid: {kind: ring, finish: casting, radius: 0.4104, bore: 0.37757, length: 1.13975, sweep-deg: 250}}
+      - {id: aft-case, at: [0, 0, 1.4259], cover: true, explode: [0.3132, 0.189, 0], solid: {kind: ring, finish: casting, radius: 0.4968, bore: 0.45706, length: 1.4065, sweep-deg: 250}}
+      - {id: lip, at: [0, 0, -2.3765], solid: {kind: ring, finish: fin, radius: 0.5373, bore: 0.4617, length: 0.1843}}
+      - {id: case-join, at: [0, 0, -0.5626], solid: {kind: ring, finish: fin, radius: 0.51138, bore: 0.46386, length: 0.12125}}
+      - {id: aft-join, at: [0, 0, 0.873], solid: {kind: ring, finish: fin, radius: 0.50674, bore: 0.43222, length: 0.16975}}
+      - {id: end-collar, at: [0, 0, 2.1922], solid: {kind: ring, finish: hot, radius: 0.45209, bore: 0.3726, length: 0.582}}
+      - {id: service-housing, at: [0, -0.4779, -0.80025], solid: {kind: box, finish: dark, size: [0.2052, 0.1674, 1.3095]}}
+      - {id: case-fastener, at: [0, 0.49356, -0.6305], repeat: {count: 12, turn-deg: 30}, solid: {kind: cylinder, finish: steel, radius: 0.02268, length: 0.2231}}
+      - {id: stand-saddle, at: [0, -0.4428, 0.40255], rotate-deg: [90, 0, 0], solid: {kind: ring, finish: dark, radius: 0.2484, bore: 0.162, length: 0.1512}}
+      - {id: inspection-carrier, at: [0, 0, -0.2037], solid: {kind: cylinder, finish: dark, radius: 0.0567, length: 4.171}}
+      - {id: forward-flange, at: [0, 0, -2.0467], solid: {kind: ring, finish: fin, radius: 0.55134, bore: 0.51678, length: 0.1067}}
+      - {id: service-clamp, at: [0, 0, 0.31525], solid: {kind: ring, finish: dark, radius: 0.429689, bore: 0.395215, length: 0.10185}}
+      - {id: aft-flange-fastener, at: [0, 0.472457, 0.9312], repeat: {count: 15, turn-deg: 24}, solid: {kind: cylinder, finish: steel, radius: 0.01836, length: 0.17945}}
+      - {id: external-service-run, at: [-0.346788,-0.186732,0.10185], solid: {kind: cylinder, finish: fin, radius: 0.0216, length: 1.746}}
+      - {id: ancillary-bracket, at: [-0.39204,-0.2214,0.03395], solid: {kind: box, finish: dark, size: [0.1134,0.1296,0.485]}}
+      - {id: service-line-coupler, at: [-0.346788,-0.186732,-0.6305], solid: {kind: cylinder, finish: steel, radius: 0.03348, length: 0.0873}}
+  - id: rotating-display
+    explode: [0, 0, 1.94]
+    parts:
+      - {id: disc-1, at: [0, 0, -1.97395], use: display-disc, scale: 0.5238, bind-drives: {wheel: demonstrator-a}}
+      - {id: aft-disc, at: [0, 0, 1.5035], use: display-disc, scale: 0.43718, bind-drives: {wheel: demonstrator-a}}
