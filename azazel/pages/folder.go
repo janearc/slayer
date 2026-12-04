@@ -59,6 +59,7 @@ func isFilm(name string) bool {
 		strings.HasSuffix(name, ".m4v") || isGIF(name)
 }
 
+// isGIF recognizes GIF filenames without regard to extension case.
 func isGIF(name string) bool {
 	return strings.EqualFold(filepath.Ext(name), ".gif")
 }
@@ -154,6 +155,7 @@ func folderGrid(page *strings.Builder, found contents, step int) {
 	}
 }
 
+// folderImage writes a linked image preview using the already escaped filename.
 func folderImage(page *strings.Builder, escaped string) {
 	fmt.Fprintf(page, "<figure><a href=\"%s\"><img loading=\"lazy\" "+
 		"src=\"%s\" alt=\"%s\"></a><figcaption>%s</figcaption>"+

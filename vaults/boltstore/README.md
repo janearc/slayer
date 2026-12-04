@@ -16,6 +16,7 @@ The database is opened for each operation, so separate handles share bbolt's
 exclusive file lock. The configured lock timeout bounds waits; context
 cancellation is checked before opening and within the transaction, but does
 not interrupt a lock acquisition in progress. The parent directory must exist.
+
 A read initializes a missing database. The database file is synced by bbolt;
 this adapter does not sync its containing directory after initial creation,
 so it does not promise that a newly created file survives sudden power loss.

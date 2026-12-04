@@ -10,12 +10,13 @@ import (
 
 // hotJupiterRadiusKm is the hot jupiter's radius in kilometres: what
 // scene/generate gives for jupiter's mass and age at an orbit of
-// eighteen hours round a Sun. That is the cold radius of Fortney, Marley
-// & Barnes 2007 (tables 2 to 4) at that light, 78618 km, and Sestovic,
-// Demory & Queloz 2018's inflation (their equation 3 and table 1) of
-// about 0.47 Jupiter radii on top, for a mass in its 0.98 to 2.5 Jupiter
-// mass bin. It was 69911 km, jupiter's own. The tail is said in this
-// radius, not jupiter's.
+// eighteen hours round a Sun.
+//
+// That is the cold radius of Fortney, Marley & Barnes 2007 (tables 2 to
+// 4) at that light, 78618 km, and Sestovic, Demory & Queloz 2018's
+// inflation (their equation 3 and table 1) of about 0.47 Jupiter radii
+// on top, for a mass in its 0.98 to 2.5 Jupiter mass bin. It was 69911
+// km, jupiter's own. The tail is said in this radius, not jupiter's.
 const hotJupiterRadiusKm = 111962
 
 // HotJupiter is a giant too near its star: jupiter's gas with its day

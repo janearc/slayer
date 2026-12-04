@@ -24,6 +24,7 @@ type coralMaker struct{ spec CoralSpec }
 // owner is the package that builds the coral.
 func (coralMaker) owner() string { return packagePath[coral.Spec]() }
 
+// made builds the authored coral colony with the checked seed.
 func (maker coralMaker) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -41,7 +42,10 @@ func (maker coralMaker) made(from seed) (good, error) {
 
 type coralForm struct{ coral.Branch }
 
+// skin converts the coral’s branching form to triangles.
 func (branch coralForm) skin(_ cut) surface { return coral.Skin[face](branch.Branch) }
+
+// normals computes the branch surface normals for the coral skin.
 func (branch coralForm) normals(skin surface) [][3]maths.Vec {
 	return coral.Normals(branch.Branch, skin)
 }

@@ -66,6 +66,7 @@ const (
 	pelvisY     = .80
 )
 
+// check validates the authored anatomy and configuration before constructing the mesh.
 func (spec HumanSpec) check() error {
 	if spec.Anatomy > MaleAnatomy {
 		return fmt.Errorf("adult human: unknown anatomy %d", spec.Anatomy)
@@ -114,6 +115,7 @@ func (spec HumanSpec) Validate() error {
 	return err
 }
 
+// resolved checks the human specification and fills omitted controls with defaults.
 func (spec HumanSpec) resolved() (HumanSpec, error) {
 	if err := spec.check(); err != nil {
 		return HumanSpec{}, err
@@ -203,6 +205,7 @@ func (human *Human) Pose(pose skeleton.Pose) (*HumanPose, error) {
 	return human.poseFromSkin(placed), nil
 }
 
+// poseFromSkin prepares the posed human surface from skinned points and tissue adjustments.
 func (human *Human) poseFromSkin(placed *skeleton.SkinPose) *HumanPose {
 	points := placed.Points()
 	human.moveTissue(placed, points)

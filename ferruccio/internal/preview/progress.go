@@ -60,6 +60,7 @@ func readAttemptProgress(queue string, sequence, attempt uint64) Progress {
 	return result
 }
 
+// parseProgressLine reads staging and render-row progress from renderer output.
 func parseProgressLine(line string) (Progress, bool) {
 	fields := strings.Fields(line)
 	if len(fields) < 2 {

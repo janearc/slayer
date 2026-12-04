@@ -22,6 +22,7 @@ import "unsafe"
 
 type localGPU struct{}
 
+// DeviceName returns the Metal device name when the platform makes one available.
 func (localGPU) DeviceName() (string, bool) {
 	name := C.slayer_device_name()
 	if name == nil {

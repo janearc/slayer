@@ -68,10 +68,12 @@ func New(scope vaults.Scope, version string, bounds observe.Bounds3, fishCount i
 	}, nil
 }
 
+// positiveSpan requires a strictly ordered interval with a finite width.
 func positiveSpan(lo, hi float64) bool {
 	return hi > lo && nonnegative(hi-lo)
 }
 
+// nonnegative reports whether a quantity is finite and at least zero.
 func nonnegative(value float64) bool {
 	return value >= 0 && !math.IsInf(value, 0)
 }
@@ -104,6 +106,7 @@ func FishKey(index int) string { return "fish-" + strconv.Itoa(index) }
 
 type schoolGenerator struct{ *School }
 
+// Generate enumerates the school’s seeded defaults in stable slot order.
 func (g schoolGenerator) Generate(ctx context.Context, scope vaults.Scope, version string) ([]vaults.Entry, error) {
 	var entries []vaults.Entry
 	for index := 0; index < g.count; index++ {
@@ -117,6 +120,7 @@ func (g schoolGenerator) Generate(ctx context.Context, scope vaults.Scope, versi
 	return entries, nil
 }
 
+// LookupDefault resolves a single school slot without generating the full population.
 func (g schoolGenerator) LookupDefault(ctx context.Context, scope vaults.Scope, version, key string) (vaults.TemporalState, bool, error) {
 	if err := ctx.Err(); err != nil {
 		return vaults.TemporalState{}, false, err
@@ -143,6 +147,7 @@ func (g schoolGenerator) LookupDefault(ctx context.Context, scope vaults.Scope, 
 	return vaults.TemporalState{Frame: scope.Parent, Value: value}, err == nil, err
 }
 
+// mix interpolates a slot coordinate and clamps it to the authored interval.
 func mix(lo, hi, fraction float64) float64 {
 	return max(lo, min(hi, lo+(hi-lo)*fraction))
 }

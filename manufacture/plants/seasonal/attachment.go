@@ -75,6 +75,7 @@ type Axis struct {
 	Radius, Tip float64
 }
 
+// Woody returns the plan’s woody axes independently of its leaf surfaces.
 func (plan Plan) Woody() []Axis {
 	rows := plan.woody()
 	result := make([]Axis, len(rows))

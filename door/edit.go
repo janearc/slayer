@@ -132,11 +132,11 @@ func (editor editing) edit(call pzm.Call) error {
 	if err := editor.layOut(call.Out(), laid, given); err != nil {
 		return err
 	}
-	read, err := readerOf(call, editor.env.directory)
+	read, err := readerOf(call, editor.env.directory, "")
 	if err != nil {
 		return err
 	}
-	return editor.watcher.live(call, given, read)
+	return editor.watcher.live(call, given, read, watchConsole{})
 }
 
 // jobPath is the job a call names, or with none the newest job in the

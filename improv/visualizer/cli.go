@@ -3,7 +3,7 @@
 // stdout for ffmpeg to put the song under, as the moonlake metronome
 // does.
 //
-// At the top, the playhead's place as BAR.BEAT.SIXTEENTH, counted from
+// At the top, the playhead's place as bar.beat.sixteenth, counted from
 // one, with a square for each beat of the bar and a tick for each
 // sixteenth. Under it, a lane for each instrument, its notes on a time
 // axis that scrolls past a fixed line; a note glows while it sounds. A
@@ -13,7 +13,7 @@
 //	  'LEAD=lead.json#lead' 'DRUMS=drums.json#perc' | ffmpeg -f rawvideo \
 //	  -pix_fmt rgb24 -s 1080x1080 -r 30 -i - -i song.wav ... out.mp4
 //
-// Each lane is NAME=SCORE#ROLE: the name shown, a cheeptune score, and
+// Each lane is name=score#role: the name shown, a cheeptune score, and
 // the part of it to draw. The tempo and the meter come from the scores,
 // which must agree; bar one, beat one is at the start of the song.
 package main
@@ -34,7 +34,7 @@ func main() {
 	facts := verb.NewFacts(verb.WritesTo("raw RGB frames on stdout"),
 		verb.LeavesAlone, verb.ThisMachine, verb.NoOne, verb.Light)
 	tool.Verb("draw", verb.NoShort, "write the visualizer's frames",
-		"Writes RGB24 frames, one lane per NAME=SCORE#ROLE argument. "+
+		"Writes RGB24 frames, one lane per name=score#role argument. "+
 			"Mux the song beneath them.", "Example_draw", facts, drawVerb,
 		pzm.Value("fps", verb.NoShort, "frames per second"),
 		pzm.Value("width", verb.NoShort, "frame width"),
@@ -50,7 +50,7 @@ var build, built, who, sessions string
 // drawVerb checks for lanes and hands the call to render.
 func drawVerb(call pzm.Call) error {
 	if len(call.Args()) == 0 {
-		return fmt.Errorf("draw needs at least one NAME=SCORE#ROLE lane")
+		return fmt.Errorf("draw needs at least one name=score#role lane")
 	}
 	return render(call)
 }

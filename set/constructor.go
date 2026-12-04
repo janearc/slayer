@@ -146,7 +146,8 @@ func ConstructorOf(kind string) Constructor {
 		}
 	}
 	for _, family := range plantFamilies {
-		if plantSpecies(family, kind) {
+		source, err := stockPlantBooks[family]()
+		if err == nil && source.book.HasSpecies(kind) {
 			return Constructor{Kind: kind, Params: plantParameters,
 				block: "plant", family: family}
 		}
@@ -166,16 +167,6 @@ func animalSpecies(family, species string) bool {
 	}
 	_, err = book.New(manufacture.AnimalOptions{Species: species})
 	return err == nil
-}
-
-// plantSpecies is whether the family's embedded book names the species.
-func plantSpecies(family, species string) bool {
-	name, raw, err := manufacture.EmbeddedPlantBook(family)
-	if err != nil {
-		return false
-	}
-	book, err := manufacture.ReadPlantBook(family, name, raw)
-	return err == nil && book.HasSpecies(species)
 }
 
 // Parameters are the options a placement of the kind takes: its seed,

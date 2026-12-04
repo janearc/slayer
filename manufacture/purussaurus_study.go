@@ -12,6 +12,7 @@ func PurussaurusStudy(phase, yaw, posture float64) ([]thing.Thing, error) {
 	return purussaurusStudy(profile, phase, yaw, posture)
 }
 
+// purussaurusStudy builds the Purussaurus surface at the supplied phase and pose settings.
 func purussaurusStudy(profile reptiles.Profile, phase, yaw, posture float64) ([]thing.Thing, error) {
 	return crocodylians.NewCrocodylian(profile, phase, yaw, posture)
 }

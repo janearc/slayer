@@ -60,7 +60,7 @@ func (field *HeightField) Hit(r maths.Ray, near, far float64) (float64, bool) {
 func (field *HeightField) searchRange(r maths.Ray, near,
 	far float64) (low, high float64, ok bool) {
 	if field == nil || field.samples < leastSamples || !(near < far) ||
-		!finiteHeightfieldVec(r.At) || !finiteHeightfieldVec(r.Dir) ||
+		!r.At.Finite() || !r.Dir.Finite() ||
 		r.Dir == (maths.Vec{}) {
 		return 0, 0, false
 	}

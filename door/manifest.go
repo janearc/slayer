@@ -272,12 +272,14 @@ func (book *ledger) filmed(path, key string) error {
 	return book.write()
 }
 
+// gifKept matches a previously written GIF against the requested path, identity and checksum.
 func (book *ledger) gifKept(path, key string) bool {
 	made := book.record.GIF
 	return made != nil && made.Path == path && made.Key == key &&
 		made.Sum != "" && fileSum(path) == made.Sum
 }
 
+// noteGIF records the finished GIF and its checksum in the render ledger.
 func (book *ledger) noteGIF(path, key string) error {
 	sum := fileSum(path)
 	if sum == "" {

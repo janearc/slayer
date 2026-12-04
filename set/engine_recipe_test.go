@@ -1,6 +1,8 @@
 package set
 
 import (
+	"crypto/sha256"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
@@ -203,5 +205,52 @@ func TestMechanicalEngineStudioResolvesItsAssemblies(t *testing.T) {
 	bad := strings.Replace(piece, "front-cylinder-1", "front-cylinder-10", 1)
 	if _, err := Read(file, []byte(bad)); err == nil || !strings.Contains(err.Error(), "has no module") {
 		t.Fatalf("unknown cylinder did not fail assembly validation: %v", err)
+	}
+}
+
+// TestBundleProfileSnapshotRejectsChangingSource checks that two engine
+// recipes cannot attach different bytes under the same provenance path.
+func TestBundleProfileSnapshotRejectsChangingSource(t *testing.T) {
+	const fixture = "testdata/wide-v12.yaml"
+	raw, err := os.ReadFile(fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	profile, err := os.ReadFile("../manufacture/wide-v12.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	edit := "wide: {" + studioEngineRecipe + "}"
+	scene := strings.Replace(string(raw), edit, `wide: {engine: {file: engines/wide-v12.yaml}}
+    piston: {engine: {file: engines/wide-v12.yaml, component: piston, bank: left, cylinder: 3}}`, 1)
+	if scene == string(raw) {
+		t.Fatal("engine recipe fixture changed")
+	}
+	const asset = "bundle/engines/wide-v12.yaml"
+	read := func(change bool) Set {
+		t.Helper()
+		var reads int
+		made, err := ReadWithBundleAssets("bundle/studio.yaml", []byte(scene), func(name string) (string, []byte, error) {
+			if name != "engines/wide-v12.yaml" {
+				t.Fatalf("requested unexpected bundle profile %q", name)
+			}
+			reads++
+			if change && reads > 1 {
+				return asset, []byte(string(profile) + "\n# edited during reading\n"), nil
+			}
+			return asset, profile, nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return made
+	}
+	want := map[string][32]byte{asset: sha256.Sum256(profile)}
+	if got, err := read(false).ProfileSources(); err != nil || !maps.Equal(got, want) {
+		t.Errorf("bundle profile snapshot = %v, %v; want %v", got, err, want)
+	}
+	got, err := read(true).ProfileSources()
+	if got != nil || err == nil || !strings.Contains(err.Error(), "profile source changed while reading: "+asset) {
+		t.Errorf("accepted a mixed bundle profile snapshot: %v, %v", got, err)
 	}
 }

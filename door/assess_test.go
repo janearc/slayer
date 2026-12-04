@@ -79,6 +79,8 @@ func TestAssessRefusesWhatItCannotDo(t *testing.T) {
 			"nothing with judge"},
 		{[]string{"--smokes", "--camera", "front"}, "--camera does " +
 			"nothing with smokes"},
+		{[]string{"--smokes", "--source-path", "authored.yaml"}, "--source-path does " +
+			"nothing with smokes"},
 		{[]string{"--smokes", "--k", "0"}, "--k is at least 1, not 0"},
 		{[]string{"--smokes", "--k", "x"}, `--k takes a whole number, ` +
 			`not "x"`},

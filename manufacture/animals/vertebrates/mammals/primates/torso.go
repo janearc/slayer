@@ -43,12 +43,18 @@ func (s Torso) WithPaint(paint pigment.Paint) Torso {
 	return s
 }
 
+// Adult returns the authored neutral reference torso with independent left and right values.
 func Adult() Torso {
 	return Torso{AgeYears: 38, Left: Side{.084, .061, .0015, .0185, .0040, .0045}, Right: Side{.082, .058, -.001, .018, .0044, .0041}, Width: 1, Depth: 1, Compliance: .47, Melanin: .36, Vascular: .50, Gravity: 1}
 }
-func between(v, a, b float64) bool { return v >= a && v <= b }
-func (s Torso) Check() error       { return s.check(.018) }
 
+// between checks a closed interval for an authored shape value.
+func between(v, a, b float64) bool { return v >= a && v <= b }
+
+// Check validates the torso using the standard minimum projection.
+func (s Torso) Check() error { return s.check(.018) }
+
+// check checks body dimensions, skin settings and supported combinations of arm and chest controls.
 func (s Torso) check(minProjection float64) error {
 	if s.ProximalArms && (s.LegacyContour || s.LeftArm != 0 || s.RightArm != 0 || s.Pitch != 0 || s.Twist != 0) {
 		return fmt.Errorf("proximal arms currently support the new neutral torso only")
@@ -84,6 +90,7 @@ var cage = []section{
 	{1.385, .127, .049, .081}, {1.405, .086, .045, .064}, {1.43, .058, .048, .055}, {1.455, .053, .049, .053},
 }
 
+// sectionAt interpolates the reference trunk cross section at the given height.
 func sectionAt(y float64) section {
 	i := 0
 	for i < len(cage)-2 && y > cage[i+1].y {
@@ -98,16 +105,24 @@ func sectionAt(y float64) section {
 	}
 	return section{y, cubic(prev.w, a.w, b.w, next.w), cubic(prev.front, a.front, b.front, next.front), cubic(prev.back, a.back, b.back, next.back)}
 }
+
+// bell returns a smooth falloff centred at zero.
 func bell(x float64) float64 { return math.Exp(-x * x) }
+
+// side selects the authored parameters and sign for the side containing x.
 func (s Torso) side(x float64) (Side, float64, float64) {
 	if x >= 0 {
 		return s.Left, s.LeftArm, 1
 	}
 	return s.Right, s.RightArm, -1
 }
+
+// landmarks places the side’s reference chest landmarks in the torso chart.
 func (s Torso) landmarks(side Side) (float64, float64) {
 	return .081*s.Width + .11*(side.Width-.083), 1.184 + side.Height
 }
+
+// legacySample samples the original contour and its rest-space chart point.
 func (s Torso) legacySample(a, y float64, seed uint64) (maths.Vec, maths.Vec) {
 	ring := sectionAt(y)
 	sa, ca := math.Sin(a), math.Cos(a)
@@ -237,6 +252,8 @@ func (s Torso) Surface(seed uint64, around, rows int) (thing.Thing, error) {
 	}
 	return s.skinMesh(seed, pts, rest, faces)
 }
+
+// skinMesh builds the torso surface with its rest coordinates and skin material.
 func (s Torso) skinMesh(seed uint64, pts, rest []maths.Vec, faces [][3]int) (thing.Thing, error) {
 	mesh, err := mesh.NewWithRestPoints(pts, rest, faces, geometry.AreaNormals(pts, faces), true)
 	if err != nil {
@@ -251,6 +268,7 @@ type Landmark struct {
 	Position maths.Vec
 }
 
+// Landmarks samples named anatomical reference points from the constructed torso.
 func (s Torso) Landmarks(seed uint64) []Landmark {
 	notch, _ := s.sample(0, 1.345, seed)
 	result := []Landmark{{"sternal notch", notch}}

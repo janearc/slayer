@@ -147,8 +147,8 @@ func (reader *sourceReader) sourceRecords() []Source {
 	return sources
 }
 
-// readInput opens one supported container and checks its JSON framing.
-func readInput(path string, policy Policy) (*sourceReader, gltfInput, string, error) {
+// sourceReaderFor shares the bounded asset boundary across exchange formats.
+func sourceReaderFor(policy Policy) (*sourceReader, error) {
 	limits := policy.Limits
 	if limits == (Limits{}) {
 		limits = DefaultLimits()
@@ -156,7 +156,7 @@ func readInput(path string, policy Policy) (*sourceReader, gltfInput, string, er
 	var reader *sourceReader
 	if policy.Open != nil {
 		if err := validateLimits(limits); err != nil {
-			return nil, gltfInput{}, "", err
+			return nil, err
 		}
 		reader = &sourceReader{open: policy.Open, maxSources: limits.SourceBytes,
 			sources: make(map[string]Source), contents: make(map[string][]byte)}
@@ -164,8 +164,17 @@ func readInput(path string, policy Policy) (*sourceReader, gltfInput, string, er
 		var err error
 		reader, err = newSourceReader(policy.Root, limits)
 		if err != nil {
-			return nil, gltfInput{}, "", err
+			return nil, err
 		}
+	}
+	return reader, nil
+}
+
+// readInput opens one supported container and checks its JSON framing.
+func readInput(path string, policy Policy) (*sourceReader, gltfInput, string, error) {
+	reader, err := sourceReaderFor(policy)
+	if err != nil {
+		return nil, gltfInput{}, "", err
 	}
 	canonical, raw, err := reader.read(path)
 	if err != nil {

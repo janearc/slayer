@@ -75,6 +75,7 @@ func (frame FrameObservation) EachQuery(ctx context.Context, base observe.Query,
 	return send(image.Rectangle{}, query)
 }
 
+// primaryFrustum derives a primary-ray frustum from the selected image rectangle.
 func (frame FrameObservation) primaryFrustum(box image.Rectangle, base observe.Query) observe.Frustum {
 	unknown := observe.Frustum{FrameID: base.Frustum.FrameID}
 	if !frame.Straight || base.Time.Start != base.Time.End || unknown.FrameID == "" ||

@@ -75,6 +75,7 @@ func Parts[T any](grown Growth, on Place, from Seed,
 	return parts, nil
 }
 
+// carriedParts expands carried limbs into placed parts using the authored seed paths.
 func carriedParts[T any](borne Carried, run Place, whole Size, from Seed,
 	limbParts func(Limb, Size, []Place) ([]T, error)) ([]T, error) {
 	var parts []T

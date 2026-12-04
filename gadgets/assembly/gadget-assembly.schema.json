@@ -3,7 +3,7 @@
   "$id": "https://github.com/janearc/slayer/schemas/gadget-assembly-v1.json",
   "title": "Slayer gadget assembly profile",
   "type": "object",
-  "required": ["version", "name", "title", "sources", "geometry-notes", "drives", "parts"],
+  "required": ["version", "name", "title", "sources", "geometry-notes", "parts"],
   "additionalProperties": false,
   "properties": {
     "version": {"const": "gadget-assembly/v1"},
@@ -12,7 +12,7 @@
     "sources": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^https://.+"}},
     "geometry-notes": {"type": "string", "minLength": 1},
     "drives": {
-      "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/name"},
+      "type": "object", "propertyNames": {"$ref": "#/$defs/name"},
       "additionalProperties": {"$ref": "#/$defs/drive"}
     },
     "mounts": {
@@ -101,11 +101,29 @@
         "turn-deg": {"$ref": "#/$defs/scalar"}
       }
     },
+    "vary": {
+      "description": "Each copy of the part, by a seed and its own path, turns about its up by up to turn-deg either way, leans from upright by up to lean-deg toward a drawn way, swings about its x by up to swing-deg so its foot goes out along its z, and grows or shrinks by up to a size share, all about its origin.",
+      "type": "object", "required": ["seed"], "additionalProperties": false,
+      "properties": {
+        "seed": {"type": "integer", "minimum": 0},
+        "turn-deg": {"type": "number", "minimum": 0, "maximum": 180},
+        "lean-deg": {"type": "number", "minimum": 0, "maximum": 90},
+        "swing-deg": {"type": "number", "minimum": 0, "maximum": 90},
+        "size": {"type": "number", "minimum": 0, "maximum": 0.5}
+      }
+    },
+    "settle": {
+      "description": "Each copy of the part is moved along the assembly's up until its origin rests on the top of the highest box made before it in the assembly under its origin, within reach metres over and under it. A copy with nothing to rest on within reach, or one that moves, is refused.",
+      "type": "object", "required": ["reach"], "additionalProperties": false,
+      "properties": {
+        "reach": {"type": "number", "exclusiveMinimum": 0, "maximum": 10}
+      }
+    },
     "teeth": {"type": "integer", "minimum": 6, "maximum": 160},
     "solid": {
       "type": "object", "required": ["kind", "finish"],
       "properties": {
-        "finish": {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea"]}
+        "finish": {"enum": ["casting", "paint", "steel", "hot", "dark", "fin", "blade", "brass", "board", "ceramic", "copper", "concrete", "asphalt", "sand", "sea", "oak", "weathered-oak", "polished-copper", "dulled-copper", "float-glass", "kraft-paper", "wax"]}
       },
       "oneOf": [
         {"required": ["size"], "properties": {"kind": {"const": "box"}, "size": {"$ref": "#/$defs/size"}}},
@@ -161,16 +179,60 @@
             "kind": {"const": "dome"}, "radius": {"$ref": "#/$defs/length"},
             "bore": {"$ref": "#/$defs/length"}, "length": {"$ref": "#/$defs/length"}
           }
+        },
+        {
+          "description": "A glass globe drawn out toward its neck along local z, tip at 0, neck at length; length from 2 to 6 radii.",
+          "required": ["radius", "length"],
+          "properties": {
+            "kind": {"const": "bulb"}, "radius": {"$ref": "#/$defs/length"}, "length": {"$ref": "#/$defs/length"}
+          }
+        },
+        {
+          "description": "A profile of radius and height points turned about local z, closed from its last point back to its first.",
+          "required": ["profile"],
+          "properties": {
+            "kind": {"const": "turned"},
+            "profile": {"type": "array", "minItems": 3, "maxItems": 512, "items": {
+              "type": "array", "items": false, "minItems": 2, "prefixItems": [
+                {"type": "number", "minimum": 0, "maximum": 1000},
+                {"type": "number", "minimum": -1000, "maximum": 1000}
+              ]
+            }}
+          }
+        },
+        {
+          "description": "A round section of a radius swept along a path, bending smoothly through each of its points, capped at both ends.",
+          "required": ["path", "radius"],
+          "properties": {
+            "kind": {"const": "tube"}, "radius": {"$ref": "#/$defs/length"},
+            "path": {"type": "array", "minItems": 2, "maxItems": 512, "items": {
+              "type": "array", "items": false, "minItems": 3, "prefixItems": [
+                {"type": "number", "minimum": -1000, "maximum": 1000},
+                {"type": "number", "minimum": -1000, "maximum": 1000},
+                {"type": "number", "minimum": -1000, "maximum": 1000}
+              ]
+            }}
+          }
         }
       ],
       "unevaluatedProperties": false
+    },
+    "lamp": {
+      "description": "A black body at kelvin shining every way from the part's middle; the part wears glowing glass in place of its finish, which is still required, or for a lamp of candela a flame. Refused on a moving part, and a lamp of watts on a solid under 2 cm across at its narrowest as the part stands.",
+      "type": "object", "required": ["kelvin"], "additionalProperties": false,
+      "oneOf": [{"required": ["watts"]}, {"required": ["candela"]}],
+      "properties": {
+        "kelvin": {"type": "number", "minimum": 1000, "maximum": 10000},
+        "watts": {"description": "The lamp's strength in the kit's relative light, 0.1 luminance at a metre a watt, not scaled by exposure: not a power.", "type": "number", "exclusiveMinimum": 0, "maximum": 5000},
+        "candela": {"description": "The lamp's luminous intensity, as a candle's is measured: a light of watts a steradian scaled by the picture's exposure, and its part a flame as bright as that light spread over it.", "type": "number", "exclusiveMinimum": 0, "maximum": 100000}
+      }
     },
     "parts": {
       "type": "array", "minItems": 1,
       "items": {
         "type": "object", "required": ["id"], "additionalProperties": false,
         "oneOf": [{"required": ["solid"]}, {"required": ["parts"]}, {"required": ["use"]}],
-        "dependentRequired": {"phase-deg": ["use"], "bind-drives": ["use"]},
+        "dependentRequired": {"phase-deg": ["use"], "bind-drives": ["use"], "lamp": ["solid"]},
         "properties": {
           "id": {"$ref": "#/$defs/name"}, "at": {"$ref": "#/$defs/vector"},
           "rotate-deg": {"$ref": "#/$defs/vector"}, "explode": {"$ref": "#/$defs/vector"},
@@ -179,7 +241,9 @@
           "use": {"$ref": "#/$defs/name"}, "phase-deg": {"$ref": "#/$defs/scalar"},
           "bind-drives": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"},
             "additionalProperties": {"$ref": "#/$defs/name"}},
-          "repeat": {"$ref": "#/$defs/repeat"}, "solid": {"$ref": "#/$defs/solid"}, "parts": {"$ref": "#/$defs/parts"}
+          "repeat": {"$ref": "#/$defs/repeat"}, "solid": {"$ref": "#/$defs/solid"}, "parts": {"$ref": "#/$defs/parts"},
+          "lamp": {"$ref": "#/$defs/lamp"}, "vary": {"$ref": "#/$defs/vary"},
+          "settle": {"$ref": "#/$defs/settle"}
         }
       }
     }

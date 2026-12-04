@@ -13,7 +13,16 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func TestCapricaInlineFixture(t *testing.T) {
+// rebuildVariable, set to 1, writes the Caprica companions from the
+// tracked sources before they are held to the packed bytes.
+const rebuildVariable = "SLAYER_REBUILD_CAPRICA_YAZ"
+
+// Both Caprica companions are packed from the tracked sources as slayer
+// vaults pack packs a folder, and the tracked archives are those bytes.
+// The inline companion carries the populated set, its four Hatzegopteryx
+// pose profiles, the sardine profile at its repository path and the city
+// provenance file, and each reads back as its source.
+func TestCapricaFixturesArePacked(t *testing.T) {
 	const example = "testdata/caprica-binary"
 	repo := filepath.Join("..", "..")
 	source, err := os.Open(filepath.Join(repo, example, "vaults-authoring.yaml"))
@@ -25,19 +34,23 @@ func TestCapricaInlineFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkYAZFixture(t, filepath.Join(repo, example, "vaults-authoring.yaz"), doc)
+	external := t.TempDir()
+	writeDocument(t, external, doc)
+	checkPackedFixture(t, external, filepath.Join(repo, example, "vaults-authoring.yaz"))
 
-	doc.Scene = authoring.AssetPath(path.Join(example, string(doc.Scene)))
-	doc.Assets = make(map[authoring.AssetPath]authoring.InlineAsset)
+	folder := t.TempDir()
+	copied := make(map[authoring.AssetPath][]byte)
 	add := func(key authoring.AssetPath) []byte {
 		t.Helper()
 		content, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(string(key))))
 		if err != nil {
 			t.Fatal(err)
 		}
-		doc.Assets[key] = authoring.NewInlineAsset(string(content))
+		writeFile(t, folder, key, content)
+		copied[key] = content
 		return content
 	}
+	doc.Scene = authoring.AssetPath(path.Join(example, string(doc.Scene)))
 	scene := add(doc.Scene)
 	var contents struct {
 		Scene struct {
@@ -68,8 +81,8 @@ func TestCapricaInlineFixture(t *testing.T) {
 			add(entity.Asset)
 		}
 	}
-	if len(doc.Assets) != 7 {
-		t.Fatalf("expected the scene, five profiles and one provenance asset, got %d files", len(doc.Assets))
+	if len(copied) != 7 {
+		t.Fatalf("expected the scene, five profiles and one provenance asset, got %d files", len(copied))
 	}
 	for _, name := range []string{"azure-flock-art-key", "azure-flock-art-fill", "azure-flock-art-rim"} {
 		record := doc.Entities[name]
@@ -80,33 +93,26 @@ func TestCapricaInlineFixture(t *testing.T) {
 	if deps := doc.Cameras["local-city"].Dependencies; len(deps) != 1 || deps[0] != "caprica-city-pad" {
 		t.Errorf("unexpected city camera dependencies: %v", deps)
 	}
-	decoded := checkYAZFixture(t, filepath.Join(repo, example, "vaults-authoring-inline.yaz"), doc)
-	for key, want := range doc.Assets {
-		file, err := decoded.OpenAsset(key, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-		got, err := io.ReadAll(file)
-		file.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if string(got) != want.Text {
-			t.Errorf("inline asset %q differs from source bytes", key)
+	writeDocument(t, folder, doc)
+	decoded := checkPackedFixture(t, folder, filepath.Join(repo, example, "vaults-authoring-inline.yaz"))
+	if len(decoded.Files) != len(copied) {
+		t.Fatalf("the inline companion lists %d files, not %d", len(decoded.Files), len(copied))
+	}
+	for key, want := range copied {
+		if got := readAsset(t, decoded, key); !bytes.Equal(got, want) {
+			t.Errorf("bundled file %q differs from source bytes", key)
 		}
 	}
 }
 
-// SLAYER_REBUILD_CAPRICA_YAZ=1 regenerates both companions from the source
-// manifest and its tracked scene assets. Normal test runs only read them.
-func checkYAZFixture(t *testing.T, name string, doc authoring.Document) authoring.Document {
+// checkPackedFixture packs folder and holds the archive at name to those
+// bytes, writing it first when the rebuild variable says so, and is the
+// archive decoded.
+func checkPackedFixture(t *testing.T, folder, name string) authoring.Document {
 	t.Helper()
-	var encoded bytes.Buffer
-	if err := authoring.EncodeYAZ(&encoded, doc); err != nil {
-		t.Fatal(err)
-	}
-	if os.Getenv("SLAYER_REBUILD_CAPRICA_YAZ") == "1" {
-		if err := os.WriteFile(name, encoded.Bytes(), 0644); err != nil {
+	encoded := packFolder(t, folder)
+	if os.Getenv(rebuildVariable) == "1" {
+		if err := os.WriteFile(name, encoded, 0644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -114,17 +120,66 @@ func checkYAZFixture(t *testing.T, name string, doc authoring.Document) authorin
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(want, encoded.Bytes()) {
-		t.Fatalf("fixture %s does not match deterministic encoding", name)
+	if !bytes.Equal(want, encoded) {
+		t.Fatalf("fixture %s is not the folder packed; %s=1 rebuilds it",
+			name, rebuildVariable)
 	}
-	decoded, err := authoring.DecodeYAZ(bytes.NewReader(want))
+	decoded, err := authoring.DecodeYAZ(reading(want))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return decoded
 }
 
-func TestInlinePathResolutionAndValidation(t *testing.T) {
+// packFolder is the folder packed: gathered, then encoded from the folder.
+func packFolder(t *testing.T, folder string) []byte {
+	t.Helper()
+	root, err := os.OpenRoot(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	return packed(t, root.FS())
+}
+
+// writeDocument writes doc into folder as its yaz.yaml.
+func writeDocument(t *testing.T, folder string, doc authoring.Document) {
+	t.Helper()
+	var encoded bytes.Buffer
+	if err := authoring.EncodeYAML(&encoded, doc); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, folder, authoring.DocumentName, encoded.Bytes())
+}
+
+// writeFile writes content at a virtual path beneath folder.
+func writeFile(t *testing.T, folder string, key authoring.AssetPath, content []byte) {
+	t.Helper()
+	name := filepath.Join(folder, filepath.FromSlash(string(key)))
+	if err := os.MkdirAll(filepath.Dir(name), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(name, content, 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// readAsset is a bundled file's bytes, read through the document.
+func readAsset(t *testing.T, doc authoring.Document, key authoring.AssetPath) []byte {
+	t.Helper()
+	file, err := doc.OpenAsset(key, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	got, err := io.ReadAll(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+func TestPathResolutionAndFilesValidation(t *testing.T) {
 	base := authoring.AssetPath("scenes/caprica/main.yaml")
 	got, err := authoring.ResolveAsset(base, "../../profiles/fish.yaml")
 	if err != nil || got != "profiles/fish.yaml" {
@@ -140,40 +195,31 @@ func TestInlinePathResolutionAndValidation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	good := authoring.NewInlineAsset("some text\r\nwith preserved line endings\n")
-	doc.Assets = map[authoring.AssetPath]authoring.InlineAsset{doc.Scene: good}
-	var encoded bytes.Buffer
-	if err := authoring.EncodeYAZ(&encoded, doc); err != nil {
-		t.Fatal(err)
-	}
-	decoded, err := authoring.DecodeYAZ(&encoded)
-	if err != nil || decoded.Assets[doc.Scene] != good {
-		t.Fatalf("inline bytes did not round trip: %v", err)
-	}
-	for name, assets := range map[string]map[authoring.AssetPath]authoring.InlineAsset{
-		"missing scene":    {"other.yaml": good},
-		"bad digest":       {doc.Scene: {SHA256: good.SHA256, Text: "changed"}},
-		"outside key":      {doc.Scene: good, "../outside.yaml": good},
-		"file tree clash":  {doc.Scene: good, "folder": good, "folder/inside.yaml": good},
-		"asset byte limit": {doc.Scene: authoring.NewInlineAsset(strings.Repeat("a", authoring.MaxInlineAssetBytes+1))},
-		"total byte limit": {
-			doc.Scene: authoring.NewInlineAsset(strings.Repeat("a", authoring.MaxInlineAssetBytes)),
-			"second":  authoring.NewInlineAsset(strings.Repeat("b", authoring.MaxInlineAssetBytes)),
-			"third":   good,
-		},
+	good := authoring.BundledFile{SHA256: digestOf(bundleScene)}
+	for name, files := range map[string]map[authoring.AssetPath]authoring.BundledFile{
+		"empty list":      {},
+		"missing scene":   {"other.yaml": good},
+		"outside key":     {doc.Scene: good, "../outside.yaml": good},
+		"file tree clash": {doc.Scene: good, "folder": good, "folder/inside.yaml": good},
+		"document listed": {doc.Scene: good, authoring.DocumentName: good},
+		"upper-case hex":  {doc.Scene: {SHA256: strings.ToUpper(good.SHA256)}},
+		"short digest":    {doc.Scene: {SHA256: good.SHA256[:10]}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			doc.Assets = assets
+			doc.Files = files
 			if err := doc.Validate(); err == nil {
-				t.Fatal("accepted invalid inline assets")
+				t.Fatal("accepted an invalid files list")
 			}
 		})
 	}
 }
 
-func TestEmptyInlineAssetsCannotReadExternalScene(t *testing.T) {
-	if _, err := authoring.DecodeYAML(strings.NewReader(valid + "assets: {}\n")); err == nil {
-		t.Fatal("decoded a document with an explicit empty inline map")
+// A document that lists files reads them from its archive alone: one
+// read as YAML, with no archive, never falls back to the disk, and an
+// explicit empty list is refused. One that lists none reads the disk.
+func TestListedFilesNeverReadTheDisk(t *testing.T) {
+	if _, err := authoring.DecodeYAML(strings.NewReader(valid + "files: {}\n")); err == nil {
+		t.Fatal("decoded a document with an explicit empty files list")
 	}
 	doc, err := authoring.DecodeYAML(strings.NewReader(valid))
 	if err != nil {
@@ -194,13 +240,13 @@ func TestEmptyInlineAssetsCannotReadExternalScene(t *testing.T) {
 	}
 	file.Close()
 
-	doc.Assets = map[authoring.AssetPath]authoring.InlineAsset{}
-	if err := authoring.EncodeYAZ(io.Discard, doc); err == nil {
-		t.Fatal("encoded a document with an explicit empty inline map")
-	}
-	file, err = doc.OpenAsset(doc.Scene, root)
-	if err == nil {
+	doc.Files = map[authoring.AssetPath]authoring.BundledFile{
+		doc.Scene: {SHA256: digestOf("external scene")}}
+	if file, err = doc.OpenAsset(doc.Scene, root); err == nil {
 		file.Close()
-		t.Fatal("empty inline map fell back to disk")
+		t.Fatal("a document that lists files read one from the disk")
+	}
+	if err := authoring.EncodeYAZ(io.Discard, doc, nil); err == nil {
+		t.Fatal("encoded listed files with no source to read them from")
 	}
 }

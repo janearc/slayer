@@ -9,11 +9,14 @@ import (
 type CapacitySystem interface {
 	Host(context.Context, string) (budget.HostObservation, error)
 	GPU() (int, bool)
+	// Processors is how many logical processors the host has, which
+	// sets how much one-minute load leaves room for another CPU job.
+	Processors() int
 }
 
-// readCapacity reads host observations for directory, then the GPU counter.
-// An unknown GPU reading holds GPU admission and sets a reason when none is
-// set.
+// readCapacity reads host observations for directory, then the GPU counter
+// and the processor count. An unknown GPU reading holds GPU admission and
+// sets a reason when none is set.
 func readCapacity(ctx context.Context, directory string, system CapacitySystem) (Capacity, error) {
 	host, err := system.Host(ctx, directory)
 	if err != nil {
@@ -26,5 +29,6 @@ func readCapacity(ctx context.Context, directory string, system CapacitySystem) 
 	} else if sample.Reason == "" {
 		sample.Reason = "GPU utilization unavailable; GPU admission held"
 	}
+	sample.Processors = system.Processors()
 	return sample, nil
 }

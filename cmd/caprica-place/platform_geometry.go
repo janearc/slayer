@@ -50,6 +50,7 @@ type platformSite struct {
 	seed      uint64
 }
 
+// trialPlatforms places platform geometry in the body-fixed frame for the selected sites.
 func trialPlatforms(report cityPlanReport, epoch maths.Orientation, centre maths.Vec, unit float64, sceneSeed uint64) ([]cityPlatform, error) {
 	plan := report.Plan
 	const maxPlatforms = 4
@@ -89,13 +90,14 @@ func trialPlatforms(report cityPlanReport, epoch maths.Orientation, centre maths
 		}
 		platform.ConstructionSeed = constructionSeed
 		if report.Plan.Platforms.PreviewKeys {
-			platform.PreviewKey = platformKey(platform, centre, unit)
+			platform.PreviewKey = platformKey(*platform, centre, unit)
 		}
-		platforms = append(platforms, platform)
+		platforms = append(platforms, *platform)
 	}
 	return platforms, nil
 }
 
+// platformSites extracts the selected city locations for platform placement.
 func platformSites(report cityPlanReport, count int) ([]platformSite, error) {
 	sites := make([]platformSite, report.Sites.Selected, count)
 	for _, site := range report.Sites.Candidates {
@@ -131,11 +133,11 @@ func platformSites(report cityPlanReport, count int) ([]platformSite, error) {
 // platformAt supports the model's lowest occupied plane. Its base extends
 // below the reference sphere, by enough to account for the corner sag.
 func platformAt(patch cityPatch, radius float64, epoch maths.Orientation, site platformSite,
-	bounds maths.Box, number int) (cityPlatform, error) {
+	bounds maths.Box, number int) (*cityPlatform, error) {
 	bodyUp := patch.direction(radius, site.point.East, site.point.North)
 	east := maths.Up.Cross(bodyUp)
 	if east.Len() < 1e-8 {
-		return cityPlatform{}, fmt.Errorf("platform trial has no geographic heading at a pole")
+		return nil, fmt.Errorf("platform trial has no geographic heading at a pole")
 	}
 	east = epoch.Out(east.Unit())
 	up := epoch.Out(bodyUp)
@@ -147,7 +149,7 @@ func platformAt(patch cityPatch, radius float64, epoch maths.Orientation, site p
 	corner := math.Hypot(halfEast, halfNorth)
 	top := site.elevation + bounds.Min.Y
 	if !(top > 0 && top < 10000 && corner < radius/100) {
-		return cityPlatform{}, fmt.Errorf("platform trial needs a finite city footprint and its base above the sphere within 10 km")
+		return nil, fmt.Errorf("platform trial needs a finite city footprint and its base above the sphere within 10 km")
 	}
 	// Half-angle rationalization of depth to the reference sphere under
 	// the rectangular platform's farthest corner.
@@ -159,7 +161,7 @@ func platformAt(patch cityPatch, radius float64, epoch maths.Orientation, site p
 	if site.name != "" {
 		source = "explicitly-selected-assignment"
 	}
-	return cityPlatform{
+	return &cityPlatform{
 		Name: fmt.Sprintf("site-platform-%02d", number+1), Source: source, Assigned: site.name,
 		Candidate: site.candidate, Warnings: site.warnings, Site: site.point, Elevation: site.elevation, ObjectSeed: site.seed,
 		CityOrigin: mapAxes(origin), PlatformMiddle: mapAxes(middle), PlatformSize: [3]float64{2 * halfEast, 2 * halfNorth, thickness},
@@ -167,10 +169,12 @@ func platformAt(patch cityPatch, radius float64, epoch maths.Orientation, site p
 	}, nil
 }
 
+// mapAxes converts render coordinates to east, north and up order.
 func mapAxes(point maths.Vec) [3]float64 {
 	return [3]float64{point.X, -point.Z, point.Y}
 }
 
+// vectorOfMap converts east, north and up components to render space.
 func vectorOfMap(point [3]float64) maths.Vec {
 	return maths.V(point[0], point[2], -point[1])
 }

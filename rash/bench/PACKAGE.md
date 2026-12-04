@@ -8,8 +8,7 @@ takes a checkout root and a `Runner`, and refuses a nil runner or a root
 with no `bin/slayer`. `Assess` runs `bin/slayer assess SETPATH` in the
 root.
 
-`Draw` runs `game lane gpu -- bin/slayer draw SETPATH --out
-PICTUREPATH --width W --height H --rays R` in the root, so the draw
+`Draw` runs `game lane gpu -- bin/slayer draw SETPATH --out PICTUREPATH --width W --height H --rays R` in the root, so the draw
 waits its turn on the GPU. `NewSize` holds W, H and R: 16 to 4096 pixels
 a side and 1 to 16 rays.
 

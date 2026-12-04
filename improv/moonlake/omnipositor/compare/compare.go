@@ -272,11 +272,15 @@ func readRawFile(path string) (*frame.Frame, error) {
 		}
 		for x := 0; x < width; x++ {
 			index := x * 12
-			result.Set(x, y, frame.Pixel{
-				R: float32(float64(math.Float32frombits(order.Uint32(row[index:]))) * factor),
-				G: float32(float64(math.Float32frombits(order.Uint32(row[index+4:]))) * factor),
-				B: float32(float64(math.Float32frombits(order.Uint32(row[index+8:]))) * factor),
-			})
+			red := math.Float32frombits(order.Uint32(row[index:]))
+			green := math.Float32frombits(order.Uint32(row[index+4:]))
+			blue := math.Float32frombits(order.Uint32(row[index+8:]))
+			pixel := frame.Pixel{
+				R: float32(float64(red) * factor),
+				G: float32(float64(green) * factor),
+				B: float32(float64(blue) * factor),
+			}
+			result.Set(x, y, pixel)
 		}
 	}
 	return result, nil

@@ -238,3 +238,90 @@ func TestWatchUnderAPty(t *testing.T) {
 	}
 	shown.waitFor(t, mark, "\x1b[?1049l")
 }
+
+func TestConsolePreviewOrbitsARealVoxelTextScene(t *testing.T) {
+	master, slave := ptyPair(t)
+	sizedPty(t, master, 240, 24)
+	directory := t.TempDir()
+	const source = `$schema: https://github.com/janearc/slayer/schemas/ecosystem-v2.json
+scene:
+  name: Console voxel lettering
+  setting: space
+  light: ambient
+  film: {width: 180, height: 100, wide: 55, rays: 1}
+  cameras:
+    front:
+      title: Front
+      location: {at: [2, -4, 1.5]}
+      orientation: {look_at: [2, 2, 0.6]}
+  set:
+    texts:
+      mark:
+        words: SLAY
+        font: go-bold
+        size: 1
+        depth: 0.15
+        voxel-pitch: 0.036
+        east: 2
+        north: 2
+        up: 0.2
+        colour: {red: 0.9, green: 0.2, blue: 0.1}
+      marker:
+        words: "🌊"
+        font: system-emoji
+        size: 0.5
+        depth: 0.08
+        voxel-pitch: 0.03
+        east: 3.2
+        north: 2
+        up: 0.2
+  world:
+    materials:
+      ground: {colour: {srgb_linear: [0.1, 0.15, 0.22]}, source: eye}
+    boxes:
+      floor: {material: ground, middle: [2, 2, -0.1], size: [10, 10, 0.2], source: eye}
+`
+	path := written(t, directory, "console.yaml", source)
+	env := envIn(t, t.Context(), directory)
+	var dry, refusal bytes.Buffer
+	if code := Tool(env).RunWith([]string{"assess", path}, nil, &dry, &refusal); code != 0 {
+		t.Fatalf("invalid console fixture: %s %s", dry.String(), refusal.String())
+	}
+	shown := readingPty(master)
+	ended := make(chan int, 1)
+	var stderr bytes.Buffer
+	go func() {
+		ended <- Tool(env).RunWith([]string{"watch", "--console", "--renderer", "cpu", path,
+			"--label", "Console 👩‍🚀", "--emoji", "1F30A"}, slave, slave, &stderr)
+	}()
+	shown.waitFor(t, 0, truecolour, "Console 👩‍🚀", "pane size, 4 rays")
+	mark := shown.length()
+	if _, err := master.Write([]byte("d")); err != nil {
+		t.Fatal(err)
+	}
+	shown.waitFor(t, mark, truecolour, "orbit +15° / +0°", "pane size, 4 rays")
+	mark = shown.length()
+	if _, err := master.Write([]byte("r")); err != nil {
+		t.Fatal(err)
+	}
+	shown.waitFor(t, mark, truecolour, "WASD orbit")
+	if _, err := master.Write([]byte("q")); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case code := <-ended:
+		if code != 0 {
+			t.Fatalf("preview exited %d, %s", code, stderr.String())
+		}
+	case <-time.After(ptyLimit):
+		t.Fatal("console did not return")
+	}
+	shown.waitFor(t, mark, "\x1b[?1049l")
+	if _, err := os.Stat(statusFolder(path)); !os.IsNotExist(err) {
+		t.Fatalf("console wrote a status folder: %v", err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil || string(raw) != source {
+		t.Fatalf("preview changed the source: %v", err)
+	}
+}

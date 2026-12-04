@@ -1,7 +1,5 @@
 package cities
 
-import "github.com/janearc/slayer/maths"
-
 // flat is the windows of one dwelling along a storey: its household,
 // and where along the face its first window's left edge and its last
 // window's right edge are.
@@ -52,9 +50,9 @@ func (facade facade) blind(opening facadeOpening) []placedElement {
 	inner := opening.Height - 2*bar
 	drop := opening.Home.Drop * inner
 	thick := facade.Finish.CurtainThickness
-	return []placedElement{put("blind", Box{opening.Width - 2*bar, drop, thick},
-		opening.Home.Blind, maths.V(opening.Left+bar,
-			opening.Sill+bar+inner-drop, -facade.Recess-thick))}
+	return []placedElement{putAt("blind", Box{opening.Width - 2*bar, drop, thick},
+		opening.Home.Blind, opening.Left+bar,
+		opening.Sill+bar+inner-drop, -facade.Recess-thick)}
 }
 
 // balconyOf is the balcony before a dwelling, if it has one: reaching
@@ -78,8 +76,8 @@ func (facade facade) openBalcony(home *household, left, wide,
 	deep float64) []placedElement {
 	slab := facade.measured("balcony-slab")
 	rail := facade.measured("rail-top")
-	parts := []placedElement{put("balcony", Box{wide, slab, deep}, facade.Wall,
-		maths.V(left, -slab, 0))}
+	parts := []placedElement{putAt("balcony", Box{wide, slab, deep}, facade.Wall,
+		left, -slab, 0)}
 	parts = append(parts, facade.rails(left, 0, wide, deep, rail)...)
 	parts = append(parts, facade.uprights(left, 0, wide, deep, rail)...)
 	return append(parts, facade.kept(home.Pieces, left, wide, deep)...)
@@ -95,19 +93,19 @@ func (facade facade) enclosedBalcony(home *household, left, wide,
 	thin := facade.measured("glass-thickness")
 	rail := facade.measured("rail-top")
 	parts := []placedElement{
-		put("balcony", Box{wide, slab, deep}, facade.Wall,
-			maths.V(left, -slab, 0)),
-		put("balcony roof", Box{wide, slab, deep}, facade.Wall,
-			maths.V(left, high, 0)),
-		put("enclosure glass", Box{wide - 2*post, high - slab, thin},
-			home.Glass, maths.V(left+post, 0, deep-thin)),
-		put("enclosure rail", Box{wide, post, post}, facade.Iron,
-			maths.V(left, rail, deep-post)),
+		putAt("balcony", Box{wide, slab, deep}, facade.Wall,
+			left, -slab, 0),
+		putAt("balcony roof", Box{wide, slab, deep}, facade.Wall,
+			left, high, 0),
+		putAt("enclosure glass", Box{wide - 2*post, high - slab, thin},
+			home.Glass, left+post, 0, deep-thin),
+		putAt("enclosure rail", Box{wide, post, post}, facade.Iron,
+			left, rail, deep-post),
 	}
 	for _, along := range []float64{0, wide - post} {
 		for _, back := range []float64{0, deep - post} {
-			parts = append(parts, put("enclosure post", Box{post, high, post},
-				facade.Iron, maths.V(left+along, 0, back)))
+			parts = append(parts, putAt("enclosure post", Box{post, high, post},
+				facade.Iron, left+along, 0, back))
 		}
 	}
 	return parts
@@ -165,10 +163,10 @@ func (facade facade) plant(piece keepsake, along, out float64) []placedElement {
 	wide, pot := facade.measured("plant-width"), facade.measured("pot-width")
 	high := facade.measured("pot-height")
 	return []placedElement{
-		put("pot", Box{pot, high, pot}, piece.Body,
-			maths.V(along+(wide-pot)/half, 0, out)),
-		put("foliage", Box{wide, facade.measured("foliage-height"), wide},
-			piece.Soft, maths.V(along, high, out-(wide-pot)/half)),
+		putAt("pot", Box{pot, high, pot}, piece.Body,
+			along+(wide-pot)/half, 0, out),
+		putAt("foliage", Box{wide, facade.measured("foliage-height"), wide},
+			piece.Soft, along, high, out-(wide-pot)/half),
 	}
 }
 
@@ -181,20 +179,20 @@ func (facade facade) bike(piece keepsake, along, out float64) []placedElement {
 	seat := facade.measured("bike-seat")
 	hub := wheel / half
 	return []placedElement{
-		put("wheel", Box{wheel, wheel, tyre}, piece.Body,
-			maths.V(along, 0, out)),
-		put("wheel", Box{wheel, wheel, tyre}, piece.Body,
-			maths.V(along+long-wheel, 0, out)),
-		put("bike bar", Box{long - wheel, bar, bar}, piece.Body,
-			maths.V(along+hub, hub, out)),
-		put("bike post", Box{bar, seat - hub, bar}, piece.Body,
-			maths.V(along+long*bikeSeatShare, hub, out)),
-		put("bike seat", Box{wheel / half, bar, wheel / half}, piece.Body,
-			maths.V(along+long*bikeSeatShare-bar, seat, out-bar)),
-		put("bike fork", Box{bar, seat - hub, bar}, piece.Body,
-			maths.V(along+long-hub, hub, out)),
-		put("handlebar", Box{bar, bar, wheel / half}, piece.Body,
-			maths.V(along+long-hub, seat, out-bar)),
+		putAt("wheel", Box{wheel, wheel, tyre}, piece.Body,
+			along, 0, out),
+		putAt("wheel", Box{wheel, wheel, tyre}, piece.Body,
+			along+long-wheel, 0, out),
+		putAt("bike bar", Box{long - wheel, bar, bar}, piece.Body,
+			along+hub, hub, out),
+		putAt("bike post", Box{bar, seat - hub, bar}, piece.Body,
+			along+long*bikeSeatShare, hub, out),
+		putAt("bike seat", Box{wheel / half, bar, wheel / half}, piece.Body,
+			along+long*bikeSeatShare-bar, seat, out-bar),
+		putAt("bike fork", Box{bar, seat - hub, bar}, piece.Body,
+			along+long-hub, hub, out),
+		putAt("handlebar", Box{bar, bar, wheel / half}, piece.Body,
+			along+long-hub, seat, out-bar),
 	}
 }
 
@@ -208,15 +206,15 @@ func (facade facade) chair(piece keepsake, along, out float64) []placedElement {
 		"chair-seat")
 	leg, thin := facade.measured("chair-leg"), facade.measured("chair-leg")
 	parts := []placedElement{
-		put("chair seat", Box{wide, thin, wide}, piece.Body,
-			maths.V(along, seat, out)),
-		put("chair back", Box{wide, facade.measured("chair-back"), thin},
-			piece.Body, maths.V(along, seat+thin, out)),
+		putAt("chair seat", Box{wide, thin, wide}, piece.Body,
+			along, seat, out),
+		putAt("chair back", Box{wide, facade.measured("chair-back"), thin},
+			piece.Body, along, seat+thin, out),
 	}
 	for _, across := range []float64{0, wide - leg} {
 		for _, back := range []float64{0, wide - leg} {
-			parts = append(parts, put("chair leg", Box{leg, seat, leg},
-				piece.Body, maths.V(along+across, 0, out+back)))
+			parts = append(parts, putAt("chair leg", Box{leg, seat, leg},
+				piece.Body, along+across, 0, out+back))
 		}
 	}
 	return parts
@@ -231,16 +229,16 @@ func (facade facade) rack(piece keepsake, along, out float64) []placedElement {
 	wide, drop := facade.measured("cloth-width"), facade.measured(
 		"cloth-drop")
 	parts := []placedElement{
-		put("rack bar", Box{long, bar, bar}, piece.Body,
-			maths.V(along, high, out)),
-		put("rack post", Box{bar, high, bar}, piece.Body,
-			maths.V(along, 0, out)),
-		put("rack post", Box{bar, high, bar}, piece.Body,
-			maths.V(along+long-bar, 0, out)),
+		putAt("rack bar", Box{long, bar, bar}, piece.Body,
+			along, high, out),
+		putAt("rack post", Box{bar, high, bar}, piece.Body,
+			along, 0, out),
+		putAt("rack post", Box{bar, high, bar}, piece.Body,
+			along+long-bar, 0, out),
 	}
 	for _, at := range []float64{rackFirst, rackSecond} {
-		parts = append(parts, put("washing", Box{wide, drop, bar / half},
-			piece.Soft, maths.V(along+long*at, high-drop, out)))
+		parts = append(parts, putAt("washing", Box{wide, drop, bar / half},
+			piece.Soft, along+long*at, high-drop, out))
 	}
 	return parts
 }

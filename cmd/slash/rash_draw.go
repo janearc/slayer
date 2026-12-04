@@ -3,44 +3,84 @@ package main
 import (
 	"context"
 	"fmt"
-	"os/exec"
+	"os"
 	"path/filepath"
-	"strconv"
+
+	"github.com/janearc/slayer/rash/bench"
+	"github.com/janearc/slayer/slayerconfig"
 )
 
-// The preview's size, and how much of a failed draw's output is said.
+// The preview's default dimensions and the most CLI output a refusal says.
 const (
-	// previewWidth and previewHeight are the preview's size in pixels,
-	// small enough to draw in seconds.
-	previewWidth  = 320
-	previewHeight = 180
-	// previewRays is the rays along each side of a pixel in the preview.
-	previewRays = 2
-	// longestDrawOutput is the most of a failed draw's output said.
+	previewWidth      = 320
+	previewHeight     = 180
+	previewRays       = 2
 	longestDrawOutput = 600
-	laneQueue         = "gpu"
 )
 
-// laneDrawer draws with the checkout's bin/slayer through game's gpu
-// lane, as other draws go.
-type laneDrawer struct {
-	root string
+// queueDrawer sends legacy Rash previews to the shared Azazel queue.
+type queueDrawer struct {
+	root     string
+	settings slayerconfig.Settings
 }
 
-// Draw draws the set at setPath into the picture at picturePath, small.
-func (drawer laneDrawer) Draw(ctx context.Context, setPath,
-	picturePath string) error {
-	binary := filepath.Join(drawer.root, "bin", slayerCommand)
-	command := exec.CommandContext(ctx, "game", "lane", laneQueue, "--",
-		binary, "draw", setPath, "--out", picturePath,
-		"--width", strconv.Itoa(previewWidth),
-		"--height", strconv.Itoa(previewHeight),
-		"--rays", strconv.Itoa(previewRays))
-	command.Dir = drawer.root
-	output, err := command.CombinedOutput()
+// Draw submits a preview. A queued receipt says where its picture will be.
+func (drawer queueDrawer) Draw(ctx context.Context, setPath, picturePath string) error {
+	return drawer.preview(ctx, setPath, picturePath, renderSize{})
+}
+
+// preview uses a new request folder for each scene snapshot, including a
+// second preview of the same turn. The editing session stays independent.
+func (drawer queueDrawer) preview(ctx context.Context, setPath,
+	picturePath string, size renderSize) error {
+	source, err := readRenderSource(setPath)
 	if err != nil {
-		return fmt.Errorf("the draw failed: %w\n%s", err,
-			clip(string(output), longestDrawOutput))
+		return err
 	}
-	return nil
+	queue, err := renderQueueFrom(drawer.settings)
+	if err != nil {
+		return err
+	}
+	folder, err := os.MkdirTemp(filepath.Dir(picturePath), "preview-")
+	if err != nil {
+		return err
+	}
+	picture := filepath.Join(folder, filepath.Base(picturePath))
+	plan, err := source.prepare(picture, previewRender, size)
+	if err != nil {
+		return err
+	}
+	receipt, err := queue.submit(ctx, drawer.root, source, plan, folder)
+	if err != nil && receipt.Sequence == 0 {
+		return err
+	}
+	if receipt.Sequence == 0 {
+		return fmt.Errorf("no preview acknowledgement from Azazel")
+	}
+	return queuedPreview{receipt: receipt, path: picture, warning: err}
+}
+
+// queuedBench preserves Slayer's assessment and submits only draws.
+type queuedBench struct {
+	*bench.Slayer
+	drawer queueDrawer
+}
+
+// Assess checks the candidate bytes with the authored set's source base.
+func (held queuedBench) Assess(ctx context.Context, candidate string) error {
+	original, err := workingSource(candidate)
+	if err != nil {
+		return err
+	}
+	return held.AssessFrom(ctx, candidate, original)
+}
+
+// Draw uses the preview size chosen by the editing session.
+func (held queuedBench) Draw(ctx context.Context, setPath, picturePath string,
+	size *bench.Size) error {
+	if size == nil {
+		return fmt.Errorf("a preview size is required")
+	}
+	width, height, rays := size.Dimensions()
+	return held.drawer.preview(ctx, setPath, picturePath, renderSize{width, height, rays})
 }

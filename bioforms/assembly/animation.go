@@ -61,7 +61,7 @@ func NewAnimation(input AnimationInput) (*Animation, error) {
 			return nil, fmt.Errorf("assembly: %d paint points for %d bound points", len(input.Paint), len(rest))
 		}
 		for i, point := range input.Paint {
-			if !finitePoint(point) {
+			if !point.Finite() {
 				return nil, fmt.Errorf("assembly: paint point %d is not finite", i)
 			}
 		}
@@ -102,6 +102,7 @@ func (animation *Animation) At(sceneTime time.Duration) (*AnimationSample, error
 	return &AnimationSample{animation: animation, pose: pose, root: root}, nil
 }
 
+// elapsed converts scene time to animation time without running before the start.
 func (animation *Animation) elapsed(sceneTime time.Duration) time.Duration {
 	if sceneTime <= animation.start {
 		return 0

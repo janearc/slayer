@@ -211,6 +211,7 @@ func (scene *DisplayScene) DragViewDepth(anchor maths.Vec, x0, y0, x1, y1 float6
 	return delta.X, -delta.Z, nil
 }
 
+// dragViewPoint intersects a pointing ray with the camera-facing plane through the drag anchor.
 func dragViewPoint(ray maths.Ray, anchor, forward maths.Vec) (maths.Vec, bool) {
 	along := ray.Dir.Dot(forward)
 	depth := anchor.Sub(ray.At).Dot(forward)

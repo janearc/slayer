@@ -66,6 +66,9 @@ type Result struct {
 	State     State  `json:"state" yaml:"state"`
 	ExitCode  int    `json:"exit_code" yaml:"exit_code"`
 	Reason    string `json:"reason,omitempty" yaml:"reason"`
+	// Requeue says a started attempt was stopped to go back to the queue,
+	// as critical memory pressure does; it is not retried in place.
+	Requeue bool `json:"requeue,omitempty" yaml:"requeue"`
 }
 
 // Job is an acknowledged request and its retained execution history.
@@ -90,6 +93,21 @@ type Job struct {
 	Worker                   string        `json:"worker,omitempty" yaml:"worker"`
 	CancelRequested          bool          `json:"cancel_requested" yaml:"cancel_requested"`
 	Result                   Result        `json:"result" yaml:"result"`
+	// PressureStops counts the attempts critical memory pressure stopped;
+	// at maximumPressureStops the job fails instead of going back.
+	PressureStops int `json:"pressure_stops,omitempty" yaml:"pressure_stops"`
+	// Lane is the game lane process the attempt's supervisor waits in, so
+	// a worker stop or a recovery can stop it before it runs anything.
+	Lane LaneProcess `json:"lane,omitzero" yaml:"lane"`
+}
+
+// LaneProcess names a `game lane` process group by its leader's identity,
+// as a render's group is named, so a later signal finds that one only.
+type LaneProcess struct {
+	Group             int    `json:"group,omitempty" yaml:"group"`
+	StartSeconds      uint64 `json:"start_seconds,omitempty" yaml:"start_seconds"`
+	StartMicroseconds uint64 `json:"start_microseconds,omitempty" yaml:"start_microseconds"`
+	BootID            string `json:"boot_id,omitempty" yaml:"boot_id"`
 }
 
 // Snapshot remains readable when work is paused or requires recovery.
@@ -106,6 +124,9 @@ type Snapshot struct {
 type Store struct {
 	root    string
 	gpuJobs int
+	// cpuJobs is the worker's ceiling on CPU attempts; zero means
+	// defaultCPUJobs. A tuned value in the ledger wins over it.
+	cpuJobs int
 	// readLimit is how long supervision reads may keep failing before the
 	// render is stopped; zero means defaultReadAllowance.
 	readLimit time.Duration

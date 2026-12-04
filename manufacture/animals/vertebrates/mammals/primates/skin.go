@@ -11,10 +11,12 @@ import (
 // photopic luminance. Melanin controls the principal lightness change.
 type Chroma struct{ Red, Gold, Olive float64 }
 
+// valid checks that each authored chroma direction lies in its bounded range.
 func (c Chroma) valid() bool {
 	return between(c.Red, -1, 1) && between(c.Gold, -1, 1) && between(c.Olive, -1, 1)
 }
 
+// apply applies the chroma shift to the base linear reflectance.
 func (c Chroma) apply(base maths.Light) maths.Light {
 	shift := maths.RGB(math.Exp(.20*c.Red+.068*c.Gold-.080*c.Olive), math.Exp(-.047*c.Red+.016*c.Gold+.085*c.Olive), math.Exp(.022*c.Red-.26*c.Gold-.12*c.Olive))
 	changed := base.Times(shift)
@@ -26,8 +28,10 @@ type skin struct {
 	seed uint64
 }
 
+// At samples the rest-space skin without a filtering footprint.
 func (k skin) At(rest maths.Vec) maths.Light { return k.Within(rest, 0) }
 
+// Within samples the rest-space skin colour at the supplied footprint.
 func (k skin) Within(rest maths.Vec, footprint float64) maths.Light {
 	return k.spec.optics(rest, k.seed, footprint).Colour
 }
@@ -50,16 +54,20 @@ func areolarRelief(u, v, side float64) (float64, float64) {
 	papilla := math.Exp(-.62*math.Pow(r/.25, 4) - .38*math.Pow(r/.25, 2))
 	return papilla, tubercle
 }
+
+// Optics evaluates the torso’s skin response at an unfiltered sample.
 func (s Torso) Optics(p maths.Vec, seed uint64) SkinResponse {
 	return s.optics(p, seed, 0)
 }
 
 var skinDiffusionRadius = [3]float64{.0024, .00108, .00052}
 
+// optics evaluates the torso skin response with the selected pigment absorption.
 func (s Torso) optics(p maths.Vec, seed uint64, footprint float64) SkinResponse {
 	return s.opticsWithAbsorption(p, seed, footprint, skinAbsorption{}, BreastForm{})
 }
 
+// opticsWithAbsorption computes the local colour and optical response from pigment and skin details.
 func (s Torso) opticsWithAbsorption(p maths.Vec, seed uint64, footprint float64,
 	absorption skinAbsorption, breasts BreastForm,
 ) SkinResponse {
@@ -133,6 +141,7 @@ func (s Torso) opticsWithAbsorption(p maths.Vec, seed uint64, footprint float64,
 	return SkinResponse{Colour: c, Roughness: rough, DermalShare: .28 - .12*s.Melanin + .025*coarse, Radius: skinDiffusionRadius}
 }
 
+// skinGrain filters the seeded skin detail as the pixel footprint grows.
 func skinGrain(point maths.Vec, seed uint64, rate, footprint float64) float64 {
 	share := 1 - maths.Smooth(.32, 1, rate*footprint)
 	if share == 0 {

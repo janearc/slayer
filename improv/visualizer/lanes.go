@@ -48,7 +48,7 @@ func (l lane) weight() int {
 // row is the row a hit is drawn on.
 func (l lane) row(hit string) int { return slices.Index(l.hits, hit) }
 
-// readLanes reads each NAME=SCORE#ROLE spec, and returns the lanes and
+// readLanes reads each name=score#role spec, and returns the lanes and
 // the first score, whose tempo and meter every other score must share.
 func readLanes(specs []string) ([]lane, *cheeptune.Score, error) {
 	var lanes []lane
@@ -78,12 +78,12 @@ func readLanes(specs []string) ([]lane, *cheeptune.Score, error) {
 	return lanes, first, nil
 }
 
-// splitSpec takes NAME=SCORE#ROLE apart, the role after the last "#".
+// splitSpec takes name=score#role apart, the role after the last "#".
 func splitSpec(spec string) (name, path, role string, err error) {
 	name, rest, found := strings.Cut(spec, "=")
 	at := strings.LastIndex(rest, "#")
 	if !found || name == "" || at < 1 || at == len(rest)-1 {
-		return "", "", "", fmt.Errorf("lane %q: want NAME=SCORE#ROLE", spec)
+		return "", "", "", fmt.Errorf("lane %q: want name=score#role", spec)
 	}
 	return name, rest[:at], rest[at+1:], nil
 }

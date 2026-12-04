@@ -58,8 +58,7 @@ func (job *stringing) lantern(at place, top maths.Vec, number int) {
 		float64(size)*drawing.fixed("lantern-step")
 	stretch, drop := drawing.fixed("lantern-stretch"),
 		drawing.fixed("lantern-drop")
-	colour := drawing.pick("lantern-colour",
-		drawing.options("lantern-colour"), at)
+	colour := drawing.optionAt("lantern-colour", at)
 	var lamp *Lamp
 	if number%max(int(drawing.fixed("lamp-every")), 1) == 0 {
 		lamp = &Lamp{Heat: drawing.fixed("lantern-heat"),
@@ -89,8 +88,7 @@ func (job *stringing) cord(from maths.Vec, length float64) placedElement {
 // fill the slot.
 func (job *stringing) banner(at place, hung hung) {
 	drawing := job.drawing
-	colour := drawing.pick("banner-colour", drawing.options("banner-colour"),
-		at)
+	colour := drawing.optionAt("banner-colour", at)
 	board := &thing.Material{Name: "cities banner " + colour.Name,
 		Colour: maths.Grey(boardShare),
 		Glow:   colourOf(colour).Scale(drawing.fixed("banner-glow"))}
@@ -107,8 +105,7 @@ func (job *stringing) banner(at place, hung hung) {
 // that glows not at all, in a colour of the culture's. It is no slot.
 func (job *stringing) tarpaulin(at place, hung hung) {
 	drawing := job.drawing
-	cloth := paint("tarpaulin", drawing.pick("tarp-colour",
-		drawing.options("tarp-colour"), at))
+	cloth := paint("tarpaulin", drawing.optionAt("tarp-colour", at))
 	panel, _, cords := job.panel(at, hung, "tarp", hangMiddle, cloth, nil)
 	job.out.parts = append(job.out.parts, panel)
 	job.out.parts = append(job.out.parts, cords...)

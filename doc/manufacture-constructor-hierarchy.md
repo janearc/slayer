@@ -66,13 +66,15 @@ NewGiantKelp
 └── KelpProfiles.NewKelp(options) -> kelp.Profiles.New -> kelp specimen / forest
 ```
 
-Seasonal plants, conifers, ferns and cacti have separate profile books and
-construction paths. The seasonal grouping is a shared growth implementation,
-not a claim that all its species form one botanical family. The seasonal family book owns its checked profiles, growth plan and foliage
-cell cache. The fern profile controls its crown, stalk and leaflet proportions. The cactus family book
-and recipe own the species profile, seeded columns and stem dimensions; the
-root kind adapts them to manufacture. Kelp is an alga; its water condition
-and forest selection are recipe options.
+Seasonal plants, conifers, ferns and cacti have separate profile books and construction
+paths. The seasonal grouping is a shared growth implementation, not a claim that all its
+species form one botanical family. The seasonal family book owns its checked profiles,
+growth plan and foliage cell cache.
+
+The fern profile controls its crown, stalk and leaflet proportions. The cactus family
+book and recipe own the species profile, seeded columns and stem dimensions; the root
+kind adapts them to manufacture. Kelp is an alga; its water condition and forest
+selection are recipe options.
 
 The general-purpose [`branching`](../manufacture/branching) package supplies
 `NewGrowth`, `NewLimb`, `NewSleeve`, `NewLeaf`, `NewRing` and `NewWhorls`,
@@ -154,6 +156,7 @@ The root squid convenience path is an actual chain:
 `molluscs.NewMollusc`. The squid family book owns its checked profile and
 private cached rest surface. `NewMollusc` provides the posed
 soft body and attachment points; it is not a complete universal mollusc.
+
 The squid proportions, material and motion are illustrative.
 
 The fish builder covers the existing bony, ray-finned fish, not sharks,
@@ -162,15 +165,16 @@ theropods; Allosaurus is a non-avian theropod. Hatzegopteryx is a pterosaur,
 Purussaurus a crocodilian relative, and pliosaurs are marine reptiles; none
 is being classified as a fish. The reptile studies use separate scaffolds.
 
-The pinniped book carries skeleton counts, poses, bounded seal/walrus
-outline variation, and the lofted seals’ pelt and anatomical-source data.
-The pinniped family owns the seal and walrus rigs. The drawn seal studies
-share a fixed outline distinct from the lofted seal profiles. Seal and walrus
-have distinct skins and anatomy; the walrus retains its tusks and limbs. A
-retained walrus rig can cache a ground surface and a swimming surface, each
-retaining about 17.5 MB at the default grid once used. These surfaces go away
-with the rig; output paint retains only the frame and ray data it needs, so
-keeping output does not retain the cache.
+The pinniped book carries skeleton counts, poses, bounded seal/walrus outline variation,
+and the lofted seals’ pelt and anatomical-source data. The pinniped family owns the seal
+and walrus rigs. The drawn seal studies share a fixed outline distinct from the lofted
+seal profiles.
+
+Seal and walrus have distinct skins and anatomy; the walrus retains its tusks and limbs.
+A retained walrus rig can cache a ground surface and a swimming surface, each retaining
+about 17.5 MB at the default grid once used. These surfaces go away with the rig; output
+paint retains only the frame and ray data it needs, so keeping output does not retain
+the cache.
 
 The whale book owns the orca’s trunk stations, timing, satin and palette.
 Its skeleton and marking placement remain specific to the orca scaffold;

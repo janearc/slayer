@@ -337,7 +337,7 @@ func (inside *shell) viewOnce(here interp.HandlerContext, shown view,
 	dirs := shown.where(args[1])
 	switch len(dirs) {
 	case nothing:
-		return fail(here, "no "+shown.title()+" item "+args[1])
+		return fail(here, "no "+shown.title()+" item "+args[1]+". Try "+shown.title()+" search TERM")
 	case 1:
 		return shown.run(here, dirs[nothing], args[1], args[2:])
 	}

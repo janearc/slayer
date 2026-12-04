@@ -235,6 +235,38 @@
                 "$ref": "#/$defs/stand"
               }
             },
+            "fields": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/field"
+              }
+            },
+            "clear": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": ["outline"],
+                "additionalProperties": false,
+                "properties": {
+                  "outline": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 64,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {"type": "number"}
+                    }
+                  },
+                  "for": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {"type": "string", "minLength": 1}
+                  }
+                }
+              }
+            },
             "bounded_box": {
               "type": "object",
               "properties": {
@@ -994,6 +1026,40 @@
           ],
           "additionalProperties": false
         },
+        "bed": {
+          "description": "The shelf every height at or below the terrain's sea is laid on, for a model that holds the sea as a flat face with no bed under it: falling at slope, rise over run, from the nearest land, to depth under the sea and no deeper.",
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 11000
+                },
+                "unit": {
+                  "const": "m"
+                }
+              },
+              "required": [
+                "value",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "slope": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "depth",
+            "slope"
+          ],
+          "additionalProperties": false
+        },
         "near": {
           "description": "A finer window cut from the same model about a place inside this one, which the terrain does not draw where it lies.",
           "type": "object",
@@ -1036,6 +1102,24 @@
                       "relief": {"type": "number", "minimum": 0, "maximum": 0.2}
                     },
                     "required": ["span", "alternate"],
+                    "additionalProperties": false
+                  },
+                  "sward": {
+                    "description": "Grass the surface grows as blades on the ground within near metres of the drawing camera, thinning where the surface thins; beyond near, the surface's reflectance and mottle carry it. Heights and widths in metres, shares nought to one.",
+                    "type": "object",
+                    "properties": {
+                      "height": {"description": "A blade's middle height.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.005, "maximum": 2}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                      "spread": {"description": "How far blade heights stray either side of the height, as a share of it.", "type": "number", "minimum": 0, "maximum": 0.9},
+                      "width": {"description": "A blade's middle width at its foot.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.0005, "maximum": 0.03}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                      "density": {"description": "Blades on a square metre of level map the surface wholly holds: one tuft of 24 blades (a tussock 72) a cell of 24/density square metres. With near it is capped: pi near squared density / 24 is at most 600000 tufts, refused by the reader past that.", "type": "number", "minimum": 1, "maximum": 40000},
+                      "bend": {"description": "The most a blade's tip leans out from over its root, as a share of its length.", "type": "number", "minimum": 0, "maximum": 1},
+                      "colours": {"description": "The living blades' reflectances in linear light, each drawn as often as the others.", "type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}},
+                      "dry": {"description": "The share of blades that are straw, and the straw's reflectance.", "type": "object", "properties": {"share": {"type": "number", "minimum": 0, "maximum": 1}, "reflectance": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}}, "required": ["share", "reflectance"], "additionalProperties": false},
+                      "tussocks": {"description": "The share of tufts that are tussocks, and a tussock's middle height.", "type": "object", "properties": {"share": {"type": "number", "minimum": 0, "maximum": 1}, "height": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.005, "maximum": 2}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}}, "required": ["share", "height"], "additionalProperties": false},
+                      "near": {"description": "How far from the drawing camera blades stand.", "type": "object", "properties": {"value": {"type": "number", "minimum": 1, "maximum": 60}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                      "seed": {"description": "The number every blade and every place is drawn from.", "type": "integer", "minimum": 0, "maximum": 9007199254740992}
+                    },
+                    "required": ["height", "width", "density", "colours", "near"],
                     "additionalProperties": false
                   },
                   "height": {
@@ -1088,6 +1172,186 @@
           "required": ["layers"],
           "additionalProperties": false
         },
+        "strew": {
+          "description": "Stones lying on the drawn ground about the drawing camera: as many of at least the smallest on a square metre of the steepest ground as density says, fewer with length by the power, a share flat of them on level ground eased up to whole across steep from and until (read where a stone lies and uphill metres above it), each laid as far as its length times reach, sunk by a share of its height, none in a clearing; and walls stacked whole along lines. Capped: refused past 400000 stones.",
+          "type": "object",
+          "properties": {
+            "density": {"description": "Stones of at least the smallest on a square metre of the steepest ground.", "type": "number", "minimum": 0.0001, "maximum": 100000},
+            "sizes": {
+              "description": "A stone's longest axis, from the smallest to the largest, and the power: as many stones are longer than a length as that length to minus the power.",
+              "type": "object",
+              "properties": {
+                "smallest": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.001, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "largest": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.001, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "power": {"type": "number", "minimum": 0.5, "maximum": 5}
+              },
+              "required": ["smallest", "largest", "power"],
+              "additionalProperties": false
+            },
+            "steep": {
+              "description": "The share of the steepest ground's stones on level ground, the slopes (rise over run) it eases up to whole across, and how far uphill a face is read.",
+              "type": "object",
+              "properties": {
+                "flat": {"type": "number", "minimum": 0, "maximum": 1},
+                "from": {"type": "number", "minimum": 0, "maximum": 10},
+                "until": {"type": "number", "minimum": 0, "maximum": 10},
+                "uphill": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 100}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}
+              },
+              "required": ["flat", "from", "until", "uphill"],
+              "additionalProperties": false
+            },
+            "reach": {"description": "Metres from the camera a stone a metre long is laid; a stone of any length as far as its length times this.", "type": "number", "minimum": 1, "maximum": 5000},
+            "sink": {
+              "description": "The shares of its height the smallest and the largest stone sink into the ground; between, by the log of its length.",
+              "type": "object",
+              "properties": {
+                "least": {"type": "number", "minimum": 0, "maximum": 0.9},
+                "most": {"type": "number", "minimum": 0, "maximum": 0.9}
+              },
+              "required": ["least", "most"],
+              "additionalProperties": false
+            },
+            "colours": {"description": "The stones' reflectances in linear light, each drawn as often as the others.", "type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}},
+            "source": {"description": "Where the stones' sizes and colours came from.", "type": "string"},
+            "clear": {
+              "description": "Outlines no stone lies in, by name, each three to 64 corners [east, north] in terrain-map metres.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "array", "minItems": 3, "maxItems": 64,
+                "items": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2}
+              }
+            },
+            "walls": {
+              "description": "Dry-stone walls, by name: a line of two to 64 corners [east, north] in terrain-map metres, a height, and the length of its stones.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "line": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2}},
+                  "height": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                  "stone": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.001, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}
+                },
+                "required": ["line", "height", "stone"],
+                "additionalProperties": false
+              }
+            },
+            "seed": {"description": "The number every stone and every place is drawn from.", "type": "integer", "minimum": 0, "maximum": 9007199254740992}
+          },
+          "required": ["density", "sizes", "steep", "reach", "sink", "colours", "source"],
+          "additionalProperties": false
+        },
+        "plants": {
+          "description": "Plants grown over the ground, as the strew lays stones: kinds of clumped grass, rush or heath in the cells of an outline on one surface of the cover, each as often as it takes to the slope, how wet the ground lies and how near a cliff's edge, and its patches; and hedges and clumps of the set's plant recipes where the set places them. None stands in a clearing, the strew's or the terraces'. Capped: refused past 1000000 plants.",
+          "type": "object",
+          "properties": {
+            "on": {"description": "The name of the cover's surface the kinds grow on.", "type": "string"},
+            "within": {"description": "The outline the kinds grow in, three to 64 corners [east, north] in terrain-map metres.", "type": "array", "minItems": 3, "maxItems": 64, "items": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2}},
+            "density": {"description": "Cells to a square metre of the outline, a plant to a cell at most.", "type": "number", "minimum": 0.01, "maximum": 100},
+            "near": {"description": "How far from the camera a kind's clumps are drawn whole; past it, thinned.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0, "maximum": 5000}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+            "wet": {
+              "description": "How wet the ground lies: a place lying depth under the ground around metres from it on four sides is wholly wet, and ground about a wet line, fading to none at its reach.",
+              "type": "object",
+              "properties": {
+                "around": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 100}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "depth": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.01, "maximum": 50}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "lines": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "line": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2}},
+                      "reach": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 1000}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}
+                    },
+                    "required": ["line", "reach"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["around", "depth"],
+              "additionalProperties": false
+            },
+            "edge": {
+              "description": "How a cliff's edge is found: ground steeper than steep, rise over run, within downhill metres down the fall line.",
+              "type": "object",
+              "properties": {
+                "downhill": {"type": "object", "properties": {"value": {"type": "number", "minimum": 1, "maximum": 500}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "steep": {"type": "number", "minimum": 0, "maximum": 10}
+              },
+              "required": ["downhill", "steep"],
+              "additionalProperties": false
+            },
+            "kinds": {
+              "description": "The plants that grow in the cells, by name.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "share": {"description": "The share of cells it takes on ground that suits it wholly.", "type": "number", "minimum": 0, "maximum": 1},
+                  "height": {"type": "object", "properties": {"least": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.01, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}, "most": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.01, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}}, "required": ["least", "most"], "additionalProperties": false},
+                  "steep": {"description": "Whole up to until, none from none, rise over run.", "type": "object", "properties": {"until": {"type": "number", "minimum": 0, "maximum": 10}, "none": {"type": "number", "minimum": 0, "maximum": 10}}, "required": ["until", "none"], "additionalProperties": false},
+                  "wet": {"description": "The shares of its cells it keeps on dry ground and on ground wholly wet.", "type": "object", "properties": {"dry": {"type": "number", "minimum": 0, "maximum": 1}, "wet": {"type": "number", "minimum": 0, "maximum": 1}}, "required": ["dry", "wet"], "additionalProperties": false},
+                  "edge": {"description": "The share of its cells it keeps at a cliff's edge, whole at the edge's reach.", "type": "number", "minimum": 0, "maximum": 1},
+                  "patches": {"type": "object", "properties": {"span": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.5, "maximum": 5000}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}, "share": {"type": "number", "minimum": 0, "maximum": 1}}, "required": ["span", "share"], "additionalProperties": false},
+                  "tuft": {
+                    "description": "The clump it is, a metre tall as made: its blades, their width at the foot, its foot as a share of its height, the least lean and how much further a blade bends, its living colours, and its straw.",
+                    "type": "object",
+                    "properties": {
+                      "blades": {"type": "integer", "minimum": 1, "maximum": 2000},
+                      "width": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.0005, "maximum": 0.1}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                      "foot": {"type": "number", "minimum": 0.01, "maximum": 2},
+                      "lean": {"type": "number", "minimum": 0, "maximum": 1},
+                      "bend": {"type": "number", "minimum": 0, "maximum": 1},
+                      "colours": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}},
+                      "dry": {"type": "object", "properties": {"share": {"type": "number", "minimum": 0, "maximum": 1}, "reflectance": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}}, "required": ["share", "reflectance"], "additionalProperties": false}
+                    },
+                    "required": ["blades", "width", "foot", "lean", "bend", "colours"],
+                    "additionalProperties": false
+                  },
+                  "source": {"type": "string"}
+                },
+                "required": ["share", "height", "steep", "wet", "edge", "tuft", "source"],
+                "additionalProperties": false
+              }
+            },
+            "clear": {
+              "description": "Outlines no plant stands in, by name, each three to 64 corners [east, north] in terrain-map metres.",
+              "type": "object",
+              "additionalProperties": {"type": "array", "minItems": 3, "maxItems": 64, "items": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2}}
+            },
+            "hedges": {
+              "description": "Hedges, by name: plants of a recipe every spacing along a line of two to 64 corners.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "recipe": {"type": "string"},
+                  "line": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2}},
+                  "spacing": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 50}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}
+                },
+                "required": ["recipe", "line", "spacing"],
+                "additionalProperties": false
+              }
+            },
+            "clumps": {
+              "description": "Clumps, by name: count plants of a recipe within across metres of a place [east, north].",
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "recipe": {"type": "string"},
+                  "at": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2},
+                  "across": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 100}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                  "count": {"type": "integer", "minimum": 1, "maximum": 10000}
+                },
+                "required": ["recipe", "at", "across", "count"],
+                "additionalProperties": false
+              }
+            },
+            "seed": {"description": "The number every plant and every place is drawn from.", "type": "integer", "minimum": 0, "maximum": 9007199254740992}
+          },
+          "required": ["on", "within", "density", "near", "wet", "edge", "kinds"],
+          "additionalProperties": false
+        },
         "made": {
           "description": "Ground made finer than a window's survey wherever the camera resolves finer, not said with a detail or a near window: the survey's own roughness continued below its spacing, and the flutes and beds said, on ground steeper than steep.",
           "type": "object",
@@ -1117,6 +1381,77 @@
           },
           "required": ["seed"],
           "additionalProperties": false
+        },
+        "terraces": {
+          "description": "Flights of terraces, by name, built as terraces are: each tread the ground between two contours of the survey a rise apart, set level where its cut and fill balance, its graded margin's with them; a dry-stone wall of the strew's stones along each riser, as high as the drop, leaning into the hill and capped with a cope; topsoil on the treads, tilled where a field lies over them and soil elsewhere. A field over a flight is sown along the contours of its treads, clear of the walls. Needs the terrain's strew; not said with a near window.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "outline": {"description": "A convex outline of three to 64 corners [east, north] in terrain-map metres.", "type": "array", "minItems": 3, "maxItems": 64, "items": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2}},
+              "rise": {"description": "The height from one tread to the next.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+              "tread": {"description": "How deep a tread is: the rise is this times the ground's mean slope over the outline.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.5, "maximum": 100}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+              "batter": {"description": "How far a wall leans into the hill, run over rise.", "type": "number", "minimum": 0, "maximum": 1},
+              "stone": {"description": "How long a wall's stones are.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.001, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+              "cope": {"description": "How long the stones of the course that caps a wall are.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.001, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+              "margin": {"description": "How wide the band inside the outline is across which the made ground is graded back into the natural ground: at the outline it is the natural ground, and nothing steps there. Unsaid, it is the rise over the grade, the narrowest that takes a whole rise; a margin said narrower than that is refused.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 100}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+              "grade": {"description": "The most the margin's made ground departs from the natural ground for each metre of depth into the margin, rise over run. Each tread eases into the hillside across the margin, and each riser's wall runs on along the riser as high as the drop it holds, tapering to nothing at the outline.", "type": "number", "minimum": 0.05, "maximum": 2},
+              "soil": {
+                "description": "The cover of the treads where no field lies: a surface laid everywhere it is put.",
+                "type": "object",
+                "properties": {
+                  "name": {"type": "string", "minLength": 1},
+                  "reflectance": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3},
+                  "source": {"type": "string", "minLength": 1},
+                  "mottle": {"type": "object", "properties": {"span": {"type": "number", "minimum": 0.02, "maximum": 1000}, "alternate": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}, "relief": {"type": "number", "minimum": 0, "maximum": 0.2}}, "required": ["span", "alternate"], "additionalProperties": false}
+                },
+                "required": ["name", "reflectance", "source"],
+                "additionalProperties": false
+              },
+              "tilled": {
+                "description": "The cover of the treads where a field lies over them: a surface laid everywhere it is put.",
+                "type": "object",
+                "properties": {
+                  "name": {"type": "string", "minLength": 1},
+                  "reflectance": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3},
+                  "source": {"type": "string", "minLength": 1},
+                  "mottle": {"type": "object", "properties": {"span": {"type": "number", "minimum": 0.02, "maximum": 1000}, "alternate": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}, "relief": {"type": "number", "minimum": 0, "maximum": 0.2}}, "required": ["span", "alternate"], "additionalProperties": false}
+                },
+                "required": ["name", "reflectance", "source"],
+                "additionalProperties": false
+              },
+              "water": {
+                "description": "Water led down the flight: a lined channel along each tread at the foot of the wall over it, its bed falling along the tread; at the tread's downstream end across the tread and out through a spout in the wall below into the next channel, which runs back the other way, so the water zigzags from the head to the outfall.",
+                "type": "object",
+                "properties": {
+                  "head": {"description": "Where the water comes to the flight, [east, north]: the top channel begins at its end nearest it, fed across the tread over it.", "type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2},
+                  "outfall": {"description": "Where the water goes, [east, north]: the lowest channel's water is led toward it until it leaves the lowest tread.", "type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2},
+                  "width": {"description": "A channel's width between its linings.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.01, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                  "depth": {"description": "How far a channel's bed lies under the tread where it begins.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.01, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                  "flow": {"description": "How deep the water runs in a channel: less than its depth.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.01, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                  "fall": {"description": "How far a channel's bed falls along it, rise over run.", "type": "number", "minimum": 0.00001, "maximum": 0.5},
+                  "spout": {"description": "How far a spout reaches past the face of the wall it runs through.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                  "lining": {
+                    "description": "The stone the channels and spouts are lined with: a surface laid everywhere it is put.",
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string", "minLength": 1},
+                      "reflectance": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3},
+                      "source": {"type": "string", "minLength": 1},
+                      "mottle": {"type": "object", "properties": {"span": {"type": "number", "minimum": 0.02, "maximum": 1000}, "alternate": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}, "relief": {"type": "number", "minimum": 0, "maximum": 0.2}}, "required": ["span", "alternate"], "additionalProperties": false}
+                    },
+                    "required": ["name", "reflectance", "source"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["head", "outfall", "width", "depth", "flow", "fall", "spout", "lining"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["outline", "batter", "stone", "cope", "grade", "soil", "tilled"],
+            "oneOf": [{"required": ["rise"]}, {"required": ["tread"]}],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -1334,7 +1669,7 @@
               "type": "object",
               "properties": {
                 "kind": {"enum": ["j58", "j58-test-stand"]},
-                "component": {"enum": ["case", "bypass-ducts", "compressor", "combustor-manifold", "turbine", "afterburner", "nozzle", "exposed", "exploded"]},
+                "component": {"enum": ["case", "bypass-ducts", "compressor", "combustor-manifold", "turbine", "afterburner", "nozzle", "lit-nozzle", "exposed", "exploded"]},
                 "bypass-diameter-m": {"type": "number", "exclusiveMinimum": 0, "maximum": 2},
                 "envelope-m": {"type": "number", "exclusiveMinimum": 0, "maximum": 5}
               },
@@ -1822,6 +2157,32 @@
           },
           "required": [
             "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A wisteria grown over a span: along the thing's x axis from its origin to the length, across its width, its top at the height. Trunks stand along each side from end to end; hung, it brings no posts.",
+          "properties": {
+            "kind": {
+              "const": "japanese-wisteria"
+            },
+            "canopy": {
+              "type": "object",
+              "properties": {
+                "length": {"type": "object", "properties": {"value": {"type": "number", "minimum": 1, "maximum": 100}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "width": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.5, "maximum": 8}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "height": {"type": "object", "properties": {"value": {"type": "number", "minimum": 1.5, "maximum": 6}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "trunks": {"type": "integer", "minimum": 2, "maximum": 64},
+                "hung": {"type": "boolean"}
+              },
+              "required": ["length", "width", "height"],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "canopy"
           ],
           "additionalProperties": false
         },
@@ -2821,6 +3182,58 @@
           }
         }
       ]
+    },
+    "field": {
+      "description": "A crop sown in rows on the terrain, staged by the scene's date: its crop a profile from a book of cereals, its outline a rectangle (area) or corners, each [east, north] in the terrain's metres, the way its rows run and how far apart, and how far apart the places in a row. The places its rows walk across the box its outline fills are capped at 200000, refused by the reader past that.",
+      "type": "object",
+      "properties": {
+        "crop": {
+          "description": "The book the crop's profile is in, relative to the set or @builtin for the one slayer carries, and its kind there.",
+          "type": "object",
+          "properties": {
+            "file": {"type": "string", "minLength": 1},
+            "species": {"type": "string", "minLength": 1}
+          },
+          "required": ["file", "species"],
+          "additionalProperties": false
+        },
+        "area": {
+          "description": "A rectangle of ground in the terrain's metres.",
+          "type": "object",
+          "properties": {
+            "west": {"type": "number"},
+            "south": {"type": "number"},
+            "east": {"type": "number"},
+            "north": {"type": "number"}
+          },
+          "required": ["west", "south", "east", "north"],
+          "additionalProperties": false
+        },
+        "corners": {
+          "description": "An outline of 3 to 64 corners, each [east, north] in the terrain's metres, in order round it.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 64,
+          "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+        },
+        "rows": {
+          "description": "The way the rows run, degrees clockwise from north, and how far apart they are.",
+          "type": "object",
+          "properties": {
+            "heading": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0, "maximum": 360}, "unit": {"const": "deg"}}, "required": ["value", "unit"], "additionalProperties": false},
+            "spacing": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 5}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}
+          },
+          "required": ["heading", "spacing"],
+          "additionalProperties": false
+        },
+        "spacing": {"description": "How far apart the places in a row are.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.02, "maximum": 5}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+        "near": {"description": "How far from the camera plants are drawn at demo; 15 m where it is not said.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0, "maximum": 5000}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+        "far": {"description": "How far from the camera plants are drawn at quick, and past it at hull; 60 m where it is not said.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0, "maximum": 5000}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+        "seed": {"description": "The number every plant and every place is drawn from.", "type": "integer", "minimum": 0, "maximum": 9007199254740992}
+      },
+      "required": ["crop", "rows", "spacing", "seed"],
+      "anyOf": [{"required": ["area"]}, {"required": ["corners"]}],
+      "additionalProperties": false
     },
     "stand": {
       "type": "object",
@@ -3958,6 +4371,45 @@
             "additionalProperties": false
           }
         },
+        "voxels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "file": {"type": "string", "minLength": 1},
+              "spec": {"type": "string", "minLength": 1, "description": "Relative path to a voxel carve recipe."},
+              "detail": {
+                "type": "array", "minItems": 1, "maxItems": 8,
+                "description": "Levels in increasing projected pixels and decreasing cell size. The first level starts at zero pixels.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pixels": {"type": "number", "minimum": 0},
+                    "size": {"type": "object", "properties": {"value": {"type": "number", "minimum": 1e-6}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}
+                  },
+                  "required": ["pixels", "size"], "additionalProperties": false
+                }
+              },
+              "model": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+              "at": {"$ref": "#/$defs/triple"},
+              "size": {"type": "object", "properties": {"value": {"type": "number", "minimum": 1e-6}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+              "turn": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0, "maximum": 360}, "unit": {"const": "deg"}}, "required": ["value", "unit"], "additionalProperties": false},
+              "material": {"type": "string", "minLength": 1},
+              "smooth": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 255}, "uniqueItems": true},
+              "mesh": {"type": "boolean", "description": "Wrap exposed voxel faces in renderable palette meshes. Use without smooth paints."},
+              "mesh-smoothing": {"type": "number", "minimum": 0, "maximum": 1, "description": "Round the voxel contour with a fitted triangle mesh. Positive values require mesh: true."},
+              "source": {"$ref": "#/$defs/source"}
+            },
+            "required": ["at", "size", "material", "source"],
+            "oneOf": [
+              {"required": ["file"], "not": {"anyOf": [{"required": ["spec"]}, {"required": ["detail"]}]}},
+              {"required": ["spec", "mesh"], "properties": {"mesh": {"const": true}}, "not": {"anyOf": [{"required": ["file"]}, {"required": ["model"]}]}}
+            ],
+            "if": {"required": ["mesh-smoothing"], "properties": {"mesh-smoothing": {"exclusiveMinimum": 0}}},
+            "then": {"required": ["mesh"], "properties": {"mesh": {"const": true}}},
+            "additionalProperties": false
+          }
+        },
         "unit": {
           "type": "number",
           "exclusiveMinimum": 0,
@@ -4056,6 +4508,7 @@
                   "index": {"type": "number", "minimum": 1e-9, "maximum": 1e9},
                   "gloss": {"type": "number", "minimum": 0, "maximum": 1},
                   "rank": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+                  "pane": {"type": "boolean", "description": "A thin sheet with parallel faces, a window's glass: a lamp's light goes straight through it, by its Fresnel share at each face and its extinction inside. Without it a clear surface shadows a lamp."},
                   "water-composition": {
                     "type": "object",
                     "description": "Independent sourced water observations. Optical coefficients remain separately supplied.",
@@ -4430,6 +4883,7 @@
             "zenith": {
               "$ref": "#/$defs/colour"
             },
+            "zenith-altitude": {"type": "number", "minimum": 1, "maximum": 90, "description": "Elevation in degrees where the gradient reaches its zenith colour."},
             "ground": {
               "$ref": "#/$defs/colour"
             },
@@ -6124,6 +6578,11 @@
           "minimum": 0.0001,
           "maximum": 10000
         },
+        "voxel-pitch": {
+          "type": "number",
+          "minimum": 0.0001,
+          "maximum": 10000
+        },
         "bevel": {
           "type": "number",
           "minimum": 0,
@@ -6243,6 +6702,24 @@
           "type": "number",
           "minimum": 0.01,
           "maximum": 179
+        },
+        "meter": {
+          "description": "v2. How far the picture meter may brighten a picture past the sky meter's exposure: most, in times, four where the film does not say. It darkens freely.",
+          "type": "object",
+          "properties": {
+            "most": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          "additionalProperties": false
+        },
+        "bounces": {
+          "description": "v2. How many times light off one surface lights another, on the cpu: nought, none, where the film does not say. One costs a picture four to five times its time.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
         },
         "sections": {
           "type": "object",
@@ -6557,6 +7034,13 @@
                 },
                 "standoff_z": {
                   "type": "number"
+                },
+                "standoff_over": {
+                  "description": "What standoff_z is a height over: thing, the asset the camera stands off, which is the default; or ground, the ground the picture draws where the camera stands, so a standoff_z of 1.65 is an eye's height up any slope.",
+                  "enum": [
+                    "thing",
+                    "ground"
+                  ]
                 }
               },
               "required": [

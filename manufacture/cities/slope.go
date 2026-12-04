@@ -111,9 +111,9 @@ func planted(parts []placedElement, footprint rect, footing groundFooting) ([]pl
 	if err != nil {
 		return nil, err
 	}
-	return append(raised, put("plinth", Box{footprint.width(),
+	return append(raised, putAt("plinth", Box{footprint.width(),
 		footing.drop(), footprint.depth()}, concrete,
-		maths.V(footprint.X0, footing.Low, footprint.Z0))), nil
+		footprint.X0, footing.Low, footprint.Z0)), nil
 }
 
 // plant stands a building on a ground, as it was drawn at its place, or

@@ -3,6 +3,9 @@ package set
 import (
 	"math"
 	"slices"
+	"unicode/utf8"
+
+	"github.com/janearc/slayer/typography"
 
 	yaml "gopkg.in/yaml.v3"
 )
@@ -15,6 +18,7 @@ type Text struct {
 	name, words, font  string
 	size, depth, bevel float64
 	smooth, tolerance  float64
+	voxelPitch         float64
 	colour             [3]float64
 	gloss              float64
 	east, north, up    float64
@@ -39,6 +43,9 @@ func (made Text) Measures() (size, depth, bevel, smooth,
 	tolerance float64) {
 	return made.size, made.depth, made.bevel, made.smooth, made.tolerance
 }
+
+// VoxelPitch is the cube width in metres, or zero for outline meshes.
+func (made Text) VoxelPitch() float64 { return made.voxelPitch }
 
 // Colour is how much of the red, green and blue that lands on the letters they
 // give back, each from zero to one, and how much of a mirror they are.
@@ -69,13 +76,14 @@ func (reading reader) texts(_, value *yaml.Node) error {
 			colour: [3]float64{0.8, 0.8, 0.8}}
 		var colour *[3]float64
 		err := reading.keys(block, map[string]step{
-			"words":     reading.text(&made.words),
-			"font":      reading.text(&made.font),
-			"size":      reading.number(&made.size, 1e-3, 1e4),
-			"depth":     reading.number(&made.depth, 1e-4, 1e4),
-			"bevel":     reading.number(&made.bevel, 0, 1e4),
-			"smooth":    reading.number(&made.smooth, 0, 180),
-			"tolerance": reading.number(&made.tolerance, 0, 1e4),
+			"words":       reading.text(&made.words),
+			"font":        reading.text(&made.font),
+			"size":        reading.number(&made.size, 1e-3, 1e4),
+			"depth":       reading.number(&made.depth, 1e-4, 1e4),
+			"voxel-pitch": reading.number(&made.voxelPitch, 1e-4, 1e4),
+			"bevel":       reading.number(&made.bevel, 0, 1e4),
+			"smooth":      reading.number(&made.smooth, 0, 180),
+			"tolerance":   reading.number(&made.tolerance, 0, 1e4),
 			"colour": reading.trio(&colour, "red", "green", "blue",
 				[3][2]float64{{0, 1}, {0, 1}, {0, 1}}),
 			"gloss":  reading.number(&made.gloss, 0, 1),
@@ -104,6 +112,9 @@ func (reading reader) complete(block *yaml.Node, made Text) error {
 		made.depth == 0:
 		return reading.refuse(block, "text %s says its words, font, "+
 			"size and depth, all of them", made.name)
+	case made.font == typography.SystemEmojiFace && (utf8.RuneCountInString(made.words) != 1 ||
+		made.voxelPitch == 0 || made.bevel != 0):
+		return reading.refuse(block, "text %s using system-emoji needs one code point and voxel-pitch, with no bevel", made.name)
 	case 2*made.bevel >= made.depth:
 		return reading.refuse(block, "text %s is bevelled %v, which "+
 			"is half its depth of %v or more", made.name,

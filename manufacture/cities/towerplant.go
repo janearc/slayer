@@ -75,8 +75,7 @@ func (job faceJob) garden(index, key int, left, right float64,
 		return place{Bay: job.shaft, Storey: job.firstStorey + index,
 			Opening: key + offset}
 	}
-	soil := paint("soil", drawing.pick("planted-soil",
-		drawing.options("planted-soil"), place{}))
+	soil := paint("soil", drawing.optionAt("planted-soil", place{}))
 	parts := []placedElement{
 		frame.onFace("planter wall", Box{right - left, wall, lip},
 			job.looks.podium, left, base, depth-lip),
@@ -96,8 +95,7 @@ func (job faceJob) garden(index, key int, left, right float64,
 // leaf is the material of green things drawn for a place.
 func (job faceJob) leaf(at place) *thing.Material {
 	drawing := job.drawing
-	return paint("leaf", drawing.pick("planted-leaf",
-		drawing.options("planted-leaf"), at))
+	return paint("leaf", drawing.optionAt("planted-leaf", at))
 }
 
 // shrubs are the stretches of shrubs along a planter, each a box of green
@@ -216,8 +214,7 @@ func (job faceJob) trees(at func(int) place, left, right, top,
 		if math.Abs(along) < drawing.fixed("planted-clear") {
 			continue
 		}
-		found = append(found, Tree{Kind: drawing.pick("planted-tree",
-			drawing.options("planted-tree"), place).Name,
+		found = append(found, Tree{Kind: drawing.optionAt("planted-tree", place).Name,
 			Seed:   uint64(drawing.spot(spotAlong, place) * seeds),
 			At:     frame.at(along, top, depth/2).Origin,
 			Height: drawing.fixed("planted-tree-height")})

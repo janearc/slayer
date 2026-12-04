@@ -11,6 +11,7 @@ type Round struct {
 	Sides  int
 }
 
+// in converts the checked round profile into one branching sleeve.
 func (shape Round) in(role int) (branching.Sleeve, error) {
 	if shape.Sides < 3 || shape.Sides > 64 {
 		return branching.Sleeve{}, geometry.ErrCut

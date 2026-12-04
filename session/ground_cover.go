@@ -46,6 +46,7 @@ func coveredGround(level, lowest float64,
 	return cover
 }
 
+// surfaceMottle converts the set’s ground mottle to the renderer’s texture parameters.
 func surfaceMottle(layer set.CoverLayer) texture.Mottle {
 	mottle := layer.Mottle()
 	rgb := mottle.Alternate

@@ -28,7 +28,7 @@ func TestCatalogueDeclaresEveryKindAndOnlyActualDetails(test *testing.T) {
 			if err != nil {
 				test.Fatal(entry.Kind, detail, err)
 			}
-			bounds := object.Bounds()
+			bounds, _ := framingBounds(object)
 			if first != nil && *first != bounds {
 				test.Fatal("detail moved the physical envelope", entry.Kind)
 			}

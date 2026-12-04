@@ -51,9 +51,11 @@ Transformed variants are shared by identical canonical transform keys.
 The first adapter accepts indexed and non-indexed `TRIANGLES`, positions,
 optional vertex normals, node hierarchies and repeated mesh instances. It
 refuses requested skins, animation, morph targets, texture, image or sampler
-data, material properties beyond the slot name, node matrices, extensions,
+data, material properties beyond the slot name and flat PBR factors, node matrices, extensions,
 sparse accessors, unsupported attributes, and primitive modes other than
-triangles. Materials are names and slots; the caller binds Slayer materials.
+triangles. The caller still binds Slayer materials to the imported slots.
+
+See [Oakland exchange](EXCHANGE.md) for GLB export and NanoVDB.
 
 glTF JSON is parsed and validated with Puzzlemouth `yamlfile.Schema.Read`, then
 decoded from the checked node. Unknown members are refused. GLB framing uses

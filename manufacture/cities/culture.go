@@ -481,6 +481,12 @@ func (drawing *drawer) pick(name string, from []option, at place,
 	return drawing.choose(name, "", "", from, at, skip)
 }
 
+// optionAt selects an element from its own authored options at the given place.
+func (drawing *drawer) optionAt(name string, at place) option {
+	options := drawing.options(name)
+	return drawing.pick(name, options, at)
+}
+
 // choose is pick at a scope and with a salt that are not the element's,
 // where the scope is given. It gives nothing if there are no options.
 func (drawing *drawer) choose(name string, scope scope, salt string,

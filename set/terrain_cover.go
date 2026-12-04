@@ -45,6 +45,7 @@ type CoverLayer struct {
 	slope       reach
 	mottle      CoverMottle
 	strips      []CoverStrip
+	sward       *CoverSward
 }
 
 // CoverStrip describes a ground ribbon between two map points in metres.
@@ -209,6 +210,7 @@ func (reading reader) coverLayer(item *yaml.Node, first bool) (CoverLayer,
 		"slope":       reading.reach(&made.slope, 0, steepest),
 		"mottle":      reading.coverMottle(&made.mottle),
 		"strips":      reading.coverStrips(&made.strips),
+		"sward":       reading.coverSward(&made.sward),
 	}, nil)
 	if err == nil {
 		err = reading.all(item, "a surface", "name", "reflectance", "source")
@@ -228,6 +230,8 @@ func (reading reader) coverLayer(item *yaml.Node, first bool) (CoverLayer,
 	return made, nil
 }
 
+// coverStrips is a step that reads a surface's strips: ribbons of ground
+// between two map points, each with its width, in metres.
 func (reading reader) coverStrips(into *[]CoverStrip) step {
 	return func(name, list *yaml.Node) error {
 		if list.Kind != yaml.SequenceNode || len(list.Content) == 0 {
@@ -256,6 +260,8 @@ func (reading reader) coverStrips(into *[]CoverStrip) step {
 	}
 }
 
+// coverMottle is a step that reads a surface's mottle: its span and its
+// alternate colour, which it says, and its relief.
 func (reading reader) coverMottle(made *CoverMottle) step {
 	return func(_, value *yaml.Node) error {
 		err := reading.keys(value, map[string]step{

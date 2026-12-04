@@ -31,7 +31,7 @@ var passNames = []string{"nodisc", "back-left", "back-right", "overhead"}
 // The film's gains and print, from the 4k recipe's environment: the
 // floods' FLOOD_GAIN (lightshow's default, unset there), OVERHEAD_GAIN,
 // the moon's 23 stops of exposure the cue's exposure moves, the print's
-// knee and top (develop's defaults), and BLOOM, 0.8 pixels at 2048
+// knee and top (develop's defaults), and bloom at 0.8 pixels at 2048
 // across, grown with the width.
 const (
 	floodGain     = 400.0

@@ -10,6 +10,7 @@ import (
 	"math"
 )
 
+// allosaurusAt builds the Allosaurus using the selected profile, motion time and placement.
 func allosaurusAt(profile theropodProfile, seconds float64, at maths.Subspace) ([]thing.Thing, error) {
 	if math.IsNaN(seconds) || math.IsInf(seconds, 0) {
 		return nil, fmt.Errorf("allosaurus: non-finite time")
@@ -110,6 +111,7 @@ func allosaurusDeform(p maths.Vec, seconds float64) maths.Vec {
 	return p
 }
 
+// allosaurusBodyWithStations lofts the body’s posed sections from the supplied authored stations.
 func allosaurusBodyWithStations(seconds float64, stations [][5]float64) (*mesh.Mesh, error) {
 	// x, center y, height radius, width radius, squareness (authored).
 	const around, steps = 32, 4

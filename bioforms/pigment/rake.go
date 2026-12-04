@@ -72,6 +72,7 @@ func NewScarRake(spec ScarRake) (Mask, error) {
 	return rake, nil
 }
 
+// Coverage evaluates the seeded parallel scars at a rest-space sample.
 func (rake scarRakeMask) Coverage(point maths.Vec, footprint float64) float64 {
 	delta := point.Sub(rake.centre)
 	depth := 1 - maths.Smooth(.65, 1, math.Abs(delta.Dot(rake.normal))/rake.depth)

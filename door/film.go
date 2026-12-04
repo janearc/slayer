@@ -85,7 +85,7 @@ func (run runner) film() error {
 }
 
 // roll draws, keeps and encodes every frame, then finishes the movie.
-func (going *filming) roll(tools kit) error {
+func (going *filming) roll(tools *kit) error {
 	for index := range going.frames {
 		if err := going.run.ctx.Err(); err != nil {
 			return going.abort(err)
@@ -233,7 +233,7 @@ func (going *filming) said(line string) error {
 
 // frame is frame index, kept from the last run where the ledger holds
 // it and drawn otherwise, written and handed to the movie, and its line.
-func (going *filming) frame(tools kit, index int) error {
+func (going *filming) frame(tools *kit, index int) error {
 	name := fmt.Sprintf(frameName, index)
 	picture, cost, kept, err := going.picture(tools, index, name)
 	if err != nil {
@@ -270,7 +270,7 @@ func (going *filming) frame(tools kit, index int) error {
 
 // picture is frame index's picture: read back where the ledger keeps it
 // and a movie wants it, else drawn and written to the frames folder.
-func (going *filming) picture(tools kit, index int, name string) (
+func (going *filming) picture(tools *kit, index int, name string) (
 	*image.RGBA, spent, bool, error) {
 	run := going.run
 	if going.book != nil && going.book.kept(name) {

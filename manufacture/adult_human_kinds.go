@@ -180,7 +180,7 @@ func (row chestMaterialStudy) extent(from seed) (maths.Box, error) {
 
 // made is the skin alone.
 func (row chestMaterialStudy) made(from seed) (good, error) {
-	return (nativeChestStudy{row.study}).made(from)
+	return nativeChestStudy(row).made(from)
 }
 
 // adultHumanRows are the kinds of the adult human: the studio studies, the

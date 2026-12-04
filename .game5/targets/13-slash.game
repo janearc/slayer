@@ -1,2 +1,2 @@
-# the checkout shell, built by name.
-slash . :: go build -o bin/slash ./cmd/slash
+# The shell and its renderer read the same settings and scene contracts.
+slash . :: go build -o bin/ ./cmd/slash ./cmd/slayer

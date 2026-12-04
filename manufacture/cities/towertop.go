@@ -92,8 +92,8 @@ func (tower *Tower) observation(parts []placedElement, at maths.Vec, room float6
 	half := room*drawing.number("crown-fill", place{Bay: index}) +
 		drawing.fixed("observation-overhang")
 	thick := drawing.fixed("observation-thickness")
-	parts = append(parts, put("observation deck", Box{2 * half, thick,
-		2 * half}, looks.grid, maths.V(at.X-half, at.Y, at.Z-half)))
+	parts = append(parts, putAt("observation deck", Box{2 * half, thick,
+		2 * half}, looks.grid, at.X-half, at.Y, at.Z-half))
 	return parts, maths.V(at.X, at.Y+thick, at.Z)
 }
 
@@ -108,10 +108,10 @@ func (tower *Tower) penthouse(parts []placedElement, at maths.Vec, room float64,
 	height := float64(drawing.count("penthouse-storeys", place)) *
 		tower.storeyHeight()
 	parts = append(parts,
-		put("terrace", Box{2 * half, slab, 2 * half}, looks.grid,
-			maths.V(at.X-half, at.Y, at.Z-half)),
-		put("penthouse", Box{2 * inner, height, 2 * inner}, looks.glass,
-			maths.V(at.X-inner, at.Y+slab, at.Z-inner)))
+		putAt("terrace", Box{2 * half, slab, 2 * half}, looks.grid,
+			at.X-half, at.Y, at.Z-half),
+		putAt("penthouse", Box{2 * inner, height, 2 * inner}, looks.glass,
+			at.X-inner, at.Y+slab, at.Z-inner))
 	return parts, maths.V(at.X, at.Y+slab+height, at.Z)
 }
 
@@ -123,8 +123,8 @@ func (tower *Tower) crown(parts []placedElement, at maths.Vec, room float64,
 	drawing, place := tower.drawing, place{Bay: index}
 	half := room * drawing.number("crown-fill", place)
 	height := drawing.number("crown-height", place)
-	parts = append(parts, put("crown", Box{2 * half, height, 2 * half},
-		looks.grid, maths.V(at.X-half, at.Y, at.Z-half)))
+	parts = append(parts, putAt("crown", Box{2 * half, height, 2 * half},
+		looks.grid, at.X-half, at.Y, at.Z-half))
 	parts = append(parts, tower.panels(at, half, height, looks, index,
 		seconds)...)
 	return parts, maths.V(at.X, at.Y+height, at.Z)
@@ -151,9 +151,9 @@ func (tower *Tower) panels(at maths.Vec, half, height float64,
 					4*count, seconds, drawing.fixed("crown-period"),
 					drawing.fixed("crown-band")))
 			}
-			ring = append(ring, put("crown panel", Box{width - gap,
+			ring = append(ring, putAt("crown panel", Box{width - gap,
 				height - 2*gap, drawing.fixed("crown-panel-thickness")},
-				look, maths.V(-half+float64(step)*width+gap/2, gap, half)))
+				look, -half+float64(step)*width+gap/2, gap, half))
 		}
 		turn := maths.NewSubspace(at, maths.Rotation(maths.YAxis,
 			float64(face)*quarterTurn), 0)
@@ -170,8 +170,7 @@ func (tower *Tower) glow(panel *thing.Material, share float64) *thing.Material {
 	held := math.Round(share*steps) / steps
 	lit := *panel
 	lit.Name = fmt.Sprintf("cities lit crown %.2f", held)
-	colour := drawing.pick("crown-glow-colour",
-		drawing.options("crown-glow-colour"), place{})
+	colour := drawing.optionAt("crown-glow-colour", place{})
 	lit.Glow = colourOf(colour).Scale(held * drawing.fixed("crown-glow"))
 	return &lit
 }
@@ -186,7 +185,7 @@ func (tower *Tower) spire(parts []placedElement, at maths.Vec, room float64,
 	height := tower.height(index) * drawing.number("spire-share", place)
 	form := prism{Bottom: rectangle(-base, -base, base, base),
 		Top: rectangle(-tip, -tip, tip, tip), Height: height}
-	parts = append(parts, put("spire", form, looks.grid,
-		maths.V(at.X, at.Y, at.Z)))
+	parts = append(parts, putAt("spire", form, looks.grid,
+		at.X, at.Y, at.Z))
 	return parts, maths.V(at.X, at.Y+height, at.Z)
 }

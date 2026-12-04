@@ -16,6 +16,7 @@ const (
 // Its outside transitions through rounded rectangular sections.
 type headBay struct{ bore float64 }
 
+// skin builds the chamber bay’s rim and shaped head surfaces.
 func (bay headBay) skin(fine cut) surface {
 	type rim struct {
 		x, y, z float64
@@ -72,6 +73,7 @@ func (e vEngineLayout) headValves(side float64) []vHeadValve {
 	return all
 }
 
+// cylinderHead builds the selected bank’s head and its visible fittings.
 func (e vEngineLayout) cylinderHead(a *gadgetAssembly, side float64) {
 	b := e.bore
 	frame := e.headFrame(side)
@@ -104,6 +106,7 @@ func (e vEngineLayout) cylinderHead(a *gadgetAssembly, side float64) {
 	}
 }
 
+// chamberFittings places chamber hardware in the supplied local bay frame.
 func (e vEngineLayout) chamberFittings(a *gadgetAssembly, bay maths.Subspace, side float64) {
 	b := e.bore
 	for _, v := range e.headValves(side) {
@@ -135,16 +138,19 @@ func (e vEngineLayout) chamberFittings(a *gadgetAssembly, bay maths.Subspace, si
 	}
 }
 
+// headIntake locates a head intake port at the given side and station.
 func (e vEngineLayout) headIntake(side, z float64) maths.Vec {
 	b := e.bore
 	return e.headFrame(side).Out(maths.V(side*headPortX*b, headPortY*b, z))
 }
 
+// headExhaust locates a head exhaust port at the given side and station.
 func (e vEngineLayout) headExhaust(side, z float64) maths.Vec {
 	b := e.bore
 	return e.headFrame(side).Out(maths.V(-side*headPortX*b, headPortY*b, z))
 }
 
+// headPortFrame orients an intake or exhaust connection in the head’s local layout.
 func (e vEngineLayout) headPortFrame(side, z float64, intake bool) maths.Subspace {
 	at, direction := e.headIntake(side, z), side
 	if !intake {

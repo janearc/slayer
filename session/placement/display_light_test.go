@@ -219,6 +219,24 @@ func TestWorkingLightsKeepStagedIdentityAndPreferAuthoredSources(t *testing.T) {
 	}
 }
 
+func TestWorkingLightsCapsPreferredMarkers(t *testing.T) {
+	world := thing.NewWorld()
+	world.Lamp(emit.Lit{})
+	for range LightLimit + 1 {
+		world.Lamp(film.Sun{Toward: maths.YAxis})
+	}
+
+	lights := WorkingLights(world)
+	if len(lights) != LightLimit {
+		t.Fatalf("got %d markers, want %d", len(lights), LightLimit)
+	}
+	for index, light := range lights {
+		if light.Kind != "Sun" || light.Ordinal != index+2 {
+			t.Fatalf("marker %d = %+v, want the sun at ordinal %d", index, light, index+2)
+		}
+	}
+}
+
 func TestProjectLightUsesPositionAimAndDistantDirection(t *testing.T) {
 	scene := &DisplayScene{Eye: maths.Local(), Width: 100, Height: 100,
 		Lens: film.Pinhole{Wide: math.Pi / 2, Pixel: 1}}

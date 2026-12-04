@@ -14,6 +14,7 @@ type VulvarForm struct {
 	OuterFullness, InnerFullness, Asymmetry float64
 }
 
+// resolved fills omitted pelvic form values and validates the supplied ranges.
 func (form VulvarForm) resolved() (VulvarForm, error) {
 	if form.OuterFullness == 0 {
 		form.OuterFullness = 1
@@ -29,6 +30,7 @@ func (form VulvarForm) resolved() (VulvarForm, error) {
 	return form, nil
 }
 
+// femalePubicAngle adjusts the local trunk sampling angle across the pelvic transition.
 func femalePubicAngle(angle, y float64) float64 {
 	if y >= .935 {
 		return angle
@@ -83,6 +85,7 @@ func femaleSaddle(front, back maths.Vec, share float64) maths.Vec {
 	return point
 }
 
+// thighBoundary collects the connected thigh attachment vertices on one side.
 func (model *humanMesh) thighBoundary(trunk [2][]int, bridge []int, side humanSide) skinBoundary {
 	const half = humanAround / 2
 	var boundary skinBoundary
@@ -132,6 +135,7 @@ func (form VulvarForm) relief(x, course, anal float64) vulvarRelief {
 	}
 }
 
+// labialFolds evaluates the authored inner and outer relief in the local chart.
 func (form VulvarForm) labialFolds(x, course float64) vulvarRelief {
 	innerLength := maths.Smooth(.027, .046, course) * (1 - maths.Smooth(.078, .097, course))
 	innerAxis := .0039 + .0015*bell((course-.058)/.023)
@@ -171,6 +175,7 @@ func (form VulvarForm) outerPad(across, course, asymmetry float64) float64 {
 	return .0131 * form.OuterFullness * (1 + .70*asymmetry) * root * root * root
 }
 
+// roundedContact smooths the narrow contact between two overlapping relief profiles.
 func roundedContact(left, right, radius float64) float64 {
 	gap := math.Abs(left - right)
 	crest := math.Max(left, right)
@@ -181,6 +186,7 @@ func roundedContact(left, right, radius float64) float64 {
 	return crest + .25*radius*overlap*overlap
 }
 
+// femaleAdductor shapes the medial thigh near its attachment.
 func femaleAdductor(point maths.Vec, side float64) maths.Vec {
 	across := side * point.X
 	if across <= 0 || across >= .055 || point.Y <= .690 || point.Y >= .783 {
@@ -196,6 +202,7 @@ func femaleAdductor(point maths.Vec, side float64) maths.Vec {
 	return point
 }
 
+// shapeFemaleAdductors applies the medial thigh adjustment to the generated limb vertices.
 func (model *humanMesh) shapeFemaleAdductors(first int) {
 	for i := first; i < len(model.vertices); i++ {
 		vertex := &model.vertices[i]

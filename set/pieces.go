@@ -16,9 +16,9 @@ import (
 )
 
 // World is the set's world said piece by piece, as the tracer holds it:
-// what things are made of, the boxes, channels and spheres made of them,
-// the lamps, spots, floods and suns that light them, the sky, the bodies,
-// the wisps of gas, the fizzes, and the motions that carry things.
+// what things are made of, the boxes, channels, spheres and voxels made of
+// them, the lamps, spots, floods and suns that light them, the sky, the
+// bodies, the wisps of gas, the fizzes, and the motions that carry things.
 //
 // its places are in the world's unit, a metre unless it says, as a
 // map's run (x east, y north, z up), and come back in the world's space.
@@ -50,6 +50,7 @@ type World struct {
 	vaporCavities []VaporCavitation
 	motions       []Motion
 	imports       []Import
+	voxels        []Voxels
 	griffith      *GriffithBasin
 	weathering    *Weathering
 }
@@ -263,6 +264,10 @@ type Clear struct {
 	Index   float64
 	Gloss   float64
 	Rank    int
+	// Pane says the surface is a thin sheet with parallel faces, a
+	// window's glass, which lets a lamp's light straight through it; see
+	// scene/thing's Material.Pane. Without it a clear surface shadows.
+	Pane bool
 	// mediumName is the material key, the stable ID shared by its
 	// boundaries and an explicitly authored camera start stack.
 	mediumName string
@@ -433,6 +438,7 @@ type Sky struct {
 	horizon, zenith, ground Colour
 	stars                   *Stars
 	clouds                  []SkyPuff
+	zenithAltitude          float64
 }
 
 // SkyPuff is one lobe of a cloud backdrop, in degrees from north and above the horizon.
@@ -443,6 +449,9 @@ type SkyPuff struct {
 
 // Clouds returns the optional lobes on a gradient sky.
 func (made Sky) Clouds() []SkyPuff { return slices.Clone(made.clouds) }
+
+// ZenithAltitude is where the gradient reaches the zenith colour, in degrees.
+func (made Sky) ZenithAltitude() float64 { return made.zenithAltitude }
 
 // Light is the sky's horizon, zenith and ground.
 func (made Sky) Light() (horizon, zenith, ground Colour) {
@@ -626,6 +635,7 @@ func (reading reader) world(_, value *yaml.Node) error {
 		"vapor-cavities": reading.vaporCavities,
 		"motions":        reading.motions,
 		"imports":        reading.imports,
+		"voxels":         reading.voxels,
 		"weathering":     reading.weathering,
 		"griffith-basin": reading.griffithBasin(&made.griffith),
 	}
@@ -745,6 +755,7 @@ func (reading reader) clear(target *Clear) step {
 			"index": reading.number(&target.Index, 1e-9, 1e9),
 			"gloss": reading.number(&target.Gloss, 0, 1),
 			"rank":  reading.integer(&target.Rank, -2147483648, 2147483647),
+			"pane":  reading.boolean(&target.Pane),
 			"extinction-per-metre": reading.optionalTriple(
 				&target.extinction, 0, brightest),
 			"scatter":           reading.clearScatter(&target.participating),
@@ -953,10 +964,11 @@ func (reading reader) backdrop(_, value *yaml.Node) error {
 	var source string
 	var stars Stars
 	err := reading.keys(value, map[string]step{
-		"horizon": reading.colour(&made.horizon),
-		"zenith":  reading.colour(&made.zenith),
-		"ground":  reading.colour(&made.ground),
-		"clouds":  reading.skyPuffs(made),
+		"horizon":         reading.colour(&made.horizon),
+		"zenith-altitude": reading.number(&made.zenithAltitude, 1, 90),
+		"zenith":          reading.colour(&made.zenith),
+		"ground":          reading.colour(&made.ground),
+		"clouds":          reading.skyPuffs(made),
 		"stars": reading.block(map[string]step{
 			"seed":   reading.whole(&stars.seed, 0, mostSeed),
 			"share":  reading.number(&stars.share, 0, 1),
@@ -969,7 +981,7 @@ func (reading reader) backdrop(_, value *yaml.Node) error {
 	switch {
 	case err != nil:
 	case starry && (says(value, "horizon") || says(value, "zenith") ||
-		says(value, "ground") || says(value, "clouds")):
+		says(value, "ground") || says(value, "clouds") || says(value, "zenith-altitude")):
 		err = reading.refuse(value, "a sky is a gradient or stars, not "+
 			"both")
 	case starry:
@@ -987,6 +999,7 @@ func (reading reader) backdrop(_, value *yaml.Node) error {
 	return err
 }
 
+// skyPuffs is a step that reads a sky's clouds, a nonempty list of puffs.
 func (reading reader) skyPuffs(made *Sky) step {
 	return func(_, list *yaml.Node) error {
 		if list.Kind != yaml.SequenceNode || len(list.Content) == 0 {

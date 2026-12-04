@@ -10,6 +10,7 @@ import (
 	"github.com/janearc/slayer/ferruccio/native/internal/appearance"
 )
 
+// caption formats the plan width in metres or kilometres.
 func (plan *authoredPlan) caption() string {
 	span, unit := plan.span, "m"
 	if span >= 1000 {
@@ -43,6 +44,7 @@ func (plan *authoredPlan) drawContext(pixels *image.RGBA, selected string) {
 	}
 }
 
+// drawExtent projects the corners and draws the edges of an authored map rectangle.
 func (plan *authoredPlan) drawExtent(pixels *image.RGBA, extent draft.MapRectangle, ink color.Color) {
 	x0, y0 := plan.project(extent.West, extent.South)
 	x1, y1 := plan.project(extent.West, extent.North)

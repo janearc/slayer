@@ -9,6 +9,7 @@ import (
 	"github.com/janearc/slayer/maths/noise"
 )
 
+// mediumLayers prepares the medium groom layers with their root density and guides.
 func (spec ScalpHair) mediumLayers(surface hair.Surface) ([]hair.Layer, error) {
 	if spec.Density == 0 {
 		spec.Density = 370_000
@@ -85,6 +86,7 @@ type mediumRoot struct {
 	steps      int
 }
 
+// mediumStrand constructs a medium strand at its chart root from the local groom settings.
 func (spec ScalpHair) mediumStrand(root mediumRoot) hair.Strand {
 	site := root.site
 	point := site.Chart
@@ -158,6 +160,7 @@ type mediumReach struct {
 	part, rearCourse            float64
 }
 
+// mediumMarginTrim shortens the strand guide smoothly near the hairline.
 func mediumMarginTrim(inside float64) float64 {
 	return mix(.35, .16, inside)
 }

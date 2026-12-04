@@ -50,6 +50,7 @@ type plantCellKey struct {
 
 type plantCellStore struct{ cells sync.Map }
 
+// cellShape collects only the geometry inputs shared by cached foliage cells.
 func (profile Profile) cellShape() plantCellShape {
 	return plantCellShape{form: profile.Form, leafShape: profile.LeafShape,
 		leafLength: profile.LeafLength, leafWidth: profile.LeafWidth,
@@ -198,7 +199,7 @@ func (profile Profile) rosetteBlade(plan *plantCellPlan,
 
 // physical encloses every blade and twig, without building a finer leaf mesh.
 func (plan *plantCellPlan) physical() {
-	plan.extent = maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)), Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	plan.extent = maths.EmptyBounds()
 	for _, tri := range plan.wood {
 		plan.extent = geometry.GrowBox(plan.extent, tri[:])
 	}

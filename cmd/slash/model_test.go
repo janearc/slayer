@@ -84,14 +84,15 @@ func TestModelsNothing(t *testing.T) {
 	}
 }
 
-// TestModelsBadBook: a profile book that cannot be read is an error and
-// not a package with no kinds.
+// TestModelsBadBook refuses a broken profile book without publishing
+// matches from the earlier part of the search.
 func TestModelsBadBook(t *testing.T) {
 	root := manufactory(t)
 	put(t, root, "manufacture/animals/whales/profiles.yaml",
 		"profiles: [unclosed\n")
-	if _, err := models(root, "whale", nil); err == nil {
-		t.Fatal("models read a broken profile book")
+	got, err := models(root, "walrus", nil)
+	if err == nil || got != nil {
+		t.Fatalf("models with a broken profile book = %v, %v", got, err)
 	}
 }
 

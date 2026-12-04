@@ -8,6 +8,7 @@ import (
 	"github.com/janearc/slayer/scene/sky"
 	"github.com/janearc/slayer/scene/thing"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -24,7 +25,7 @@ func TestInteriorComparisonKeepsCameraAndAir(t *testing.T) {
 	}
 	var previous *specimen
 	for _, state := range []string{"off", "on"} {
-		path := "../improv/searching/studies/keck-i-interior-" + state + ".yaml"
+		path := searchingStudy(t, "keck-i-interior-"+state+".yaml")
 		raw, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -81,7 +82,7 @@ func TestInteriorCamerasClearSolidGeometry(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, kind := range []string{"keck-i", "keck-ii", "subaru", "rubin", "elt"} {
-		path := "../improv/searching/studies/" + kind + "-interior-off.yaml"
+		path := searchingStudy(t, kind+"-interior-off.yaml")
 		raw, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -141,7 +142,7 @@ func TestInteriorBeamAxesLeaveThroughOpenings(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, kind := range []string{"keck-i", "keck-ii", "subaru", "rubin", "elt"} {
-		path := "../improv/searching/studies/" + kind + "-interior-on.yaml"
+		path := searchingStudy(t, kind+"-interior-on.yaml")
 		raw, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -171,4 +172,18 @@ func TestInteriorBeamAxesLeaveThroughOpenings(t *testing.T) {
 			}
 		}
 	}
+}
+
+// searchingStudy finds a movie fixture in the companion checkout.
+func searchingStudy(t *testing.T, name string) string {
+	t.Helper()
+	root := os.Getenv("SLAYER_SETS")
+	if root == "" {
+		t.Skip("SLAYER_SETS is not set; Searching studies are in slayer-sets")
+	}
+	path := filepath.Join(root, "searching", "studies", name)
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		t.Skipf("SLAYER_SETS fixture missing: %s", path)
+	}
+	return path
 }

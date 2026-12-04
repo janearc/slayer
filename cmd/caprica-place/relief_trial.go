@@ -56,6 +56,7 @@ type reliefDelta struct {
 	Graded   float64 `json:"after_m"`
 }
 
+// planReliefTrial fits relief patches and grades for the selected sites.
 func planReliefTrial(report cityPlanReport, epoch maths.Orientation, centre maths.Vec, unit float64) (*reliefTrial, error) {
 	if report.Sites.Selected == 0 || report.Sites.Selected != report.Plan.Search.Requested {
 		return nil, fmt.Errorf("relief trial needs its requested generated sites")
@@ -117,6 +118,7 @@ func planReliefTrial(report cityPlanReport, epoch maths.Orientation, centre math
 	return made, nil
 }
 
+// reliefStats measures the terrain relief and returns its sample identity.
 func reliefStats(grid cityGridReceipt, radius float64) (terrain.ReliefMeshStats, string, error) {
 	window, err := terrain.BuildWindow(grid.West, grid.North, len(grid.Heights[0]), len(grid.Heights), grid.Step,
 		func(column, row int) (float64, error) { return grid.Heights[row][column], nil })
@@ -127,6 +129,7 @@ func reliefStats(grid cityGridReceipt, radius float64) (terrain.ReliefMeshStats,
 	return stats, fmt.Sprintf("%x", terrain.ReliefGridDigest(window)), err
 }
 
+// geographicBasis constructs a local frame from an outward direction.
 func geographicBasis(up maths.Vec) (maths.Orientation, error) {
 	east := maths.Up.Cross(up)
 	if east.Len() < 1e-8 {
@@ -136,6 +139,7 @@ func geographicBasis(up maths.Vec) (maths.Orientation, error) {
 	return maths.Orientation{X: east, Y: up, Z: east.Cross(up)}, nil
 }
 
+// toPlatformFrame encodes an orientation using the platform scene’s coordinate order.
 func toPlatformFrame(basis maths.Orientation) platformFrame {
 	return platformFrame{Up: reliefMapDirection(basis.Y), North: reliefMapDirection(basis.Z.Neg())}
 }
@@ -179,6 +183,7 @@ func gradeCityTerrain(report cityPlanReport, grid cityGridReceipt, site terrain.
 	return grade, nil
 }
 
+// coverGrade measures the terrain cover over the requested platform grade.
 func coverGrade(grade *reliefGrade, grid cityGridReceipt, bounds maths.Box,
 	base maths.Vec, patch, site maths.Orientation, radius float64) error {
 	minimum, maximum := maths.V(math.Inf(1), 0, math.Inf(1)), maths.V(math.Inf(-1), 0, math.Inf(-1))
@@ -205,6 +210,7 @@ func coverGrade(grade *reliefGrade, grid cityGridReceipt, bounds maths.Box,
 	return nil
 }
 
+// cutAndFill estimates material above and below the proposed pad elevation.
 func cutAndFill(grade *reliefGrade, patch cityPatch, grid cityGridReceipt, radius, altitude float64,
 	up maths.Vec, minimum float64) error {
 	const maximumChange = 100

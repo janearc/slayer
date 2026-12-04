@@ -10,10 +10,12 @@ const FineTurfKind = "basin-fine-turf"
 
 type basinFineTurf struct{}
 
+// made constructs the Basin’s fine grass patch with the checked seed.
 func (basinFineTurf) made(from seed) (good, error) {
 	return fineBasinTurf(good{dressed: basinGrassColours()}, from), nil
 }
 
+// basinGrassColours provides the light, shaded and dry grass finishes used in the Basin.
 func basinGrassColours() looks {
 	return looks{
 		grassBright: plain("cool spring grass", .101, .183, .038),

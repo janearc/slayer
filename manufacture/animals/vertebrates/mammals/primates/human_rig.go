@@ -16,23 +16,39 @@ var humanSides = [...]humanSide{{"left", 1}, {"right", -1}}
 
 const shoulderSupport = "shoulder-support"
 
+// at mirrors the X coordinate onto the selected anatomical side.
 func (side humanSide) at(x, y, z float64) maths.Vec { return maths.V(side.sign*x, y, z) }
-func (side humanSide) name(bone string) string      { return side.prefix + "-" + bone }
 
+// name forms a sided bone name from the local joint name.
+func (side humanSide) name(bone string) string { return side.prefix + "-" + bone }
+
+// shoulder places the reference shoulder joint on this side.
 func (side humanSide) shoulder() maths.Vec { return side.at(.181, 1.327, -.005) }
-func (side humanSide) elbow() maths.Vec    { return side.at(.229, 1.061, -.025) }
-func (side humanSide) wrist() maths.Vec    { return side.at(.253, .820, -.004) }
-func (side humanSide) hip() maths.Vec      { return side.at(.087, .820, -.013) }
-func (side humanSide) knee() maths.Vec     { return side.at(.089, .447, .004) }
-func (side humanSide) ankle() maths.Vec    { return side.at(.097, .074, -.005) }
+
+// elbow places the reference elbow joint on this side.
+func (side humanSide) elbow() maths.Vec { return side.at(.229, 1.061, -.025) }
+
+// wrist places the reference wrist joint on this side.
+func (side humanSide) wrist() maths.Vec { return side.at(.253, .820, -.004) }
+
+// hip places the reference hip joint on this side.
+func (side humanSide) hip() maths.Vec { return side.at(.087, .820, -.013) }
+
+// knee places the reference knee joint on this side.
+func (side humanSide) knee() maths.Vec { return side.at(.089, .447, .004) }
+
+// ankle places the reference ankle joint on this side.
+func (side humanSide) ankle() maths.Vec { return side.at(.097, .074, -.005) }
 
 type jointWeights struct {
 	base, joint, middle string
 	share, middleShare  float64
 }
 
+// fixedWeight binds a vertex entirely to the named bone.
 func fixedWeight(name string) jointWeights { return jointWeights{base: name} }
 
+// blendWeight distributes a vertex across two named bone influences.
 func blendWeight(base, joint string, share float64) jointWeights {
 	return jointWeights{base: base, joint: joint, share: share}
 }
@@ -50,6 +66,7 @@ func (weights jointWeights) towardsJoint(share float64) jointWeights {
 	return weights
 }
 
+// influences resolves the authored bone names into indexed skin weights.
 func (weights jointWeights) influences(bones *skeleton.Skeleton) []skeleton.Influence {
 	base, _ := bones.Find(weights.base)
 	if weights.share == 0 && weights.middleShare == 0 {
@@ -67,6 +84,7 @@ func (weights jointWeights) influences(bones *skeleton.Skeleton) []skeleton.Infl
 	return hold
 }
 
+// trunkWeights picks reference rig weights from the vertex’s position on the trunk.
 func trunkWeights(y float64, point maths.Vec) jointWeights {
 	switch {
 	case y < .97:
@@ -93,6 +111,7 @@ func trunkWeights(y float64, point maths.Vec) jointWeights {
 	}
 }
 
+// shoulderWeights adjusts trunk weights in the authored shoulder support regions.
 func shoulderWeights(weights jointWeights, angle, y float64, regions [2]shoulderRegion) jointWeights {
 	for i, region := range regions {
 		across, height := (angle-region.angle)/region.angleHalf, (y-region.y)/region.yHalf
@@ -131,6 +150,7 @@ type humanBone struct {
 	site         proportionSite
 }
 
+// skeleton builds the reference skeleton and checks the parent hierarchy.
 func (anatomy humanAnatomy) skeleton() (*skeleton.Skeleton, error) {
 	bones := skeleton.New()
 	root := []humanBone{
@@ -160,6 +180,7 @@ func (anatomy humanAnatomy) skeleton() (*skeleton.Skeleton, error) {
 	return bones, nil
 }
 
+// bones returns this side’s reference bones, including the hand and foot chains.
 func (side humanSide) bones() []humanBone {
 	hand, foot := side.handDigits(), side.footDigits()
 	bones := []humanBone{

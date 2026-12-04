@@ -24,12 +24,16 @@ func TestSmallShootPlansFinishWithContractingChildren(t *testing.T) {
 		if len(plan.Axes) < 2 || len(plan.Axes) > 145 {
 			t.Fatalf("style %d has %d axes", style, len(plan.Axes))
 		}
+		leastChild := 2 * needleSpacing(style)
 		for i, axis := range plan.Axes {
 			if i == 0 {
 				continue
 			}
 			if axis.Parent < 0 || axis.Parent >= i {
 				t.Fatalf("style %d invalid parent %d", style, axis.Parent)
+			}
+			if axis.Length < leastChild {
+				t.Fatalf("style %d child %d is shorter than two needle spacings", style, i)
 			}
 			parent := plan.Axes[axis.Parent]
 			if !(axis.Length > 0 && axis.Length < parent.Length && axis.Radius > 0 && axis.Radius < parent.Radius) {

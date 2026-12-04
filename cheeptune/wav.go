@@ -53,5 +53,7 @@ func (p *Piece) WriteWAV(path string) error {
 
 // pcm16 is a sample as a signed 16-bit integer, clamped to full scale.
 func pcm16(x float32) int16 {
-	return int16(math.Round(math.Max(-1, math.Min(1, float64(x))) * 32767))
+	upper := math.Min(1, float64(x))
+	sample := math.Max(-1, upper)
+	return int16(math.Round(sample * 32767))
 }

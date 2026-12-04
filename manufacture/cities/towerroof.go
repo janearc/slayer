@@ -48,9 +48,9 @@ func (tower *Tower) roof(index int, looks towerLooks) []placedElement {
 		drawing.fixed("parapet-thick")
 	var parts []placedElement
 	for _, part := range ends {
-		parts = append(parts, put("roof", prism{Bottom: polygon{part},
+		parts = append(parts, putAt("roof", prism{Bottom: polygon{part},
 			Top: polygon{part}, Height: slab}, looks.podium,
-			maths.V(0, height, 0)))
+			0, height, 0))
 		for each := range part {
 			parts = append(parts, parapet(part, each, height+slab, tall,
 				thick, looks.podium))
@@ -177,15 +177,15 @@ func (tower *Tower) billboard(front maths.Vec, looks roofLooks) []placedElement 
 		drawing.fixed("billboard-face")
 	back := front.Z + thick
 	parts := []placedElement{
-		put("billboard back", Box{wide, tall, thick}, looks.steel,
-			maths.V(front.X, front.Y+lift, front.Z)),
-		put("billboard face", Box{wide, tall, face}, looks.board,
-			maths.V(front.X, front.Y+lift, front.Z-face)),
-		put("catwalk", Box{wide, walk, deep}, looks.steel,
-			maths.V(front.X, front.Y+lift-walk, back))}
+		putAt("billboard back", Box{wide, tall, thick}, looks.steel,
+			front.X, front.Y+lift, front.Z),
+		putAt("billboard face", Box{wide, tall, face}, looks.board,
+			front.X, front.Y+lift, front.Z-face),
+		putAt("catwalk", Box{wide, walk, deep}, looks.steel,
+			front.X, front.Y+lift-walk, back)}
 	for _, x := range []float64{front.X + wide/4, front.X + 3*wide/4} {
-		parts = append(parts, put("billboard post", Box{post, lift - walk,
-			post}, looks.steel, maths.V(x-post/2, front.Y, back)))
+		parts = append(parts, putAt("billboard post", Box{post, lift - walk,
+			post}, looks.steel, x-post/2, front.Y, back))
 	}
 	return parts
 }

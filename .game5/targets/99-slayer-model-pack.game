@@ -1,0 +1,2 @@
+# The standalone native weight packaging tool.
+slayer-model-pack . :: go build -o bin/slayer-model-pack ./cmd/slayer-model-pack

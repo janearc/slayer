@@ -34,6 +34,7 @@ import "C"
 
 import (
 	"context"
+	"runtime"
 
 	"github.com/janearc/slayer/azazel/internal/budget"
 )
@@ -66,4 +67,9 @@ func (nativeCapacitySystem) GPU() (int, bool) {
 	var percent C.int
 	known := C.azazel_gpu_busy(&percent) == 0
 	return int(percent), known
+}
+
+// Processors is the host's logical processor count.
+func (nativeCapacitySystem) Processors() int {
+	return runtime.NumCPU()
 }

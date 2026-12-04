@@ -16,8 +16,10 @@ type Guide struct {
 	Tail            GuideTail
 }
 
+// active reports whether the authored guide differs from the zero default.
 func (guide Guide) active() bool { return guide != (Guide{}) }
 
+// valid checks that guide handles advance along the shaft in order.
 func (guide Guide) valid() bool {
 	return !guide.active() ||
 		(guide.Lead.X > 0 && guide.Bend.X > guide.Lead.X && guide.Tip.X > guide.Bend.X &&
@@ -25,6 +27,7 @@ func (guide Guide) valid() bool {
 			guide.Wave.valid() && guide.validTail())
 }
 
+// point samples the guide curve and its optional free tail.
 func (guide Guide) point(t float64) maths.Vec {
 	var centre maths.Vec
 	switch {
@@ -42,6 +45,7 @@ func (guide Guide) point(t float64) maths.Vec {
 	return centre.Add(guide.Wave.offset(t))
 }
 
+// cubic evaluates the cubic curve at the supplied normalized parameter.
 func cubic(root, lead, bend, tip maths.Vec, t float64) maths.Vec {
 	left := 1 - t
 	return root.Scale(left * left * left).Add(lead.Scale(3 * t * left * left)).
@@ -50,6 +54,7 @@ func cubic(root, lead, bend, tip maths.Vec, t float64) maths.Vec {
 
 type shaftFrame struct{ along, up, side maths.Vec }
 
+// out converts a shaft-relative offset into the containing frame.
 func (frame shaftFrame) out(point maths.Vec) maths.Vec {
 	return frame.along.Scale(point.X).Add(frame.up.Scale(point.Y)).Add(frame.side.Scale(point.Z))
 }
@@ -118,6 +123,7 @@ type clumpTarget struct {
 	squared float64
 }
 
+// centre places a repeatable clump centre inside the specified seeded cell.
 func (clumps Clumps) centre(x, y, z int64) maths.Vec {
 	return maths.V(
 		float64(x)+.29+.42*noise.Hash3(clumps.Seed, x, y, z),

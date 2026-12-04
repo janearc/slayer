@@ -6,13 +6,11 @@ world is in slayer-sets, a separate repository, which slayer reads
 through `SLAYER_SETS`. add a new set there, never here. a test that
 needs one of those worlds skips when `SLAYER_SETS` is not set.
 
-run every command from the checkout root, with the binary built
-(`game build slayer`, which writes `bin/slayer`). a draw needs
-`SLAYER_CACHE` set to one absolute folder. moonlake, melancholia,
-futian-shore and futian-night read a terrain model from the source
-shelf, so they also need `SLAYER_SHELF`. see
-[getting started](../doc/getting-started.md) and
-[building](../doc/building.md).
+run every command from the checkout root, with the binary built (`game build slayer`,
+which writes `bin/slayer`). a draw needs `SLAYER_CACHE` set to one absolute folder.
+moonlake, melancholia, futian-shore and futian-night read a terrain model from the
+source shelf, so they also need `SLAYER_SHELF`. see
+[getting started](../doc/getting-started.md) and [building](../doc/building.md).
 
 each set draws at the size it names. `--width`, `--height` and `--rays`
 on the command line override that, and a small size is the quick way to
@@ -89,6 +87,17 @@ receipt, beside a model slayer grows itself, on the cpu and gpu paths.
 
     ./bin/slayer draw sets/oakland-larson/set.yaml --renderer cpu
 
+## alfa
+
+`alfa.yaml` places the native Project 705 model at its cited surfaced
+draught of 6.24 m. Its `surface` and `underwater` cameras share the same
+calm ocean and hull. The second camera starts in seawater. CPU tracing
+exercises the water interface and absorption. Authored sky, lights
+and water optics keep the set independent of the source shelf.
+
+    ./bin/slayer draw sets/alfa.yaml --camera surface
+    ./bin/slayer draw sets/alfa.yaml --camera underwater
+
 ## heard
 
 `heard/`: the orbital city passage from the film heard, version 11,
@@ -112,20 +121,20 @@ own folder. slayer checks the audio against the SHA-256 recorded in
 `score.json` before it reads anything else, so a changed or re-encoded
 `music.wav` refuses to load. the film's timing comes from that grid.
 
-the film reads its terrain from the shelf by citation, as the other
-sets do: a stage says `terrain: {from: noaa-crm-2023-hawaii-big-island}`
-(NOAA's Big Island relief model, 119 MB, in `sources.yaml`), with `file`
-for a path inside the source when it has one. the shelf is the folder
-the `SLAYER_SHELF` setting names, and a stage that needs the terrain is
-refused, naming that setting, when it is not set. a terrain given as a
-path, absolute or not, is refused. fetch the model with `sources`, or
-with celestial-data's `noaa-crm` (not yet on its main) where NOAA's
-server refuses a plain fetch.
+the film reads its terrain from the shelf by citation, as the other sets do: a stage
+says `terrain: {from: noaa-crm-2023-hawaii-big-island}` (NOAA's Big Island relief model,
+119 MB, in `sources.yaml`), with `file` for a path inside the source when it has one.
 
-the star catalogue is not on the shelf by citation yet. the screenplay
-names it under slayer's data folder (the `SLAYER_DATA` setting), at
-`catalogues/2026-11-14-gaia-previs/stars.json`, and a stage that needs
-it is refused, naming that setting, when it is not set. the file is a
-4096-star subset of Gaia DR3 with distances, made by celestial-data's
-`gaia-previs`, and the screenplay checks its SHA-256. the shelf's `gaia-dr3-bright-presentation` has no
-parallaxes, so it cannot stand in for it.
+the shelf is the folder the `SLAYER_SHELF` setting names, and a stage that needs the
+terrain is refused, naming that setting, when it is not set. a terrain given as a path,
+absolute or not, is refused. fetch the model with `sources`, or with celestial-data's
+`noaa-crm` (not yet on its main) where NOAA's server refuses a plain fetch.
+
+the star catalogue is not on the shelf by citation yet. the screenplay names it under
+slayer's data folder (the `SLAYER_DATA` setting), at
+`catalogues/2026-11-14-gaia-previs/stars.json`, and a stage that needs it is refused,
+naming that setting, when it is not set.
+
+the file is a 4096-star subset of Gaia DR3 with distances, made by celestial-data's
+`gaia-previs`, and the screenplay checks its SHA-256. the shelf's
+`gaia-dr3-bright-presentation` has no parallaxes, so it cannot stand in for it.

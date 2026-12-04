@@ -1,6 +1,6 @@
 # azazel/internal/footprint
 
-rg search terms: process group footprint, physical footprint, Sample, Observation, Leader, CaptureLeader, BootID, process group members, MaximumMembers, memory of a render
+rg search terms: process group footprint, physical footprint, Sample, Observation, Leader, CaptureLeader, BootID, process group members, maximumMembers, memory of a render
 
 **What it is.** Reads the physical memory footprint of a process group: who is in it, what each member holds, and whether the leader is the process that was recorded (same boot, same identity). It only observes; the package doc says it grants no admission and controls no render.
 

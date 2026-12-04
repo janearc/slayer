@@ -107,6 +107,7 @@ type sceneInspector interface {
 // where to say rows as they finish, and where to keep them. The zero Ask
 // is the job's own frame.
 type Ask struct {
+	orbit               previewOrbit
 	width, height, rays int
 	sink                progress.Sink
 	rows                trace.Rows

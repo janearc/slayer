@@ -7,6 +7,7 @@ Described, thing.Lamp, GPU emitter state, beam exponent
 **What it is.** Describes light sources independently of visible
 surfaces: point, distant, polar beam, cone and volume emitters, stellar
 light and jets. Emitter state is data that can be uploaded to the GPU.
+
 Evaluated at a time, it also supplies a `thing.Lamp` for the CPU tracer,
 which is the reference image for GPU checks. `Described` is how the
 manufactory's lights hand over what they are made of. `doc/emitters.md`

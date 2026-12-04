@@ -49,6 +49,7 @@ const (
 // its day in hours, its tilt in degrees, its distance in astronomical
 // units or in place of it the light it gets in the Earth's (flux), its
 // sun's mass and light in the Sun's, and its age in years.
+//
 // Its day is left out where it is locked, which makes its day its year,
 // and its sun where it goes round a lava drop, which is its sun; the body
 // that reads it checks which (see wholly).
@@ -283,6 +284,7 @@ func (reading reader) giantLook(said *planetSaid) step {
 	}
 }
 
+// giantStreets reads the bounded set of cloud streets in the giant’s banded texture.
 func (reading reader) giantStreets(look *texture.Banded) step {
 	return func(_, list *yaml.Node) error {
 		if list.Kind != yaml.SequenceNode || len(list.Content) > 16 {
@@ -314,6 +316,7 @@ func (reading reader) giantStreets(look *texture.Banded) step {
 	}
 }
 
+// giantSpots reads the bounded set of local storm spots in the giant’s banded texture.
 func (reading reader) giantSpots(look *texture.Banded) step {
 	return func(_, list *yaml.Node) error {
 		if list.Kind != yaml.SequenceNode || len(list.Content) > 64 {

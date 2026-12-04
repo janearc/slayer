@@ -25,6 +25,9 @@ func TestMain(m *testing.M) {
 	if os.Getenv("AZAZEL_QUEUE_HELPER") == "owned" {
 		os.Exit(ownedHelper())
 	}
+	if os.Getenv("AZAZEL_QUEUE_HELPER") == "owned-critical" {
+		os.Exit(criticalHelper())
+	}
 	os.Exit(m.Run())
 }
 

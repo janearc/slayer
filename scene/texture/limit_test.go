@@ -71,7 +71,9 @@ func TestDustedFarAwayIsItsAverageAndNearItStillVaries(t *testing.T) {
 func TestWoodFarAwayIsItsAverageAndNearItStillVaries(t *testing.T) {
 	wood := Wood{Early: maths.Grey(0.8), Late: maths.Grey(0.2), Ring: 0.1,
 		LateShare: 0.25}
-	average := 0.65
+	// the rings' true mean: a quarter turns late, less half of each of
+	// the two soft edges of wood-soft's 0.08, so 0.17 of the ring is late
+	average := 0.8 - 0.6*(0.25-0.08)
 	low, high := spread(func(p maths.Vec) maths.Light {
 		return Sample(wood, p, 5)
 	})

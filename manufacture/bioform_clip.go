@@ -68,6 +68,7 @@ type authoredBioformClip struct {
 	spec BioformClipSpec
 }
 
+// made builds the authored bioform clip at its initial time.
 func (row authoredBioformClip) made(from seed) (good, error) {
 	sample, err := row.prepareDeformation(from, "quick")
 	if err != nil {
@@ -76,10 +77,12 @@ func (row authoredBioformClip) made(from seed) (good, error) {
 	return sample(0)
 }
 
+// extent bounds the clip using the bioform’s standard extent path.
 func (row authoredBioformClip) extent(from seed) (maths.Box, error) {
 	return greedyExtent(row, from)
 }
 
+// prepareDeformation binds the authored clip and props to a reusable timed deformation.
 func (row authoredBioformClip) prepareDeformation(from seed, detail string) (func(time.Duration) (good, error), error) {
 	if detail != "quick" {
 		return nil, fmt.Errorf("manufacture: pose clips give the quick representation")
@@ -124,6 +127,7 @@ type boundBoneProp struct {
 	parts  []thing.Thing
 }
 
+// prepareBoneProps resolves each attached prop and its named bone before sampling.
 func prepareBoneProps(bones *skeleton.Skeleton, from seed, specs []BoneProp) ([]boundBoneProp, error) {
 	props := make([]boundBoneProp, 0, len(specs))
 	for _, spec := range specs {

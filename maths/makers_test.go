@@ -62,3 +62,25 @@ func TestNewBandDiffersByWavelength(test *testing.T) {
 		test.Errorf("two wavelengths made the same band")
 	}
 }
+
+// TestCountBetweenIncludesBothEnds checks the bucket boundaries and
+// the closed end of an inclusive count range.
+func TestCountBetweenIncludesBothEnds(test *testing.T) {
+	for _, example := range []struct {
+		share float64
+		want  int
+	}{
+		{0, 3},
+		{0.25, 4},
+		{0.5, 5},
+		{0.75, 6},
+		{1, 6},
+	} {
+		if got := maths.CountBetween(3, 6, example.share); got != example.want {
+			test.Errorf("share %g selected %d, want %d", example.share, got, example.want)
+		}
+	}
+	if got := maths.CountBetween(7, 7, 0.5); got != 7 {
+		test.Errorf("a range of one selected %d, want 7", got)
+	}
+}

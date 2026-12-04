@@ -53,6 +53,7 @@ only camera or placement data changes. Cached geometry stays immutable.
 
 The lightweight cache can anchor a compact world mesh using its first
 visible producer placement or the midpoint of that surface’s native bounds.
+
 It does this when the anchor is more than 100,000 scene units from world
 zero along any axis and every component fits within 100,000 units of that
 anchor along each axis. Camera motion leaves the mesh anchored. Dispersed

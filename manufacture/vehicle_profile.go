@@ -115,6 +115,7 @@ type builtinVehicle struct {
 	err  error
 }
 
+// load reads and checks the embedded profile once, including its registry name.
 func (row *builtinVehicle) load() (vehicleProfile, error) {
 	row.once.Do(func() {
 		file := "vehicles/" + row.name + ".yaml"
@@ -134,13 +135,16 @@ func (row *builtinVehicle) load() (vehicleProfile, error) {
 	return row.row, row.err
 }
 
+// extent returns the embedded vehicle’s checked bounds without building its parts.
 func (row *builtinVehicle) extent(from seed) (maths.Box, error) {
 	profile, err := row.load()
 	return profile.bounds, err
 }
 
+// made builds the embedded profile at the default detail.
 func (row *builtinVehicle) made(from seed) (good, error) { return row.madeAt(from, "quick") }
 
+// madeAt loads the embedded profile before building the requested representation.
 func (row *builtinVehicle) madeAt(from seed, detail string) (good, error) {
 	profile, err := row.load()
 	if err != nil {
@@ -149,10 +153,12 @@ func (row *builtinVehicle) madeAt(from seed, detail string) (good, error) {
 	return profile.madeAt(from, detail)
 }
 
+// vehicleVec reads an authored coordinate triple in vehicle space.
 func vehicleVec(values [3]float64) maths.Vec {
 	return maths.V(values[0], values[1], values[2])
 }
 
+// frame applies the socket’s rotations in local order and mirrors them across X for the opposite side.
 func (socket vehicleSocket) frame(hand float64) maths.Subspace {
 	at := vehicleVec(socket.At)
 	at.X *= hand
@@ -162,6 +168,7 @@ func (socket vehicleSocket) frame(hand float64) maths.Subspace {
 	return maths.NewSubspace(at, z.Then(y).Then(x), 1)
 }
 
+// vehicleValues rejects NaN and magnitudes outside the allowed range.
 func vehicleValues(values []float64, limit float64) bool {
 	for _, value := range values {
 		if math.IsNaN(value) || math.Abs(value) > limit {
@@ -171,6 +178,7 @@ func vehicleValues(values []float64, limit float64) bool {
 	return true
 }
 
+// vehicleDims keeps authored dimensions strictly positive and within the vehicle size limit.
 func vehicleDims(values ...float64) bool {
 	if !vehicleValues(values, 10000) {
 		return false
@@ -183,10 +191,12 @@ func vehicleDims(values ...float64) bool {
 	return true
 }
 
+// valid checks a socket’s position and Euler angles before constructing a frame.
 func (socket vehicleSocket) valid() bool {
 	return vehicleValues(socket.At[:], 10000) && vehicleValues(socket.TurnDeg[:], 360)
 }
 
+// vehicleName accepts lowercase names with nonempty slash-separated components.
 func vehicleName(name string) bool {
 	if name == "" || len(name) > 96 {
 		return false
@@ -213,6 +223,7 @@ func ReadVehicleProfile(file string, raw []byte) (Kind, error) {
 	return Kind{name: spec.Name, how: profile}, nil
 }
 
+// compile validates the authored profile and assembles its placement and bounds data.
 func (spec vehicleSpec) compile() (vehicleProfile, error) {
 	if spec.Version != 1 || !vehicleName(spec.Name) || strings.Contains(spec.Name, "/") ||
 		(len(spec.Parts) == 0 && spec.BaseTruck == "") || len(spec.Parts) > 512 || len(spec.Mounts) > 512 {
@@ -293,6 +304,7 @@ func (spec vehicleSpec) compile() (vehicleProfile, error) {
 	return row, nil
 }
 
+// add checks a part, resolves its mount and records every requested placement.
 func (row *vehicleProfile) add(spec vehiclePartSpec) error {
 	finish, known := vehicleMaterials[spec.Finish]
 	if !known || !spec.vehicleSocket.valid() || !vehicleValues(spec.Step[:], 10000) ||
@@ -351,11 +363,13 @@ func (row *vehicleProfile) add(spec vehiclePartSpec) error {
 	return nil
 }
 
+// vehicleCentred builds a box from positive half extents about the origin.
 func vehicleCentred(x, y, z float64) maths.Box {
 	hi := maths.V(x, y, z)
 	return maths.NewBox(hi.Neg(), hi)
 }
 
+// localBounds checks the part’s geometry and computes its bounds before placement.
 func (item *vehiclePart) localBounds() (maths.Box, error) {
 	spec := item.spec
 	x, y, z := spec.Size[0], spec.Size[1], spec.Size[2]
@@ -420,6 +434,7 @@ func (item *vehiclePart) localBounds() (maths.Box, error) {
 	return maths.Box{}, fmt.Errorf("invalid %q geometry", spec.Shape)
 }
 
+// sectionBounds bounds one loft by its strictly ordered authored sections.
 func (spec vehiclePartSpec) sectionBounds() (maths.Box, error) {
 	if len(spec.Sections) < 2 || len(spec.Sections) > 48 {
 		return maths.Box{}, fmt.Errorf("loft requires 2–48 sections")
@@ -449,6 +464,7 @@ func (spec vehiclePartSpec) sectionBounds() (maths.Box, error) {
 	return total, nil
 }
 
+// extent bounds the vehicle and includes bay loads when requested.
 func (row vehicleProfile) extent(seed) (maths.Box, error) {
 	bound := row.bounds
 	if row.mounted {
@@ -459,8 +475,10 @@ func (row vehicleProfile) extent(seed) (maths.Box, error) {
 	return bound, nil
 }
 
+// made builds the authored profile at the default detail.
 func (row vehicleProfile) made(from seed) (good, error) { return row.madeAt(from, "quick") }
 
+// madeAt assembles the vehicle’s geometry, finishes and optional bay loads.
 func (row vehicleProfile) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -547,6 +565,7 @@ func VehicleNamed(name string) (Kind, error) {
 	return kind{name: name, how: how}, nil
 }
 
+// vehicleProfileOf retrieves the checked profile from a built-in or explicitly loaded vehicle.
 func vehicleProfileOf(row Kind) (vehicleProfile, error) {
 	switch built := row.how.(type) {
 	case vehicleProfile:

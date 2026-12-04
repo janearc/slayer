@@ -17,8 +17,7 @@ func (design Design) Reach(level Detail) (maths.Box, error) {
 	if err != nil {
 		return maths.Box{}, err
 	}
-	held := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	held := maths.EmptyBounds()
 	for _, one := range drawn {
 		for _, triangle := range one.Mesh.Triangles {
 			for _, corner := range triangle {

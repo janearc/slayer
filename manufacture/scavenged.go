@@ -379,7 +379,8 @@ func turnedPart(name string, made good, turn maths.Orientation,
 	if err != nil {
 		return scavengedPart{}, fmt.Errorf("manufacture: part %s: %w", name, err)
 	}
-	size := cities.BoxOf(faces).Max.Sub(cities.BoxOf(faces).Min)
+	bounds := cities.BoxOf(faces)
+	size := bounds.Max.Sub(bounds.Min)
 	long, length := longest(size)
 	for index, triangle := range faces {
 		for corner := range triangle {
@@ -392,7 +393,10 @@ func turnedPart(name string, made good, turn maths.Orientation,
 			err)
 	}
 	turned, err := made.placed(maths.NewSubspace(maths.Vec{}, turn, 1))
-	return scavengedPart{kind: name, turned: turned, piece: piece}, err
+	if err != nil {
+		return scavengedPart{}, err
+	}
+	return scavengedPart{kind: name, turned: turned, piece: piece}, nil
 }
 
 // longest is the axis a size is longest along, as a unit direction, and how

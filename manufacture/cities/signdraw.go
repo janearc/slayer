@@ -245,14 +245,12 @@ func (signing *signer) job(mount signMount, index int) signJob {
 		level: signing.levelOf(mount.Point, math.Max(mount.Wide, mount.High)),
 		used:  &signing.used, look: look, said: new([]string),
 		trade: signing.trade(at, index),
-		neon:  drawing.pick("sign-neon", drawing.options("sign-neon"), at),
-		steel: paint("sign body", drawing.pick("sign-body-colour",
-			drawing.options("sign-body-colour"), at)),
-		frame: paint("sign frame", drawing.pick("sign-frame-colour",
-			drawing.options("sign-frame-colour"), at)),
-		spot: drawing.wear(look, at),
-		cap:  drawing.fixed("sign-cap-share" + signing.suffix),
-		rise: signing.rise()}.faced(look).painted()
+		neon:  drawing.optionAt("sign-neon", at),
+		steel: paint("sign body", drawing.optionAt("sign-body-colour", at)),
+		frame: paint("sign frame", drawing.optionAt("sign-frame-colour", at)),
+		spot:  drawing.wear(look, at),
+		cap:   drawing.fixed("sign-cap-share" + signing.suffix),
+		rise:  signing.rise()}.faced(look).painted()
 }
 
 // painted is the job with the paint and ink its make needs: a painted

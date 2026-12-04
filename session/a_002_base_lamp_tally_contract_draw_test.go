@@ -12,6 +12,9 @@ func TestLegacySceneTallyIncludesItsActualBaseLamps(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			given := mustParse(t)
 			text := strings.Replace(fixtureScene, "light: moon", "light: "+mode, 1)
+			if mode == "sun" {
+				text = strings.Replace(text, "  timeofday: 2200\n", "", 1)
+			}
 			text = strings.Replace(text, "alight: true", "alight: false", 1)
 			given.set = onFixture(t, fixtureScene, text)
 			world, made, ready, err := staged(given)

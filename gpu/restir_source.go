@@ -12,12 +12,8 @@ import (
 // parts: a prelude that goes before `falling` and the passes that go at
 // the end (restir.metal).
 //
-// restir does not edit trace.metal. It is put into the kernel's text
-// here, at the few places it must be, only for the restir mode, so every
-// other mode compiles byte for byte the text it compiled without restir
-// (TestNoOpticsShaderSourceMatchesBaselineWithSpectralNormals holds the
-// legacy text to its hash, and restir_source_test.go holds the places
-// below to be found once each).
+// ReSTIR inserts its shader code only when that mode is selected.
+// restir_source_test.go verifies that each insertion point occurs once.
 //
 //go:embed restir.metal
 var restirSource string

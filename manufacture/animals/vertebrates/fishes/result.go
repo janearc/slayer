@@ -56,13 +56,22 @@ const (
 
 type fishRange struct{ least, most float64 }
 
+// pick interpolates an authored scalar range by the supplied unit share.
 func (of fishRange) pick(share float64) float64 { return of.least + (of.most-of.least)*share }
+
+// count picks an integer from an inclusive authored range.
 func (of fishRange) count(share float64) int {
 	wide := of.most - of.least + 1
 	return int(of.least + math.Min(math.Floor(share*wide), wide-1))
 }
+
+// positive checks whether a profile measurement is finite and above zero.
 func positive(n float64) bool { return n > 0 && !math.IsInf(n, 0) }
-func share(n float64) bool    { return n >= 0 && n <= 1 }
+
+// share checks whether a profile share lies in the closed unit interval.
+func share(n float64) bool { return n >= 0 && n <= 1 }
+
+// shares checks the three normalized channels of an authored colour.
 func shares(v []float64) bool { return len(v) == 3 && share(v[0]) && share(v[1]) && share(v[2]) }
 
 // Embedded returns an independent copy of the default species book.

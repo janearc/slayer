@@ -17,6 +17,7 @@ type shoulderRegion struct {
 	angle, y, angleHalf, yHalf float64
 }
 
+// shoulderRegionAt maps a shoulder opening to its longitudinal transition region.
 func shoulderRegionAt(stations []float64, opening socket) shoulderRegion {
 	bottom, top := stations[opening.bottom], stations[opening.top]
 	return shoulderRegion{
@@ -27,6 +28,7 @@ func shoulderRegionAt(stations []float64, opening socket) shoulderRegion {
 	}
 }
 
+// shoulderChart adjusts the chart near the shoulder transition while retaining the body coordinates elsewhere.
 func shoulderChart(angle, y float64, regions [2]shoulderRegion) (float64, float64) {
 	for _, region := range regions {
 		across, height := (angle-region.angle)/region.angleHalf, (y-region.y)/region.yHalf
@@ -43,6 +45,7 @@ func shoulderChart(angle, y float64, regions [2]shoulderRegion) (float64, float6
 	return angle, y
 }
 
+// shoulderBoundary collects the shoulder connection rim and its surface tangents.
 func (anatomy humanAnatomy) shoulderBoundary(model *humanMesh, trunk [][]int,
 	stations []float64, opening socket, regions [2]shoulderRegion,
 ) skinBoundary {
@@ -70,6 +73,7 @@ type skinJoin struct {
 	root, startTangent, target, endTangent maths.Vec
 }
 
+// at samples a smooth join between the boundary and target using endpoint slopes.
 func (join skinJoin) at(share float64) maths.Vec {
 	return maths.V(
 		hermite(join.root.X, join.target.X, join.startTangent.X, join.endTangent.X, share),

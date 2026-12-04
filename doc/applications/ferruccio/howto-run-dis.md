@@ -39,6 +39,7 @@ pinned file is missing. In **Settings…**, choose **Source shelf** for
 datasets pinned in `sources.yaml`, or **Scene data** for scene resources
 such as the `beachsurvey` folder. The source shelf is the folder
 `SLAYER_SHELF` names when that is set, and otherwise `~/slayer/data/sources`.
+
 Scene data is the folder `SLAYER_DATA` names, and otherwise `~/slayer/data`.
 Settings shows the active value and where it came from. A command-line flag overrides the environment, and
 the environment overrides the saved setting.
@@ -48,6 +49,7 @@ instructions and keep its manifest and pins. A scene copied away from
 its original tree needs the corresponding `sources.yaml` beside it or in
 an ancestor folder. Once the required files are available, choose
 **View details…** → **Retry** to stage the same draft again.
+
 If scene detail fails, Ferruccio keeps the previous view and retries the
 same detail after you change the source shelf or scene data folder.
 

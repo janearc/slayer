@@ -9,7 +9,7 @@ import (
 	"github.com/janearc/slayer/manufacture"
 )
 
-var interrupted = errors.New("injected book failure")
+var errInterrupted = errors.New("injected book failure")
 
 type failingPlant struct {
 	plantBook
@@ -18,7 +18,7 @@ type failingPlant struct {
 
 func (book failingPlant) New(options manufacture.PlantOptions) (manufacture.Kind, error) {
 	if book.fail(options) {
-		return manufacture.Kind{}, interrupted
+		return manufacture.Kind{}, errInterrupted
 	}
 	return book.plantBook.New(options)
 }
@@ -31,12 +31,12 @@ type failingAnimal struct {
 type failingAlga struct{ algaBook }
 
 func (book failingAlga) NewKelp(manufacture.KelpOptions) (manufacture.Kind, error) {
-	return manufacture.Kind{}, interrupted
+	return manufacture.Kind{}, errInterrupted
 }
 
 func (book failingAnimal) New(options manufacture.AnimalOptions) (manufacture.Kind, error) {
 	if book.fail(options) {
-		return manufacture.Kind{}, interrupted
+		return manufacture.Kind{}, errInterrupted
 	}
 	return book.animalBook.New(options)
 }
@@ -51,28 +51,28 @@ func TestBrokenProfileSourcesAreRefused(t *testing.T) {
 		want   string
 	}{
 		{"plant source", func(s *sources) {
-			s.plant = func(string) (string, []byte, error) { return "", nil, interrupted }
+			s.plant = func(string) (string, []byte, error) { return "", nil, errInterrupted }
 		}, "injected book failure"},
 		{"invalid plant book", func(s *sources) {
 			s.plant = func(string) (string, []byte, error) { return "bad-plant.yaml", []byte("not: [valid"), nil }
 		}, "bad-plant.yaml"},
 		{"animal source", func(s *sources) {
-			s.animal = func(string) (string, []byte, error) { return "", nil, interrupted }
+			s.animal = func(string) (string, []byte, error) { return "", nil, errInterrupted }
 		}, "injected book failure"},
 		{"invalid animal book", func(s *sources) {
 			s.animal = func(string) (string, []byte, error) { return "bad-animal.yaml", []byte("not: [valid"), nil }
 		}, "bad-animal.yaml"},
 		{"alga source", func(s *sources) {
-			s.alga = func(string) (string, []byte, error) { return "", nil, interrupted }
+			s.alga = func(string) (string, []byte, error) { return "", nil, errInterrupted }
 		}, "injected book failure"},
 		{"invalid alga book", func(s *sources) {
 			s.alga = func(string) (string, []byte, error) { return "bad-alga.yaml", []byte("not: [valid"), nil }
 		}, "bad-alga.yaml"},
 		{"invalid alga metadata", func(s *sources) {
-			s.decodeAlga = func([]byte, *algaDocument) error { return interrupted }
+			s.decodeAlga = func([]byte, *algaDocument) error { return errInterrupted }
 		}, "kelp.yaml"},
 		{"invalid inventory metadata", func(s *sources) {
-			s.decode = func([]byte, *animalDocument) error { return interrupted }
+			s.decode = func([]byte, *animalDocument) error { return errInterrupted }
 		}, "fish.yaml"},
 		{"missing named school", func(s *sources) {
 			decode := s.decode
@@ -129,7 +129,7 @@ func TestFailedAlgaConstructorIsRefused(t *testing.T) {
 		return failingAlga{book}, err
 	}
 	got, err := profiles(input)
-	if !errors.Is(err, interrupted) || got != nil {
+	if !errors.Is(err, errInterrupted) || got != nil {
 		t.Fatalf("got %d specimens, %v; want no partial inventory and the constructor error", len(got), err)
 	}
 }
@@ -169,7 +169,7 @@ func TestFailedProfileConstructorsAreRefused(t *testing.T) {
 				return failingAnimal{book, tc.animal}, nil
 			}
 			got, err := profiles(input)
-			if !errors.Is(err, interrupted) || got != nil {
+			if !errors.Is(err, errInterrupted) || got != nil {
 				t.Fatalf("got %d specimens, %v; want no partial inventory and the constructor error", len(got), err)
 			}
 		})

@@ -158,6 +158,7 @@ func NewFaceFixed(body Body, pole, prime, star, eye maths.Vec,
 	return newFace(body, pole, prime, star, eye, light, exposure)
 }
 
+// newFace precomputes the columns used to sample a lit planet from the supplied eye.
 func newFace(body Body, pole, prime, star, eye maths.Vec, light bands.Light,
 	exposure float64) *Face {
 	columns := make([][]Layer, len(body.zones))

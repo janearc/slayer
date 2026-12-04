@@ -32,7 +32,8 @@ func TestObservePolicyKeepsActualCommandAlive(t *testing.T) {
 			}).MinTimes(2)
 			result := s.execute(t.Context(), job, io.Discard, monitor)
 			if restoreStop {
-				if result.State != Failed || !result.Stop {
+				// A memory stop requeues; it neither fails nor pauses.
+				if !result.Deferred || !result.Requeue || result.Stop || result.State == Failed {
 					t.Fatal(result)
 				}
 			} else if result.State != Succeeded {

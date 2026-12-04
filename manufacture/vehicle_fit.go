@@ -47,6 +47,7 @@ type vehicleBay struct {
 	model  mechanismView
 }
 
+// addBay checks the bay fit and adds it under the named vehicle mount.
 func (row *vehicleProfile) addBay(spec vehicleBaySpec) error {
 	seat, found := row.mounts[spec.HostMount]
 	if !found || !vehicleName(spec.Name) || !vehicleDims(spec.Wall) ||
@@ -175,6 +176,7 @@ func vehicleGuestView(view mechanismView, omit []string) (mechanismView, error) 
 	return view, nil
 }
 
+// placeVehicleGuest aligns a guest’s scaled datum with the bay reference frame.
 func placeVehicleGuest(datum maths.Subspace, scale float64) maths.Subspace {
 	inverse := maths.Orientation{
 		X: datum.Orientation.In(maths.XAxis), Y: datum.Orientation.In(maths.YAxis), Z: datum.Orientation.In(maths.ZAxis),
@@ -182,6 +184,7 @@ func placeVehicleGuest(datum maths.Subspace, scale float64) maths.Subspace {
 	return maths.NewSubspace(inverse.Out(datum.Origin).Scale(-scale), inverse, scale)
 }
 
+// vehicleBoxesOverlap checks whether two boxes overlap with positive extent on all axes.
 func vehicleBoxesOverlap(a, b maths.Box) bool {
 	return a.Min.X < b.Max.X && a.Max.X > b.Min.X && a.Min.Y < b.Max.Y && a.Max.Y > b.Min.Y &&
 		a.Min.Z < b.Max.Z && a.Max.Z > b.Min.Z
@@ -219,12 +222,14 @@ func VehicleAssembly(kind Kind) (Kind, error) {
 	return Kind{name: kind.name + "-installed", how: row}, nil
 }
 
+// bound bounds the bay and its wall thickness.
 func (b vehicleBay) bound() maths.Box {
 	inset := maths.V(b.wall, b.wall, b.wall)
 	cavity := b.report.Cavity
 	return transformed(maths.NewBox(cavity.Min.Sub(inset), cavity.Max.Add(inset)), b.frame)
 }
 
+// draw builds the bay and its fitted display components.
 func (b vehicleBay) draw(build *showcaseBuild) {
 	cavity := b.report.Cavity
 	size := cavity.Max.Sub(cavity.Min)

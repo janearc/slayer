@@ -95,12 +95,14 @@ const (
 // how many pixels wide the finest is at least (by eye, 2026-11-26: a
 // level is blended over its tiles and does not speckle at four pixels).
 // Their noise over its spread is a place's crest, how far it stands up
-// from the ground round it. Rock is where the crest and the plain relief
-// together pass crestRock, snow where they pass crestSnow, each soft by
-// crestSoft either side; a plain crestPlain higher needs a crest one
-// spread lower. So rock follows a range's crests, snow its highest, and
-// the low ground between is clear. Set by eye (2026-11-26): rock decided
-// on the height alone was a speckle over all of seed 3's high ground.
+// from the ground round it.
+//
+// Rock is where the crest and the plain relief together pass crestRock,
+// snow where they pass crestSnow, each soft by crestSoft either side; a
+// plain crestPlain higher needs a crest one spread lower. So rock
+// follows a range's crests, snow its highest, and the low ground
+// between is clear. Set by eye (2026-11-26): rock decided on the height
+// alone was a speckle over all of seed 3's high ground.
 const (
 	peakFall   = 0.6
 	peakSpan   = 4
@@ -112,11 +114,13 @@ const (
 
 // What the cold and the rain are before the tree's detail: the world's
 // noise at its own scale and octaves, the latitude's cold and the
-// height's, and the rain falling off with the distance from the sea; the
-// detail's first gains, and how tall each level of the rain's is as a
-// share of the last. Set by eye (2026-11-26): the noise ground's gain of
-// 0.1, now the tree's levels stand as tall as its octaves; at 0.15 and
-// 0.65 on half-height levels grass and forest met on a smooth curve.
+// height's, and the rain falling off with the distance from the sea;
+// the detail's first gains, and how tall each level of the rain's is as
+// a share of the last.
+//
+// Set by eye (2026-11-26): the noise ground's gain of 0.1, now the
+// tree's levels stand as tall as its octaves; at 0.15 and 0.65 on
+// half-height levels grass and forest met on a smooth curve.
 const (
 	coldFineGain  = 0.08
 	rainFineGain  = 0.1
@@ -137,6 +141,7 @@ const (
 // to shoreLeast plus shoreMore by its noise, seen to shoreSpan pixels,
 // soft by shoreSoft; twice as wide on flat ground as on steep, and rock
 // where the gain is over steepHalf of the way from steepFrom to steepTo.
+//
 // Set by eye (2026-11-27): a few pixels at the most, and gone in places;
 // the height by eye (2026-11-26), as a pixel's share of it shows.
 const (
@@ -186,9 +191,10 @@ const (
 // How far a class's edge is soft: the height, cold, rain and kin noise
 // are each moved by up to this much, up and down, in softMixes mixes,
 // and the paints of the classes found are averaged, so one biome goes
-// into the next by a band and not a line. Set by eye (2026-11-27). Four
-// mixes of signs made the band four steps, each a crisp line where the
-// cold and rain are smooth; sixteen spread evenly make each step a
+// into the next by a band and not a line. Set by eye (2026-11-27).
+//
+// Four mixes of signs made the band four steps, each a crisp line where
+// the cold and rain are smooth; sixteen spread evenly make each step a
 // sixteenth (2026-11-26).
 const (
 	softHeight = 0.06
@@ -252,16 +258,20 @@ const (
 	wetSeedShift = 96
 )
 
-// The light's grain: how far each level's detail lightens or darkens the
-// paint for a vary of one, the share of it the sea has (by eye,
-// 2026-11-26: at 0.3 the open sea was blotched in a paint map), the deepest
-// level it goes to, how tall each level is as a share of the last, and
-// how many pixels apart its finest level's tiles are at least. Set by eye
-// (2026-11-27) for the noise ground, and kept: a few per cent a level,
-// every level as tall, so the ground has grain at whatever scale the eye
-// is. At a span of one, the finest level's tiles, two pixels apart,
-// showed as a lattice of dots; at two, a dither pixel by pixel; at four
-// the finest grain is a few pixels across and what is finer is averaged
+// The light's grain: how far each level's detail lightens or darkens
+// the paint for a vary of one, the share of it the sea has (by eye,
+// 2026-11-26: at 0.3 the open sea was blotched in a paint map), the
+// deepest level it goes to, how tall each level is as a share of the
+// last, and how many pixels apart its finest level's tiles are at
+// least.
+//
+// Set by eye (2026-11-27) for the noise ground, and kept: a few per
+// cent a level, every level as tall, so the ground has grain at
+// whatever scale the eye is.
+//
+// At a span of one, the finest level's tiles, two pixels apart, showed
+// as a lattice of dots; at two, a dither pixel by pixel; at four the
+// finest grain is a few pixels across and what is finer is averaged
 // away, as the pixel sees it (2026-11-26).
 const (
 	grainLevel = 1.5

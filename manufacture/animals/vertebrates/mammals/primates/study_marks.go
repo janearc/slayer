@@ -12,7 +12,7 @@ import (
 // chart, its seed the scene seed mixed with a word that names the kind of
 // mark.
 func markScatter(seed, word uint64, spacing, radius, density, feather float64,
-	region pigment.MaskFunc) (pigment.Mask, error) {
+	region pigment.Mask) (pigment.Mask, error) {
 	return pigment.NewScatter(pigment.Scatter{
 		Seed: noise.Mix(seed ^ word), Spacing: spacing, Radius: radius,
 		Density: density, Feather: feather, Region: region,
@@ -24,16 +24,9 @@ func markScatter(seed, word uint64, spacing, radius, density, feather float64,
 // them, and blemishes on the cheeks and forehead. With scarRake it adds
 // three scratches on the left cheek. The scene seed supplies each mark.
 func SkinMarks(seed uint64, scarRake bool) (pigment.Paint, error) {
-	clusters := pigment.Mottle{
+	region := freckleRegion{clusters: pigment.Mottle{
 		Seed: noise.Mix(seed ^ 0x636c757374657273), Scale: .022, Strength: 1,
-	}
-	region := pigment.MaskFunc(func(rest maths.Vec, footprint float64) float64 {
-		coverage := freckledFace(rest, footprint)
-		if coverage == 0 {
-			return 0
-		}
-		return coverage * min(1, max(0, .60+.90*clusters.At(rest, footprint)))
-	})
+	}}
 	freckles, err := markScatter(seed, 0x667265636b6c6573, .0025, .00100, .67, .72, region)
 	if err != nil {
 		return pigment.Paint{}, err
@@ -43,7 +36,7 @@ func SkinMarks(seed uint64, scarRake bool) (pigment.Paint, error) {
 		return pigment.Paint{}, err
 	}
 	blemishes, err := markScatter(seed, 0x626c656d697368, .017, .0050, .46, .80,
-		pigment.MaskFunc(blemishedFace))
+		blemishRegion{})
 	if err != nil {
 		return pigment.Paint{}, err
 	}
@@ -74,9 +67,12 @@ func cheekScar(seed uint64) (pigment.Layer, error) {
 	return pigment.Layer{Style: pigment.Scar, Mask: mask, Colour: maths.RGB(.56, .26, .22), Opacity: .78}, err
 }
 
-// freckledFace places the field across the cheeks, nose and outboard
-// forearms in the native adult chart.
-func freckledFace(rest maths.Vec, _ float64) float64 {
+// freckleRegion places clustered marks across the cheeks, nose and
+// outboard forearms in the native adult chart.
+type freckleRegion struct{ clusters pigment.Mottle }
+
+// Coverage combines the anatomical region and the seeded clustering field.
+func (region freckleRegion) Coverage(rest maths.Vec, footprint float64) float64 {
 	x, y, z := math.Abs(rest.X), rest.Y, rest.Z
 	front := maths.Smooth(.032, .059, z)
 	cheek := maths.Smooth(1.518, 1.535, y) * (1 - maths.Smooth(1.549, 1.571, y))
@@ -84,11 +80,18 @@ func freckledFace(rest maths.Vec, _ float64) float64 {
 		(1 - maths.Smooth(1.562, 1.585, y))
 	forearm := maths.Smooth(.241, .268, x) * maths.Smooth(.820, .861, y) *
 		(1 - maths.Smooth(1.051, 1.109, y))
-	return max(front*max(cheek, bridge), .44*forearm)
+	coverage := max(front*max(cheek, bridge), .44*forearm)
+	if coverage == 0 {
+		return 0
+	}
+	return coverage * min(1, max(0, .60+.90*region.clusters.At(rest, footprint)))
 }
 
-// blemishedFace places the blemishes on the cheeks and forehead.
-func blemishedFace(rest maths.Vec, _ float64) float64 {
+// blemishRegion confines blemishes to the cheeks and forehead.
+type blemishRegion struct{}
+
+// Coverage gives blemish coverage at a point in the native adult chart.
+func (blemishRegion) Coverage(rest maths.Vec, _ float64) float64 {
 	x, y, z := math.Abs(rest.X), rest.Y, rest.Z
 	cheek := maths.Smooth(.022, .043, x) * maths.Smooth(1.510, 1.529, y) *
 		(1 - maths.Smooth(1.550, 1.580, y))

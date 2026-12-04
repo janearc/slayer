@@ -99,6 +99,7 @@ func VEngineComponent(spec VEngineDisplaySpec, name, bank string, cylinder int) 
 	return kind{name: "wide-v12-" + name, how: maker}, data.ref, nil
 }
 
+// checkComponent checks whether a module belongs to the centre, a bank or a named cylinder.
 func (e vEngineLayout) checkComponent(name string, side float64, cylinder int) error {
 	central := name == "crankshaft" || name == "supercharger"
 	if central != (side == 0) {
@@ -160,6 +161,7 @@ func SnapEngineAnchor(local, target maths.Subspace) (maths.Subspace, error) {
 	return snapEngineFrame(local, target), nil
 }
 
+// rigidEngineFrame checks the finite, right-handed unit basis required for anchor alignment.
 func rigidEngineFrame(f maths.Subspace) bool {
 	const tol = 1e-8
 	if f.Scale != 0 && f.Scale != 1 || !finite(f.Origin.X) || !finite(f.Origin.Y) || !finite(f.Origin.Z) {
@@ -171,6 +173,7 @@ func rigidEngineFrame(f maths.Subspace) bool {
 		math.Abs(x.Dot(y)) < tol && math.Abs(y.Dot(z)) < tol && math.Abs(z.Dot(x)) < tol
 }
 
+// snapEngineFrame computes the rigid placement that carries the local anchor onto its target.
 func snapEngineFrame(local, target maths.Subspace) maths.Subspace {
 	inverse := maths.Orientation{X: local.Orientation.In(maths.XAxis),
 		Y: local.Orientation.In(maths.YAxis), Z: local.Orientation.In(maths.ZAxis)}
@@ -178,6 +181,7 @@ func snapEngineFrame(local, target maths.Subspace) maths.Subspace {
 	return maths.NewSubspace(target.Origin.Sub(turn.Out(local.Origin)), turn, 1)
 }
 
+// engineFrameAt creates a translation with identity orientation and unit scale.
 func engineFrameAt(at maths.Vec) maths.Subspace {
 	return maths.NewSubspace(at, maths.Identity, 1)
 }
@@ -193,9 +197,13 @@ type engineComponentMaker struct {
 	box  maths.Box
 }
 
+// extent returns the standalone module’s checked bounding box.
 func (row engineComponentMaker) extent(seed) (maths.Box, error) { return row.box, nil }
-func (row engineComponentMaker) made(from seed) (good, error)   { return row.madeAt(from, "quick") }
 
+// made builds the standalone component at the default detail.
+func (row engineComponentMaker) made(from seed) (good, error) { return row.madeAt(from, "quick") }
+
+// madeAt builds the module in its own frame using the requested display detail.
 func (row engineComponentMaker) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -213,6 +221,7 @@ func (row engineComponentMaker) madeAt(from seed, detail string) (good, error) {
 	return *made, nil
 }
 
+// bounds builds a conservative local envelope before installation.
 func (part vEngineComponent) bounds() (maths.Box, error) {
 	a := gadgetAssembly{instrumentAssembly: instrumentAssembly{fine: cut{around: 96}}}
 	part.appendTo(&a, maths.Local())
@@ -225,6 +234,7 @@ func (part vEngineComponent) bounds() (maths.Box, error) {
 	return box, nil
 }
 
+// appendTo adds the module’s pieces to the assembly at the supplied frame.
 func (part vEngineComponent) appendTo(a *gadgetAssembly, at maths.Subspace) {
 	if a.trouble != nil {
 		return
@@ -242,6 +252,7 @@ func (part vEngineComponent) appendTo(a *gadgetAssembly, at maths.Subspace) {
 	}
 }
 
+// installComponent aligns the module’s mount with the installed reference before appending it.
 func (e vEngineLayout) installComponent(a *gadgetAssembly, name string, side float64, cylinder int) {
 	part := e.component(name, side, cylinder)
 	at := snapEngineFrame(part.ref.Anchors["mount"], part.ref.Installed)

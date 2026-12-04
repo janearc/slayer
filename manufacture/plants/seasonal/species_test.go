@@ -4,21 +4,36 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
 // speciesLine starts the line a row says its species on.
 const speciesLine = "  species: "
 
-// withoutSpecies is the book with every species line taken out: the book
-// as it read before its rows named their species.
-func withoutSpecies(book []byte) []byte {
-	var kept []string
-	for _, line := range strings.SplitAfter(string(book), "\n") {
-		if !strings.HasPrefix(line, speciesLine) {
-			kept = append(kept, line)
+// withoutSpecies removes the species key from block and inline profile rows.
+func withoutSpecies(t *testing.T, book []byte) []byte {
+	t.Helper()
+	var document struct {
+		Profiles []yaml.Node `yaml:"profiles"`
+	}
+	if err := yaml.Unmarshal(book, &document); err != nil {
+		t.Fatal(err)
+	}
+	for i := range document.Profiles {
+		row := &document.Profiles[i]
+		for k := 0; k < len(row.Content); k += 2 {
+			if row.Content[k].Value == "species" {
+				row.Content = append(row.Content[:k], row.Content[k+2:]...)
+				break
+			}
 		}
 	}
-	return []byte(strings.Join(kept, ""))
+	raw, err := yaml.Marshal(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
 }
 
 // authoredOnly is a profile without what a read of a book adds to it:
@@ -38,7 +53,7 @@ func authoredOnly(profile Profile) Profile {
 // species line taken out of the book, each profile reads the same in
 // every other field, so every plant is made as it was.
 func TestASpeciesChangesNothingElseOfARow(t *testing.T) {
-	book, err := Read("profiles.yaml", withoutSpecies(raw), testPolicy)
+	book, err := Read("profiles.yaml", withoutSpecies(t, raw), testPolicy)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,6 +65,9 @@ func TestASpeciesChangesNothingElseOfARow(t *testing.T) {
 		before, found := book.profiles[name]
 		if !found {
 			t.Fatalf("%s is not in the book without species", name)
+		}
+		if before.Species != "" {
+			t.Fatalf("%s retains species %q after removing its key", name, before.Species)
 		}
 		profile.Species = ""
 		if !reflect.DeepEqual(authoredOnly(profile), authoredOnly(before)) {

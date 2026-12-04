@@ -30,6 +30,7 @@ var forestBooks = sync.OnceValues(func() ([]forestBook, error) {
 	return books, nil
 })
 
+// forestPlant resolves a plant model from the checked forest profile books.
 func forestPlant(name string) (manufacture.Kind, error) {
 	books, err := forestBooks()
 	if err != nil {

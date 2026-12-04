@@ -234,13 +234,12 @@ knows the scene, refuses one that is not the scene's.
 
 ### time
 
-A still says `at`. A film says `fps` and `duration`, and may say `start`
-and `scene-duration`. A job says one or the other. A film preset's rate is
-used when the job says no `fps`. the frame count is
-`duration * fps` rounded to the nearest whole frame, with a minimum
-of one. frame `i` opens at `start + i / fps` in scene time. with
-`scene-duration`, it opens at `start + scene-duration * i / frame-count`.
-sound and titles continue to follow playback time.
+A still says `at`. A film says `fps` and `duration`, and may say `start` and
+`scene-duration`. A job says one or the other. A film preset's rate is used when the job
+says no `fps`. the frame count is `duration * fps` rounded to the nearest whole frame,
+with a minimum of one. frame `i` opens at `start + i / fps` in scene time. with
+`scene-duration`, it opens at `start + scene-duration * i / frame-count`. sound and
+titles continue to follow playback time.
 
 ### shutter
 
@@ -302,6 +301,7 @@ Set `outputs: {gif: assembly.gif}` or use `slayer draw job.yaml --out assembly.g
 The GIF uses the film's `fps` and `duration`, accepts 1–100 fps, rounds
 frame delays to centiseconds and loops indefinitely. Each frame gets an
 indexed colour palette. To include sound, also specify `outputs.movie`.
+
 GIF output streams directly when no cache is configured. With a cache,
 interruptions leave working PNGs for the next draw, and `--keep-frames`
 keeps them after a successful run.

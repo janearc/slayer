@@ -28,6 +28,7 @@ sampled centre. The centre count is divided by the group size, so
 metre. `Spread` bounds their rest-space offsets. Offsets shorten at
 triangle boundaries. The profile keeps or rejects each candidate
 separately, and each member retains individual barycentric weights.
+
 Use the zero value for independent roots.
 
 A scalp layer can vary coverage, shaft length, and flow at the front,
@@ -44,13 +45,12 @@ edges are read along the posed edges, then laid in the posed surface's
 tangent plane. Shaft distances stay in metres under skin stretch, and
 every shaft vertex retains the rest root as a texture coordinate.
 
-The input winding determines the outside. Regenerate the groom after
-changing topology. Coverage and placement are deterministic for a fixed
-rest mesh, face order, seed and profile. Curves describe static authored
-shapes. Strand collisions, gravity and interpolation across guide locks are
-outside this geometry implementation. Long
-hair can cross the skin or clothing under large changes in pose. Dense
-grooms add triangles and can be costly to draw.
+The input winding determines the outside. Regenerate the groom after changing
+topology. Coverage and placement are deterministic for a fixed rest mesh, face
+order, seed and profile. Curves describe static authored shapes. Strand
+collisions, gravity and interpolation across guide locks are outside this
+geometry implementation. Long hair can cross the skin or clothing under large
+changes in pose. Dense grooms add triangles and can be costly to draw.
 
 For visible CPU fibre shading, put a [single-fibre model](../../materials/fibre)
 in the layer material’s `Fibre` field. The groom retains the shaft frame for
@@ -64,14 +64,15 @@ that are entirely outside a habitat without changing their indices.
 The native [human hair profile](../../doc/model/bioform/human/hair.md)
 uses this path to keep regional placement across body proportions.
 
-A strand can use a local cubic `Guide` to lift, turn, and settle its
-shaft. Its control offsets are fractions of the configured length, so
-the actual arc need not equal that length. A layer can use seeded
-`Clumps` in its chart to cluster the free ends while the roots stay in
-place. Set `Layer.SkinGap` to check the nearest oriented face at each
-sampled shaft centre after posing. These are shape controls. Between
-samples and at concave joins, the geometry can still intersect the
-skin. Strand and garment collisions need separate treatment.
+A strand can use a local cubic `Guide` to lift, turn, and settle its shaft. Its control
+offsets are fractions of the configured length, so the actual arc need not equal that
+length. A layer can use seeded `Clumps` in its chart to cluster the free ends while the
+roots stay in place.
+
+Set `Layer.SkinGap` to check the nearest oriented face at each sampled shaft centre
+after posing. These are shape controls. Between samples and at concave joins, the
+geometry can still intersect the skin. Strand and garment collisions need separate
+treatment.
 
 Use `Site.ChartNormal` to build a flow in the authored tangent plane
 before carrying it to the measured rest surface with `ChartFlow`.
@@ -95,6 +96,7 @@ still operate on the sampled ring centres.
 `GuideTail` adds a cubic after the first guide segment. It joins with
 the same tangent and lets the free length change direction. Surface
 following eases after the join and the clearance floor remains.
+
 `Site.ChartVector` transfers a guide displacement from the authoring
 chart into the measured root frame. The whole path still deforms
 with the follicle frame. These controls can also shape a hanging
@@ -108,6 +110,7 @@ material or coverage.
 
 Set `Strand.GuideEnd` to stop along a cubic guide while keeping its
 follicle and initial course. The zero value uses the entire guide.
+
 The fraction is in curve parameter space. Taper is applied over the
 shaft that remains, and guide pins and clearance are evaluated along
 that portion of the original curve. A layer can feather its lengths
@@ -120,6 +123,7 @@ up to four per vertex. `Weights` blends those choices at a follicle
 using the triangle weights. Assign separate regions along a part or
 a species-specific skin boundary to prevent guide blending through it.
 The resulting weights can drive guide headings, lofts or control points.
+
 The edge graph approximates surface distance. Rendering still uses
 independently rooted strands.
 
@@ -129,27 +133,26 @@ one lock where its guide clearly leads and ease back to the shared
 field as the two strongest weights approach one another. This gives
 the authored lock a continuous blend at a boundary between guides.
 
-`NewPinSurface` indexes a selected chart region. Use `Project` to get
-the nearest attachment and check the returned chart point against
-your habitat before assigning it to a strand's `GuidePins`. A pin
-blends a cubic handle toward its own face, carried through poses by
-barycentric weights and lifted in metres along the posed normal. The
-correction fades before the first cubic ends, conserving the join
-tangent and the free tail. A pin targets a control handle. The shaft
-need not pass through that point. Projection uses local Euclidean
-distance. Limit the indexed region and reject distant projections on
-folded or layered chart surfaces. Clearance still applies at sampled
-ring centres.
+`NewPinSurface` indexes a selected chart region. Use `Project` to get the nearest
+attachment and check the returned chart point against your habitat before assigning it
+to a strand's `GuidePins`. A pin blends a cubic handle toward its own face, carried
+through poses by barycentric weights and lifted in metres along the posed normal.
 
-`NewTangentField` smooths directional constraints on the indexed
-chart. The domain map excludes edges between domains, and the
-solver transports neighbouring directions between tangent planes
-before averaging. `WeakVertices` exposes near-zero directions for
-inspection. Each `SurfaceCourse` follows the field with small
-projected midpoint steps. The course stores a skin attachment for
-each contact ring and carries its free rings in the last attached
-face's frame. A weak heading, boundary, or requested contact
-length releases the path into a smoothly authored fall.
+The correction fades before the first cubic ends, conserving the join tangent and the
+free tail. A pin targets a control handle. The shaft need not pass through that point.
+Projection uses local Euclidean distance. Limit the indexed region and reject distant
+projections on folded or layered chart surfaces. Clearance still applies at sampled ring
+centres.
+
+`NewTangentField` smooths directional constraints on the indexed chart. The domain map
+excludes edges between domains, and the solver transports neighbouring directions
+between tangent planes before averaging. `WeakVertices` exposes near-zero directions for
+inspection.
+
+Each `SurfaceCourse` follows the field with small projected midpoint steps. The course
+stores a skin attachment for each contact ring and carries its free rings in the last
+attached face's frame. A weak heading, boundary, or requested contact length releases
+the path into a smoothly authored fall.
 
 Use the course's segment count for the layer. Each shaft keeps
 its own root. The field is piecewise interpolated and its paths
@@ -162,6 +165,7 @@ reads nearby same-region contributors, transports their frames to
 each root and attenuates headings that disagree with the root flow.
 The blend supplies relative lift, shoulder and tip offsets. Each
 strand still follows its own course and keeps its own root.
+
 `SurfaceCourseSpec.Envelope` applies the free offsets in the
 release face's frame, easing in with zero slope at release.
 

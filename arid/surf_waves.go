@@ -133,8 +133,30 @@ func runup(slope, height, length float64) (mean, deviation float64) {
 	}
 	setup := setupScale * slope * scale
 	swash := math.Hypot(swashIncident*slope*scale, swashInfragravity*scale)
-	return runupExceedance * setup,
-		runupExceedance * swash / swashDeviations
+	return heldToFace(runupExceedance*setup,
+		runupExceedance*swash/swashDeviations, similar, height)
+}
+
+// heldToFace is a run-up's mean and deviation, held where the breaker
+// surges (a surf similarity number of surgingAbove or more) so that the
+// run-up two in a hundred pass is at most EurOtop's greatest for a steep
+// slope, Hs (4.0 - 1.5 / sqrt(xi)), both scaled alike.
+//
+// Stockdon's run-up was fitted on beaches and grows with the slope
+// without end. At the bound
+// it is the lesser for waves steeper than about 1 in 1500, height over
+// length, so for those the run-up does not jump there.
+func heldToFace(mean, deviation, similar, height float64) (float64,
+	float64) {
+	if similar < surgingAbove {
+		return mean, deviation
+	}
+	most := height * (faceRunupMost - faceRunupFall/math.Sqrt(similar))
+	reach := mean + exceedanceDeviations*deviation
+	if reach <= most {
+		return mean, deviation
+	}
+	return mean * most / reach, deviation * most / reach
 }
 
 // whitecapCover is the share of the open sea that whitecaps cover in a

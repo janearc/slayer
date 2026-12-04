@@ -5,6 +5,7 @@ giant-only control rendered by Azazel job 578. The
 giant, its banded appearance, flock, sky, lights, camera and exposure are
 retained; local wisps are absent. `default.yaml` omits the gas override;
 `opacity-4.yaml` adds depth 0.08 and opacity 4, compared with the default 40.
+
 Both were rendered on the same `2dfb4bb89` binary, at 960×600, one ray per
 axis, jobs 586 and 587. The jobs now write pictures and raw light in `out/`
 `2026-11-27-giant-gas-default` and

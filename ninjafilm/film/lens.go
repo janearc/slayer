@@ -34,8 +34,6 @@ var (
 // Its focal is the focal length in millimetres. Nought means 50. Its
 // gauge is the frame. The zero gauge is Super 35. Its pixel is one
 // pixel's width over its height. Nought means square.
-//
-//ninja:vow practice slayer's camera holds one; tests so far
 type Lens struct {
 	focal, pixel float64
 	gauge        Gauge
@@ -43,8 +41,6 @@ type Lens struct {
 
 // NewLens is a lens of a focal length in millimetres on a gauge. Its
 // pixels have a shape, the width over the height.
-//
-//ninja:vow practice slayer's camera makes its lens here; tests so far
 func NewLens(focal float64, gauge Gauge, pixel float64) Lens {
 	return Lens{focal, pixel, gauge}
 }
@@ -86,8 +82,6 @@ func (lens Lens) frame() Gauge {
 // Wide is how much the lens sees from the left edge of the frame to the
 // right, in radians. It is the whole gauge width seen through the focal
 // length.
-//
-//ninja:vow practice slayer's camera reads its field of view here
 func (lens Lens) Wide() float64 {
 	return pair * math.Atan(lens.frame().Width()/(pair*lens.length()))
 }

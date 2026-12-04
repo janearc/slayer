@@ -39,6 +39,7 @@ func (work *Workspace) workingFramePicker() widget.Widget {
 	).Gap(8).PaddingXY(16, 4).Background(appearance.Panel)
 }
 
+// currentWorkingFilm returns the staged film only if it belongs to the current draft.
 func (work *Workspace) currentWorkingFilm() *stagewire.FilmFrame {
 	live := &work.working
 	if live.path != work.state.path || !work.state.document.Matches(live.source) {
@@ -47,12 +48,14 @@ func (work *Workspace) currentWorkingFilm() *stagewire.FilmFrame {
 	return live.frame
 }
 
+// canStepWorkingFrame checks whether a frame step stays within the staged film.
 func (work *Workspace) canStepWorkingFrame(step int) bool {
 	frame := work.currentWorkingFilm()
 	number := work.workingFrameNumber() + step
 	return frame != nil && number >= 1 && number <= frame.Count
 }
 
+// resetWorkingFrame clears the working-frame selection when its source changes.
 func (work *Workspace) resetWorkingFrame() {
 	live := &work.working
 	if live.frame != nil || live.requestedFrame != 0 {
@@ -61,6 +64,7 @@ func (work *Workspace) resetWorkingFrame() {
 	}
 }
 
+// workingFrameNumber prefers the requested frame while a staged update is pending.
 func (work *Workspace) workingFrameNumber() int {
 	if work.working.requestedFrame > 0 {
 		return work.working.requestedFrame

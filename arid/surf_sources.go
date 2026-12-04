@@ -84,6 +84,43 @@ const (
 	dissipativeBelow  = 0.3
 )
 
+// faceRunupMost and faceRunupFall are the greatest run-up two in a hundred
+// pass on a steep slope, over the significant height: Ru2% / Hm0 = 4.0 -
+// 1.5 / sqrt(xi), EurOtop (2018), Manual on wave overtopping of sea
+// defences and related structures, 2nd edition, eq. 5.4, mean values.
+//
+// Recalled, not read here: it is for a smooth slope with every reduction
+// factor one, and its xi is reckoned with the spectral period T_m-1,0,
+// where the surf's is reckoned with the peak's.
+const (
+	faceRunupMost = 4.0
+	faceRunupFall = 1.5
+)
+
+// collarHeights is the width, in significant heights of the arriving
+// waves, over which the white water at a face or a rock thins seaward to
+// one over e. Picked by eye: the white water at a cliff's foot in a
+// surging sea is a few wave heights wide.
+const collarHeights = 2
+
+// collarCover is the share of the sea at the waterline of a face or a
+// rock that is white water, and the most that breaking whitens anywhere.
+// Picked under one, so the white water is broken by
+// the crests and is never a sheet.
+const collarCover = 0.7
+
+// collarReach is how many collar widths from a rock its collar is kept;
+// past it the share, under two in a hundred, is left out. Picked.
+const collarReach = 4
+
+// faceCounted is the face share over which the surf's line counts a
+// sample of the waterline as a face more than a beach: a half.
+const faceCounted = 0.5
+
+// mostFootingCells is the most cells a rock's footing may hold, so that a
+// rock cannot take the machine's memory. Picked, as a bound.
+const mostFootingCells = 1 << 24
+
 // swashDeviations is how many standard deviations of the swash make its
 // significant height, S, by the convention of Hs = 4 sqrt(m0). [CW-RU]
 // does not say it; it is taken from the significant height's definition.

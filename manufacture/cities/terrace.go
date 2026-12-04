@@ -110,7 +110,7 @@ func (drawing *drawer) row() rowPlan {
 		}
 	}
 	plan.colours = drawing.colours(plan.bays)
-	plan.cladding = drawing.pick("cladding", drawing.options("cladding"), at)
+	plan.cladding = drawing.optionAt("cladding", at)
 	return plan
 }
 
@@ -335,10 +335,8 @@ func (plan rowPlan) garaged(drawing *drawer, at place,
 	size := drawing.fixed("garage-door-width")
 	door := facadeOpening{Left: (plan.garage - size) / 2, Width: size,
 		Height: drawing.fixed("garage-door-height"), Garage: true,
-		Pane: paint("door", drawing.pick("door-colour",
-			drawing.options("door-colour"), at)),
-		Frame: paint("frame", drawing.pick("frame-colour",
-			drawing.options("frame-colour"), at))}
+		Pane:  paint("door", drawing.optionAt("door-colour", at)),
+		Frame: paint("frame", drawing.optionAt("frame-colour", at))}
 	house := drawing.house(at, garage, wall)
 	house.Facade.Height = drawing.fixed("garage-height")
 	house.Facade.Ground = 0

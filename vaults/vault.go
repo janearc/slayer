@@ -50,6 +50,7 @@ func GeneratorSeed(scope Scope, key, version string) uint64 {
 	return binary.BigEndian.Uint64(hashTuple("slayer-vault-generator-seed-v1", scope.World, string(scope.Parent), key, version))
 }
 
+// hashTuple hashes a domain and length-delimited components to distinguish tuple boundaries.
 func hashTuple(domain string, parts ...string) []byte {
 	hash := sha256.New()
 	hash.Write([]byte(domain))
@@ -109,6 +110,7 @@ type DirectGenerator interface {
 // revision. If an error leaves the outcome unknown, Commit must return
 // ErrCommitUncertain (possibly wrapped) and an empty revision. Other errors
 // guarantee that the attempted write did not change the stored overlay.
+//
 // Stores must support concurrent calls from separate vault handles.
 type Store interface {
 	Load(ctx context.Context, scope Scope) (Snapshot, error)
@@ -326,6 +328,7 @@ func (v *Vault) Evict() error {
 	return nil
 }
 
+// generate loads and validates procedural defaults once for the current overlay.
 func (v *Vault) generate(ctx context.Context) error {
 	if v.defaults != nil || v.generator == nil {
 		return nil
@@ -349,6 +352,7 @@ func (v *Vault) generate(ctx context.Context) error {
 	return nil
 }
 
+// child assigns the child’s stable identity and copies its value for the caller.
 func (v *Vault) child(key string, state TemporalState, procedural bool) Child {
 	return Child{
 		ID: Identify(v.scope, key), Entry: Entry{Key: key, State: cloneState(state)},
@@ -356,6 +360,7 @@ func (v *Vault) child(key string, state TemporalState, procedural bool) Child {
 	}
 }
 
+// validateEntry checks a key and the corresponding temporal state before storage.
 func validateEntry(key string, state TemporalState) error {
 	if err := validateKey(key); err != nil {
 		return err
@@ -369,6 +374,7 @@ func validateEntry(key string, state TemporalState) error {
 	return nil
 }
 
+// validateKey requires a nonempty UTF-8 key.
 func validateKey(key string) error {
 	if key == "" || !utf8.ValidString(key) {
 		return errors.New("vault key must be nonempty UTF-8")
@@ -376,11 +382,13 @@ func validateKey(key string) error {
 	return nil
 }
 
+// cloneState copies the payload bytes before sharing temporal state.
 func cloneState(state TemporalState) TemporalState {
 	state.Value = bytes.Clone(state.Value)
 	return state
 }
 
+// cloneRecords copies the overlay map and each record’s payload.
 func cloneRecords(records map[string]Record) map[string]Record {
 	cloned := make(map[string]Record, len(records))
 	for key, record := range records {

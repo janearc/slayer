@@ -81,6 +81,7 @@ func goldens() []golden {
 	return []golden{
 		{name: "solid", draw: goldenSolid},
 		{name: "gloss", draw: goldenGloss},
+		{name: "gloss-still", draw: goldenGlossStill},
 		{name: "haze", draw: goldenHaze},
 		{name: "puff", draw: goldenPuff},
 		{name: "gas", draw: goldenGas},
@@ -104,16 +105,31 @@ func goldenSolid() *frame.Frame {
 	return squared(smoking(), eye, film.Pinhole{})
 }
 
-// goldenGloss is a glossy floor under a sky that runs from white at
-// the horizon to blue overhead, seen low, so the mirror's share runs
-// across the picture.
-func goldenGloss() *frame.Frame {
+// glossy is a glossy floor under a sky that runs from white at the
+// horizon to blue overhead, and the low eye it is seen from.
+func glossy() (*thing.World, maths.Subspace) {
 	world := thing.NewWorld()
 	world.Add(thing.Thing{Shape: shape.Plane{},
 		Material: &thing.Material{Colour: maths.Grey(0.1), Gloss: 1}})
 	world.Sky = skies.Gradient{Horizon: maths.Grey(1),
 		Zenith: maths.RGB(0.2, 0.4, 1)}
-	eye := lookingAt(maths.V(0, 1, 0), maths.V(0, 0.5, 5))
+	return world, lookingAt(maths.V(0, 1, 0), maths.V(0, 0.5, 5))
+}
+
+// goldenGlossStill is goldenGloss with the floor's looks at the sky
+// still: its file is gloss.txt as it was frozen before the looks turned
+// with each pixel (2026-12-02), so the turn is all that moved gloss.
+func goldenGlossStill() *frame.Frame {
+	world, eye := glossy()
+	return drawnStill(world, eye, film.Pinhole{}, goldenSide, goldenSide)
+}
+
+// goldenGloss is the glossy floor seen low, so the mirror's share runs
+// across the picture. The floor keeps a tenth of its own light, lit by
+// a sky that changes with height, so its looks turned with each pixel
+// move its pixels by a few in a hundred of that tenth.
+func goldenGloss() *frame.Frame {
+	world, eye := glossy()
 	return squared(world, eye, film.Pinhole{})
 }
 

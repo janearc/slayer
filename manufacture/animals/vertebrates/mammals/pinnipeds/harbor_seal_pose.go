@@ -698,8 +698,13 @@ type Result struct {
 	Bounds maths.Box
 }
 
+// Detailed builds the detailed reference harbour seal with the supplied finish and seed.
 func Detailed(look SealLook, number uint64) (Result, error) {
 	return (harborSealKind{look: look, pose: harborSealRelaxed}).made(number)
 }
+
+// Bones builds the harbour seal’s skeleton display from the supplied profile.
 func Bones(profile Profile) (Result, error) { return (harborSealBonesKind{profile: profile}).made() }
-func Bay() (Result, error)                  { return (baySealKind{}).made() }
+
+// Bay builds the reference bay seal representation.
+func Bay() (Result, error) { return (baySealKind{}).made() }

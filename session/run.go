@@ -58,6 +58,13 @@ type asked struct {
 	// metered is whether the exposure is the sky meter's, a first guess
 	// that the picture meter sets right once the scene is staged
 	metered bool
+	// meterMost is the most times the picture meter may brighten past
+	// the sky meter's exposure, as the film says; nought for the meter's
+	// own, meterMostUnsaid
+	meterMost float64
+	// bounces is how many times light off one surface lights another,
+	// as the set's film says; nought, none, where no set says
+	bounces int
 	// cached is what staging took from the disk caches or worked out
 	cached                 []cacheNote
 	seed                   uint64
@@ -66,6 +73,8 @@ type asked struct {
 	variety                int
 	from, wide, tilt       float64
 	shotOptics             set.CameraOptics
+	shotFocus              *maths.Vec
+	orbit                  previewOrbit
 	width, height, samples int
 	exactSamples           int
 	region                 *image.Rectangle
@@ -663,7 +672,9 @@ func hillside(given asked) (*thing.World, tally, error) {
 	for _, count := range given.counts {
 		things += count
 	}
-	side := max(1, int(math.Ceil(math.Sqrt(float64(things)))))
+	root := math.Sqrt(float64(things))
+	span := int(math.Ceil(root))
+	side := max(1, span)
 	places, err := forest.Placements(given.seed, side, given.apart,
 		strays)
 	if err != nil {

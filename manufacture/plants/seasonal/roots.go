@@ -24,11 +24,13 @@ type Roots struct {
 }
 
 // the habits a profile's roots may have: upright pegs and cones that
-// breathe, standing in a field about the trunk, and arching props and
-// buttresses that hold the trunk up, evenly spaced about it.
+// breathe, standing in a field about the trunk; arching props that hold
+// the trunk up, evenly spaced about it; and buttresses, straight wedges
+// from inside the bark into the ground, that flare the trunk's foot.
 const (
-	rootPencil = "pencil"
-	rootProp   = "prop"
+	rootPencil   = "pencil"
+	rootProp     = "prop"
+	rootButtress = "buttress"
 )
 
 // rootsRow is the seed row the roots grow from: beyond the row of any
@@ -45,10 +47,11 @@ const (
 	rootLean
 )
 
-// exposed grows a profile's visible roots from the seed, or none. The
-// count, places, heights and thicknesses are the seed's; every detail
-// level shows the same roots.
-func (profile Profile) exposed(from branching.Seed, scale float64) []plantAxis {
+// exposed grows a profile's visible roots from the seed, or none, each
+// standing in the ground under it. The count, places, heights and
+// thicknesses are the seed's; every detail level shows the same roots.
+func (profile Profile) exposed(from branching.Seed, scale float64,
+	ground Ground) []plantAxis {
 	roots := profile.Roots
 	if roots == nil {
 		return nil
@@ -57,15 +60,20 @@ func (profile Profile) exposed(from branching.Seed, scale float64) []plantAxis {
 	counts := span{least: float64(roots.Count.Minimum),
 		most: float64(roots.Count.Maximum)}
 	count := counts.count(grown.Draw(picking, spaceZero, spaceZero))
+	trunk := scale * profile.Slenderness
+	bole := profile.StemSpread + trunk
 	var axes []plantAxis
 	for index := range count {
-		if roots.Habit == rootProp {
-			trunk := scale * profile.Slenderness
+		switch roots.Habit {
+		case rootProp:
 			axes = append(axes,
-				roots.prop(grown, index, count, scale, trunk)...)
-			continue
+				roots.prop(grown, index, count, scale, trunk, ground)...)
+		case rootButtress:
+			axes = append(axes,
+				roots.buttress(grown, index, count, scale, bole, ground)...)
+		default:
+			axes = append(axes, roots.pencil(grown, index, scale, ground)...)
 		}
-		axes = append(axes, roots.pencil(grown, index, scale)...)
 	}
 	return axes
 }
@@ -84,9 +92,10 @@ func (roots Roots) risen(grown branching.Seed, index int) float64 {
 
 // pencil is one upright root, a peg or a cone, in the field about the
 // trunk. It stands anywhere between the trunk's clearance and the field's
-// edge with an even chance for each patch of ground, and leans a little.
+// edge with an even chance for each patch of ground, its foot in the
+// ground there, and leans a little.
 func (roots Roots) pencil(grown branching.Seed, index int,
-	scale float64) []plantAxis {
+	scale float64, ground Ground) []plantAxis {
 	inner := roots.policy.Value("root-clearance")
 	edge := roots.Spread * scale
 	turn := fullTurn * grown.Draw(growing, index, rootTurn)
@@ -98,7 +107,8 @@ func (roots Roots) pencil(grown branching.Seed, index int,
 		grown.Swing(growing, index, rootLean)
 	sideways, forwards := math.Sincos(leanTurn)
 	sink := roots.policy.Value("root-sink")
-	foot := maths.V(out*cosine, -sink, out*sine)
+	foot := maths.V(out*cosine, spaceZero, out*sine)
+	foot.Y = ground(foot.X, foot.Z) - sink
 	end := foot.Add(maths.V(lean*forwards, height+sink, lean*sideways))
 	radius := roots.thickness(grown, index)
 	return []plantAxis{{root: foot, end: end, radius: radius,
@@ -106,13 +116,12 @@ func (roots Roots) pencil(grown branching.Seed, index int,
 }
 
 // prop is one arching root: it leaves the trunk at a height, goes out and
-// a little down to an elbow, and goes on down into the ground. The props
-// of a trunk are evenly spaced about it, each strayed a little by the seed.
+// a little down to an elbow, and goes on down into the ground under its
+// landing. The props of a trunk are evenly spaced about it, each strayed
+// a little by the seed.
 func (roots Roots) prop(grown branching.Seed, index, count int,
-	scale, trunk float64) []plantAxis {
-	strayed := float64(index) + roots.policy.Value("prop-turn-variation")*
-		grown.Swing(growing, index, rootTurn)
-	sine, cosine := math.Sincos(fullTurn * strayed / float64(count))
+	scale, trunk float64, ground Ground) []plantAxis {
+	sine, cosine := roots.around(grown, index, count)
 	height := roots.risen(grown, index)
 	reach := roots.Spread * scale * (spaceOne +
 		roots.policy.Value("prop-landing-variation")*grown.Swing(growing, index, rootOut))
@@ -121,12 +130,48 @@ func (roots Roots) prop(grown branching.Seed, index, count int,
 	across := reach * roots.policy.Value("prop-elbow-reach")
 	elbow := maths.V(across*cosine, height*roots.policy.Value("prop-elbow-height"),
 		across*sine)
-	land := maths.V(reach*cosine, -roots.policy.Value("root-sink"), reach*sine)
+	land := roots.landing(ground, reach*cosine, reach*sine)
 	radius := roots.thickness(grown, index)
 	narrow := radius * roots.policy.Value("prop-lower-share")
 	return []plantAxis{
 		{root: top, end: elbow, radius: radius, tip: narrow},
 		{root: elbow, end: land, radius: narrow, tip: narrow * roots.Tip}}
+}
+
+// around is the sine and cosine of the turn about the trunk of the
+// index'th of a count of roots spaced evenly about it, strayed a little by
+// the seed.
+func (roots Roots) around(grown branching.Seed, index, count int) (float64,
+	float64) {
+	strayed := float64(index) + roots.policy.Value("prop-turn-variation")*
+		grown.Swing(growing, index, rootTurn)
+	return math.Sincos(fullTurn * strayed / float64(count))
+}
+
+// landing is where a root goes into the ground at a point: the root's
+// sink under the ground there.
+func (roots Roots) landing(ground Ground, x, z float64) maths.Vec {
+	return maths.V(x, ground(x, z)-roots.policy.Value("root-sink"), z)
+}
+
+// buttress is one root of a flared foot: it leaves the trunk inside its
+// bark, at its height over the ground there, and runs straight out and
+// down, thinning, into the ground its reach past the bole's bark. The
+// buttresses of a trunk are evenly spaced about it, each strayed a little
+// by the seed, so that together they flare the foot into the ground.
+func (roots Roots) buttress(grown branching.Seed, index, count int,
+	scale, bole float64, ground Ground) []plantAxis {
+	sine, cosine := roots.around(grown, index, count)
+	inside := bole * roots.policy.Value("buttress-start-share")
+	top := maths.V(inside*cosine, spaceZero, inside*sine)
+	top.Y = ground(top.X, top.Z) + roots.risen(grown, index)
+	reach := bole + roots.Spread*scale*(spaceOne+
+		roots.policy.Value("prop-landing-variation")*
+			grown.Swing(growing, index, rootOut))
+	land := roots.landing(ground, reach*cosine, reach*sine)
+	radius := roots.thickness(grown, index)
+	return []plantAxis{{root: top, end: land, radius: radius,
+		tip: radius * roots.Tip}}
 }
 
 // validRoots refuses a malformed roots block before any root is grown.
@@ -144,7 +189,8 @@ func (profile Profile) validRoots() error {
 	}
 	reach := roots.Spread * profile.Scale.Minimum
 	switch {
-	case roots.Habit != rootPencil && roots.Habit != rootProp:
+	case roots.Habit != rootPencil && roots.Habit != rootProp &&
+		roots.Habit != rootButtress:
 		return fmt.Errorf("manufacture: unknown root habit %q for %s",
 			roots.Habit, profile.Kind)
 	case roots.Count.Minimum < spaceOne ||

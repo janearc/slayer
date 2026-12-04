@@ -7,6 +7,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// mediumTangentField builds the medium groom’s scalp tangent field and optional part barrier.
 func (spec ScalpHair) mediumTangentField(surface hair.Surface) (*hair.TangentField, error) {
 	var barrier func(maths.Vec, maths.Vec) bool
 	if spec.FieldWisps != nil {
@@ -26,6 +27,7 @@ func (spec ScalpHair) mediumTangentField(surface hair.Surface) (*hair.TangentFie
 	})
 }
 
+// mediumScalpRegion assigns an eligible chart point to a side of the scalp part.
 func (spec ScalpHair) mediumScalpRegion(point maths.Vec) int {
 	if point.Y < 1.512 {
 		return -1
@@ -126,6 +128,7 @@ func (spec ScalpHair) mediumPartBridge(point, normal, rear maths.Vec, part float
 	return mixPoint(heading, bridgeHeading, .94*bridge).Unit(), max(weight, .93*bridge)
 }
 
+// fieldMediumStrand builds a medium strand using the direction supplied by the scalp field.
 func (spec ScalpHair) fieldMediumStrand(root mediumRoot, covered, inside, grain, radius float64) hair.Strand {
 	site := root.site
 	shape := spec.mediumShape(site.Chart, site.ChartNormal, inside, grain)

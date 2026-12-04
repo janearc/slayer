@@ -48,8 +48,10 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
+	"os/signal"
 
 	"github.com/janearc/puzzlemouth/pzm"
 	"github.com/janearc/puzzlemouth/verb"
@@ -62,14 +64,27 @@ var build, built, who, sessions string
 var exitProcess = os.Exit
 
 // main runs slash's tool on the command line and exits with its status.
-func main() { exitProcess(tool().Run(os.Args[1:], os.Stdout, os.Stderr)) }
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	work := workflow{ctx: ctx, stderr: os.Stderr}
+	exitProcess(toolFor(work).Run(os.Args[1:], os.Stdout, os.Stderr))
+}
 
 // shellPage is the shell verb's page.
 const shellPage = `# shell
 
-Opens a shell at the root of the slayer checkout it was started in. The
-prompt names the directory and the branch. On entering a directory it
-prints that package's PACKAGE.md paragraph, or says there is none.
+Opens Slash in the current Slayer checkout, or in the checkout
+containing the binary if started somewhere else. SLAYER_CHECKOUT can
+point to the absolute path of a local road or dist checkout. The prompt
+names the directory and the branch. Interactive startup shows the
+checkout, Git remotes, incoming fetch status and the local MCP endpoint.
+Use --mcp-listen HOST:PORT to choose a loopback address, or
+--mcp-listen off to disable MCP for this session. On
+entering a directory it prints that package's PACKAGE.md paragraph, or says there is none.
+
+At the live prompt, type help or ? for the scene workflow. Use help cd
+or help followed by a shell command for the shell's own help.
 
 The commands are the usual ones, run in this process, and what,
 which-model, which-set, slayer, pre-flight, incoming and taxa. taxa enters
@@ -79,8 +94,8 @@ what one takes, and ./NAME --seed N --param value prints the set that would
 place it and a sketch of what it makes, drawing nothing. For a small
 example draw, run slayer test-slay from the shell.
 
-Every five minutes slash runs git fetch in the background. The prompt then
-says "N behind" when the branch's upstream has commits HEAD lacks, "M clean
+When the branch has an upstream, Slash runs git fetch in the background
+every five minutes. The prompt then says "N behind" when the branch's upstream has commits HEAD lacks, "M clean
 to merge" for remote branches that would merge into HEAD without conflict,
 and "stale" when the last fetch failed or timed out. A remote branch that
 is new since the last check is announced once. incoming lists the upstream,
@@ -113,15 +128,24 @@ scene around and leaves it unchanged:
     rash a submarine on an arctic sea under a full moon, at 8 knots
 
 Bare, rash opens a prompt (rash (MODEL)> ); an empty line or exit leaves.
-A local model writes the set, slayer's reader checks it (a refusal goes
-back to the model, three tries at most), and a small preview is drawn
-through game lane gpu under SLAYER_RENDERS, shown inline at a kitty or
-Ghostty terminal (through tmux passthrough under tmux, with its path), or
-as a path when output is not a terminal. What the model could not
-express is printed after each draw. The model is crush's: the provider
-whose base URL is on 127.0.0.1 or localhost, from crush's configuration,
-or from the file named by rash-crush-config in slayer's config. A server
-that does not answer is started by the PreModelUse hook that file declares.
+A model writes the set and Slayer's reader checks it. Rash saves the set
+under SLAYER_RENDERS and submits a small preview to Azazel. The receipt
+gives the preview's planned path. Rash reports any details the set
+could not express.
+
+To work on a set you already have, run refine FILE. Describe a change
+at the Rash prompt, or type help for examples and session commands.
+
+Rash uses a configured local Crush model when available. Otherwise it
+uses qwen3.5:4b on loopback Ollama. Set rash-local-model MODEL and
+optionally rash-local-endpoint URL for standalone use, or use
+rash-local-model PROVIDER MODEL to select a Crush provider.
+
+For a paid remote turn, choose it with rash --provider anthropic WORDS
+or rash --provider openai WORDS. The turn sends the request and any
+given stanza to that service. Set rash-anthropic-model or
+rash-openai-model and export the provider's API key first. See
+doc/rash-render-assistant.md for configuration.
 `
 
 // themeHelp is the help of the --theme flag of both verbs that take it.
@@ -130,6 +154,11 @@ const themeHelp = "theme: roles (default), plain, charmtone-dark or " +
 
 // tool is slash's tool: the shell verb, run bare at a terminal.
 func tool() *pzm.Tool {
+	return toolFor(workflow{ctx: context.Background(), stderr: os.Stderr})
+}
+
+// toolFor attaches the authoring verbs to a specific shell or process.
+func toolFor(work workflow) *pzm.Tool {
 	made := pzm.New("slash", "walk a slayer checkout and read what it "+
 		"says of itself", pzm.Build(build), pzm.Built(built),
 		pzm.Who(who), pzm.Sessions(sessions))
@@ -137,12 +166,31 @@ func tool() *pzm.Tool {
 		verb.Prompt, verb.Light)
 	made.Verb("shell", verb.NoShort, "open a shell at the checkout root "+
 		"that says what each package is", shellPage, "Example_shell",
-		facts, walk, pzm.Value("theme", verb.NoShort, themeHelp))
+		facts, walk, pzm.Value("theme", verb.NoShort, themeHelp),
+		pzm.Value("mcp-listen", verb.NoShort, "MCP loopback address or off"))
 	reads := verb.NewFacts(verb.WritesNothing, verb.LeavesAlone,
 		verb.ThisMachine, verb.NoOne, verb.Light)
 	made.Verb("colours", verb.NoShort, "print a sample of each role's "+
 		"colour in the theme in force", coloursPage, "Example_colours",
-		reads, showColours, pzm.Value("theme", verb.NoShort, themeHelp))
+		reads, showColours, pzm.Value("theme", verb.NoShort, themeHelp),
+		pzm.Switch("profile", verb.NoShort, "include the current libreadme reference"))
+	declareWorkflow(made, work)
+	declareCode(made, work)
+	declareTaxaMCP(made, work)
+	declareScript(made, work)
+	if os.Getenv(nativeLeaseEnvironment) == "1" {
+		made.Verb(nativeLeaseArgument, verb.NoShort, "hold the local model's Game lane",
+			"Wait for the calling Slash process to close its input.", "Example_nativeLease", reads,
+			func(call pzm.Call) error {
+				if len(call.Args()) != 0 {
+					return fmt.Errorf("the native lease takes no arguments")
+				}
+				if call.DryRun() {
+					return nil
+				}
+				return holdNativeLease(call.In(), call.Out())
+			})
+	}
 	made.Bare("shell")
 	return made
 }
@@ -161,13 +209,16 @@ func walkFrom(call pzm.Call, directory func() (string, error)) error {
 	if err != nil {
 		return err
 	}
-	root, err := findRoot(start)
+	root, err := locateCheckout(start, os.Executable)
 	if err != nil {
 		return err
 	}
 	theme, err := namedTheme(call.Value("theme"))
 	if err != nil {
 		return err
+	}
+	if !withinCheckout(root, start) {
+		start = root
 	}
 	return keep(call, root, start, theme)
 }

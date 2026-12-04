@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/janearc/slayer/manufacture/cities"
+	"github.com/janearc/slayer/manufacture/plants/seasonal"
 )
 
 // SlopeAware is whether a kind of building can be stood on a slope: it is
@@ -22,14 +23,20 @@ func SlopeAware(name string) bool {
 	return false
 }
 
-// Grounded is a kind of building stood on a ground, in the building's own
-// frame, so that each of its buildings stands on the ground under it, on a
-// plinth to the lowest of it. It refuses a kind that is not slope aware,
-// and a ground there is not.
+// Grounded is a kind stood on a ground, in its own frame: a kind of
+// building so that each of its buildings stands on the ground under it, on
+// a plinth to the lowest of it; a plant that reaches the ground so that its
+// stems, roots and hanging shoots stand on or over the ground under them.
+// It refuses any other kind, and a ground there is not.
 func Grounded(row Kind, ground cities.Terrain) (Kind, error) {
 	if ground == nil {
 		return Kind{}, fmt.Errorf("manufacture: %s was given no ground to "+
 			"stand on", row.name)
+	}
+	if plant, found := row.how.(seasonalPlant); found && ReachesGround(row) {
+		plant.ground = seasonal.Ground(ground)
+		row.how = plant
+		return row, nil
 	}
 	switch how := row.how.(type) {
 	case terraceRow:
@@ -47,6 +54,15 @@ func Grounded(row Kind, ground cities.Terrain) (Kind, error) {
 	}
 	return Kind{}, fmt.Errorf("manufacture: %s is not a kind that can be "+
 		"stood on a slope", row.name)
+}
+
+// ReachesGround is whether a kind is a plant whose roots or hanging
+// shoots reach the ground, and so is drawn for the ground under it where
+// it is told one.
+func ReachesGround(row Kind) bool {
+	plant, found := row.how.(seasonalPlant)
+	return found && (plant.profile.Roots != nil ||
+		plant.profile.Weeping != nil)
 }
 
 // Founded is a terrace stood on a ground as Grounded stands it, with the

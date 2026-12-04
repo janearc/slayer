@@ -14,5 +14,6 @@ or a borrowed camera, the balls move only the working view. Use **Reset view**
 to restore the staged pose. Renders continue to use the authored camera.
 Escape or loss of pointer capture cancels the gesture. The balls preserve
 the selected object and its mode.
+
 See [the working view](WORKING-VIEW.md) for the difference between interactive
 geometry and accepted Slayer images.

@@ -55,7 +55,9 @@ func (ring Ring) Place(row, index int, from Draws) maths.Subspace {
 }
 
 // Rows and Across describe one row around the ring.
-func (ring Ring) Rows() int      { return 1 }
+func (ring Ring) Rows() int { return 1 }
+
+// Across returns the same number of samples for every ring row.
 func (ring Ring) Across(int) int { return ring.Count }
 
 // At locates a member without assigning it a physical size.

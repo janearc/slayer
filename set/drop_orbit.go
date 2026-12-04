@@ -19,6 +19,7 @@ func (world World) DropOrbit(body Body, shift maths.Vec) (generate.Planet, thing
 	return generate.Planet{}, thing.Orbit{}, fmt.Errorf("there is no pair of stars named %q", body.Circles())
 }
 
+// orbitAround places the orbiting body with respect to the pair’s centre and world scale.
 func (world World) orbitAround(body Body, pair Pair, shift maths.Vec) (generate.Planet, thing.Orbit, error) {
 	placed, middle, err := pair.Placed(world.Unit())
 	if err != nil {

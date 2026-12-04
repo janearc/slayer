@@ -267,7 +267,9 @@ func (s *heardStage) updateSpace(p *stagePlan, state State, u float64) {
 					local = obj.motions[i].At(time.Duration(clock * float64(time.Second)))
 				}
 				if part.Material.Name == "occulter petal" {
-					local = local.Within(maths.NewSubspace(maths.Vec{}, maths.About(maths.ZAxis, .28*math.Sin(state.At*.6+float64(i)*.1)), 1))
+					phase := state.At*.6 + float64(i)*.1
+					turn := maths.About(maths.ZAxis, .28*math.Sin(phase))
+					local = local.Within(maths.NewSubspace(maths.Vec{}, turn, 1))
 				}
 				part.Motion = thing.Still(local.Within(place))
 				// Pulse only luminous surfaces; the base glow is recovered from a

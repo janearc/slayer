@@ -158,6 +158,7 @@ func Alias(node *yaml.Node) *yaml.Node {
 	return node
 }
 
+// profileHasCheckedValues identifies field types that hold source-checked profile values.
 func profileHasCheckedValues(t reflect.Type) bool {
 	switch t.Kind() {
 	case reflect.Bool, reflect.Int, reflect.Float64:
@@ -175,6 +176,7 @@ func profileHasCheckedValues(t reflect.Type) bool {
 	return false
 }
 
+// checkProfileNumbers walks authored numeric fields and checks them against their recorded evidence.
 func checkProfileNumbers(node *yaml.Node, t reflect.Type, profile *yaml.Node, path string, optional func(*yaml.Node, string) bool, depth int) error {
 	if !profileHasCheckedValues(t) {
 		return nil

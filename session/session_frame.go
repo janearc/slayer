@@ -121,6 +121,7 @@ type exposer interface {
 // where the job says tall, and a rig's rows for the width.
 func (session *Session) asking(ask Ask) (asked, error) {
 	given := session.given
+	given.orbit = ask.orbit
 	if given.exactSamples > 0 && ask.rays > 0 {
 		return asked{}, errors.New("exact samples: a rays-per-side frame override is not supported")
 	}
@@ -206,6 +207,9 @@ func (still stillFramer) eyed(at time.Duration, given asked) (asked,
 		return asked{}, fmt.Errorf("face camera requires the staged time and raster dimensions")
 	}
 	given.at = at
+	if err := given.orbit.apply(&given, still.plan); err != nil {
+		return asked{}, err
+	}
 	err := still.plan.exposing(&given, at)
 	return given, err
 }
@@ -288,6 +292,7 @@ func (timed timedFramer) staged(at time.Duration,
 // path, zoom and lens preparation as sequenceStaged.
 type smokeFramer struct{ timedFramer }
 
+// eyed updates the smoke camera and exposure for the requested time.
 func (smoke smokeFramer) eyed(at time.Duration, given asked) (asked, error) {
 	given.at = at
 	err := smoke.plan.exposing(&given, at)

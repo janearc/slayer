@@ -12,15 +12,11 @@ type deckKit struct{ boards, rail, planter, leaf, furniture *thing.Material }
 // deckKitOf draws the materials of a deck.
 func (drawing *drawer) deckKitOf(at place) deckKit {
 	return deckKit{
-		boards: paint("decking", drawing.pick("deck-colour",
-			drawing.options("deck-colour"), at)),
-		rail: paint("deck rail", drawing.pick("iron-colour",
-			drawing.options("iron-colour"), at)),
-		planter: paint("planter", drawing.pick("planter-colour",
-			drawing.options("planter-colour"), at)),
-		leaf: paint("foliage", foliage),
-		furniture: paint("deck furniture", drawing.pick("chair-colour",
-			drawing.options("chair-colour"), at))}
+		boards:    paint("decking", drawing.optionAt("deck-colour", at)),
+		rail:      paint("deck rail", drawing.optionAt("iron-colour", at)),
+		planter:   paint("planter", drawing.optionAt("planter-colour", at)),
+		leaf:      paint("foliage", foliage),
+		furniture: paint("deck furniture", drawing.optionAt("chair-colour", at))}
 }
 
 // deck is the roof a tier above leaves bare, made a place to be: boards
@@ -37,8 +33,8 @@ func (drawing *drawer) deck(at place, level int, area roofArea,
 	at.Row = level
 	kit := drawing.deckKitOf(at)
 	thick := drawing.fixed("deck-thickness")
-	parts := []placedElement{put("decking", Box{area.x1 - area.x0, thick,
-		area.z1 - area.z0}, kit.boards, maths.V(area.x0, area.y, area.z0))}
+	parts := []placedElement{putAt("decking", Box{area.x1 - area.x0, thick,
+		area.z1 - area.z0}, kit.boards, area.x0, area.y, area.z0)}
 	area.y += thick
 	parts = append(parts, drawing.railing(kit, area)...)
 	area.x0 += taken
@@ -58,16 +54,16 @@ func (drawing *drawer) railing(kit deckKit, area roofArea) []placedElement {
 		drawing.fixed("deck-rail-pitch")
 	top := area.y + high - bar
 	parts := []placedElement{
-		put("deck rail", Box{area.x1 - area.x0, bar, bar}, kit.rail,
-			maths.V(area.x0, top, area.z1-bar)),
-		put("deck rail", Box{bar, bar, area.z1 - area.z0}, kit.rail,
-			maths.V(area.x0, top, area.z0)),
-		put("deck rail", Box{bar, bar, area.z1 - area.z0}, kit.rail,
-			maths.V(area.x1-bar, top, area.z0)),
+		putAt("deck rail", Box{area.x1 - area.x0, bar, bar}, kit.rail,
+			area.x0, top, area.z1-bar),
+		putAt("deck rail", Box{bar, bar, area.z1 - area.z0}, kit.rail,
+			area.x0, top, area.z0),
+		putAt("deck rail", Box{bar, bar, area.z1 - area.z0}, kit.rail,
+			area.x1-bar, top, area.z0),
 	}
 	for left := area.x0; left+post <= area.x1; left += pitch {
-		parts = append(parts, put("deck post", Box{post, high - bar, post},
-			kit.rail, maths.V(left, area.y, area.z1-post)))
+		parts = append(parts, putAt("deck post", Box{post, high - bar, post},
+			kit.rail, left, area.y, area.z1-post))
 	}
 	return parts
 }
@@ -85,11 +81,11 @@ func (drawing *drawer) planters(at place, kit deckKit,
 	var parts []placedElement
 	for _, left := range lefts {
 		parts = append(parts,
-			put("deck planter", Box{wide, high, deep}, kit.planter,
-				maths.V(left, area.y, front)),
-			put("deck foliage", Box{wide, drawing.fixed(
+			putAt("deck planter", Box{wide, high, deep}, kit.planter,
+				left, area.y, front),
+			putAt("deck foliage", Box{wide, drawing.fixed(
 				"deck-foliage-height"), deep}, kit.leaf,
-				maths.V(left, area.y+high, front)))
+				left, area.y+high, front))
 	}
 	return parts
 }
@@ -143,17 +139,17 @@ func (drawing *drawer) pergola(kit deckKit, area roofArea) []placedElement {
 	var parts []placedElement
 	for _, across := range []float64{0, wide - post} {
 		for _, back := range []float64{0, deep - post} {
-			parts = append(parts, put("pergola post", Box{post, high, post},
-				kit.rail, maths.V(left+across, area.y, area.z0+back)))
+			parts = append(parts, putAt("pergola post", Box{post, high, post},
+				kit.rail, left+across, area.y, area.z0+back))
 		}
 	}
 	for _, back := range []float64{0, deep - post} {
-		parts = append(parts, put("pergola beam", Box{wide, post, post},
-			kit.rail, maths.V(left, area.y+high, area.z0+back)))
+		parts = append(parts, putAt("pergola beam", Box{wide, post, post},
+			kit.rail, left, area.y+high, area.z0+back))
 	}
 	for along := 0.0; along+post <= wide; along += pitch {
-		parts = append(parts, put("pergola slat", Box{post / half, post / half,
-			deep}, kit.rail, maths.V(left+along, area.y+high+post, area.z0)))
+		parts = append(parts, putAt("pergola slat", Box{post / half, post / half,
+			deep}, kit.rail, left+along, area.y+high+post, area.z0))
 	}
 	return parts
 }

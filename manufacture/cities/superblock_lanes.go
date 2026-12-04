@@ -29,9 +29,9 @@ func (growing *accretion) yard(index int) {
 		if growing.settle(Volume{Kind: "rail", Plot: index,
 			Low:  [3]float64{edge.X0, top, edge.Z0},
 			High: [3]float64{edge.X1, top + rail, edge.Z1}}) {
-			growing.parts = append(growing.parts, put("rail", Box{
+			growing.parts = append(growing.parts, putAt("rail", Box{
 				edge.width(), rail, edge.depth()}, steel,
-				maths.V(edge.X0, top, edge.Z0)))
+				edge.X0, top, edge.Z0))
 		}
 	}
 	growing.washing(index, roof.inset(bar), top, steel)
@@ -66,11 +66,10 @@ func (growing *accretion) washing(index int, roof rect, top float64,
 	for cloth := range int(length / pitch) {
 		here := place{Bay: index, Opening: cloth}
 		drop := min(drawing.number("cloth-drop", here), high-bar)
-		look := paint("cloth", drawing.pick("cloth-colour",
-			drawing.options("cloth-colour"), here))
-		growing.parts = append(growing.parts, put("cloth", Box{pitch / half,
-			drop, bar}, look, from.Add(maths.V(float64(cloth)*pitch+
-			pitch/(2*half), high-bar-drop, 0))))
+		look := paint("cloth", drawing.optionAt("cloth-colour", here))
+		along := float64(cloth)*pitch + pitch/(2*half)
+		origin := from.Add(maths.V(along, high-bar-drop, 0))
+		growing.parts = append(growing.parts, put("cloth", Box{pitch / half, drop, bar}, look, origin))
 	}
 }
 
@@ -88,8 +87,7 @@ func (growing *accretion) lane(index int, alley rect) {
 	axis := alley.gapAxis()
 	start, end := alley.edgeOf(1 - axis)
 	thick := drawing.fixed("cable-thickness")
-	black := paint("cable", drawing.pick("cable-colour",
-		drawing.options("cable-colour"), place{}))
+	black := paint("cable", drawing.optionAt("cable-colour", place{}))
 	for cable := range drawing.reach("cable-count", at, growing.grown) {
 		here := place{Row: laneRow, Bay: index, Opening: cable}
 		height := floor + drawing.number("cable-high", here)
@@ -167,7 +165,6 @@ func (growing *accretion) pipe(at place, alley rect, axis int, floor,
 		corner)) {
 		return
 	}
-	look := paint("pipe", drawing.pick("pipe-colour",
-		drawing.options("pipe-colour"), at))
+	look := paint("pipe", drawing.optionAt("pipe-colour", at))
 	growing.parts = append(growing.parts, put("pipe", form, look, corner))
 }

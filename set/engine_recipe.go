@@ -2,12 +2,20 @@ package set
 
 import (
 	"crypto/sha256"
+	"fmt"
+	"io/fs"
+	"path"
 	"path/filepath"
+	"strings"
 
 	"github.com/janearc/slayer/manufacture"
 	yaml "gopkg.in/yaml.v3"
 )
 
+// builtinGadgetPrefix selects an assembly or engine profile from Slayer's assets.
+const builtinGadgetPrefix = BuiltinProfileBook + "/"
+
+// engineRecipe reads a V-engine profile and optional bank or cylinder component selection.
 func (reading reader) engineRecipe(name, block *yaml.Node) error {
 	var file, nameOfPart, bank string
 	var cylinder int
@@ -26,11 +34,22 @@ func (reading reader) engineRecipe(name, block *yaml.Node) error {
 	}, nil); err != nil {
 		return err
 	}
-	path, raw, err := reading.profileFile(file)
-	if err != nil {
-		return err
+	var source, builtin string
+	var raw []byte
+	if file == builtinGadgetPrefix+"wide-v12.yaml" {
+		builtin = "wide-v12.yaml"
+		raw = manufacture.EmbeddedWideV12Profile()
+	} else {
+		var err error
+		source, raw, err = reading.profileFile(file)
+		if err != nil {
+			return err
+		}
 	}
-	spec, err := manufacture.ReadVEngineDisplay(path, raw)
+	if source != "" {
+		file = source
+	}
+	spec, err := manufacture.ReadVEngineDisplay(file, raw)
 	if err != nil {
 		return err
 	}
@@ -47,10 +66,11 @@ func (reading reader) engineRecipe(name, block *yaml.Node) error {
 		return reading.refuse(block, "%v", err)
 	}
 	reading.set.recipes[name.Value] = Recipe{kind: manufacture.VEngineDisplayKind, profileKind: &row,
-		profilePath: path, profileDigest: sha256.Sum256(raw)}
+		profilePath: source, profileBuiltin: builtin, profileDigest: sha256.Sum256(raw)}
 	return nil
 }
 
+// j58DisplayRecipe reads the J58 display parameters and optional component.
 func (reading reader) j58DisplayRecipe(name, block *yaml.Node) error {
 	var kind, component string
 	var spec manufacture.J58BypassSpec
@@ -86,6 +106,7 @@ func (reading reader) j58DisplayRecipe(name, block *yaml.Node) error {
 	return nil
 }
 
+// jetDisplayRecipe resolves a registered jet display view and its afterburner option.
 func (reading reader) jetDisplayRecipe(name, block *yaml.Node) error {
 	var kind, view string
 	var afterburner bool
@@ -111,6 +132,7 @@ func (reading reader) jetDisplayRecipe(name, block *yaml.Node) error {
 	return nil
 }
 
+// gadgetEngineRecipe resolves a registered engine and the requested display view.
 func (reading reader) gadgetEngineRecipe(name, block *yaml.Node) error {
 	var kind, view string
 	if err := reading.keys(block, map[string]step{
@@ -134,6 +156,7 @@ func (reading reader) gadgetEngineRecipe(name, block *yaml.Node) error {
 	return nil
 }
 
+// gadgetAssemblyRecipe loads an authored gadget assembly or selects one component from it.
 func (reading reader) gadgetAssemblyRecipe(name, block *yaml.Node) error {
 	var file, component string
 	if err := reading.keys(block, map[string]step{
@@ -149,13 +172,24 @@ func (reading reader) gadgetAssemblyRecipe(name, block *yaml.Node) error {
 	}, nil); err != nil {
 		return err
 	}
-	path, raw, err := reading.profileFile(file)
+	source, raw, err := reading.gadgetAssemblySource(file)
 	if err != nil {
 		return err
 	}
+	packaged := strings.HasPrefix(file, builtinGadgetPrefix)
+	label := source
+	if packaged {
+		label = file
+	}
 	var dependencies []profileDependency
-	row, err := manufacture.ReadGadgetAssemblyWithLibraries(path, raw, component, func(relative string) ([]byte, error) {
-		library, data, err := reading.profileFile(filepath.Join(filepath.Dir(file), filepath.FromSlash(relative)))
+	row, err := manufacture.ReadGadgetAssemblyWithLibraries(label, raw, component, func(relative string) ([]byte, error) {
+		name := filepath.Join(filepath.Dir(file), filepath.FromSlash(relative))
+		read := reading.profileFile
+		if packaged {
+			name = builtinGadgetPrefix + path.Join(path.Dir(source), relative)
+			read = reading.gadgetAssemblySource
+		}
+		library, data, err := read(name)
 		if err == nil {
 			dependencies = append(dependencies, profileDependency{path: library, digest: sha256.Sum256(data)})
 		}
@@ -164,7 +198,24 @@ func (reading reader) gadgetAssemblyRecipe(name, block *yaml.Node) error {
 	if err != nil {
 		return reading.refuse(block, "%v", err)
 	}
-	reading.set.recipes[name.Value] = Recipe{kind: manufacture.GadgetAssemblyKind, profileKind: &row,
-		profilePath: path, profileDigest: sha256.Sum256(raw), profileDependencies: dependencies}
+	recipe := Recipe{kind: manufacture.GadgetAssemblyKind, profileKind: &row,
+		profilePath: source, profileDigest: sha256.Sum256(raw), profileDependencies: dependencies}
+	if packaged {
+		recipe.profilePath, recipe.profileBuiltin = "", source
+	}
+	reading.set.recipes[name.Value] = recipe
 	return nil
+}
+
+// gadgetAssemblySource resolves a packaged profile or a set-local file.
+func (reading reader) gadgetAssemblySource(file string) (string, []byte, error) {
+	name, packaged := strings.CutPrefix(file, builtinGadgetPrefix)
+	if !packaged {
+		return reading.profileFile(file)
+	}
+	raw, err := fs.ReadFile(manufacture.GadgetAssemblyAssets(), name)
+	if err != nil {
+		return "", nil, fmt.Errorf("%s: profile %s: %w", reading.file, file, err)
+	}
+	return name, raw, nil
 }

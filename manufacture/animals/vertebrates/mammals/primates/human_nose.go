@@ -27,6 +27,7 @@ var nasalStations = [...]nasalStation{
 	{1.594, .031, 0, 0},
 }
 
+// noseRelief evaluates nasal projection across the authored height profile.
 func noseRelief(x, y float64) float64 {
 	if y <= nasalStations[0].y || y >= nasalStations[len(nasalStations)-1].y || x >= .031 {
 		return 0
@@ -37,6 +38,7 @@ func noseRelief(x, y float64) float64 {
 	return dorsum + alarWall
 }
 
+// nasalSection interpolates the nasal profile between its reference stations.
 func nasalSection(y float64) nasalStation {
 	i := 0
 	for y > nasalStations[i+1].y {
@@ -64,6 +66,7 @@ func nasalSection(y float64) nasalStation {
 	}
 }
 
+// nasalSockets finds the head grid openings for the nostrils.
 func nasalSockets(stations []float64) [2]socket {
 	bottom := sort.SearchFloat64s(stations, 1.5218)
 	top := sort.SearchFloat64s(stations, 1.5315)
@@ -73,6 +76,7 @@ func nasalSockets(stations []float64) [2]socket {
 	}
 }
 
+// nasalFloor samples the surface used to attach the lower nasal geometry.
 func nasalFloor(x, y float64) maths.Vec {
 	ring := headSection(y)
 	across := x / ring.w
@@ -80,6 +84,7 @@ func nasalFloor(x, y float64) maths.Vec {
 	return maths.V(x, y, faceDepth(ring, math.Abs(x), cosine))
 }
 
+// naris builds the curved lining of one nostril opening.
 func (side humanSide) naris(model *humanMesh, rim []int) {
 	const rows = 8
 	weight := fixedWeight("head")

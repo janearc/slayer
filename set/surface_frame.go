@@ -14,6 +14,7 @@ type SurfaceFrame struct{ turn maths.Orientation }
 // Orientation has local x east, y up, and z south.
 func (frame SurfaceFrame) Orientation() maths.Orientation { return frame.turn }
 
+// surfaceFrame reads the authored origin and basis of a local surface frame.
 func (reading reader) surfaceFrame(into **SurfaceFrame) step {
 	return func(_, block *yaml.Node) error {
 		var upMap, northMap [3]float64

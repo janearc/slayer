@@ -3,8 +3,9 @@
 package manufacture
 
 import (
-	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
 	"testing"
+
+	"github.com/janearc/slayer/manufacture/animals/vertebrates/mammals/pinnipeds"
 )
 
 // This records actual geometry and material samples before removal of the
@@ -23,7 +24,10 @@ func TestWalrusCleanupWitness(t *testing.T) {
 		{"longer-lumbar", "lying", true, "437836859410c680429a3f288342180727cbaef4473f840465b30bbd2cef0039"},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
-			profile := defaultPinniped("walrus")
+			profile, err := defaultPinnipedProfiles.profile("walrus")
+			if err != nil {
+				t.Fatal(err)
+			}
 			if sample.modified {
 				profile.Lumbar++
 			}

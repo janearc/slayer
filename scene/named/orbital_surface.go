@@ -88,7 +88,7 @@ func (site orbitalSurfaceSite) tour(duration, offset time.Duration) func(time.Du
 			return camera.Within(site.motion.At(at)), nil
 		}
 		// Fly along the side of the landmark rather than looking down on it.
-		// Coordinates are in the selected structure's HEIGHT, including for a
+		// Coordinates are in the selected structure's height, including for a
 		// bridge whose much wider span must not push the camera into space.
 		scale := site.frame.Scale
 		// Positions are in millions of metres and keep the actual city footprint

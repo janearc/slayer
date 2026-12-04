@@ -24,6 +24,7 @@ type station struct {
 	radius    float64
 }
 
+// stations samples the centreline and dimensions along the stem.
 func (stem Stem) stations() []station {
 	var rows []station
 	if stem.Bend > 0 {
@@ -49,6 +50,7 @@ func (stem Stem) stations() []station {
 	return rows
 }
 
+// ring constructs one oriented ring around the sampled stem axis.
 func (stem Stem) ring(row station, sides int) []maths.Vec {
 	side := maths.V(row.along.Y, -row.along.X, 0)
 	ring := make([]maths.Vec, sides)

@@ -64,6 +64,7 @@ type shootCacheKey struct {
 	foliage shootProfile
 }
 
+// prototype returns the cached or newly constructed profile-specific shoot.
 func (store *shootStore) prototype(style, bin, variant int, detail string, foliage shootProfile) (*shootPrototype, error) {
 	key := shootCacheKey{shootKey{style, bin, variant, detail}, foliage}
 	if known, found := store.cache.Load(key); found {
@@ -113,6 +114,8 @@ func (book *ConiferProfiles) NewConiferShoot(name string) (Kind, error) {
 func (book *ConiferProfiles) NewCoastRedwoodShoot() (Kind, error) {
 	return book.NewConiferShoot("coast-redwood")
 }
+
+// NewGiantSequoiaShoot constructs a giant sequoia shoot using this conifer profile book.
 func (book *ConiferProfiles) NewGiantSequoiaShoot() (Kind, error) {
 	return book.NewConiferShoot("giant-sequoia")
 }
@@ -165,6 +168,7 @@ func (row shootKind) madeAt(from seed, detail string) (good, error) {
 	})
 }
 
+// prototypeWith resolves the shoot prototype by detail, species form, size bin and variant.
 func prototypeWith(style, bin, variant int, detail string, foliage shootProfile, cache *sync.Map) (*shootPrototype, error) {
 	maximumBin := int(math.Ceil(math.Log2(
 		shootValue("shoot-cell-length") / shootValue("shoot-minimum-cell"))))
@@ -235,6 +239,7 @@ func (skin fixedSurface) skin(cut) surface { return surface(skin) }
 // maxConiferCells bounds actual placed shoot prototypes; excess is refused.
 const maxConiferCells = 100000
 
+// recursiveFoliageWith replaces terminal scaffold branches with repeated foliage prototypes.
 func recursiveFoliageWith(made good, from seed, style int, detail string, config *shootConfig) (good, error) {
 	if config == nil || config.store == nil {
 		return good{}, fmt.Errorf("manufacture: conifer foliage needs a checked profile")

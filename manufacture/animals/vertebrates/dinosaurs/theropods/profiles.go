@@ -159,7 +159,7 @@ func (row *Recipe) Build(at maths.Subspace) ([]thing.Thing, maths.Box, error) {
 	if err != nil {
 		return nil, maths.Box{}, err
 	}
-	box := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)), Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	box := maths.EmptyBounds()
 	for _, part := range parts {
 		box = geometry.Enclosing(box, geometry.Transformed(part.Shape.Bounds(), part.Motion.At(0)))
 	}
@@ -169,6 +169,7 @@ func (row *Recipe) Build(at maths.Subspace) ([]thing.Thing, maths.Box, error) {
 // Embedded returns an independent copy of the default book.
 func Embedded() []byte { return append([]byte(nil), allosaurusProfilesRaw...) }
 
+// positive requires a finite profile dimension above zero.
 func positive(number float64) bool { return number > 0 && !math.IsInf(number, 0) }
 
 var defaultAllosaurusProfile = func() theropodProfile {

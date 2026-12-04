@@ -65,6 +65,7 @@ type ablationRecord struct {
 	NeuronAudit         []neuronAudit    `json:"neuronAudit,omitempty"`
 }
 
+// registerAblation registers the command for comparing native model ablations.
 func registerAblation(tool *pzm.Tool) {
 	tool.Verb("ablate", verb.NoShort, "compare checkpointed feed-forward bypasses",
 		"ablate --backend BINARY --base MODEL --adapter ADAPTER --spec JSON --out NEWDIRECTORY [--status FILE]\nRun the manifest's control and bypass variants with fresh caches. Shared weights stay unchanged. Record warm inference timing, tokens and completions for independent scoring.",
@@ -74,6 +75,7 @@ func registerAblation(tool *pzm.Tool) {
 		pzm.Value("out", verb.NoShort, "new output directory"), pzm.Value("status", verb.NoShort, "optional shared progress JSON"))
 }
 
+// validateAblationSpec checks the requested ablation limits and selected model interventions.
 func validateAblationSpec(spec ablationSpec) error {
 	if spec.CacheBytes != nil && (*spec.CacheBytes < 0 || *spec.CacheBytes > 2<<30) {
 		return fmt.Errorf("cacheBytes must be between zero and 2 GiB")
@@ -118,6 +120,7 @@ func validateAblationSpec(spec ablationSpec) error {
 	return nil
 }
 
+// validateAblationRecord checks one response against its expected trial and resource limits.
 func validateAblationRecord(record ablationRecord, spec ablationSpec, index int) error {
 	if record.ActiveMemoryBytes < 0 || record.CacheMemoryBytes < 0 || record.PeakMemoryBytes < 0 {
 		return fmt.Errorf("invalid memory accounting")
@@ -152,6 +155,7 @@ func validateAblationRecord(record ablationRecord, spec ablationSpec, index int)
 	return nil
 }
 
+// validateNeuronAudit checks audit rows against the requested layers and neuron indices.
 func validateNeuronAudit(audits []neuronAudit, units []neuronAblation) error {
 	layers := map[int]bool{}
 	for _, unit := range units {
@@ -169,6 +173,7 @@ func validateNeuronAudit(audits []neuronAudit, units []neuronAblation) error {
 	return nil
 }
 
+// ablate validates command inputs and launches the selected ablation backend.
 func ablate(call pzm.Call) error {
 	for _, key := range []string{"backend", "base", "adapter", "spec", "out"} {
 		if !filepath.IsAbs(call.Value(key)) {
@@ -199,6 +204,7 @@ func ablate(call pzm.Call) error {
 	return streamAblation(call, request)
 }
 
+// saveAblationInputs records input hashes for reproducible ablation runs.
 func saveAblationInputs(call pzm.Call, request ablationRequest) error {
 	hashes := map[string]string{}
 	for _, filename := range []string{call.Value("backend"), call.Value("spec"), filepath.Join(request.Model, "config.json"), filepath.Join(request.Adapter, "adapters.safetensors")} {
@@ -211,6 +217,7 @@ func saveAblationInputs(call pzm.Call, request ablationRequest) error {
 	return writeJSON(filepath.Join(call.Value("out"), "inputs.json"), map[string]any{"request": request, "hashes": hashes, "runner_build": build})
 }
 
+// ablationProgress writes completed and total trial counts to the optional progress file.
 func ablationProgress(path string, done, total int) error {
 	if path == "" {
 		return nil
@@ -223,6 +230,7 @@ func ablationProgress(path string, done, total int) error {
 	return os.Rename(temporary, path)
 }
 
+// streamAblation submits a request and validates the backend’s streamed trial responses.
 func streamAblation(call pzm.Call, request ablationRequest) error {
 	input, err := json.Marshal(request)
 	if err != nil {

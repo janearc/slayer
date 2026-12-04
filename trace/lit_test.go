@@ -255,3 +255,28 @@ func TestAReplayTellsWhatALookDidAndSeesTheSame(t *testing.T) {
 		t.Errorf("no step names the clay face the look met: %+v", steps)
 	}
 }
+
+// TestDirectSunMaskLeavesOnlyFillInShadow checks both the point-source
+// and disk-source paths through the surface shader.
+func TestDirectSunMaskLeavesOnlyFillInShadow(t *testing.T) {
+	const fill = .25
+	toward := maths.V(1, .25, 0).Unit()
+	for _, size := range []float64{0, maths.Degree} {
+		material := &thing.Material{
+			Glow: maths.Grey(1), DirectSun: &toward,
+			DirectSunSize: size, DirectSunSamples: 8, DirectSunFill: fill,
+		}
+		world := thing.NewWorld()
+		world.Add(thing.Thing{Shape: shape.Plane{}, Material: material})
+		if got := lone(world, downAtFloor, 0).Light(); got != maths.Grey(1) {
+			t.Errorf("sun size %g: unobstructed glow = %v, want white", size, got)
+		}
+		world.Add(thing.Thing{
+			Shape:  shape.Sphere{Radius: .5},
+			Motion: resting(maths.V(2, .5, 0)),
+		})
+		if got := lone(world, downAtFloor, 0).Light(); got != maths.Grey(fill) {
+			t.Errorf("sun size %g: shadow glow = %v, want fill %g", size, got, fill)
+		}
+	}
+}

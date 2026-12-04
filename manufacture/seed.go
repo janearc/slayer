@@ -83,9 +83,13 @@ func (from seed) onPiece(piece int) seed {
 const drawSteps = 1 << 53
 
 // Draw and Swing let shared arrangement engines use this same seeded stream.
-func (from seed) Draw(part, index, which int) float64  { return from.draw(part, index, which) }
+func (from seed) Draw(part, index, which int) float64 { return from.draw(part, index, which) }
+
+// Swing draws a signed unit sample from a stable seed position.
 func (from seed) Swing(part, index, which int) float64 { return from.swing(part, index, which) }
 
 // OnPiece and Sprout preserve the same seed stream in shared growth.
-func (from seed) OnPiece(piece int) branching.Seed     { return from.onPiece(piece) }
+func (from seed) OnPiece(piece int) branching.Seed { return from.onPiece(piece) }
+
+// Sprout derives a branching seed for the requested row and index.
 func (from seed) Sprout(row, index int) branching.Seed { return from.sprout(row, index) }

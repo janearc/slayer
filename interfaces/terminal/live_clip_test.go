@@ -69,12 +69,14 @@ func TestStatusLineIsClippedToTheWidth(t *testing.T) {
 		cols int
 		want string
 	}{
-		"longer":  {"abcdefgh", 5, "abcde"},
-		"exact":   {"abcde", 5, "abcde"},
-		"shorter": {"abc", 5, "abc"},
-		"runes":   {"éééé", 2, "éé"},
-		"none":    {"abc", 0, ""},
-		"empty":   {"", 5, ""},
+		"longer":        {"abcdefgh", 5, "abcde"},
+		"exact":         {"abcde", 5, "abcde"},
+		"shorter":       {"abc", 5, "abc"},
+		"emoji":         {"👩‍🚀X", 2, "👩‍🚀"},
+		"no half emoji": {"a🙂", 2, "a"},
+		"runes":         {"éééé", 2, "éé"},
+		"none":          {"abc", 0, ""},
+		"empty":         {"", 5, ""},
 	} {
 		line := statusLine(row.text, row.cols, 3)
 		inner := strings.TrimSuffix(strings.TrimPrefix(line,

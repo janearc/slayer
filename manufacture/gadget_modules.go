@@ -24,10 +24,12 @@ var mechanicalEngineRows = map[string]mechanicalEngine{
 	"mazda-20b":            {engineGadget{halfWidth: .39, height: .605, front: -.29, rear: .29}, buildMazda20B},
 }
 
+// made builds the engine modules at the default detail.
 func (row mechanicalEngine) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt builds the engine module assembly with the requested detail.
 func (row mechanicalEngine) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -63,6 +65,7 @@ type engineModuleBuild struct {
 	active  string
 }
 
+// module records one module’s parent, installed mount and exploded offset.
 func (build *engineModuleBuild) module(name, parent string, mount maths.Subspace, spread maths.Vec) {
 	build.modules = append(build.modules, gadgetModule{
 		EngineModule: EngineModule{Name: name, Parent: parent, Mount: mount}, spread: spread,
@@ -79,6 +82,7 @@ func (build *engineModuleBuild) use(name string) {
 	build.active = name
 }
 
+// draw constructs the configured engine layout and its display module records.
 func (row mechanicalEngine) draw(detail string) *engineModuleBuild {
 	build := &engineModuleBuild{gadgetAssembly: gadgetAssembly{
 		instrumentAssembly: instrumentAssembly{
@@ -91,6 +95,7 @@ func (row mechanicalEngine) draw(detail string) *engineModuleBuild {
 	return build
 }
 
+// localEngineMount expresses an installed mount relative to its parent frame.
 func localEngineMount(installed, parent maths.Subspace) maths.Subspace {
 	return maths.NewSubspace(parent.In(installed.Origin), maths.Orientation{
 		X: parent.Orientation.In(installed.Orientation.X),
@@ -99,6 +104,7 @@ func localEngineMount(installed, parent maths.Subspace) maths.Subspace {
 	}, 1)
 }
 
+// reference resolves the checked reference frames for the named module layout.
 func (build *engineModuleBuild) reference(name string) (map[string]gadgetModule, error) {
 	root := &assembly.Node{Name: name, Frame: maths.Local()}
 	layout := make(map[string]gadgetModule, len(build.modules))
@@ -189,10 +195,12 @@ type engineGadgetView struct {
 	engine          mechanicalEngine
 }
 
+// made builds the selected module view at the default detail.
 func (row engineGadgetView) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt constructs the selected engine module view and its placed geometry.
 func (row engineGadgetView) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood

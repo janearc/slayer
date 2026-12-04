@@ -14,11 +14,13 @@ var ErrBudget = errors.New("branching: node budget exceeded")
 // Expand grows roots breadth first. Count says how many children a node has;
 // Child builds each child in order, receiving the parent's index in the
 // returned traversal. That index can change if an earlier branch changes.
+//
 // A node with zero children is a leaf. The returned leaf indexes refer to
 // the returned nodes. The input slice is not modified. No partial result is
 // returned on error. The budget counts nodes, not geometry or other resources
 // a callback may allocate, including root or mesh geometry; callers validate
 // their own domain values and resource use.
+//
 // A node can carry its own semantic path or seed: Child need not use the
 // traversal index to derive identity.
 func Expand[T any](roots []T, limit int, count func(T, int) (int, error), child func(T, int, int) (T, error)) ([]T, []int, error) {

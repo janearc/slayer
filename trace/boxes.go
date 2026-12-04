@@ -25,7 +25,7 @@ func boxOut(at maths.Subspace, local maths.Box) (maths.Box, bool) {
 	if !edged(local) {
 		return maths.Box{}, false
 	}
-	box := emptyBox()
+	box := maths.EmptyBounds()
 	for corner := range 8 {
 		out := at.Out(cornerOf(local, corner))
 		box = joined(box, maths.Box{Min: out, Max: out})
@@ -58,14 +58,6 @@ func widened(box maths.Box) maths.Box {
 // distance from the origin, whichever is more.
 func reach(box maths.Box) float64 {
 	return max(box.Max.Sub(box.Min).Len(), box.Min.Len(), box.Max.Len())
-}
-
-// emptyBox is a box around nothing, which joins to anything as that
-// thing.
-func emptyBox() maths.Box {
-	inf := math.Inf(1)
-	return maths.Box{Min: maths.V(inf, inf, inf),
-		Max: maths.V(-inf, -inf, -inf)}
 }
 
 // joined is the box around two boxes.

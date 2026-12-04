@@ -114,28 +114,24 @@ func (growing *accretion) stand(index, piece int) (maths.Vec, bool) {
 // size and its look.
 func (growing *accretion) piece(at place) clutter {
 	drawing := growing.drawing
-	kind := drawing.pick("clutter-kind", drawing.options("clutter-kind"),
-		at).Name
+	kind := drawing.optionAt("clutter-kind", at).Name
 	switch kind {
 	case clutterTank:
 		radius := drawing.number("tank-radius", at)
 		return clutter{kind: kind, width: 2 * radius, depth: 2 * radius,
 			height: drawing.number("tank-height", at), radius: radius,
-			material: paint(kind, drawing.pick("tank-colour",
-				drawing.options("tank-colour"), at))}
+			material: paint(kind, drawing.optionAt("tank-colour", at))}
 	case clutterAntenna:
 		bar, mast := drawing.number("mast-bar", at),
 			drawing.fixed("mast-width")
 		return clutter{kind: kind, width: bar, depth: mast,
 			height: drawing.number("mast-height", at), barLength: bar,
-			mastWidth: mast, material: paint("mast", drawing.pick(
-				"cage-colour", drawing.options("cage-colour"), at))}
+			mastWidth: mast, material: paint("mast", drawing.optionAt("cage-colour", at))}
 	}
 	side := drawing.number("shack-width", at)
 	return clutter{kind: clutterShack, width: side, depth: side,
-		height: drawing.number("shack-height", at),
-		material: paint("shack", drawing.pick("box-colour",
-			drawing.options("box-colour"), at))}
+		height:   drawing.number("shack-height", at),
+		material: paint("shack", drawing.optionAt("box-colour", at))}
 }
 
 // volume is the air a piece takes, standing on a roof at a centre.

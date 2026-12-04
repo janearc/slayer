@@ -64,6 +64,7 @@ func (work *Workspace) coordinatesPanel() widget.Widget {
 	return primitives.VBox(items...).Gap(8)
 }
 
+// submitGeneratedHeading checks and applies an explicit heading to the selected generated placement.
 func (work *Workspace) submitGeneratedHeading(text string) error {
 	if err := work.refuseMapEdit(); err != nil {
 		return err
@@ -96,6 +97,7 @@ func (work *Workspace) submitGeneratedHeading(text string) error {
 	return nil
 }
 
+// generatedHeadingControl builds the field for replacing a placement’s generated heading.
 func (work *Workspace) generatedHeadingControl() widget.Widget {
 	field := textfield.New(textfield.InitialValue(work.play.poseText[3]), textfield.A11yLabel("New heading (degrees)"), textfield.PainterOpt(appearance.TextFieldPainter{Size: work.size}), textfield.OnChange(func(text string) { work.play.poseText[3] = text }))
 	field.SetID("New heading (degrees)")

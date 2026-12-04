@@ -8,6 +8,7 @@ case "$game" in
     *) game=$(command -v "$game") ;;
 esac
 export GOWORK=off
+sh "$root/ferruccio/scripts/generate-assets.sh"
 sh "$root/ferruccio/scripts/patch-gogpu.sh"
 mkdir -p "$root/ferruccio/native/bin" "$root/bin"
 helper="$root/ferruccio/native/bin/.ferruccio-stage-next"

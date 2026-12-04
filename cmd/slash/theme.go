@@ -25,6 +25,7 @@ const (
 // shellTheme is what a theme paints: the roles, or one ink on one
 // ground, or nothing.
 type shellTheme struct {
+	name        string
 	ink, ground tone.Key
 	coloured    bool
 	roles       bool
@@ -34,13 +35,13 @@ type shellTheme struct {
 func namedTheme(name string) (shellTheme, error) {
 	switch name {
 	case "", rolesTheme:
-		return shellTheme{roles: true}, nil
+		return shellTheme{name: rolesTheme, roles: true}, nil
 	case plainTheme:
 		return shellTheme{}, nil
 	case darkTheme:
-		return shellTheme{ink: tone.Ice, ground: tone.BBQ, coloured: true}, nil
+		return shellTheme{name: darkTheme, ink: tone.Ice, ground: tone.BBQ, coloured: true}, nil
 	case lightTheme:
-		return shellTheme{ink: tone.BBQ, ground: tone.Sash, coloured: true}, nil
+		return shellTheme{name: lightTheme, ink: tone.BBQ, ground: tone.Sash, coloured: true}, nil
 	default:
 		return shellTheme{}, fmt.Errorf("unknown theme %q; choose %s, %s, %s "+
 			"or %s", name, rolesTheme, plainTheme, darkTheme, lightTheme)
@@ -74,9 +75,11 @@ func (theme shellTheme) painter(profile colorprofile.Profile,
 	case profile < colorprofile.ANSI256:
 		return painter{}
 	case theme.roles:
-		return rolePainter(profile, under)
+		look := rolePainter(profile, under)
+		look.theme, look.profile, look.under = theme, profile, under
+		return look
 	}
-	return painter{text: theme.style(profile)}
+	return painter{text: theme.style(profile), theme: theme, profile: profile}
 }
 
 // keyName is the words for what paints a role: the Charmtone key and its

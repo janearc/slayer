@@ -7,6 +7,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// buildShvetsov assembles the Shvetsov radial display around its authored centreline.
 func buildShvetsov(a *engineModuleBuild) {
 	const axisHeight = .77 // picked for the engine's display rails
 	a.tint(gadgetCasting, maths.RGB(.31, .39, .42))
@@ -48,6 +49,7 @@ func buildShvetsov(a *engineModuleBuild) {
 	}
 }
 
+// radialCylinder builds one radial cylinder with its stepped surface profile.
 func (a *gadgetAssembly) radialCylinder(frame maths.Subspace) {
 	profile := [][2]float64{{0, .246}, {.089, .246}, {.089, .306}}
 	for fin := range 10 {
@@ -72,6 +74,7 @@ func (a *gadgetAssembly) radialCylinder(frame maths.Subspace) {
 		frame.Out(maths.V(.151, .55, .12)), .040, gadgetExhaust)
 }
 
+// buildKuznetsov assembles the Kuznetsov display and its support geometry.
 func buildKuznetsov(a *engineModuleBuild) {
 	const axisHeight = 2.835 // display clearance under the stationary blade tips
 	a.tint(gadgetCover, maths.RGB(.25, .34, .35))

@@ -64,7 +64,7 @@ start with the [Ferruccio quick start](../applications/ferruccio/quick-start.md)
 for the disk image, included example, controls and queue connection. to
 build the app from source, see [Ferruccio build instructions](../applications/ferruccio/BUILD.md).
 
-![Ferruccio with a rendered ship and a two-metre visitor, camera controls and Move, Turn and Look tools.](../applications/ferruccio/quick-start-images/workspace.png)
+![Ferruccio’s working view of the Larson playground with object selection, camera controls and Move, Turn and Look tools.](../applications/ferruccio/quick-start-images/workspace.png)
 
 ## a scene in YAML, step by step
 
@@ -252,8 +252,9 @@ game run slayer -- draw sets/guide/step-5.yaml --out out/step-5.png
 
 only the cameras block changes. the camera now stands off the tree:
 `standoff_x` is metres east of it, `standoff_y` metres north, `standoff_z`
-metres up, so 30 m west, 19 m north and 2.5 m up. it still points at the far
-stone.
+metres up from the tree's foot, so 30 m west, 19 m north and 2.5 m up. it
+still points at the far stone. a camera that should stand at eye height over
+the ground wherever it is says `standoff_over: ground` beside its standoffs.
 
 `alpha` is degrees up from level, not from the line to the target. expect to
 try a placement, look, and adjust; these numbers took two goes.

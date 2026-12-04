@@ -67,11 +67,7 @@ and server supplied by the operator.
 The [training corpus](corpus/README.md) pairs Caprica prompts with
 authored Slayer jobs and includes Heard candidates for replay.
 
-The [experiment history](HISTORY.md) records the later training, repair,
-native lens, neuron and routing-objective work. The
-[native training audits](native-training/README.md) check the experimental
-loss and adapter-gradient constraints against analytical results.
-
-The [current continuation handoff](CONTINUE.md) describes the maintained
-Qwen3.5 source, shared toolchain, qualified human interfaces, exact caller,
-source-first workflow and next experiments after the preservation review.
+The [native training audits](native-training/README.md) check the
+experimental loss and adapter-gradient constraints against analytical
+results. The [local model overview](README.md) lists the supported
+interfaces and evaluation fixtures.

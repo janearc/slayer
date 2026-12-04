@@ -9,6 +9,7 @@ package voxel
 import (
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/texture"
@@ -89,6 +90,12 @@ func (g *Grid) Set(x, y, z int, v Voxel) {
 	if i, ok := g.index(x, y, z); ok {
 		g.cells[i] = v
 	}
+}
+
+// Uses is whether any voxel of the grid wears paint v. Nothing wears the
+// empty paint, so it is never used.
+func (g *Grid) Uses(v Voxel) bool {
+	return v != Empty && slices.Contains(g.cells, v)
 }
 
 // index is where voxel x, y, z is in cells, and whether it is in the

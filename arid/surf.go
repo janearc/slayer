@@ -41,6 +41,15 @@ type surf struct {
 	// wetness is the share of the time the swash covers a sample of the
 	// beach: one under the sea, nought above the swash's reach.
 	wetness []float64
+	// faced is how much the shore nearest a sample meets the waves with a
+	// face and not a beach, from none to all, and fromShore how far that
+	// shore's waterline is, in metres. See faces.
+	faced, fromShore []float64
+	// collar is the width, in metres, over which the white water at a
+	// face or a rock thins seaward to a share of one over e.
+	collar float64
+	// rocks are the rocks standing in the sea, each wearing a collar.
+	rocks []rock
 	// whitecaps is the share of the open sea the wind whitens.
 	whitecaps float64
 	// deviation is the open surface's standard deviation in metres.
@@ -68,16 +77,23 @@ type arrival struct {
 // made from, for its wind, its peak and its height. A sea with no wind is
 // left as Ashore leaves it, and its line says it was calm.
 //
+// rocks are where rocks stand through the sea's level, each a Footing in
+// the sea's frame; each wears a collar of white water at its waterline,
+// as a face of the shore does (see faces).
+//
 // See surf for what is done, and the report on the surf for what is not:
 // a wave's height is not changed by its bending, the swash does not run
 // up the beach as water, and foam that a breaker leaves behind it is not
 // kept once the wave has passed.
 func (sea *Sea) Surf(made oceantex.Sea, ground Ground, east, south,
-	level float64) (*Sea, Surfline, error) {
+	level float64, rocks ...Footing) (*Sea, Surfline, error) {
 	if !finite(made.Wind) || !finite(made.Fetch) || !finite(made.Toward) ||
 		!finite(made.Depth) || made.Depth < 0 {
 		return nil, Surfline{}, errors.New("arid: the surf needs a sea " +
 			"of finite wind, fetch, way and depth")
+	}
+	if err := footingsRead(rocks); err != nil {
+		return nil, Surfline{}, err
 	}
 	shored, shoreline, err := sea.Ashore(ground, east, south, level)
 	if err != nil {
@@ -87,7 +103,7 @@ func (sea *Sea) Surf(made oceantex.Sea, ground Ground, east, south,
 		!(sea.reach > 0) {
 		return shored, Surfline{Shoreline: shoreline, Calm: true}, nil
 	}
-	waves := newSurf(sea, made, shored.coast)
+	waves := newSurf(sea, made, shored.coast, rocks)
 	shored.surf = waves
 	shored.steepest = waves.steepest(sea)
 	shored.reach = sea.reach * waves.most
@@ -97,8 +113,9 @@ func (sea *Sea) Surf(made oceantex.Sea, ground Ground, east, south,
 }
 
 // newSurf works out what the coast does to the sea's waves at every
-// sample of its ground.
-func newSurf(sea *Sea, made oceantex.Sea, shore *coast) *surf {
+// sample of its ground, and the collar each rock wears.
+func newSurf(sea *Sea, made oceantex.Sea, shore *coast,
+	rocks []Footing) *surf {
 	peak := made.Peak()
 	given := arrival{peak: peak, open: made.Depth,
 		significant: made.Height(),
@@ -111,13 +128,20 @@ func newSurf(sea *Sea, made oceantex.Sea, shore *coast) *surf {
 		carries:   [2]float64{surfSaturated / given.rms, 1 / given.reach},
 		breaking:  make([]float64, len(shore.height)),
 		whitecaps: whitecapCover(made.Wind),
-		deviation: given.significant / significantDeviations}
+		deviation: given.significant / significantDeviations,
+		collar:    collarHeights * given.significant}
 	waves.counted.Whitecaps = waves.whitecaps
 	for at := range shore.height {
 		waves.shoal(at, given)
 	}
 	waves.bend(sea, given)
 	waves.swash(given)
+	waves.faces(given)
+	for _, footing := range rocks {
+		waves.rocks = append(waves.rocks,
+			newRock(footing, collarReach*waves.collar))
+	}
+	waves.counted.Rocks = len(waves.rocks)
 	return waves
 }
 
@@ -340,20 +364,21 @@ func (sea *Sea) Wet(point maths.Vec) float64 {
 }
 
 // foam is the foam at an east and a south. Of the sea there, the share
-// that breaking or the wind whitens is the share of waves breaking and,
-// of the rest, the whitecaps' cover. That share is laid on the highest
-// of the open surface: where it stands over the height that so much of a
-// normal surface of its deviation passes, it is foam, over foamEdge.
+// that breaking or the wind whitens is the share of white water (white)
+// and, of the rest, the whitecaps' cover. That share is laid on the
+// highest of the open surface: where it stands over the height that so
+// much of a normal surface of its deviation passes, it is foam, over
+// foamEdge. So a share under all is broken, in the shape of the crests.
 //
 // White water reflects as fresh foam [WBG82], whitecaps as Koepke's
 // whitecaps [Ko84], and the two mix by their shares. No water, no foam.
 func (waves *surf) foam(sea *Sea, east, south float64) (float64,
 	maths.Light) {
 	place := waves.shore.locate(east, south)
-	breaking := waves.shore.blend(place, waves.breaking)
 	if gain, _, _ := waves.gainAt(place, east, south); !(gain > 0) {
 		return 0, maths.Light{}
 	}
+	breaking := waves.white(place, east, south)
 	capped := waves.whitecaps * (1 - breaking)
 	cover := breaking + capped
 	if !(cover > 0) {
@@ -441,11 +466,14 @@ func (counted Surfline) String() string {
 	return fmt.Sprintf("%s; surf: the waves stand at most %.3g of their "+
 		"open height, are cut by the depth at %d heights from %.3g m of "+
 		"water, and break spilling at %d, plunging at %d and surging at "+
-		"%d heights of the waterline; the swash reaches %.3g to %.3g m "+
-		"up and wets %d heights of land; whitecaps cover %.3g of the open "+
-		"sea; the bands bent in %v rounds",
+		"%d heights of the waterline; %d heights of the waterline are "+
+		"faces more than beaches, and %d rocks stand in the sea, each "+
+		"with a collar of white water %.3g m wide; the swash reaches "+
+		"%.3g to %.3g m up and wets %d heights of land; whitecaps cover "+
+		"%.3g of the open sea; the bands bent in %v rounds",
 		counted.Shoreline.String(), counted.Gain, counted.Capped,
 		counted.CappedFrom, counted.Spilling, counted.Plunging,
-		counted.Surging, counted.RunupLeast, counted.RunupMost,
-		counted.Swashed, counted.Whitecaps, counted.Rounds)
+		counted.Surging, counted.Faces, counted.Rocks, counted.Collar,
+		counted.RunupLeast, counted.RunupMost, counted.Swashed,
+		counted.Whitecaps, counted.Rounds)
 }

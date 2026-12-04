@@ -10,10 +10,11 @@ import (
 // pterosaurs; the sources this repository cites for the animal (Kellner
 // et al. 2010, PMC2842671, on Jeholopterus) report them on soft-tissue
 // specimens, and the fibres of Hatz itself are unknown. Here each is a
-// real thin blade of geometry, rooted in the skin of the trunk and neck,
-// combed back along the body and standing a little off it. They are not
-// paint. The wings carry none: their covering is the membrane's own
-// stiffening fibres, drawn on the membrane.
+// real thin blade of geometry, rooted in the skin of the trunk and
+// neck, combed back along the body and standing a little off it.
+//
+// They are not paint. The wings carry none: their covering is the
+// membrane's own stiffening fibres, drawn on the membrane.
 
 // The numbers the fibres use.
 const (

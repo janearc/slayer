@@ -187,8 +187,7 @@ func (job *stringing) cable(at place, along float64) {
 	radius, look := drawing.fixed("cable-radius"), job.steel()
 	if dress == dressBundle {
 		radius = drawing.fixed("bundle-radius")
-		look = paint("lashing bundle", drawing.pick("bundle-colour",
-			drawing.options("bundle-colour"), at))
+		look = paint("lashing bundle", drawing.optionAt("bundle-colour", at))
 	}
 	job.lay(hung, along, from.Y, to.Y, radius, look)
 	job.carry(dress, at, hung)
@@ -276,7 +275,7 @@ func (job *stringing) dressed(at place) string {
 	if !(drawing.number("dress-draw", at) < share) {
 		return ""
 	}
-	return drawing.pick("dress", drawing.options("dress"), at).Name
+	return drawing.optionAt("dress", at).Name
 }
 
 // carry hangs what a cable carries from it. A bundle is the cable itself,

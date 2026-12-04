@@ -157,3 +157,17 @@ func TestACrinkleIsTheSameEveryTime(t *testing.T) {
 		t.Errorf("one seed gives %v then %v; another gives %v", one, two, other)
 	}
 }
+
+// TestChiselledSurfaceLosesFacetsAtPixelScale checks the normal change
+// that remains when a near pixel can see the authored facet.
+func TestChiselledSurfaceLosesFacetsAtPixelScale(t *testing.T) {
+	carved := Crinkle{Size: 1, Seed: 17, Facet: .25}
+	point := maths.V(.2, .4, .8)
+	close := carved.CrinkledWithin(point, maths.Up, maths.Up, 0)
+	if close == maths.Up || !nearly(close.Len(), 1, 1e-12) || close.Dot(maths.Up) <= 0 {
+		t.Fatalf("a visible facet should tilt a unit normal toward the eye, got %v", close)
+	}
+	if got := carved.CrinkledWithin(point, maths.Up, maths.Up, carved.Size); got != maths.Up {
+		t.Errorf("a pixel covering the whole facet kept its tilt %v", got)
+	}
+}

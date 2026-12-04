@@ -60,8 +60,8 @@ func TestLeaderMatchRejectsUnknownRebootAndPIDReuse(t *testing.T) {
 	observation := Sample(7, f)
 	expected := Leader{BootID: bootOne, Identity: Identity{PID: 1, Group: 7, StartSeconds: 1}}
 	// A group leader's PID equals its group; use a fixture for group 7.
-	observation.Members[0].Identity = Identity{PID: 7, Group: 7, StartSeconds: 10, StartMicroseconds: 4}
-	expected.Identity = observation.Members[0].Identity
+	observation.members[0].Identity = Identity{PID: 7, Group: 7, StartSeconds: 10, StartMicroseconds: 4}
+	expected.Identity = observation.members[0].Identity
 	if !LeaderMatches(expected, bootOne, observation) {
 		t.Fatal("same identity refused")
 	}

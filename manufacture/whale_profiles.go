@@ -58,6 +58,7 @@ type whaleSwim struct{ profile whales.Profile }
 // owner is the package that builds the whales.
 func (whaleSwim) owner() string { return packagePath[whales.Profile]() }
 
+// made builds the swimming whale at the default phase.
 func (row whaleSwim) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -66,6 +67,7 @@ func (row whaleSwim) made(from seed) (good, error) {
 	return orcaMade(parts, err)
 }
 
+// madeAtTime samples the swimming whale’s pose at the requested time.
 func (row whaleSwim) madeAtTime(from seed, detail string, at time.Duration) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -85,6 +87,7 @@ type whaleStill struct {
 // owner is the package that builds the whales.
 func (whaleStill) owner() string { return packagePath[whales.Profile]() }
 
+// made builds the selected static whale pose.
 func (row whaleStill) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -98,11 +101,13 @@ func (row whaleStill) made(from seed) (good, error) {
 
 var defaultWhaleProfiles = &WhaleProfiles{book: whales.Default()}
 
+// orcaSwimming constructs the reference orca at the supplied swimming phase and placement.
 func orcaSwimming(phase float64, at maths.Subspace) ([]thing.Thing, error) {
 	p, _ := whales.Default().Get("orca")
 	return p.Swim(phase, at)
 }
 
+// orcaMade wraps the constructed whale parts or returns their construction error.
 func orcaMade(parts []thing.Thing, err error) (good, error) {
 	if err != nil {
 		return good{}, err

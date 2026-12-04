@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/texture"
 )
 
 // The reasons a display assembly sits below the Webb floor. Each is what
@@ -246,6 +247,55 @@ func TestGadgetMechanismRejectsBrokenDeclarations(t *testing.T) {
 	}
 	if _, err := ReadGadgetAssemblyWithLibraries("test.yaml", raw, "cranktrain/no-such-shaft", load); err == nil {
 		t.Fatal("accepted absent component")
+	}
+}
+
+// stillAssembly is a structure with nothing that turns: a frame of posts.
+const stillAssembly = `version: gadget-assembly/v1
+name: still-frame
+title: "A frame of posts"
+sources: ["https://en.wikipedia.org/wiki/Pergola"]
+geometry-notes: "Two posts and a beam, picked."
+parts:
+  - {id: post, at: [0, 1, 0], repeat: {count: 2, step: [2, 0, 0]}, solid: {kind: box, finish: board, size: [0.1, 2, 0.1]}}
+  - {id: beam, at: [1, 2.05, 0], solid: {kind: box, finish: board, size: [2.2, 0.1, 0.1]}}
+`
+
+func TestGadgetAssemblyStandsStillWithoutDrives(t *testing.T) {
+	if _, err := ReadGadgetAssemblyWithLibraries("still.yaml", []byte(stillAssembly), "assembled", nil); err != nil {
+		t.Fatalf("a still assembly with no drives was refused: %v", err)
+	}
+	turning := strings.Replace(stillAssembly, "{id: beam,", "{id: beam, joint: {kind: spin, drive: wind, ratio: 1},", 1)
+	if _, err := ReadGadgetAssemblyWithLibraries("still.yaml", []byte(turning), "assembled", nil); err == nil || !strings.Contains(err.Error(), "unknown drive") {
+		t.Fatalf("a joint on a drive the profile does not have: want unknown drive, got %v", err)
+	}
+}
+
+func TestOakIsSawnAlongEachSolidsLongestSide(t *testing.T) {
+	for _, each := range []struct {
+		solid mechanismSolid
+		along maths.Vec
+	}{
+		{mechanismSolid{Kind: "box", Finish: "oak", Size: [3]float64{0.15, 2.6, 0.15}}, maths.V(0, 1, 0)},
+		{mechanismSolid{Kind: "box", Finish: "weathered-oak", Size: [3]float64{60, 0.16, 0.1}}, maths.V(1, 0, 0)},
+		{mechanismSolid{Kind: "box", Finish: "oak", Size: [3]float64{0.06, 0.12, 3.8}}, maths.V(0, 0, 1)},
+		{mechanismSolid{Kind: "cylinder", Finish: "oak", Radius: 0.3, Length: 0.9}, maths.V(0, 0, 1)},
+	} {
+		worn := oaks[each.solid.Finish].sawn(each.solid)
+		wood, ok := worn.Texture.(texture.Wood)
+		if !ok {
+			t.Fatalf("%v: no wood texture", each.solid)
+		}
+		if wood.Along != each.along {
+			t.Fatalf("%v: grain along %v, want %v", each.solid, wood.Along, each.along)
+		}
+		if wood.Pith.Dot(each.along) != 0 || wood.Pith.Len() == 0 {
+			t.Fatalf("%v: pith %v should sit off the piece, across its grain", each.solid, wood.Pith)
+		}
+	}
+	if _, err := ReadGadgetAssemblyWithLibraries("still.yaml",
+		[]byte(strings.ReplaceAll(stillAssembly, "finish: board", "finish: weathered-oak")), "assembled", nil); err != nil {
+		t.Fatalf("weathered oak refused: %v", err)
 	}
 }
 

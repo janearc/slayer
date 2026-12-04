@@ -67,8 +67,7 @@ func (row scaleHuman) extent(from seed) (maths.Box, error) {
 		&recipe); err != nil {
 		return maths.Box{}, err
 	}
-	box := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	box := maths.EmptyBounds()
 	for _, oval := range recipe.Ovals {
 		reach := maths.V(oval.Size.X/2, oval.Size.Y, oval.Size.Z/2)
 		for _, across := range []float64{oval.At.X, -oval.At.X} {
@@ -93,11 +92,12 @@ func (row scaleHuman) seen(from seed, at maths.Subspace,
 	return seenFrom(row, from, at, by)
 }
 
-// extent is the box of the plant: the box of its woody axes and roots,
-// grown by the reach of the largest cell of foliage at any level and any
-// variant, since a cell is posed at a tip and may turn any way.
+// extent is the box of the plant: the box of its woody axes and roots on
+// the ground it was told, grown by the reach of the largest cell of
+// foliage at any level and any variant, since a cell is posed at a tip
+// and may turn any way.
 func (plant seasonalPlant) extent(from seed) (maths.Box, error) {
-	plan, err := plant.profile.Plan(from)
+	plan, err := plant.profile.PlanOn(from, plant.ground)
 	if err != nil {
 		return maths.Box{}, err
 	}

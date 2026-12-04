@@ -17,6 +17,7 @@ type Mask interface {
 // MaskFunc lets an anatomy supply its own region or paint chart.
 type MaskFunc func(point maths.Vec, footprint float64) float64
 
+// Coverage evaluates the wrapped mask at the rest-space point and footprint.
 func (mask MaskFunc) Coverage(point maths.Vec, footprint float64) float64 {
 	return mask(point, footprint)
 }
@@ -76,10 +77,13 @@ func (paint Paint) At(base maths.Light, point maths.Vec, footprint float64) math
 	return base
 }
 
+// share checks a coverage or opacity between zero and one.
 func share(value float64) bool { return value >= 0 && value <= 1 }
 
+// positive requires a finite positive size or scale.
 func positive(value float64) bool { return value > 0 && !math.IsInf(value, 0) }
 
+// finite checks all coordinates before evaluating a pigment mask.
 func finite(point maths.Vec) bool {
 	return math.Abs(point.X) < math.Inf(1) && math.Abs(point.Y) < math.Inf(1) &&
 		math.Abs(point.Z) < math.Inf(1)

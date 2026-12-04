@@ -125,15 +125,17 @@ type warmAsk struct {
 }
 
 // warmAsks is the things of the set that can be made ahead, in the set's
-// order. A fire is not made from the stock; a village or a house of one is
-// made for the ground under it, which a worker cannot read.
+// order. A fire is not made from the stock; a village or a house of one,
+// and a plant that reaches the ground, is made for the ground under it,
+// which a worker cannot read.
 //
 // A thing the trial leaves out is not made, and a thing that has no place,
 // which the loop will refuse, is left to the loop.
 func (stage *staging) warmAsks(things []set.Thing) []warmAsk {
 	var asks []warmAsk
 	for index, each := range things {
-		if each.Kind() == fireKind || stage.villagey(each) ||
+		_, grounded := stage.madeForGround(each)
+		if each.Kind() == fireKind || stage.villagey(each) || grounded ||
 			stage.trialUnseen(each.Name()) {
 			continue
 		}

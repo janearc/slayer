@@ -20,6 +20,7 @@ type reliefPatchYAML struct {
 	Source   string        `yaml:"source"`
 }
 
+// reliefSet adds the planned relief patches to a copy of the authored scene.
 func reliefSet(source []byte, report cityPlanReport) ([]byte, error) {
 	var doc yaml.Node
 	if err := yaml.Unmarshal(source, &doc); err != nil {

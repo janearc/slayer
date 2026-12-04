@@ -57,6 +57,17 @@ func WorkingInstances(world *thing.World, at time.Duration) (StagedInstances, er
 // WorkingInstancesFrom uses the eye to frame infinite plane patches and
 // to frame an open sea when no finite geometry supplies a preview extent.
 func WorkingInstancesFrom(world *thing.World, at time.Duration, eye maths.Vec) (StagedInstances, error) {
+	return stagedInstances(world, at, eye, false, "")
+}
+
+// ExportInstances selects named surfaces before generating exchange meshes.
+// Large finite height fields are sampled at a bounded grid resolution.
+func ExportInstances(world *thing.World, at time.Duration, object string) (StagedInstances, error) {
+	return stagedInstances(world, at, maths.Vec{}, true, object)
+}
+
+// stagedInstances gathers world meshes and placements at a sampled time for display or export.
+func stagedInstances(world *thing.World, at time.Duration, eye maths.Vec, export bool, object string) (StagedInstances, error) {
 	if world == nil {
 		return StagedInstances{}, fmt.Errorf("staged world is unavailable")
 	}
@@ -83,6 +94,10 @@ func WorkingInstancesFrom(world *thing.World, at time.Duration, eye maths.Vec) (
 		}
 		switch surfaceCoverage[reflect.TypeOf(solid)] {
 		case finitePlaneProxy:
+			if export {
+				result.OmittedPlanes++
+				return nil
+			}
 			batch, shown, err := planeAroundEye(place, eye, colour, material)
 			if err != nil {
 				return err
@@ -136,6 +151,7 @@ func WorkingInstancesFrom(world *thing.World, at time.Duration, eye maths.Vec) (
 		if display == nil {
 			builder := newStagedDisplayBuilder(solid)
 			builder.heightFields = true
+			builder.coarseHeightFields = export
 			if err := builder.surface(solid, maths.Local(), colour); err != nil {
 				return err
 			}
@@ -166,6 +182,9 @@ func WorkingInstancesFrom(world *thing.World, at time.Duration, eye maths.Vec) (
 			continue
 		}
 		author, authored := world.AuthorOf(part)
+		if object != "" && (!authored || (object != author.Name && object != author.Collection+"/"+author.Name)) {
+			continue
+		}
 		if err := add(part.Shape, part.At(at), part.Material, author, authored); err != nil {
 			return StagedInstances{}, fmt.Errorf("staged surface %d: %w", index, err)
 		}

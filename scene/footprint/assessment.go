@@ -86,6 +86,6 @@ func (view Perspective) pixelBound(focal, metres, depth, extent float64, remaini
 // validBox permits flat bounds and points but refuses unordered/non-finite
 // axes.
 func validBox(box maths.Box) bool {
-	return finitePoint(box.Min) && finitePoint(box.Max) &&
+	return box.Min.Finite() && box.Max.Finite() &&
 		box.Min.X <= box.Max.X && box.Min.Y <= box.Max.Y && box.Min.Z <= box.Max.Z
 }

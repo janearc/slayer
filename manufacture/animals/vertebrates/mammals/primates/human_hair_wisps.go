@@ -6,6 +6,7 @@ import (
 	"github.com/janearc/slayer/maths/noise"
 )
 
+// defaults fills omitted wisp spacing and shape controls.
 func (style ScalpWispShape) defaults() ScalpWispShape {
 	if style.Spacing == 0 {
 		style.Spacing = .036
@@ -22,11 +23,13 @@ func (style ScalpWispShape) defaults() ScalpWispShape {
 	return style
 }
 
+// valid checks wisp spacing and variation against the authored ranges.
 func (style ScalpWispShape) valid() bool {
 	return between(style.Spacing, .018, .068) && between(style.TipSpread, .004, .062) &&
 		between(style.PartReach, .012, .055) && between(style.Volume, .15, 1.65)
 }
 
+// mediumWispPart tests whether a candidate guide crosses the protected part.
 func (spec ScalpHair) mediumWispPart(from, to maths.Vec) bool {
 	end := -spec.FieldWisps.PartReach
 	if max(from.Z, to.Z) <= end || max(from.Y, to.Y) <= 1.608 {
@@ -40,6 +43,7 @@ func (spec ScalpHair) mediumWispPart(from, to maths.Vec) bool {
 	return crossing.Z > end && crossing.Y > 1.608
 }
 
+// mediumWisps builds the scalp wisp field from the resolved medium-groom guide anchors.
 func (spec ScalpHair) mediumWisps(surface hair.Surface) (*hair.WispField, error) {
 	style := spec.FieldWisps
 	guides, err := hair.NewSurfaceGuides(hair.GuideFieldSpec{

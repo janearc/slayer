@@ -169,7 +169,7 @@ func (f *film) frame(img *image.RGBA, seconds float64) {
 	f.drawFloor(img, now)
 }
 
-// drawReadout writes BAR.BEAT.SIXTEENTH large, with neon edges.
+// drawReadout writes bar.beat.sixteenth large, with neon edges.
 func (f *film) drawReadout(img *image.RGBA, now float64) {
 	words := readout(now, f.score.Meter)
 	middle, base := img.Bounds().Dx()/2, f.px(readoutBaseline)

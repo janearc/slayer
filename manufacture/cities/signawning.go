@@ -46,8 +46,8 @@ func (job signJob) awning(mount signMount) []placedElement {
 	parts := job.canopy(wide, reach, valance, base,
 		paint("sign cloth", stripe))
 	thick := drawing.fixed("sign-valance-thick")
-	parts = append(parts, put("awning valance", Box{wide, valance, thick},
-		base, maths.V(-wide/half, 0, reach)))
+	parts = append(parts, putAt("awning valance", Box{wide, valance, thick},
+		base, -wide/half, 0, reach))
 	if !job.lettered() {
 		return append(parts, job.awningLamps(wide, reach, valance)...)
 	}

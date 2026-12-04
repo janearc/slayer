@@ -101,6 +101,7 @@ func (watching *Watcher) nextCamera() Change {
 	}
 	next := (slices.Index(names, shown) + one) % len(names)
 	watching.view.camera = names[next]
+	watching.view.orbit = orbit{}
 	watching.foot.note(fmt.Sprintf("camera %s", names[next]))
 	return watching.relaid()
 }

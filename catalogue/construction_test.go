@@ -103,3 +103,60 @@ func TestCataloguePreservesAnInvalidLampDirection(test *testing.T) {
 		test.Fatal("lost invalid illumination", object, err)
 	}
 }
+
+func TestCatalogueKeepsTheSameCameraForBasinTreeDetails(t *testing.T) {
+	plan := defaultPlan(t)
+	plan.Presentation = ""
+	plan.Seed = 1
+	for _, name := range []string{"yoshino-cherry-bare", "american-elm-autumn"} {
+		t.Run(name, func(t *testing.T) {
+			card := entry{Kind: name}
+			hull, err := plan.construct(card, "hull")
+			if err != nil {
+				t.Fatal(err)
+			}
+			quick, err := plan.construct(card, "quick")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if hull.bounds != quick.bounds || *hull.eye != *quick.eye {
+				t.Error("detail changed the catalogue framing")
+			}
+			row, err := manufacture.KindNamed(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			from := manufacture.Sow(plan.Seed)
+			made, err := manufacture.MakeWithComplexity(row, from, "quick")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if made.Bounds() == quick.bounds {
+				t.Error("catalogue framing replaced the measured specimen bounds")
+			}
+		})
+	}
+}
+
+func TestBasinTreeCoveFloorMeetsTheSpecimen(t *testing.T) {
+	plan := defaultPlan(t)
+	plan.Presentation = "cove"
+	card := entry{Kind: "yoshino-cherry-bare"}
+	tree, err := makeSpecimen(card.Kind, plan.Seed, "quick")
+	if err != nil {
+		t.Fatal(err)
+	}
+	frame, err := plan.compose(card, tree)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, part := range frame.world.Things {
+		if part.Material.Name == "cove checkerboard" {
+			if got, want := part.Shape.Bounds().Min.Y, tree.Bounds().Min.Y; got != want {
+				t.Errorf("cove floor = %g, want %g", got, want)
+			}
+			return
+		}
+	}
+	t.Error("no cove floor")
+}

@@ -167,6 +167,10 @@ func (s Store) recoverAttemptOnBoot(ctx context.Context, seq uint64, owner strin
 		return fmt.Errorf("%w: process group %d still exists or is unknown", ErrActive, job.ProcessGroup)
 	}
 	if !job.Executing {
+		// A lane process still waiting would start a stale supervisor.
+		if err := stopLane(*job, nativeSignaller()); err != nil {
+			return err
+		}
 		return s.deferAttempt(ctx, *job, "worker stopped before execution")
 	}
 	if job.ProcessGroup == 0 && !attested {

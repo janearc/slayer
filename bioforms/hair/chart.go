@@ -20,6 +20,7 @@ func (site Site) ChartFlow(direction maths.Vec) maths.Vec {
 
 type chartFrame struct{ authored, rest triangle }
 
+// checkChart checks the optional rest-space chart against the surface’s vertex list.
 func (surface Surface) checkChart() error {
 	if surface.Chart == nil {
 		return nil
@@ -35,6 +36,7 @@ func (surface Surface) checkChart() error {
 	return nil
 }
 
+// chartCorners reads the chart coordinates of a triangle, using rest positions when omitted.
 func (surface Surface) chartCorners(face [3]int) [3]maths.Vec {
 	points := surface.Chart
 	if points == nil {
@@ -43,6 +45,7 @@ func (surface Surface) chartCorners(face [3]int) [3]maths.Vec {
 	return [3]maths.Vec{points[face[0]], points[face[1]], points[face[2]]}
 }
 
+// chartSite adds the chart position and basis to a sampled root site.
 func (surface Surface) chartSite(site Site, face [3]int, rest triangle, normals []maths.Vec) Site {
 	if surface.Chart == nil {
 		return site

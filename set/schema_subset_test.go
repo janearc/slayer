@@ -191,15 +191,21 @@ var v2Also = map[string][]string{
 // steepest ground a stand grows on, and a generated body may have a
 // flowing appearance.
 var v2Only = map[string][]string{
-	"pieces.go/world/motions":        {"relief-patches"},
-	"pieces.go/world/vapor-cavities": {"relief-patches"},
-	"pieces.go/world/ocean":          {"relief-patches"},
-	"world.go/things/north":          {"body", "surface-frame"},
-	"world.go/things/position":       {"body", "surface-frame"},
-	"pieces.go/boxes/size":           {"body", "surface-frame"},
-	"world.go/stands/within":         {"least-water", "steepest"},
-	"pieces.go/bodies/aurora":        {"generate", "flowing"},
-	"pieces.go/backdrop/share":       {"dark"},
+	"pieces.go/world/motions":              {"relief-patches"},
+	"pieces.go/world/vapor-cavities":       {"relief-patches"},
+	"pieces.go/world/ocean":                {"relief-patches"},
+	"world.go/things/north":                {"body", "surface-frame"},
+	"world.go/things/position":             {"body", "surface-frame"},
+	"pieces.go/boxes/size":                 {"body", "surface-frame"},
+	"world.go/stands/within":               {"least-water", "steepest"},
+	"scene.go/scene/assets":                {"clear", "fields"},
+	"pieces.go/clear/through":              {"pane"},
+	"pieces.go/clear/extinction-per-metre": {"pane"},
+	"pieces.go/clear/scatter":              {"pane"},
+	"world.go/film/rays":                   {"bounces", "meter"},
+	"world.go/terrain/from":                {"plants", "terraces"},
+	"pieces.go/bodies/aurora":              {"generate", "flowing"},
+	"pieces.go/backdrop/share":             {"dark"},
 }
 
 // v2Unread is, for a block of the reader named the same way, the keys
@@ -413,6 +419,10 @@ var v2Blocks = []keyBlock{
 	{"generated.go", "generateKeys", "seed", []string{"$defs", "generated-planet"}},
 	{"generated.go", "generateKeys", "metal", []string{"$defs", "generated-planet", "properties", "makeup"}},
 	{"generated.go", "generateKeys", "luminosity", []string{"$defs", "generated-planet", "properties", "sun"}},
+	{"field.go", "fieldKeys", "crop", []string{"$defs", "field"}},
+	{"field.go", "cropKeys", "species", []string{"$defs", "field", "properties", "crop"}},
+	{"field.go", "rowKeys", "heading", []string{"$defs", "field", "properties", "rows"}},
+	{"world.go", "rectangle", "west", []string{"$defs", "field", "properties", "area"}},
 }
 
 // keyBlock is one block of keys the reader reads: where in the reader its

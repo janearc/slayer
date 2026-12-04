@@ -6,6 +6,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// buildMerlin places the Merlin engine’s components on their authored display mounts.
 func buildMerlin(a *engineModuleBuild) {
 	a.module("stand", "", maths.Local(), maths.V(0, -.34, -.28))
 	a.feet(.61, .22, 1.31)
@@ -59,6 +60,7 @@ func buildMerlin(a *engineModuleBuild) {
 	}
 }
 
+// buildDesmosedici builds the Desmosedici engine display and its module finishes.
 func buildDesmosedici(a *engineModuleBuild) {
 	a.tint(gadgetCover, maths.RGB(.38, .27, .16))
 	a.tint(gadgetCasting, maths.RGB(.28, .30, .31))
@@ -111,6 +113,7 @@ func buildDesmosedici(a *engineModuleBuild) {
 	}
 }
 
+// buildDetroit builds the Detroit diesel display and its visible services.
 func buildDetroit(a *engineModuleBuild) {
 	a.tint(gadgetCasting, maths.RGB(.12, .35, .28))
 	a.tint(gadgetCover, maths.RGB(.15, .41, .32))
@@ -166,6 +169,7 @@ func buildDetroit(a *engineModuleBuild) {
 	}
 }
 
+// engineBankSide names the left or right bank from its layout sign.
 func engineBankSide(side float64) string {
 	if side < 0 {
 		return "left"

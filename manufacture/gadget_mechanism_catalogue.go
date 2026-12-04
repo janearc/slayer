@@ -3,6 +3,7 @@ package manufacture
 import (
 	"embed"
 	"fmt"
+	"io/fs"
 	"path"
 	"strings"
 	"sync"
@@ -16,6 +17,9 @@ const GadgetAssemblyKind = "gadget-assembly"
 
 //go:embed propulsion/*.yaml propulsion/libraries/*.yaml
 var propulsionProfiles embed.FS
+
+// GadgetAssemblyAssets supplies the packaged native profiles and their relative libraries.
+func GadgetAssemblyAssets() fs.FS { return propulsionProfiles }
 
 var propulsionBook = sync.OnceValue(func() map[string]*mechanismProfile {
 	files, err := propulsionProfiles.ReadDir("propulsion")
@@ -40,6 +44,7 @@ type mechanismProfile struct {
 	err        error
 }
 
+// load checks and caches the mechanism profile the first time it is used.
 func (row *mechanismProfile) load() (mechanismView, error) {
 	row.once.Do(func() {
 		spec, err := readEmbeddedMechanism(row.file)
@@ -56,10 +61,12 @@ func (row *mechanismProfile) load() (mechanismView, error) {
 	return row.view, row.err
 }
 
+// made builds the mechanism view at the default detail.
 func (row *mechanismProfile) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt loads the checked mechanism and builds the requested detail.
 func (row *mechanismProfile) madeAt(from seed, detail string) (good, error) {
 	view, err := row.load()
 	if err != nil {
@@ -68,6 +75,7 @@ func (row *mechanismProfile) madeAt(from seed, detail string) (good, error) {
 	return view.madeAt(from, detail)
 }
 
+// extent returns the checked view’s local bounds.
 func (row *mechanismProfile) extent(from seed) (maths.Box, error) {
 	view, err := row.load()
 	if err != nil {
@@ -76,6 +84,7 @@ func (row *mechanismProfile) extent(from seed) (maths.Box, error) {
 	return view.extent(from)
 }
 
+// gadgetAssemblyView resolves a construction kind to its supported assembly view.
 func gadgetAssemblyView(row Kind) (mechanismView, bool, error) {
 	switch made := row.how.(type) {
 	case mechanismView:
@@ -123,6 +132,7 @@ func GadgetAssemblyInventoryOf(row Kind) (*GadgetAssemblyInventory, error) {
 	return result, nil
 }
 
+// readEmbeddedMechanism reads and validates one embedded mechanism source.
 func readEmbeddedMechanism(file string) (mechanismSpec, error) {
 	raw, err := propulsionProfiles.ReadFile(file)
 	if err != nil {

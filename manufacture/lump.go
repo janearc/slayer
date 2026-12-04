@@ -135,6 +135,7 @@ const cleaving = 100
 // is zero and every stone would have the same six dimples.
 var offLattice = maths.V(7.3, 3.1, 5.7)
 
+// ball builds the shared ball surface at the requested radial resolution.
 func ball(fine cut) surface { return surface(geometry.Ball[face](fine.around)) }
 
 // plane is one cleaving of a stone: which way it faces and how far

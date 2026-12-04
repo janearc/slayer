@@ -17,9 +17,13 @@ const (
 	rotaryRotorBore = .049
 )
 
+// buildMazda13B builds the two-rotor Mazda display.
 func buildMazda13B(a *engineModuleBuild) { buildMazdaRotary(a, 2) }
+
+// buildMazda20B builds the three-rotor Mazda display.
 func buildMazda20B(a *engineModuleBuild) { buildMazdaRotary(a, 3) }
 
+// rotaryCavity samples the curved outline of the rotary housing cavity.
 func rotaryCavity() []maths.Vec {
 	return engineOutline(func(t float64) maths.Vec {
 		return maths.V(rotaryHousingR*math.Cos(t)+rotaryEccentric*math.Cos(3*t),
@@ -27,6 +31,7 @@ func rotaryCavity() []maths.Vec {
 	})
 }
 
+// rotaryRotor builds the rounded rotor outline and its axle opening.
 func rotaryRotor(thickness float64) engineRingPlate {
 	tip := func(index int) maths.Vec {
 		angle := float64(index) * fullTurn / 3
@@ -57,6 +62,7 @@ func rotaryPose(index, count int, station float64) maths.Subspace {
 		maths.Rotation(maths.ZAxis, angle), 1)
 }
 
+// buildMazdaRotary places the specified number of rotary sections in a shared display.
 func buildMazdaRotary(a *engineModuleBuild, count int) {
 	first := -.5 * float64(count-1) * rotaryPitch
 	last := -first

@@ -26,6 +26,7 @@ type sealKind struct {
 // owner is the package that builds the pinnipeds.
 func (sealKind) owner() string { return packagePath[pinnipeds.Walrus]() }
 
+// made builds the selected seal or walrus representation from the checked seed.
 func (row sealKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

@@ -6,13 +6,12 @@ terrain from, profile book, delegate to the manufactory, recipe parameter,
 constructor options, what-if set, season by-date, climate-normals,
 gophernology, phenology
 
-**What it is.** The scene language. It reads a set file (YAML) and hands each
-part to the package responsible for building it: kinds to the manufactory,
-terrain to arid, plants to the biome packages, sky and light to their
-packages. It owns the schemas (`ecosystem.schema.json` for v1,
-`ecosystem-v2.schema.json` for v2) and the rules for which keys a kind may
-say. It builds nothing and draws nothing. `Read(file, source)` is the entry;
-`ReadImported` and `ReadWithProfileAssets` are its variants.
+**What it is.** The scene language. It reads a set file (YAML) and hands each part to
+the package responsible for building it: kinds to the manufactory, terrain to arid,
+plants to the biome packages, sky and light to their packages. It owns the schemas
+(`ecosystem.schema.json` for v1, `ecosystem-v2.schema.json` for v2) and the rules for
+which keys a kind may say. It builds nothing and draws nothing. `Read(file, source)` is
+the entry; `ReadImported` and `ReadWithProfileAssets` are its variants.
 
 **Where it sits.** Read by `session` and `session/placement`, which stage and
 draw what a set describes; by `stage`, which makes the tracer's world; by

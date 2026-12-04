@@ -59,8 +59,8 @@ func (job signJob) bracket(reach, high, arm float64) []placedElement {
 	across := -arm / half
 	var parts []placedElement
 	for _, low := range []float64{-hang - arm, hang - high} {
-		parts = append(parts, put("sign arm", Box{reach, arm, arm}, job.frame,
-			maths.V(0, low, across)))
+		parts = append(parts, putAt("sign arm", Box{reach, arm, arm}, job.frame,
+			0, low, across))
 		if job.lettered() {
 			parts = append(parts, job.plated(maths.V(0, low+arm/half, 0),
 				maths.XAxis, maths.Up, plate, plate)...)
@@ -88,10 +88,10 @@ func (job signJob) bladeRig(reach, wide, high, thick, arm float64) []placedEleme
 	anchor := maths.V(0, arm0+drawing.fixed("sign-stay-rise"), 0)
 	level := lid + drawing.fixed("sign-blade-riser")
 	parts := []placedElement{
-		put("sign cap", Box{wide + 2*over, lid, thick + 2*over}, job.frame,
-			maths.V(left, 0, -thick/half-over)),
-		put("sign cap", Box{wide + 2*over, lid, thick + 2*over}, job.frame,
-			maths.V(left, -high-lid, -thick/half-over)),
+		putAt("sign cap", Box{wide + 2*over, lid, thick + 2*over}, job.frame,
+			left, 0, -thick/half-over),
+		putAt("sign cap", Box{wide + 2*over, lid, thick + 2*over}, job.frame,
+			left, -high-lid, -thick/half-over),
 		strut("sign stay", anchor, maths.V(reach*drawing.fixed(
 			"sign-stay-at"), arm0, 0), drawing.fixed("sign-stay-side"),
 			job.frame),
@@ -99,8 +99,8 @@ func (job signJob) bladeRig(reach, wide, high, thick, arm float64) []placedEleme
 			maths.V(middle, level, 0), pipe, job.frame),
 		strut("sign conduit", maths.V(middle, level, 0),
 			maths.V(junction, level, 0), pipe, job.frame),
-		put("sign junction", Box{junction, junction, junction}, job.steel,
-			maths.V(0, level-junction/half, -junction/half))}
+		putAt("sign junction", Box{junction, junction, junction}, job.steel,
+			0, level-junction/half, -junction/half)}
 	return append(parts, job.plated(anchor, maths.XAxis, maths.Up, plate,
 		plate)...)
 }

@@ -50,9 +50,11 @@ func (document *Document) RebaseProfileBooks(from, to string) error {
 	}
 	changed := false
 	for i := 1; i < len(recipes.Content); i += 2 {
-		for _, kind := range []string{"animal", "plant"} {
+		for _, kind := range []string{"animal", "plant", "alga", "tree-profiles", "engine", "gadget-assembly", "vehicle"} {
 			book := member(member(recipes.Content[i], kind), "file")
-			if book == nil || book.Kind != yaml.ScalarNode || book.Value == "" || book.Value == "@builtin" || filepath.IsAbs(book.Value) {
+			if book == nil || book.Kind != yaml.ScalarNode || book.Value == "" ||
+				book.Value == "@builtin" || strings.HasPrefix(book.Value, "@builtin/") ||
+				filepath.IsAbs(book.Value) {
 				continue
 			}
 			absolute := filepath.Join(filepath.Dir(from), book.Value)

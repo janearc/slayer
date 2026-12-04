@@ -8,11 +8,8 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// the trucks. 2026-11-10: "OOOOH hemtt, kamaz, unimog, tatra, DAF,
-// Scania? i *love* me some trucks". One truck kind, a row a truck, each
-// row's length, width and height and its axles' spacing and tyres as
-// published where a source was found; the vanguard's
-// plans/2026-11-10-truck-sources.md says which page each came from.
+// Each truck row records its dimensions, axle spacing and tyres.
+// Published measurements carry their source in the data.
 //
 // Every other number is picked, from memory, to look right, and the row
 // says so.
@@ -349,6 +346,7 @@ func (at rig) wheels(assembly *instrumentAssembly) {
 	at.wheelsWith(assembly, tyre)
 }
 
+// wheelsWith places the running gear using the supplied tyre construction function.
 func (at rig) wheelsWith(assembly *instrumentAssembly,
 	addTyre func(*instrumentAssembly, float64, float64, float64, float64, float64),
 ) {

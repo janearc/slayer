@@ -12,6 +12,7 @@ type tissueMotion struct {
 	side              int
 }
 
+// chest samples the chest wall, chart and local tissue-motion weights.
 func (anatomy humanAnatomy) chest(angle, y float64) (maths.Vec, maths.Vec, tissueMotion) {
 	wall, chart := anatomy.torso.wall(angle, y)
 	if y < 1.022 || y > 1.36 {
@@ -47,12 +48,14 @@ func (anatomy humanAnatomy) chest(angle, y float64) (maths.Vec, maths.Vec, tissu
 	return wall, chart, motion
 }
 
+// breastAt evaluates the breast surface at one chest chart coordinate.
 func (anatomy humanAnatomy) breastAt(angle, y float64) maths.Vec {
 	wall, chart := anatomy.torso.wall(angle, y)
 	point, _ := anatomy.breastWall(wall, chart, angle)
 	return point
 }
 
+// breastWall adds the per-side tissue profile to the authored chest wall.
 func (anatomy humanAnatomy) breastWall(wall, chart maths.Vec, angle float64) (maths.Vec, tissueMotion) {
 	sine, cosine := math.Sincos(angle)
 	if cosine <= -.10 {
@@ -120,6 +123,7 @@ func breastProfile(height float64) (projection, mobility float64) {
 	return
 }
 
+// breastField computes local shape and attachment influences for the selected side.
 func (anatomy humanAnatomy) breastField(side Side, form BreastSideForm, angle, x, y float64) breastField {
 	cx, cy := anatomy.torso.landmarks(side)
 	cx += form.RootOutward
@@ -197,6 +201,7 @@ func (anatomy humanAnatomy) pectoral(wall, chart maths.Vec, angle float64) (math
 	return wall, chart, tissueMotion{shoulder: .013 * root * axillaryFold, side: index}
 }
 
+// areolarHeight applies the authored local surface relief around the areolar landmark.
 func (anatomy humanAnatomy) areolarHeight(side Side, form BreastSideForm, chart maths.Vec,
 	cx, cy, sign, front float64,
 ) (height, papillaHeight float64) {
@@ -212,6 +217,7 @@ func (anatomy humanAnatomy) areolarHeight(side Side, form BreastSideForm, chart 
 		taper * side.PapillaProjection * papilla
 }
 
+// moveTissue adjusts the posed chest surface using the sampled thorax frame.
 func (human *Human) moveTissue(pose *skeleton.SkinPose, points []maths.Vec) {
 	thorax, _ := pose.Frame("thorax")
 	down := maths.YAxis.Neg()

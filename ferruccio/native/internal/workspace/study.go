@@ -40,6 +40,7 @@ var bundledStudies = []bundledStudyManifest{oaklandLarsonStudy, larsonCampStudy,
 
 const posedVisitorCredit = "Meshcapade and Max Planck Institute for Intelligent Systems SMPL-X sample (Pavlakos et al. 2019). Slayer triangulated, posed, and exported the sample, and normalized it to two metres. Attribution and licence: https://smpl.is.tue.mpg.de/bodylicense.html"
 
+// attributedVisitor identifies the study draft that uses the attributed visitor asset.
 func attributedVisitor(document *draft.Document) bool {
 	model := larsonPlaygroundStudy.files[0]
 	if document.Kind() != "set" || !strings.Contains(document.Text(), model) {
@@ -57,6 +58,7 @@ func attributedVisitor(document *draft.Document) bool {
 	return err == nil && credit == posedVisitorCredit
 }
 
+// exactVisitorResources checks and collects the visitor resources from the study folder.
 func exactVisitorResources(folder string) map[string][]byte {
 	root, err := os.OpenRoot(folder)
 	if err != nil {
@@ -305,6 +307,7 @@ func installBundledStudyResources(sourceFolder, targetFolder, study string, veri
 	return rollback, nil
 }
 
+// readStudyResource reads a checked regular resource without leaving the study root.
 func readStudyResource(source *os.Root, name string) ([]byte, error) {
 	info, err := source.Lstat(name)
 	if err != nil {

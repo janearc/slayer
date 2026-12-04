@@ -1,7 +1,5 @@
 package cities
 
-import "github.com/janearc/slayer/maths"
-
 // guardUnder is what a stair core's landing window is given instead of
 // anything under it: a guard rail across the window's foot.
 const guardUnder = "guard"
@@ -33,15 +31,15 @@ func (facade facade) portal(opening facadeOpening) []placedElement {
 	high := opening.Sill + opening.Height
 	wide := facade.measured("entry-panel-width")
 	return []placedElement{
-		put("portal jamb", Box{jamb, high, proud}, stone,
-			maths.V(opening.Left-jamb, opening.Sill, 0)),
-		put("portal jamb", Box{jamb, high, proud}, stone,
-			maths.V(opening.Left+opening.Width, opening.Sill, 0)),
-		put("portal lintel", Box{opening.Width + 2*jamb, jamb, proud}, stone,
-			maths.V(opening.Left-jamb, high, 0)),
-		put("entry panel", Box{wide, facade.measured("entry-panel-height"),
+		putAt("portal jamb", Box{jamb, high, proud}, stone,
+			opening.Left-jamb, opening.Sill, 0),
+		putAt("portal jamb", Box{jamb, high, proud}, stone,
+			opening.Left+opening.Width, opening.Sill, 0),
+		putAt("portal lintel", Box{opening.Width + 2*jamb, jamb, proud}, stone,
+			opening.Left-jamb, high, 0),
+		putAt("entry panel", Box{wide, facade.measured("entry-panel-height"),
 			facade.measured("entry-panel-proud")}, facade.Iron,
-			maths.V(opening.Left+opening.Width+jamb+wide, facade.measured(
-				"entry-panel-rise"), 0)),
+			opening.Left+opening.Width+jamb+wide, facade.measured(
+				"entry-panel-rise"), 0),
 	}
 }

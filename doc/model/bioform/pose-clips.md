@@ -33,6 +33,7 @@ kinds to select construction, pigment and hair. The clip supplies the
 whole pose, including for a kind that ordinarily has a built-in stance.
 For an orca recipe, replace `kind` with
 `animal: {family: whale, file: "@builtin", species: orca}`.
+
 A checked external whale book can replace the built-in book.
 
 - Keys use elapsed scene seconds, start at zero, and must increase.

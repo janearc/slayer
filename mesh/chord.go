@@ -66,6 +66,7 @@ func (made *Mesh) InteriorChord(query ChordQuery) (Chord, bool) {
 	return Chord{Start: start, End: ray.Point(exit.Along()), Exit: exit}, true
 }
 
+// chordMagnitude returns the coordinate magnitude used to scale the chord tolerance.
 func chordMagnitude(point maths.Vec) float64 {
 	return max(math.Abs(point.X), math.Abs(point.Y), math.Abs(point.Z))
 }

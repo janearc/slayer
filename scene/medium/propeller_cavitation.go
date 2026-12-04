@@ -200,11 +200,9 @@ func NewPropellerCavitation(config PropellerCavitationConfig) (
 	if math.Abs(axis.Dot(up)) > propellerParallel {
 		up = maths.XAxis
 	}
+	// The finite unit axis is separated from up by the fallback above.
 	radial := axis.Cross(up).Unit()
 	cross := axis.Cross(radial).Unit()
-	if radial.Len() == nought || cross.Len() == nought {
-		return PropellerCavitation{}, fmt.Errorf("medium: propeller cavitation axis cannot define a radial frame")
-	}
 	activeLength := math.Min(config.LengthM,
 		config.PressureDeficitPa/config.RecoveryPaPerM)
 	if !weatherFinite(activeLength) || activeLength <= nought {

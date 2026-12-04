@@ -11,12 +11,14 @@ type humanAnatomy struct {
 	torso Torso
 }
 
+// newHumanAnatomy prepares the normalized anatomy used before proportion changes.
 func newHumanAnatomy(spec HumanSpec) humanAnatomy {
 	torso := spec.Torso
 	torso.Width, torso.Depth = 1, 1
 	return humanAnatomy{spec: spec, torso: torso}
 }
 
+// build constructs the reference trunk and its connected appendages.
 func (anatomy humanAnatomy) build() humanMesh {
 	var model humanMesh
 	stations, shoulders := trunkStations(anatomy.spec.Anatomy)
@@ -37,6 +39,7 @@ func (anatomy humanAnatomy) build() humanMesh {
 	return model
 }
 
+// compact removes unreferenced vertices and updates the mesh indices.
 func (model *humanMesh) compact() {
 	used := make([]bool, len(model.vertices))
 	for _, face := range model.faces {
@@ -62,6 +65,7 @@ func (model *humanMesh) compact() {
 	}
 }
 
+// trunkStations chooses trunk sampling heights and shoulder openings.
 func trunkStations(form AdultAnatomy) ([]float64, [2]socket) {
 	stations := []float64{pelvisY}
 	appendSpan := func(end float64, count int) {
@@ -90,6 +94,7 @@ func trunkStations(form AdultAnatomy) ([]float64, [2]socket) {
 	return stations, sockets
 }
 
+// trunk samples the trunk’s authored sections and the surrounding attachment regions.
 func (anatomy humanAnatomy) trunk(model *humanMesh, stations []float64, shoulders [2]socket,
 	regions [2]shoulderRegion,
 ) [][]int {
@@ -132,6 +137,7 @@ func (anatomy humanAnatomy) trunk(model *humanMesh, stations []float64, shoulder
 	return trunk
 }
 
+// lowerTorso shapes the transition between the abdominal surface and pelvis.
 func lowerTorso(point maths.Vec, angle float64) maths.Vec {
 	y, x := point.Y, math.Abs(point.X)
 	front := maths.Smooth(.15, .88, math.Cos(angle))
@@ -144,6 +150,7 @@ func lowerTorso(point maths.Vec, angle float64) maths.Vec {
 	return point
 }
 
+// legs builds the attached limbs from the trunk rings and pelvic bridge.
 func (anatomy humanAnatomy) legs(model *humanMesh, trunk [][]int) {
 	root := [2][]int{trunk[0], trunk[1]}
 	first := len(model.vertices)

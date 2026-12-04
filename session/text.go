@@ -1,6 +1,7 @@
 package session
 
 import (
+	"fmt"
 	"path/filepath"
 
 	"github.com/janearc/slayer/manufacture"
@@ -18,10 +19,31 @@ func (stage *staging) letters(each set.Text) error {
 		return err
 	}
 	place.Y += up
+	return stage.lettersAt(each, place, 1)
+}
+
+// flatLetters uses mean-ground elevation zero for text in a space set.
+func (stage *staging) flatLetters(read set.Set, unit float64) error {
+	for _, each := range read.Texts() {
+		east, north, up := each.At()
+		place := maths.V(east, up, -north).Scale(1 / unit).Add(stage.worldShift)
+		if err := stage.lettersAt(each, place, unit); err != nil {
+			return fmt.Errorf("text %q: %w", each.Name(), err)
+		}
+	}
+	return nil
+}
+
+// lettersAt places a text object and records its scene position.
+func (stage *staging) lettersAt(each set.Text, place maths.Vec, unit float64) error {
 	stage.places[each.Name()] = place
 	stage.note(each.Name(), "text", place)
-	tally, err := textOf(each, place,
-		filepath.Dir(stage.given.set)).Staged(stage.world)
+	text := textOf(each, place, filepath.Dir(stage.given.set))
+	text.Size /= unit
+	text.Depth /= unit
+	text.Bevel /= unit
+	text.VoxelPitch /= unit
+	tally, err := text.Staged(stage.world)
 	if err != nil {
 		return err
 	}
@@ -42,5 +64,5 @@ func textOf(each set.Text, place maths.Vec, dir string) manufacture.Text {
 		Font: each.Font(), Dir: dir, Size: size, Depth: depth,
 		Bevel: bevel, Smooth: smooth * maths.Degree, Tolerance: tolerance,
 		Colour: maths.RGB(red, green, blue), Gloss: gloss, At: place,
-		Bearing: bearing, Spin: spin}
+		Bearing: bearing, Spin: spin, VoxelPitch: each.VoxelPitch()}
 }

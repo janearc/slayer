@@ -60,8 +60,7 @@ func (job faceJob) curtain(index, column int, along, width, up, height,
 	if job.use != useHome || !drawing.chance("curtain", at) {
 		return nil
 	}
-	cloth := paint("curtain", drawing.pick("curtain-colour",
-		drawing.options("curtain-colour"), at))
+	cloth := paint("curtain", drawing.optionAt("curtain-colour", at))
 	cover := width * drawing.number("curtain-cover", at)
 	return []placedElement{job.frame.onFace("curtain", Box{cover, height,
 		drawing.fixed("curtain-thickness")}, cloth, along, up, out)}

@@ -54,6 +54,7 @@ point transform is rigid, which avoids the shrinkage from averaging
 rotated points at a twisting joint. Nearby vertices can have different
 weights, so the surface can still stretch, bulge or intersect itself.
 This blend gives no guarantee of whole-body volume or joint contact.
+
 Species-specific weight placement, soft-tissue movement, collision and
 anatomical validation remain the maker's responsibility.
 

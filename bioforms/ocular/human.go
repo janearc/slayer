@@ -42,6 +42,7 @@ func Human(choice HumanIris) Spec {
 	}
 }
 
+// humanPigment chooses the stroma and inner pigment colours for a human iris preset.
 func humanPigment(colour Colour) (stroma, inner maths.Light) {
 	switch colour {
 	case Hazel:

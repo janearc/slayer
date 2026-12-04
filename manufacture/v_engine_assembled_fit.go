@@ -15,6 +15,7 @@ const (
 	boreLinerBottom  = .91
 )
 
+// fit checks the sampled pins, rods, pistons and installed engine joints.
 func (row VEngineAssembly) fit(frame vEngineSample) assembly.FitReport {
 	e, b := row.layout, row.layout.bore
 	tol := engineFitTolerance()
@@ -101,6 +102,7 @@ func (row VEngineAssembly) fit(frame vEngineSample) assembly.FitReport {
 	return assembly.CheckReference(engine)
 }
 
+// engineExport exports a child attachment for the engine’s assembly fit report.
 func engineExport(name string, node *assembly.Node, childName string, expected assembly.Attachment) assembly.ExportedAttachment {
 	return assembly.ExportedAttachment{Name: name, Child: assembly.AttachmentRef{Child: node.Name, Name: childName}, Expected: expected,
 		Tolerance: assembly.Tolerance{FrameTolerance: engineFitTolerance(), RadiusTolM: engineFitPos, SpanTolM: engineFitPos}}

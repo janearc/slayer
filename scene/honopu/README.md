@@ -5,7 +5,7 @@ The surveyed 3,264 × 2,880 m window covers the Nā Pali sea cliffs and
 Honopū Valley, with sand, rock and vegetation shaded procedurally.
 A gridded surface can represent cliff faces, with no overhanging arch.
 
-NOAA's [Hawaiʻi CUDEM][cudem] at 1/9 arc-second supplies the original
+NOAA's [Hawaiʻi coastal elevation model][cudem] at 1/9 arc-second supplies the original
 elevations. The render uses 4 m UTM samples and retains local mean sea
 level. The window has 817 × 721 valid samples, from −49.821 to
 1,127.729 m. It has no synthetic offshore infill.

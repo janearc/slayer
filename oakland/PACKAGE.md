@@ -15,5 +15,3 @@ files.
 
 **Start reading at.** `DESIGN.md` for the subset and why; `api.go` for the
 exported types; `document.go` for the parse.
-
-**Notes.** `VALIDATION.md` records what was checked.

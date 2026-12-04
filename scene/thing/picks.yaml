@@ -148,3 +148,8 @@ numbers:
     says: how much of blue a polyimide film absorbs, per metre
     kind: picked
     by: about a thousandth passing over 40 microns, next to nothing below 500 nm
+  - name: mirror-wavelength
+    value: 5.55e-7
+    says: the one wavelength, in metres, a rough surface's mirror is worked out at, for all three colours
+    kind: picked
+    by: 555 nm, where the CIE photopic eye is most sensitive, so the grey share is the one the eye weighs most

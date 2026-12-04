@@ -20,8 +20,9 @@ func (job *houseJob) roofed() {
 	shape := massShape{width: lot.width(), depth: lot.depth()}
 	roof, err := drawing.roof(job.at, shape, house.wall).parts()
 	drawing.fail(err)
-	job.add(tiers(within(roof, standingAt(maths.V(lot.X0, house.Height,
-		lot.Z0))), hullLevel))
+	roofOrigin := maths.V(lot.X0, house.Height, lot.Z0)
+	mountedRoof := within(roof, standingAt(roofOrigin))
+	job.add(tiers(mountedRoof, hullLevel))
 	margin := drawing.fixed("parapet-wall") + drawing.fixed("roof-margin")
 	area := roofArea{x0: lot.X0 + margin, z0: lot.Z0 + margin,
 		x1: lot.X1 - margin, z1: lot.Z1 - margin,
@@ -49,8 +50,8 @@ func (job *houseJob) shack(area roofArea) []placedElement {
 	}
 	sheet := paint("shack", drawing.pick("shack-colour",
 		drawing.options("shack-colour"), job.at))
-	return []placedElement{put("shack", size, sheet,
-		maths.V(area.x0, area.y, area.z1-deep))}
+	return []placedElement{putAt("shack", size, sheet,
+		area.x0, area.y, area.z1-deep)}
 }
 
 // shackShare is what share of the roof's depth a shack may take: a third,
@@ -80,10 +81,12 @@ func (job *houseJob) planters(area roofArea) []placedElement {
 	var parts []placedElement
 	for _, left := range lefts {
 		corner := maths.V(left, area.y, area.z0)
-		parts = append(parts, put("planter", box, earth, corner),
-			put("foliage", leaves, paint("foliage", foliage),
-				corner.Add(maths.V(drawing.fixed("leaf-inset"), box.Height,
-					drawing.fixed("leaf-inset")))))
+		xInset := drawing.fixed("leaf-inset")
+		zInset := drawing.fixed("leaf-inset")
+		leafOrigin := corner.Add(maths.V(xInset, box.Height, zInset))
+		planter := put("planter", box, earth, corner)
+		plant := put("foliage", leaves, paint("foliage", foliage), leafOrigin)
+		parts = append(parts, planter, plant)
 	}
 	return parts
 }
@@ -143,8 +146,8 @@ func (house villageHouse) drawn(level Detail) ([]placedElement, error) {
 func (house villageHouse) walled(level Detail) ([]placedElement, error) {
 	lot := house.Lot
 	if level == hullLevel {
-		parts := []placedElement{put("wall", Box{lot.width(), house.Height,
-			lot.depth()}, house.wall, maths.V(lot.X0, 0, lot.Z0))}
+		parts := []placedElement{putAt("wall", Box{lot.width(), house.Height,
+			lot.depth()}, house.wall, lot.X0, 0, lot.Z0)}
 		for side, face := range house.faces {
 			frame, _ := wallFrame(lot, side, house.shell)
 			parts = append(parts, within(face.lit(), frame)...)
@@ -152,9 +155,9 @@ func (house villageHouse) walled(level Detail) ([]placedElement, error) {
 		return parts, nil
 	}
 	inset := house.shell
-	parts := []placedElement{put("wall", Box{lot.width() - 2*inset, house.Height,
-		lot.depth() - 2*inset}, house.wall, maths.V(lot.X0+inset, 0,
-		lot.Z0+inset))}
+	parts := []placedElement{putAt("wall", Box{lot.width() - 2*inset, house.Height,
+		lot.depth() - 2*inset}, house.wall, lot.X0+inset, 0,
+		lot.Z0+inset)}
 	for side, face := range house.faces {
 		frame, _ := wallFrame(lot, side, inset)
 		drawn, err := face.whole(level)

@@ -39,6 +39,7 @@ func NewWhorls(count, lowest int, habit Habit) (Whorls, error) {
 	return Whorls{Count: count, Lowest: lowest, Habit: habit}, nil
 }
 
+// climb places a whorl at the centre of its normalized height interval.
 func (up Whorls) climb(row int) float64 {
 	return (float64(row) + .5) / float64(up.Count)
 }

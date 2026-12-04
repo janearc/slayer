@@ -4,6 +4,7 @@ The app prepares one adjacent frozen YAML and one unique output directory per
 intended render. Azazel alone schedules and supervises producer commands.
 Submission uses configured Azazel/queue/agent, an absolute existing producer
 binary and a finite request checked against the owner's published schema.
+
 Azazel runs the producer outside the frontend's Game lanes. A packaged
 launch can [initialize a private queue](../../native/cmd/ferruccio/PORTABLE-QUEUE.md)
 and [start dispatch](WORKER-LIFECYCLE.md) on demand.

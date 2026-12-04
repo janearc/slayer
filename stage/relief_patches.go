@@ -11,6 +11,7 @@ import (
 	"github.com/janearc/slayer/terrain"
 )
 
+// reliefPatches stages the world’s authored local relief patches.
 func reliefPatches(world *thing.World, said set.World, worn map[string]*thing.Material, shift maths.Vec) error {
 	for _, patch := range said.ReliefPatches() {
 		if err := reliefPatch(world, said, worn, patch, shift); err != nil {
@@ -20,6 +21,7 @@ func reliefPatches(world *thing.World, said set.World, worn map[string]*thing.Ma
 	return nil
 }
 
+// reliefPatch builds one relief mesh in its body frame using the named material.
 func reliefPatch(world *thing.World, said set.World, worn map[string]*thing.Material, patch set.ReliefPatch, shift maths.Vec) error {
 	material := worn[patch.Material()]
 	if material == nil || material.Through != 0 || material.ClearMedium != nil || material.Glow != (maths.Light{}) {
@@ -103,6 +105,7 @@ func reliefRock(world set.World, name string, shift, centre maths.Vec) (float64,
 
 const reliefToleranceMetres = .001
 
+// reliefFrame converts the patch’s metre coordinates to a chosen scene unit and centre.
 func reliefFrame(centre maths.Vec, basis maths.Orientation, radius, unit float64) (maths.Subspace, error) {
 	scale := 1 / unit
 	anchorMetres := basis.Out(maths.V(0, radius, 0))

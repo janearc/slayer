@@ -37,9 +37,10 @@ var (
 
 // floweringBoxes are the boxes of the flowering specimens, in the order
 // the specimens are named: jacaranda, wisteria, azalea, brugmansia and
-// star magnolia.
+// star magnolia. The jacaranda's holds a limb's end at the crown's reach
+// and top, its sway, and a leaf or a panicle beyond it.
 var floweringBoxes = [...]maths.Box{
-	basinBox(-5.5, -.25, -5.5, 5.5, 9.5, 5.5),
+	basinBox(-6.5, -.25, -6.5, 6.5, 10, 6.5),
 	basinBox(-2.2, -.25, -1.2, 2.2, 3.6, 1.2),
 	basinBox(-1.6, -.1, -1.6, 1.6, 1.7, 1.6),
 	basinBox(-1.7, -.1, -1.7, 1.7, 3.6, 1.7),

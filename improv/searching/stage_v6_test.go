@@ -9,6 +9,24 @@ import (
 	"testing"
 )
 
+func TestContinuousFieldWithoutAuthoredReveal(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv(dataRootSetting, root)
+	const name = "stars.json"
+	stage, err := newHeardStage(&stagePlan{Kind: "continuous-field",
+		Catalogue: &CataloguePlan{File: name, SHA: writeCatalogue(t, root, name)}}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stage.cosmos.reference != nil {
+		t.Fatal("default stage loaded an authored reveal")
+	}
+	pose := stage.updateContinuousField(220, false)
+	if pose.Origin.Len() == 0 {
+		t.Fatal("continuing camera has no position")
+	}
+}
+
 func TestHeardOpeningIsIndependentOfFrameHistory(t *testing.T) {
 	p := flowFixture().Plan.FlowStudy
 	f, err := newFlow(p)

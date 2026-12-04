@@ -38,6 +38,7 @@ var (
 	oceanSchoolLampPosition = maths.V(18, 0, 120)
 )
 
+// oceanSchoolScene declares the built-in ocean scene and its camera choices.
 func oceanSchoolScene() Scene {
 	return Scene{
 		name: "ocean-school", about: "Layered absorbing water and a procedural school under an off-camera light", unit: "m",
@@ -52,6 +53,7 @@ func oceanSchoolScene() Scene {
 	}
 }
 
+// buildOceanSchool places the chosen camera and configures the ocean-school fixture.
 func buildOceanSchool(held values, _ io.Writer) (*Built, error) {
 	z := 100.0
 	if held.choice("view") == "near" {
@@ -72,10 +74,12 @@ func buildOceanSchool(held values, _ io.Writer) (*Built, error) {
 // the same procedural model with a persistent store supplied by an author.
 type oceanSchoolDefaults struct{}
 
+// Load reports an empty overlay for the built-in procedural school.
 func (oceanSchoolDefaults) Load(ctx context.Context, _ vaults.Scope) (vaults.Snapshot, error) {
 	return vaults.Snapshot{}, ctx.Err()
 }
 
+// Commit refuses changes to the built-in read-only school store.
 func (oceanSchoolDefaults) Commit(context.Context, vaults.Scope, string, map[string]vaults.Record) (string, error) {
 	return "", errors.New("the built-in ocean school has no persistent edits")
 }
@@ -86,6 +90,7 @@ type oceanSchool struct {
 	full   bool
 }
 
+// stage opens the school for the sample time and stages its visible contribution.
 func (scene oceanSchool) stage(ctx context.Context, at time.Duration, screen section.FrameObservation) (_ *thing.World, err error) {
 	opened, err := scene.recipe.Open(ctx, oceanSchoolDefaults{})
 	if err != nil {
@@ -184,6 +189,7 @@ type schoolAbsorber struct {
 	extinction float64
 }
 
+// Density returns extinction inside the absorber’s half-open bounds.
 func (volume schoolAbsorber) Density(point maths.Vec) float64 {
 	lo, hi := volume.box.Min, volume.box.Max
 	if point.X >= lo.X && point.X < hi.X &&
@@ -194,8 +200,10 @@ func (volume schoolAbsorber) Density(point maths.Vec) float64 {
 	return 0
 }
 
+// Bounds returns the absorber’s fixed local box.
 func (volume schoolAbsorber) Bounds() maths.Box { return volume.box }
 
+// addSchoolAbsorption adds a bounded volume for the unresolved school’s extinction.
 func addSchoolAbsorption(world *thing.World, bounds observe.Bounds3, extinction float64) {
 	world.AddVolume(thing.Volume{
 		Medium: schoolAbsorber{extinction: extinction, box: maths.NewBox(
@@ -205,6 +213,7 @@ func addSchoolAbsorption(world *thing.World, bounds observe.Bounds3, extinction 
 	})
 }
 
+// oceanSchoolWorld builds the ocean fixture and the light used to observe transmission.
 func oceanSchoolWorld(proxyDensity float64, lamp bool) *thing.World {
 	world := thing.NewWorld()
 	// A green emitter witnesses camera-leg transmission. The same flat

@@ -456,3 +456,9 @@ func TestParseArguments(t *testing.T) {
 		t.Error("a bare word was accepted")
 	}
 }
+
+func TestTaxaSearchPathsOpenFromOutsideTheBrowser(t *testing.T) {
+	out := inFixture(t, taxaFixture(t), "taxa search WHALES\ntaxa taxa/vertebrates/mammals/whales/orca --help\npwd\n")
+	wants(t, out, "\ntaxa/vertebrates/mammals/whales/orca\n", "orca: The whale maker.",
+		"slash (slayer rc-v0.1.10) > pwd")
+}

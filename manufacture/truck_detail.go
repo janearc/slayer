@@ -10,6 +10,7 @@ import (
 
 const truckBright slot = 1500
 
+// detailed builds the detailed truck, including the cab and optional mounted load.
 func (row truck) detailed(from seed, style string, mounted bool) (good, error) {
 	at, err := row.rigged()
 	if err != nil {
@@ -50,12 +51,14 @@ func (row truck) detailed(from seed, style string, mounted bool) (good, error) {
 	return *made, nil
 }
 
+// truckTyreWithBore builds a placed tyre with its central opening.
 func truckTyreWithBore(b *instrumentAssembly, outer, z, radius, tread, side float64) {
 	at := maths.NewSubspace(maths.V(outer-side*tread/2, radius, z),
 		maths.Rotation(maths.YAxis, math.Pi/2), 1)
 	b.add(mechanismSolid{Kind: "ring", Radius: radius, Bore: radius * .668, Length: tread}, at, truckRubber)
 }
 
+// cabHardware adds visible cab fittings and trim to the constructed loft.
 func (at rig) cabHardware(b *instrumentAssembly, style string, cab truckCabLoft) {
 	const frameWidth = .031
 	width := 2*at.side - .05
@@ -202,6 +205,7 @@ type truckCabStation struct {
 	z, halfWidth, floor, roof, corner, topSetback float64
 }
 
+// depthAt returns the cab station’s longitudinal inset at the supplied height.
 func (station truckCabStation) depthAt(height float64) float64 {
 	return station.z - station.topSetback*(height-station.floor)/(station.roof-station.floor)
 }
@@ -210,6 +214,7 @@ func (station truckCabStation) depthAt(height float64) float64 {
 // reuse it without changing the truck's measured envelope.
 type truckCabLoft []truckCabStation
 
+// skin lofts the cab envelope through its authored stations.
 func (cab truckCabLoft) skin(cut) surface {
 	rings := make([][]maths.Vec, 0, len(cab))
 	for _, station := range cab {
@@ -232,6 +237,7 @@ type truckCabPane struct {
 	left, right, bottom, top, bottomZ, topZ, thickness float64
 }
 
+// skin builds the closed surface of an individual cab pane.
 func (pane truckCabPane) skin(cut) surface {
 	front := []maths.Vec{
 		maths.V(pane.left, pane.bottom, pane.bottomZ),
@@ -278,6 +284,7 @@ func shapedTruckCab(at rig, style string) truckCabLoft {
 	return nil
 }
 
+// drawTruckWindshield fits the glass and surrounding hardware at the front cab station.
 func drawTruckWindshield(b *instrumentAssembly, face truckCabStation, width, bottom, tall float64, split bool) {
 	top := bottom + tall*.373
 	bottomZ, topZ := face.depthAt(bottom)+.015, face.depthAt(top)+.015
@@ -308,6 +315,7 @@ func drawTruckWindshield(b *instrumentAssembly, face truckCabStation, width, bot
 	}
 }
 
+// runningHardware adds axle, suspension and drive components to the chassis.
 func (at rig) runningHardware(b *instrumentAssembly) {
 	for k, z := range at.axles {
 		for _, side := range []float64{-1, 1} {
@@ -354,6 +362,7 @@ func (at rig) runningHardware(b *instrumentAssembly) {
 	}
 }
 
+// cargoHardware places the hardware that supports the cargo body and its rear fittings.
 func (at rig) cargoHardware(b *instrumentAssembly) {
 	tail, start := -at.half+.08, at.behind-.32
 	if at.row.spare {

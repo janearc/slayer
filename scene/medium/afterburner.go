@@ -17,6 +17,7 @@ type Afterburner struct {
 	seconds                  float64
 }
 
+// Bounds encloses the plume along local positive Y.
 func (plume Afterburner) Bounds() maths.Box {
 	return maths.Box{
 		Min: maths.V(-2.08*plume.RadiusX, 0, -2.08*plume.RadiusZ),
@@ -24,6 +25,7 @@ func (plume Afterburner) Bounds() maths.Box {
 	}
 }
 
+// Density evaluates the plume’s radial falloff and time-varying core inside its axial span.
 func (plume Afterburner) Density(point maths.Vec) float64 {
 	if plume.Length <= 0 || plume.RadiusX <= 0 || plume.RadiusZ <= 0 || point.Y < 0 || point.Y >= plume.Length {
 		return 0
@@ -52,6 +54,7 @@ func (plume Afterburner) Density(point maths.Vec) float64 {
 	return strength * decay * math.Exp(-3*math.Pow(across/width, 2)) * edge / size
 }
 
+// Tick copies the plume with the requested scene time in seconds.
 func (plume Afterburner) Tick(at time.Duration) Medium {
 	plume.seconds = at.Seconds()
 	return plume

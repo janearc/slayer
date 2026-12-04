@@ -3,6 +3,7 @@ package thing
 import (
 	"testing"
 
+	"github.com/janearc/slayer/materials"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -205,9 +206,8 @@ func clearMediumCheckSkyNeedsScattering(t *testing.T) {
 	}
 }
 
-// the anti-test: negative scattering, an overflowing extinction, a phase
-// outside the lobe or not a number, no steps or too many, and a zero or
-// infinite distance limit are each refused.
+// TestParticipatingClearMediumRefusesInvalidCoefficientsPhaseAndWork checks
+// invalid medium identity, optical coefficients, units, and source budgets.
 func TestParticipatingClearMediumRefusesInvalidCoefficientsPhaseAndWork(t *testing.T) {
 	for _, each := range readSheet(t, clearMediumRefusals) {
 		t.Run(each["name"], clearMediumRow(each).refusesWork)
@@ -234,5 +234,79 @@ func TestAnExtinctionOnlyClearMediumIsPureExtinctionAndNoScatter(t *testing.T) {
 	if medium.HasScattering() || medium.InscatterSteps() != nought ||
 		medium.MaxInscatterDistanceMetres() != nought {
 		t.Error("an extinction-only medium enabled source integration")
+	}
+}
+
+// TestWaterObservationsDoNotBecomeOpticalCoefficients checks that the
+// staged medium keeps measured composition separate from authored transport.
+func TestWaterObservationsDoNotBecomeOpticalCoefficients(t *testing.T) {
+	row := clearMediumNamed(t, clearMediumParticipating, "sky-water")
+	base, err := clearMediumBuild(t, row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	observation := &materials.WaterObservation{Value: 35, Source: "salinity fixture"}
+	water, err := materials.NewWaterComposition(observation, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const opticalSource = "authored spectral fixture"
+	observed, err := base.WithWaterComposition(water, opticalSource)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, source, ok := observed.WaterComposition()
+	if !ok || got != water || source != opticalSource {
+		t.Fatalf("water observations = %v, %q, %t", got, source, ok)
+	}
+	if _, _, ok := base.WaterComposition(); ok {
+		t.Fatal("annotating the copy changed the original")
+	}
+	if observed == base || !observed.SameOpticalIdentity(base) || !base.SameOpticalIdentity(observed) {
+		t.Fatal("observations changed optical identity or were written onto the receiver")
+	}
+	sky, err := observed.WithDiffuseSkyInscatter(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sky.SameOpticalIdentity(observed) {
+		t.Error("enabling sky work kept the same optical identity")
+	}
+	if got, source, ok := sky.WaterComposition(); got != water || source != opticalSource || !ok {
+		t.Error("giving the annotated medium a sky budget discarded its provenance")
+	}
+	for _, undefined := range []*ClearMedium{nil, {}} {
+		if made, err := undefined.WithWaterComposition(water, opticalSource); made != nil || err == nil {
+			t.Errorf("added water provenance to undefined medium %v", undefined)
+		}
+	}
+	if made, err := base.WithWaterComposition(nil, opticalSource); made != nil || err == nil {
+		t.Error("accepted water provenance without observations")
+	}
+}
+
+// TestAbsentClearMediumDoesNotEnableTransport checks the nil medium
+// used for rays outside any configured clear interior.
+func TestAbsentClearMediumDoesNotEnableTransport(t *testing.T) {
+	var outside *ClearMedium
+	black := maths.Light{}
+	if outside.Defined() || outside.Name() != "" || outside.HasScattering() ||
+		outside.Absorption() != black || outside.Scattering() != black || outside.Extinction() != black {
+		t.Error("an absent clear medium reported optical coefficients")
+	}
+	if outside.Phase() != nought || outside.MetresPerUnit() != nought ||
+		outside.InscatterSteps() != nought || outside.MaxInscatterDistanceMetres() != nought ||
+		outside.DiffuseSkyInscatterSamples() != nought {
+		t.Error("an absent clear medium reported transport parameters")
+	}
+	if water, source, ok := outside.WaterComposition(); water != nil || source != "" || ok {
+		t.Error("an absent clear medium reported water observations")
+	}
+	configured, err := NewClearMedium("kept water", maths.Grey(0.5), 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !outside.SameOpticalIdentity(nil) || outside.SameOpticalIdentity(configured) || configured.SameOpticalIdentity(outside) {
+		t.Error("an absent medium matched a configured optical identity")
 	}
 }

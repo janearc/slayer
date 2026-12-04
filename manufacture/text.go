@@ -2,13 +2,17 @@ package manufacture
 
 import (
 	"errors"
+	"fmt"
+	"image"
 	"math"
 	"time"
+	"unicode/utf8"
 
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/scene/voxel"
 	"github.com/janearc/slayer/typography"
 )
 
@@ -41,6 +45,8 @@ type Text struct {
 	// radians below which two walls are shaded as one, and Tolerance how
 	// far a step may stray from its curve, in the font's units.
 	Size, Depth, Bevel, Smooth, Tolerance float64
+	// VoxelPitch samples letter outlines into cubes when positive.
+	VoxelPitch float64
 	// Colour is the letters' colour and Gloss how glossy they are.
 	Colour maths.Light
 	Gloss  float64
@@ -88,18 +94,11 @@ func (text Text) Extent() (maths.Box, error) {
 	if !(text.Size > 0 && text.Depth > 0) {
 		return maths.Box{}, errText
 	}
-	face, err := typography.Named(text.Font, text.Dir)
+	local, err := text.localTextBounds()
 	if err != nil {
 		return maths.Box{}, err
 	}
-	line, err := typography.Layout(face, text.Words)
-	if err != nil {
-		return maths.Box{}, err
-	}
-	half := line.Width / 2 * text.Size / face.Units()
-	deep := text.Depth / 2
-	local := maths.Box{Min: maths.V(-half, -textBelow*text.Size, -deep),
-		Max: maths.V(half, textAbove*text.Size, deep)}
+	half, deep := local.Max.X, local.Max.Z
 	if text.Spin != 0 {
 		round := math.Hypot(half, deep)
 		local.Min.X, local.Max.X = -round, round
@@ -111,6 +110,31 @@ func (text Text) Extent() (maths.Box, error) {
 	return transformed(local, space), nil
 }
 
+// localTextBounds measures the line before applying its position or bearing.
+func (text Text) localTextBounds() (maths.Box, error) {
+	deep := text.Depth / 2
+	if text.Font == typography.SystemEmojiFace {
+		glyph, err := text.emoji()
+		if err != nil {
+			return maths.Box{}, err
+		}
+		size := glyph.Bounds()
+		half := text.Size * float64(size.Dx()) / float64(size.Dy()) / 2
+		return maths.Box{Min: maths.V(-half, 0, -deep), Max: maths.V(half, text.Size, deep)}, nil
+	}
+	face, err := typography.Named(text.Font, text.Dir)
+	if err != nil {
+		return maths.Box{}, err
+	}
+	line, err := typography.Layout(face, text.Words)
+	if err != nil {
+		return maths.Box{}, err
+	}
+	half := line.Width / 2 * text.Size / face.Units()
+	return maths.Box{Min: maths.V(-half, -textBelow*text.Size, -deep),
+		Max: maths.V(half, textAbove*text.Size, deep)}, nil
+}
+
 // seen is how an eye sees the text's box.
 func (text Text) seen(from seed, at maths.Subspace,
 	by strategies.Eye) (strategies.Seen, error) {
@@ -120,13 +144,36 @@ func (text Text) seen(from seed, at maths.Subspace,
 // Staged makes the line's letters and adds each to a world as a thing in
 // the text's colour, in the order of the words, and says what they came to.
 func (text Text) Staged(world *thing.World) (TextTally, error) {
+	if text.Font == typography.SystemEmojiFace {
+		glyph, err := text.emoji()
+		if err != nil {
+			return TextTally{}, err
+		}
+		grid, err := typography.VoxelEmoji(glyph, text.Size, text.Depth, text.VoxelPitch)
+		if err != nil {
+			return TextTally{}, err
+		}
+		text.standVoxels(world, grid, maths.V(0, grid.Dims().Y*grid.Size()/2, 0))
+		return TextTally{Things: 1}, nil
+	}
 	face, err := typography.Named(text.Font, text.Dir)
 	if err != nil {
 		return TextTally{}, err
 	}
-	made, err := typography.Make(face, typography.Text{Words: text.Words,
+	layout := typography.Text{Words: text.Words,
 		Size: text.Size, Depth: text.Depth, Bevel: text.Bevel,
-		Smooth: text.Smooth, Tolerance: text.Tolerance})
+		Smooth: text.Smooth, Tolerance: text.Tolerance}
+	if text.VoxelPitch != 0 {
+		letters, err := typography.VoxelText(face, layout, text.VoxelPitch, text.Colour)
+		if err != nil {
+			return TextTally{}, err
+		}
+		for _, letter := range letters {
+			text.standVoxels(world, letter.Grid, letter.At)
+		}
+		return TextTally{Things: len(letters)}, nil
+	}
+	made, err := typography.Make(face, layout)
 	if err != nil {
 		return TextTally{}, err
 	}
@@ -136,6 +183,22 @@ func (text Text) Staged(world *thing.World) (TextTally, error) {
 		world.Add(one)
 	}
 	return tallied(made), nil
+}
+
+// emoji loads the single glyph permitted for a voxel emoji stamp.
+func (text Text) emoji() (image.Image, error) {
+	r, width := utf8.DecodeRuneInString(text.Words)
+	if r == utf8.RuneError || width != len(text.Words) || text.VoxelPitch <= 0 || text.Bevel != 0 {
+		return nil, fmt.Errorf("system-emoji needs one code point and voxel-pitch, with no bevel")
+	}
+	return typography.Emoji(typography.SystemEmojiFont, r)
+}
+
+// standVoxels places a painted grid relative to the moving text baseline.
+func (text Text) standVoxels(world *thing.World, grid *voxel.Grid, at maths.Vec) {
+	paint := &thing.Material{Name: text.Name, Texture: grid.Paint(), Gloss: text.Gloss}
+	world.Add(thing.Thing{Shape: grid, Material: paint, Motion: thing.Nested{
+		Of: text.motion(), In: maths.Subspace{Origin: at}}})
 }
 
 // tallied counts a text's letters as things, each one's faces as drawn,

@@ -2,6 +2,7 @@
 
 Slayer resolves settings at its command boundary. Environment values,
 including explicit empty values, take precedence over Puzzlemouth config.
+
 The door receives the resulting values with their sources. The render
 root defaults to the parent of a conventional renders cache when that
 parent has a frames directory. Otherwise it defaults to the draw path's

@@ -17,6 +17,12 @@ type Surfline struct {
 	// Spilling, Plunging and Surging count the waterline's samples by the
 	// kind of breaker their slope makes.
 	Spilling, Plunging, Surging int
+	// Faces is how many of the waterline's samples meet the waves more as
+	// a face than as a beach (faceShare over a half), and Rocks how many
+	// rocks stand in the sea; Collar is the width, in metres, over which
+	// the white water at a face or a rock thins to one over e.
+	Faces, Rocks int
+	Collar       float64
 	// RunupLeast and RunupMost are the least and most run-up two in a
 	// hundred pass, over the land beside the waterline, in metres.
 	RunupLeast, RunupMost float64

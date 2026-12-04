@@ -46,6 +46,7 @@ type posedBounds struct {
 	features     []Feature
 }
 
+// bounds combines the posed part bounds in the subject’s own frame.
 func (pose Pose) bounds() (posedBounds, error) {
 	if len(pose.Parts) == 0 {
 		return posedBounds{}, fmt.Errorf("need at least one part")
@@ -79,6 +80,7 @@ func (pose Pose) bounds() (posedBounds, error) {
 	return bounds, nil
 }
 
+// validPart checks that a part’s bounds and placement can be used for framing.
 func validPart(part Part) bool {
 	from, to := part.Bounds.Min, part.Bounds.Max
 	return finite(from.Len()) && finite(to.Len()) &&
@@ -86,6 +88,7 @@ func validPart(part Part) bool {
 		validPlacement(part.Placement)
 }
 
+// validPlacement checks the finite transform and supported scale of a framed part.
 func validPlacement(placement maths.Subspace) bool {
 	if !finite(placement.Origin.Len()) || !finite(placement.Scale) {
 		return false
@@ -108,4 +111,5 @@ func validPlacement(placement maths.Subspace) bool {
 	return basis.X.Cross(basis.Y).Dot(basis.Z) > 0
 }
 
+// finite excludes infinities and NaN from projection arithmetic.
 func finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }

@@ -184,6 +184,7 @@ type guideEdge struct {
 	distance float64
 }
 
+// guideEdges builds adjacency across the guide surface without crossing region boundaries.
 func guideEdges(surface Surface, regions []int) [][]guideEdge {
 	graph := make([][]guideEdge, len(surface.Points))
 	for _, face := range surface.Faces {
@@ -207,8 +208,13 @@ type guideVisit struct {
 
 type guideQueue []guideVisit
 
-func (queue guideQueue) Len() int      { return len(queue) }
+// Len returns the number of pending guide visits.
+func (queue guideQueue) Len() int { return len(queue) }
+
+// Swap exchanges two visits in the guide heap.
 func (queue guideQueue) Swap(i, j int) { queue[i], queue[j] = queue[j], queue[i] }
+
+// Less orders visits by distance with stable ties.
 func (queue guideQueue) Less(i, j int) bool {
 	left, right := queue[i], queue[j]
 	if left.distance != right.distance {
@@ -216,7 +222,11 @@ func (queue guideQueue) Less(i, j int) bool {
 	}
 	return left.anchor < right.anchor
 }
+
+// Push adds a typed guide visit to the end of the heap storage.
 func (queue *guideQueue) Push(value any) { *queue = append(*queue, value.(guideVisit)) }
+
+// Pop removes the last visit after the heap moves it into place.
 func (queue *guideQueue) Pop() any {
 	last := len(*queue) - 1
 	value := (*queue)[last]
@@ -267,6 +277,7 @@ func guideDistances(graph [][]guideEdge, front guideQueue, spacing float64) [][g
 	return weights
 }
 
+// hasGuide reports whether the anchor already contributes to this choice list.
 func hasGuide(choices []GuideWeight, anchor int) bool {
 	for _, choice := range choices {
 		if choice.Anchor == anchor {

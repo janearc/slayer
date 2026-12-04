@@ -66,6 +66,7 @@ func NewVEngineAssembly(spec VEngineDisplaySpec, view string) (VEngineAssembly, 
 	return row, nil
 }
 
+// pinFrames locates both banks’ crank-pin reference frames at a cylinder station.
 func (row VEngineAssembly) pinFrames(station int) [2]maths.Subspace {
 	e := row.layout
 	var pins [2]maths.Subspace
@@ -76,6 +77,7 @@ func (row VEngineAssembly) pinFrames(station int) [2]maths.Subspace {
 	return pins
 }
 
+// mainZ returns the axial position of a main bearing station.
 func (row VEngineAssembly) mainZ(i int) float64 {
 	return -row.layout.length()/2 + float64(i)*row.layout.pitch()
 }
@@ -86,6 +88,7 @@ type vEngineSample struct {
 	throws [8]throwFrames
 }
 
+// sample evaluates the installed linkage frames at the supplied time.
 func (row VEngineAssembly) sample(at time.Duration) vEngineSample {
 	crank := maths.NewSubspace(maths.V(0, row.layout.crankAxisY(), 0), maths.Rotation(maths.ZAxis, throwAngle(at)), 1)
 	frame := vEngineSample{at: at, crank: crank}
@@ -95,7 +98,10 @@ func (row VEngineAssembly) sample(at time.Duration) vEngineSample {
 	return frame
 }
 
+// hasBlock reports whether this display includes the engine block.
 func (row VEngineAssembly) hasBlock() bool { return row.view != rotatingAssembly }
+
+// hasHeads reports whether the selected display includes the cylinder heads.
 func (row VEngineAssembly) hasHeads() bool {
 	return row.view == longBlock || row.view == assembledEngine || row.view == engineCutaway
 }
@@ -158,13 +164,16 @@ func (row VEngineAssembly) MountsAndBounds(t0, t1 time.Duration) (assembly.Mount
 	return assembly.MountAndBounds{Mounts: mounts, Bounds: extent, BoundKnown: true}, nil
 }
 
+// extent uses the assembled mechanism’s conservative placement bounds.
 func (row VEngineAssembly) extent(seed) (maths.Box, error) {
 	bounds, err := row.MountsAndBounds(0, 0)
 	return bounds.Bounds, err
 }
 
+// made builds the installed engine display at the default detail.
 func (row VEngineAssembly) made(from seed) (good, error) { return row.madeAt(from, "quick") }
 
+// madeAt builds the configured engine view with shared time-sampled motion.
 func (row VEngineAssembly) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -242,6 +251,7 @@ type vEngineMotion struct {
 	station, part int
 }
 
+// At looks up a sampled part frame, recomputing the shared sample when time changes.
 func (motion vEngineMotion) At(at time.Duration) maths.Subspace {
 	frame := motion.clock.last.Load()
 	if frame == nil || frame.at != at {

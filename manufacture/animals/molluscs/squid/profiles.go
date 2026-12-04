@@ -59,6 +59,7 @@ func Read(file string, raw []byte) (*Book, error) {
 	return book, nil
 }
 
+// squidBetween checks a finite scalar against the given closed interval.
 func squidBetween(value, least, most float64) bool {
 	return !math.IsNaN(value) && !math.IsInf(value, 0) && value >= least && value <= most
 }

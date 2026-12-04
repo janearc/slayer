@@ -26,10 +26,12 @@ type quantizer struct {
 	samples []colourSample
 }
 
+// colourKey maps three eight-bit channels to a fifteen-bit histogram bin.
 func colourKey(r, g, b uint8) int {
 	return int(r>>3)<<10 | int(g>>3)<<5 | int(b>>3)
 }
 
+// draw builds the frame palette and quantizes the source image into it.
 func (q *quantizer) draw(dst *image.Paletted, src *image.RGBA) {
 	clear(q.bins[:])
 	width, height := src.Rect.Dx(), src.Rect.Dy()
@@ -68,6 +70,7 @@ func (q *quantizer) draw(dst *image.Paletted, src *image.RGBA) {
 	}
 }
 
+// meanRGB rounds the sample-weighted mean of each colour channel.
 func meanRGB(sums [3]uint64, count uint64) [3]uint8 {
 	return [3]uint8{
 		uint8((sums[0] + count/2) / count),
@@ -83,6 +86,7 @@ type colourBox struct {
 	score   uint64
 }
 
+// boxOf measures the RGB range of the given histogram samples.
 func boxOf(samples []colourSample) colourBox {
 	low, high := [3]uint8{255, 255, 255}, [3]uint8{}
 	box := colourBox{samples: samples}

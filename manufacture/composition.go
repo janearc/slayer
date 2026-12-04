@@ -25,12 +25,15 @@ func Composition(spec cities.Composition) (Kind, error) {
 	return Kind{name: spec.Name, how: compositionRow{spec}}, nil
 }
 
+// rungs returns the available detail levels for a city composition.
 func (row compositionRow) rungs() []string { return Complexities() }
 
+// made builds the city composition at the default detail.
 func (row compositionRow) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt builds the chosen seeded composition at the requested detail.
 func (row compositionRow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -46,6 +49,7 @@ func (row compositionRow) madeAt(from seed, detail string) (good, error) {
 	return goodOfRendered(drawn)
 }
 
+// extent computes the composition’s bounds without placing all finished geometry.
 func (row compositionRow) extent(from seed) (maths.Box, error) {
 	design, err := row.spec.DesignSeed(cities.Seed(from.number))
 	if err != nil {
@@ -54,6 +58,7 @@ func (row compositionRow) extent(from seed) (maths.Box, error) {
 	return designExtent(design)
 }
 
+// seen selects city detail for the given view and placement.
 func (row compositionRow) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
 	return seenFrom(row, from, at, by)
 }

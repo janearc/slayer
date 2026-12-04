@@ -155,8 +155,9 @@ func (made parts) drawnPane(frame *image.RGBA, name, words string,
 	if err := caption(frame, words, place); err != nil || more == "" {
 		return err
 	}
-	return caption(frame, more, place.Add(image.Pt(0,
-		int(captionTypeFor(place))+2*captionInset)))
+	lineHeight := int(captionTypeFor(place))
+	secondLine := place.Add(image.Pt(0, lineHeight+2*captionInset))
+	return caption(frame, more, secondLine)
 }
 
 // captionTypeFor is the size a pane's name is set at.

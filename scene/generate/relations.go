@@ -74,13 +74,15 @@ func (planet Planet) Distance() (measure.Length, error) {
 	return measure.Metres(metres), err
 }
 
-// lit is the distance in metres at which a sun gives a planet the light of
-// its Flux, in the Earth's. The light falls as the square of the distance
-// (the inverse square law), and the Earth's is the Sun's at one
-// astronomical unit, so a sun of a Luminosity in the Sun's gives that
-// light at the square root of the luminosity over the flux, in
-// astronomical units. It refuses a planet given a distance beside its
-// flux, a flux that is not above nought, and a sun that has no light.
+// lit is the distance in metres at which a sun gives a planet the light
+// of its Flux, in the Earth's. The light falls as the square of the
+// distance (the inverse square law), and the Earth's is the Sun's at
+// one astronomical unit, so a sun of a Luminosity in the Sun's gives
+// that light at the square root of the luminosity over the flux, in
+// astronomical units.
+//
+// It refuses a planet given a distance beside its flux, a flux that is
+// not above nought, and a sun that has no light.
 func lit(planet Planet) (float64, error) {
 	switch {
 	case planet.Orbit.Distance.InMetres() != 0:
@@ -163,14 +165,16 @@ const (
 	earthMetal = 0.32
 )
 
-// giantRadius is a giant's radius in metres at a distance in metres from
-// its sun, from Fortney, Marley & Barnes 2007's tables: by its mass, its
-// age and the sunlight it gets, with its core the share of its mass that
-// is not gas. Their models are for the Sun, so a brighter sun's distance
-// is taken as the Sun's distance with the same light, the distance over
-// the root of the luminosity; a planet with no sun has the faintest light
-// they give. Their radius is the least a planet gets: the hottest giants
-// are larger, and inflation adds what Sestovic, Demory & Queloz 2018 fit.
+// giantRadius is a giant's radius in metres at a distance in metres
+// from its sun, from Fortney, Marley & Barnes 2007's tables: by its
+// mass, its age and the sunlight it gets, with its core the share of
+// its mass that is not gas.
+//
+// Their models are for the Sun, so a brighter sun's distance is taken
+// as the Sun's distance with the same light, the distance over the root
+// of the luminosity; a planet with no sun has the faintest light they
+// give. Their radius is the least a planet gets: the hottest giants are
+// larger, and inflation adds what Sestovic, Demory & Queloz 2018 fit.
 func giantRadius(planet Planet, metres float64) float64 {
 	earthMasses := planet.Mass.InKilograms() / EarthMass
 	core := (1 - planet.Makeup.Gas) * earthMasses

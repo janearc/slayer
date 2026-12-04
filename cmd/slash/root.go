@@ -45,6 +45,34 @@ func findRoot(start string) (string, error) {
 	}
 }
 
+const checkoutEnvironment = "SLAYER_CHECKOUT"
+
+// locateCheckout gives an installed launcher a workspace without changing
+// the caller's directory or reading a source from a bare Git repository.
+func locateCheckout(start string, executable func() (string, error)) (string, error) {
+	if chosen := os.Getenv(checkoutEnvironment); chosen != "" {
+		if !filepath.IsAbs(chosen) || !declares(chosen) {
+			return "", fmt.Errorf("slash: %s needs the absolute path to a Slayer checkout, got %q",
+				checkoutEnvironment, chosen)
+		}
+		return chosen, nil
+	}
+	root, err := findRoot(start)
+	if err == nil {
+		return root, nil
+	}
+	binary, launchErr := executable()
+	if launchErr == nil {
+		if target, resolveErr := filepath.EvalSymlinks(binary); resolveErr == nil {
+			if root, found := findRoot(filepath.Dir(target)); found == nil {
+				return root, nil
+			}
+		}
+	}
+	return "", fmt.Errorf("%w; run Slash from a checked-out Slayer tree or set %s",
+		err, checkoutEnvironment)
+}
+
 // declares is whether dir holds a go.mod for slayer's module.
 func declares(dir string) bool {
 	raw, err := os.ReadFile(filepath.Join(dir, "go.mod"))

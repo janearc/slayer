@@ -94,3 +94,24 @@ func TestWakeFoamSnapshotTimeKeepsMaterialWithFrozenGeometry(t *testing.T) {
 		t.Fatalf("scene-clock foam did not move: %g", first)
 	}
 }
+
+// TestWakeFoamValidatesFrozenClock checks that an active snapshot cannot
+// stage a negative or nonfinite reference time.
+func TestWakeFoamValidatesFrozenClock(t *testing.T) {
+	if !(WakeFoamResponse{}).Valid() {
+		t.Fatal("disabled foam should not require geometry")
+	}
+	foam := wakeFoamAuthored(t)
+	foam.Coverage = wakeFoamPick(t, "coverage")
+	foam.Band = wakeFoamPick(t, "band")
+	foam.FrozenTime = true
+	if !foam.Valid() {
+		t.Fatal("a snapshot at time zero was refused")
+	}
+	for _, at := range []float64{-1, math.Inf(1), math.NaN()} {
+		foam.Seconds = at
+		if foam.Valid() {
+			t.Errorf("accepted invalid frozen time %g", at)
+		}
+	}
+}

@@ -21,15 +21,6 @@ type OwnerIdentity struct {
 	start uint64
 }
 
-// Boot is the id of the system boot in which the owner ran.
-func (id OwnerIdentity) Boot() string { return id.boot }
-
-// PID is the process id of the owner.
-func (id OwnerIdentity) PID() int { return id.pid }
-
-// Start is the process start time as the system reported it.
-func (id OwnerIdentity) Start() uint64 { return id.start }
-
 // valid is true when the boot id and pid are valid and the start is nonzero.
 func (id OwnerIdentity) valid() bool {
 	return validBoot(id.boot) && validOwnerPID(id.pid) && id.start != 0

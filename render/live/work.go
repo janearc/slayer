@@ -42,6 +42,7 @@ type plan struct {
 	// otherwise
 	fastest rung
 	playing bool
+	orbit   orbit
 }
 
 // message is what the worker tells the loop: a stage opened, a rung
@@ -94,7 +95,7 @@ func (working worker) run(ctx context.Context, asked plan) {
 			break
 		}
 		start := working.now()
-		drawn, err := stage.Frame(ctx, asked.index, each.size)
+		drawn, err := asked.orbit.frame(ctx, stage, asked.index, each.size)
 		took = working.now().Sub(start)
 		if err != nil {
 			working.refused(ctx, err)

@@ -77,6 +77,7 @@ func TestWorkerConcurrencyIsValidatedBeforeDispatch(t *testing.T) {
 
 // TestEmptyOptionalFieldsKeepSubmissionIdentity exercises the stored JSON round trip.
 func TestEmptyOptionalFieldsKeepSubmissionIdentity(t *testing.T) {
+	allowStarts(t)
 	for _, optional := range []string{`,"inputs":[]`, `,"environment":{}`, `,"inputs":[],"environment":{}`} {
 		t.Run(optional, func(t *testing.T) {
 			root := filepath.Join(t.TempDir(), "queue")
@@ -109,6 +110,7 @@ func TestEmptyOptionalFieldsKeepSubmissionIdentity(t *testing.T) {
 
 // TestQueueCommandsAcceptAndCancel tests the public multi-agent submission path.
 func TestQueueCommandsAcceptAndCancel(t *testing.T) {
+	allowStarts(t)
 	root := filepath.Join(t.TempDir(), "queue")
 	invoke := func(args ...string) string {
 		t.Helper()

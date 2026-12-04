@@ -45,22 +45,18 @@ type fixtures struct {
 // fitted gives a window at the demo level what the culture says is under
 // it. A balcony on the ground floor is a flower box.
 func (drawing *drawer) fitted(opening *facadeOpening, at place) {
-	under := drawing.pick("under-window", drawing.options("under-window"),
-		at).Name
+	under := drawing.optionAt("under-window", at).Name
 	if under == "balcony" && at.Storey == 0 {
 		under = "flower-box"
 	}
 	extra := extra{Under: under}
 	switch under {
 	case "flower-box":
-		extra.Planter = paint("planter", drawing.pick("planter-colour",
-			drawing.options("planter-colour"), at))
-		extra.Bloom = paint("bloom", drawing.pick("bloom-colour",
-			drawing.options("bloom-colour"), at))
+		extra.Planter = paint("planter", drawing.optionAt("planter-colour", at))
+		extra.Bloom = paint("bloom", drawing.optionAt("bloom-colour", at))
 		extra.Leaf = paint("foliage", foliage)
 	case "aircon":
-		extra.Unit = paint("unit", drawing.pick("unit-colour",
-			drawing.options("unit-colour"), at))
+		extra.Unit = paint("unit", drawing.optionAt("unit-colour", at))
 	}
 	opening.Extra = extra
 }
@@ -69,8 +65,7 @@ func (drawing *drawer) fitted(opening *facadeOpening, at place) {
 // the culture says it has them.
 func (drawing *drawer) fittedDoor(opening *facadeOpening, at place) {
 	if drawing.chance("awning", at) {
-		opening.Extra.Awning = paint("awning", drawing.pick("awning-colour",
-			drawing.options("awning-colour"), at))
+		opening.Extra.Awning = paint("awning", drawing.optionAt("awning-colour", at))
 	}
 	if drawing.chance("wall-lamp", at) {
 		glow := swatches.Light(swatch.Planckian(wallLampHeat)).Scale(
@@ -87,12 +82,9 @@ func (drawing *drawer) fixtures(at place) fixtures {
 		Pipe: drawing.chance("pipe", at), Cable: drawing.chance("cable", at),
 		Laundry: drawing.chance("laundry", at),
 		Sign:    drawing.chance("shop-sign", at)}
-	fit.Board = paint("sign", drawing.pick("sign-colour",
-		drawing.options("sign-colour"), at))
-	fit.Stone = paint("plinth", drawing.pick("plinth-colour",
-		drawing.options("plinth-colour"), at))
-	fit.Receiver = paint("dish", drawing.pick("unit-colour",
-		drawing.options("unit-colour"), at))
+	fit.Board = paint("sign", drawing.optionAt("sign-colour", at))
+	fit.Stone = paint("plinth", drawing.optionAt("plinth-colour", at))
+	fit.Receiver = paint("dish", drawing.optionAt("unit-colour", at))
 	for _, cloth := range drawing.options("cloth-colour") {
 		fit.Cloth = append(fit.Cloth, paint("cloth", cloth))
 	}

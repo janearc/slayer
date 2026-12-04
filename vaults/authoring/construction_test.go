@@ -40,13 +40,27 @@ func constructionFixture() authoring.Construction {
 	}
 }
 
+// A construction .yaz holds its yaz.yaml alone: a file beside it is
+// refused.
+func TestConstructionYAZHoldsItsDocumentAlone(t *testing.T) {
+	var encoded bytes.Buffer
+	if err := authoring.EncodeConstructionYAZ(&encoded, constructionFixture()); err != nil {
+		t.Fatal(err)
+	}
+	listed := forge(t, plain(authoring.DocumentName, plainYAML(t, encoded.Bytes())),
+		plain("extra.yaml", []byte("extra")))
+	if _, err := authoring.DecodeConstructionYAZ(reading(listed)); err == nil {
+		t.Fatal("construction accepted a file beside its document")
+	}
+}
+
 func TestConstructionCodec(t *testing.T) {
 	doc := constructionFixture()
 	var first, second, plain bytes.Buffer
 	if err := authoring.EncodeConstructionYAZ(&first, doc); err != nil {
 		t.Fatal(err)
 	}
-	decoded, err := authoring.DecodeConstructionYAZ(bytes.NewReader(first.Bytes()))
+	decoded, err := authoring.DecodeConstructionYAZ(reading(first.Bytes()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,10 +73,11 @@ func TestConstructionCodec(t *testing.T) {
 	if !bytes.Equal(first.Bytes(), second.Bytes()) {
 		t.Fatal("construction YAZ bytes changed on re-encoding")
 	}
-	if _, err := authoring.DecodeYAZ(bytes.NewReader(first.Bytes())); err == nil {
+	if _, err := authoring.DecodeYAZ(reading(first.Bytes())); err == nil {
 		t.Fatal("the v1 decoder accepted construction data")
 	}
-	if _, err := authoring.DecodeConstructionYAZ(bytes.NewReader(append(first.Bytes(), 0))); err == nil {
+	trailing := append(bytes.Clone(first.Bytes()), 0)
+	if _, err := authoring.DecodeConstructionYAZ(reading(trailing)); err == nil {
 		t.Fatal("construction accepted trailing YAZ bytes")
 	}
 

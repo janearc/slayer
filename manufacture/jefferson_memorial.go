@@ -17,6 +17,7 @@ const (
 	jeffDomeRise    = 5.47
 )
 
+// dressJefferson sets the stone finishes and panel joints used on Jefferson Memorial components.
 func dressJefferson(materials looks) {
 	stone := func(role slot, name string, pale, dark maths.Light, grain, vein float64, panels [2]float64, joint float64) {
 		material := plain(name, pale.R, pale.G, pale.B)
@@ -42,6 +43,7 @@ func dressJefferson(materials looks) {
 		maths.RGB(.434, .374, .304), .030, .03, [2]float64{3.2, 2.3}, .017)
 }
 
+// jeffersonMemorial assembles the terraces, rotunda, chamber and approach of the memorial.
 func jeffersonMemorial(b *gadgetAssembly) {
 	// Radial terraces meet the north flights at the same paving datum.
 	monumentDisc(b, -2.83, jeffOuterRadius+1.6, 1.61, monumentBase)
@@ -72,11 +74,13 @@ func jeffersonMemorial(b *gadgetAssembly) {
 	jeffersonBronze(b, jeffFloor+.36)
 }
 
+// monumentAnnulus adds a ring with the supplied inner and outer radii.
 func monumentAnnulus(b *gadgetAssembly, y, inner, outer, height float64, role slot) {
 	monumentRound(b, maths.V(0, y, 0), role, [2]float64{inner, 0},
 		[2]float64{outer, 0}, [2]float64{outer, height}, [2]float64{inner, height}, [2]float64{inner, 0})
 }
 
+// jeffersonRoof constructs the dome, attic and parapet courses around the rotunda.
 func jeffersonRoof(b *gadgetAssembly) {
 	// HABS sheet 12 dimensions fix the attic and both rotunda parapets.
 	for _, course := range []struct{ up, out, height float64 }{
@@ -115,6 +119,7 @@ func jeffersonRoof(b *gadgetAssembly) {
 	b.add(jeffersonCoffers{inside, insideSpring, insideRise}, maths.Local(), monumentLimestone)
 }
 
+// closeVault closes a roof section by returning along its offset inner profile.
 func closeVault(surface [][2]float64, thickness float64) [][2]float64 {
 	for i := len(surface) - 1; i >= 0; i-- {
 		ring := surface[i]
@@ -128,10 +133,12 @@ type jeffersonCap struct {
 	centre float64
 }
 
+// skin builds the turned roof shell with outward winding.
 func (cap jeffersonCap) skin(fine cut) surface {
 	return outwardMechanismSkin(cap.turnedProfile.skin(fine))
 }
 
+// normals reduces shading seams across the turned cap while retaining horizontal edges.
 func (cap jeffersonCap) normals(skin surface) [][3]maths.Vec {
 	normals := aroundAxis(skin)
 	for i, triangle := range skin {
@@ -147,6 +154,7 @@ func (cap jeffersonCap) normals(skin surface) [][3]maths.Vec {
 
 type jeffersonCoffers struct{ radius, spring, rise float64 }
 
+// skin builds the recessed panels of the coffered chamber ceiling.
 func (roof jeffersonCoffers) skin(cut) surface {
 	place := func(a, az, depth float64) maths.Vec {
 		r := (roof.radius - depth) * math.Sin(a)
@@ -183,6 +191,7 @@ func (roof jeffersonCoffers) skin(cut) surface {
 	return panels
 }
 
+// ionicColumn places a column shaft, base and Ionic capital between two elevations.
 func ionicColumn(b *gadgetAssembly, at maths.Vec, top, mass float64) {
 	h := top - at.Y
 	monumentRound(b, at, monumentStone, [2]float64{0, 0}, [2]float64{.98 * mass, 0},
@@ -203,6 +212,7 @@ func ionicColumn(b *gadgetAssembly, at maths.Vec, top, mass float64) {
 	}
 }
 
+// northPortico builds the north entrance, its foundations and the connected stair flights.
 func northPortico(b *gadgetAssembly) {
 	// These footings extend below the falling UTM ground at each side.
 	const foundation = -3.46
@@ -259,6 +269,7 @@ func northPortico(b *gadgetAssembly) {
 	b.add(jeffersonPediment{}, maths.NewSubspace(maths.V(0, base+.19, -29.584), maths.Identity, 1), monumentStone)
 }
 
+// graniteStairs adds one continuous granite flight between the given levels.
 func graniteStairs(b *gadgetAssembly, width float64, steps int, north, south, low, high, foot float64) {
 	b.add(graniteFlight{width, steps, north, south, low, high, foot}, maths.Local(), monumentBase)
 }
@@ -269,6 +280,7 @@ type graniteFlight struct {
 	north, south, low, high, foot float64
 }
 
+// skin makes the stepped treads, risers and closed sides of the stair flight.
 func (flight graniteFlight) skin(cut) surface {
 	const left, right = -1, 1
 	x := func(hand int) float64 { return float64(hand) * flight.width / 2 }
@@ -302,6 +314,7 @@ func (flight graniteFlight) skin(cut) surface {
 
 type jeffersonChamberWall struct{ begin float64 }
 
+// skin closes the annular chamber wall with individually modelled panels.
 func (wall jeffersonChamberWall) skin(cut) surface {
 	const panels, inner, outer = 31, 14.64, 15.92
 	corner := func(i int, r, y float64) maths.Vec {
@@ -328,8 +341,10 @@ func (wall jeffersonChamberWall) skin(cut) surface {
 	return outwardMechanismSkin(solid)
 }
 
+// normals keeps the wall’s panel edges creased.
 func (jeffersonChamberWall) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
+// archSide places the relief arch and side masonry against the chamber wall.
 func archSide(b *gadgetAssembly, x, z float64) {
 	const wide, spring, radius = 7.75, 10.4, 2.10
 	floor := jeffFloor + .36
@@ -345,6 +360,7 @@ func archSide(b *gadgetAssembly, x, z float64) {
 
 type jeffersonArch struct{ x, z, spring, radius float64 }
 
+// skin sweeps the arch opening through its wall thickness.
 func (arch jeffersonArch) skin(cut) surface {
 	const sections = 44
 	corner := func(i int, depth float64, top bool) maths.Vec {
@@ -375,8 +391,10 @@ func (arch jeffersonArch) skin(cut) surface {
 
 type jeffersonPediment struct{}
 
+// normals keeps the pediment relief facets distinct.
 func (jeffersonPediment) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
+// skin samples the authored depth field over the triangular pediment.
 func (jeffersonPediment) skin(cut) surface {
 	const across, up = 164, 58
 	const width, height = 6.36, 2.52
@@ -409,6 +427,7 @@ func (jeffersonPediment) skin(cut) surface {
 	return outwardMechanismSkin(stone)
 }
 
+// pedimentDepth combines the sculpted figures and ground into a relief depth.
 func pedimentDepth(x, y float64) float64 {
 	form := func(cx, cy, rx, ry float64) float64 {
 		u, v := (x-cx)/rx, (y-cy)/ry

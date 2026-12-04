@@ -3,8 +3,8 @@
 These helpers and native gradient audits record a controlled experiment on
 assistant-token loss and selected adapter gradients. They are experimental
 training primitives. They do not replace the existing native trainer CLI.
-The [history](../HISTORY.md) records the path to this experiment and the
-[operator brief](../self-refinement/README.md) describes verified scene edits.
+The [edit-and-repair pilot](../self-refinement/README.md) describes
+verified scene edits.
 
 ## Build and check
 

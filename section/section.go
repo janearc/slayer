@@ -20,6 +20,7 @@ func Split(width, height, side int) []image.Rectangle {
 	return slices.Collect(rectangles(width, height, side))
 }
 
+// rectangles iterates frame tiles clipped to the available image dimensions.
 func rectangles(width, height, side int) iter.Seq[image.Rectangle] {
 	side = max(side, one)
 	return func(yield func(image.Rectangle) bool) {

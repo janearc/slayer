@@ -63,7 +63,7 @@ func BootID() (string, error) {
 
 // Group lists the process IDs in group. A truncated listing is refused.
 func (native) Group(group int) ([]int, error) {
-	buffer := make([]C.int, MaximumMembers)
+	buffer := make([]C.int, maximumMembers)
 	count := int(C.proc_listpgrppids(C.pid_t(group), unsafe.Pointer(&buffer[0]), C.int(len(buffer))*C.int(C.sizeof_int)))
 	if count <= 0 || count >= len(buffer) {
 		return nil, fmt.Errorf("process group enumeration failed or was truncated")

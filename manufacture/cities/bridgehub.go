@@ -99,8 +99,8 @@ func (bridge *Bridge) hubDesign() Design {
 	arm := half - hubWide/2
 	parts := hubTower(looks)
 	for _, top := range []float64{hubDeck, hubDeck + hubDecks} {
-		parts = append(parts, put("deck", Box{bridge.Span, hubThick, hubRoad},
-			looks.street, maths.V(-half, top-hubThick, -hubRoad/2)))
+		parts = append(parts, putAt("deck", Box{bridge.Span, hubThick, hubRoad},
+			looks.street, -half, top-hubThick, -hubRoad/2))
 	}
 	for _, side := range []float64{-1, 1} {
 		parts = append(parts, hubArm(side, arm, looks)...)
@@ -142,6 +142,7 @@ func hubBlocks() []hubBlock {
 // hubStoreys are one arm's storeys as rooms. Each block has its floor, a
 // core down its middle, and along each long face a room hubRoom deep
 // behind clear glass, between a spandrel under the glass and one over it.
+//
 // A share of each face's bays are lit: the core's wall behind the glass
 // glows warm and a light glows on the ceiling, as a tower's office does;
 // some bays have a desk. The faces are the arm's two long sides and,
@@ -167,15 +168,15 @@ func (bridge *Bridge) hubStoreys(side, arm float64,
 		width := block.high - block.low
 		room := min(hubRoom, (width-1)/2)
 		parts = append(parts,
-			put("arm floor", Box{long, hubSlab, width}, looks.deck,
-				maths.V(start, block.floor, block.low)),
-			put("arm storey", Box{long, hubStorey - hubSlab, width - 2*room},
-				looks.deck, maths.V(start, block.floor+hubSlab,
-					block.low+room)))
+			putAt("arm floor", Box{long, hubSlab, width}, looks.deck,
+				start, block.floor, block.low),
+			putAt("arm storey", Box{long, hubStorey - hubSlab, width - 2*room},
+				looks.deck, start, block.floor+hubSlab,
+				block.low+room))
 		if block.roof {
-			parts = append(parts, put("arm roof", Box{long, hubSlab, width},
-				looks.deck, maths.V(start, block.floor+hubStorey-hubSlab,
-					block.low)))
+			parts = append(parts, putAt("arm roof", Box{long, hubSlab, width},
+				looks.deck, start, block.floor+hubStorey-hubSlab,
+				block.low))
 		}
 		for face, out := range []float64{-1, 1} {
 			// in is the place across the arm of something set back from
@@ -188,35 +189,34 @@ func (bridge *Bridge) hubStoreys(side, arm float64,
 			}
 			over := hubStorey - hubSill - hubGlass
 			parts = append(parts,
-				put("spandrel", Box{long, hubSill - hubSlab, hubSpandrel},
-					looks.deck, maths.V(start, block.floor+hubSlab,
-						in(0, hubSpandrel))),
-				put("spandrel", Box{long, over, hubSpandrel}, looks.deck,
-					maths.V(start, block.floor+hubSill+hubGlass,
-						in(0, hubSpandrel))),
-				put("window", Box{long, hubGlass, hubProud}, glazing,
-					maths.V(start, block.floor+hubSill, in(hubSpandrel/2,
-						hubProud))))
+				putAt("spandrel", Box{long, hubSill - hubSlab, hubSpandrel},
+					looks.deck, start, block.floor+hubSlab,
+					in(0, hubSpandrel)),
+				putAt("spandrel", Box{long, over, hubSpandrel}, looks.deck,
+					start, block.floor+hubSill+hubGlass,
+					in(0, hubSpandrel)),
+				putAt("window", Box{long, hubGlass, hubProud}, glazing,
+					start, block.floor+hubSill, in(hubSpandrel/2,
+						hubProud)))
 			for bay := range bays {
 				x := start + float64(bay)*hubBay
 				if hubSpot(uint64(bridge.seed), side, index, face,
 					bay) < hubLitShare {
 					parts = append(parts,
-						put("lit window", Box{hubBay * 0.95, hubStorey -
-							hubSlab - 0.1, hubProud}, wash, maths.V(x,
+						putAt("lit window", Box{hubBay * 0.95, hubStorey -
+							hubSlab - 0.1, hubProud}, wash, x,
 							block.floor+hubSlab, in(room-hubProud,
-								hubProud))),
-						put("ceiling light", Box{hubPanel, hubProud,
-							hubPanel}, panel, maths.V(x+hubBay/2-hubPanel/2,
+								hubProud)),
+						putAt("ceiling light", Box{hubPanel, hubProud,
+							hubPanel}, panel, x+hubBay/2-hubPanel/2,
 							block.floor+hubStorey-hubSlab-hubProud,
-							in(room/2-hubPanel/2, hubPanel))))
+							in(room/2-hubPanel/2, hubPanel)))
 				}
 				if hubSpot(uint64(bridge.seed), side, index, face+2,
 					bay) < hubDeskShare {
-					parts = append(parts, put("desk", Box{hubDesk,
-						hubDeskHigh, hubDeskDeep}, looks.steel, maths.V(
-						x+hubBay/2-hubDesk/2, block.floor+hubSlab,
-						in(hubDeskBack, hubDeskDeep))))
+					parts = append(parts, putAt("desk", Box{hubDesk,
+						hubDeskHigh, hubDeskDeep}, looks.steel, x+hubBay/2-hubDesk/2, block.floor+hubSlab,
+						in(hubDeskBack, hubDeskDeep)))
 				}
 			}
 		}
@@ -244,12 +244,12 @@ func hubSpot(seed uint64, side float64, storey, face, bay int) float64 {
 // four sides, with the sky beyond it whichever way it is seen.
 func hubTower(looks deckLooks) []placedElement {
 	half := hubWide / 2
-	parts := []placedElement{put("tower", Box{hubWide, hubTall - hubVoid,
-		hubWide}, looks.deck, maths.V(-half, hubVoid, -half))}
+	parts := []placedElement{putAt("tower", Box{hubWide, hubTall - hubVoid,
+		hubWide}, looks.deck, -half, hubVoid, -half)}
 	for _, x := range []float64{-half, half - hubLeg} {
 		for _, z := range []float64{-half, half - hubLeg} {
-			parts = append(parts, put("tower leg", Box{hubLeg, hubVoid,
-				hubLeg}, looks.deck, maths.V(x, 0, z)))
+			parts = append(parts, putAt("tower leg", Box{hubLeg, hubVoid,
+				hubLeg}, looks.deck, x, 0, z))
 		}
 	}
 	return parts
@@ -269,8 +269,8 @@ func hubArm(side, arm float64, looks deckLooks) []placedElement {
 	for along := hubColumns; along < long; along += hubColumns {
 		x := side*along - hubColumn/2
 		for _, z := range []float64{-edge, edge - hubColumn} {
-			parts = append(parts, put("column", Box{hubColumn, between,
-				hubColumn}, looks.steel, maths.V(x, hubDeck, z)))
+			parts = append(parts, putAt("column", Box{hubColumn, between,
+				hubColumn}, looks.steel, x, hubDeck, z))
 		}
 	}
 	for stay := range hubStays {

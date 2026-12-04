@@ -8,7 +8,7 @@ Fe 4%, Mn 1%, by mass. These values sum to one and fall within the
 They are a selected composition, not a certified sample analysis. The
 manufacturer’s density 0.276 lb/in³ converts to about 7.64 g/cm³.
 Atomic proportions are mass shares divided by each element’s atomic weight.
-Cu and Mn atomic weights follow [CIAAW](https://www.ciaaw.org/atomic-weights.htm).
+Cu and Mn atomic weights follow [the Commission on Isotopic Abundances and Atomic Weights](https://www.ciaaw.org/atomic-weights.htm).
 
 Its optical appearance is explicitly an estimate. Mullaney and Tatam,
 [Metals 15(10), 1078 (2025)](https://doi.org/10.3390/met15101078), Figure 6,

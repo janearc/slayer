@@ -14,11 +14,13 @@ type FollicleUnits struct {
 	Spread float64
 }
 
+// valid accepts the default single follicle or a bounded group of follicles.
 func (units FollicleUnits) valid() bool {
 	return units == (FollicleUnits{}) ||
 		(units.Size >= 2 && units.Size <= 4 && units.Spread > 0 && finite(units.Spread))
 }
 
+// member offsets a unit member from its shared root within the host triangle.
 func (units FollicleUnits) member(center [3]float64, basis triangle, seed uint64, face, sample, index int) [3]float64 {
 	if index == 0 {
 		return center

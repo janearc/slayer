@@ -3,17 +3,23 @@
 package session
 
 import (
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+	"time"
+
 	"github.com/janearc/slayer/flame"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/thing"
 	"github.com/janearc/slayer/set"
-	"os"
-	"strings"
-	"testing"
-	"time"
 )
 
+// fixtureSmoke selects the fire recipe’s indented smoke settings.
+var fixtureSmoke = regexp.MustCompile(`(?m)^ {6}smoke:\n(?: {8}[^\n]*\n)+`)
+
+// fuelOnFixture leaves flame settings on the bed's recipe and removes its plume.
 func fuelOnFixture(t *testing.T) asked {
 	t.Helper()
 	given := fireOnFixture(t)
@@ -36,18 +42,18 @@ func fuelOnFixture(t *testing.T) asked {
       ambient-temperature: {value: 300, unit: K}
       fuel: 1
 `
-	text := string(raw)
-	start, end := strings.Index(text, "      smoke:"), strings.Index(text, "  terrain:")
-	if start < 0 || end < start {
-		t.Fatal("smoke fixture changed")
+	block := fixtureSmoke.FindIndex(raw)
+	if block == nil {
+		t.Fatal("expected a smoke block on the fire recipe")
 	}
-	text = text[:start] + text[end:]
+	text := string(raw[:block[0]]) + string(raw[block[1]:])
 	text = strings.Replace(text, "  film:", config+"  film:", 1)
 	if e = os.WriteFile(given.set, []byte(text), 0644); e != nil {
 		t.Fatal(e)
 	}
 	return given
 }
+
 func TestFuelBedStagesChangingFuelOnBothBackends(t *testing.T) {
 	for _, backend := range []string{"cpu", "gpu-native"} {
 		t.Run(backend, func(t *testing.T) { checkFuelBedStaging(t, backend) })

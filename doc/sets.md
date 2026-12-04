@@ -31,6 +31,7 @@ to opt into a bundled schema:
 slayer uses these identifiers to select local schemas. the reader also
 checks keys, units and references. the stage checks whether the requested
 features can be drawn together, and the renderer checks what it can trace.
+
 `slayer assess FILE` runs the staging checks without drawing. a v2 feature
 that is read but still undrawn gives a diagnostic with the file, key and
 position. examples include declarative orbits, attitudes, star catalogues,
@@ -52,13 +53,12 @@ turns it clockwise from north. `scale` is a multiplier from 0.01 through
 [`part-spin`](model/spacecraft/part-spin.md). the stage refuses scale for
 deforming models.
 
-the stage supports selected recipes and stands that can be placed without
-terrain. a stand using a `within` wedge places its members at height zero.
-terrain-dependent height, slope and canopy controls are refused, as are
-texts, ecosystems, fire fronts, fuel beds and the standalone `planet`
-block. consult the [space placement guide](../set/SPACE-COORDINATES.md)
-and the [spacecraft walkthrough](model/spacecraft/guide/README.md) for
-worked examples.
+the stage supports selected recipes and stands that can be placed without terrain. a
+stand using a `within` wedge places its members at height zero. terrain-dependent
+height, slope and canopy controls are refused, as are texts, ecosystems, fire fronts,
+fuel beds and the standalone `planet` block. consult the
+[space placement guide](../set/SPACE-COORDINATES.md) and the
+[spacecraft walkthrough](model/spacecraft/guide/README.md) for worked examples.
 
 ## what a set says
 
@@ -138,6 +138,22 @@ everything is under scene:
   height. every height a rule names is above the level, so a bed is
   under nought.
 
+  a surface model, as Copernicus GLO-30 is, holds the sea as a flat face at nought with
+  no bed under it. a terrain `sea` set a little above that face makes a shelf as wide as
+  the sea, and an ocean's waves break on all of it: drawn on the CPU, the sea over the
+  model's sea is surf foam.
+
+  `bed: {depth: {value: 30, unit: m}, slope: 0.05}` beside `sea` lays every height at or
+  below the sea on a shelf: it falls from the nearest land at the slope, rise over run,
+  by the straight distance over the grid, to the depth and no deeper, and never above
+  where the model has it.
+
+  it is laid before the ground is drawn and the ocean put over it, so the waves shoal
+  and break across the shelf and stand whole past it. both are said: a shelf off a cliff
+  and one off a sand beach differ tenfold, and the model says nothing of either. the
+  draw's notes say how many heights were laid. a bed with no `sea`, of no depth or of no
+  slope is refused.
+
   `layers` is the surfaces from the ground up. the first is the ground
   under the rest, everywhere, and says no rule. each later one is laid
   over those before it as far as its rules hold, and says at least one of
@@ -158,6 +174,71 @@ everything is under scene:
   it lies a half blend outside them, and across the blend, centred on
   the end, it is eased, so there is no line. a surface that says both a
   height and a slope lies where both hold.
+
+  a surface may grow a `sward`: grass that stands as blades on the drawn
+  ground near the camera, where the surface lies.
+
+      sward:
+        height: {value: 0.08, unit: m}
+        spread: 0.4
+        width: {value: 0.003, unit: m}
+        density: 6000
+        bend: 0.5
+        colours: [[0.1, 0.18, 0.04], [0.13, 0.21, 0.06]]
+        dry: {share: 0.1, reflectance: [0.3, 0.27, 0.15]}
+        tussocks: {share: 0.02, height: {value: 0.25, unit: m}}
+        near: {value: 20, unit: m}
+        seed: 9
+
+  `height` is a blade's middle height, and `spread` how far heights stray
+  either side of it as a share of it, up to 0.9. `width` is a blade's
+  width at its foot. `bend` is the most a blade's tip leans out from over
+  its root, as a share of its length.
+
+  `density`, 1 to 40000, sets the cells: one tuft of 24 blades a cell of
+  24/density square metres of level ground, measured across the map, not
+  along a slope, so a steep face holds fewer blades a square metre of its
+  own. a tussock holds 72.
+
+  `density` and `near` together are capped: a sward stands at most
+  600000 tufts, π near² density / 24, and one past that is refused at
+  reading, with both numbers. 6000 blades within 20 m is 314159.
+
+  `colours` are the living blades' reflectances, one to eight, each drawn
+  as often as the rest; `dry` is the share of blades that are straw and
+  the straw's reflectance. `tussocks` is the share of tufts that are
+  tussocks and a tussock's middle height. `near` is how far from the
+  camera blades stand, 1 to 60 m, and `seed` what every blade and place
+  is drawn from.
+
+  `height`, `width`, `density`, `colours` and `near` are said; the rest
+  are nought where they are not.
+
+  a cell's tuft is where its cell and the seed put it, the same every
+  draw, upright on the drawn ground under its middle, and kept as often
+  as the ground is the sward's surface, so it thins across the surface's
+  blends. its blades root within 3.5 cm of its middle, whatever the
+  density, and run 2 cm on into the ground below their roots, so ground
+  that bends under a tuft hangs no blade in the air.
+
+  tufts stand only where the camera may see them or the shadows they
+  cast under the set's sun, as long as the tallest blade over the
+  tangent of the sun's height, and no longer than `near`.
+
+  from six tenths of `near` the tufts thin to none at `near`, cell by
+  cell, and across the same band the surface's `mottle` rises: inside it
+  the ground under the blades is the mix the mottle's grains are drawn
+  about, with no relief, and past it the grains and relief are whole. the
+  hand-off is no line when the blades as seen are near that mix.
+
+  a sward changes the surface's `mottle` near the camera even where no
+  blade stands, so the same cover looks smoother within `near` with a
+  sward than without one.
+
+  a sward needs the set's camera, and the draw's notes say how many tufts
+  and blades stood. a sward, like ground that is `made`, is laid for the
+  camera before any thing stands, so its camera stands at a place: one
+  that stands off a thing is refused, naming the thing.
 
   the processor tracer reads a cover by height and slope. the GPU's
   paint is asked for a point and not the way the ground faces, so it
@@ -320,13 +401,12 @@ typo should fail loudly, never draw a picture without the thing it
 misspelled. a key said twice in one block is refused too: yaml forbids
 it, and the reader would otherwise read both.
 
-a recipe under `scene.recipes` can supply a structure built from parts.
-give its `composition` either a `file` path relative to the set or an
-`inline` description, then place the recipe under `scene.set.things`.
-the reader checks and retains the composition as part of the job input.
-the [gate set](../set/testdata/gate-composition-set.yaml) shows how to place
-a recipe. its [composition](../set/testdata/gate-composition.yaml) supplies
-the parts, connections and roads.
+a recipe under `scene.recipes` can supply a structure built from parts. give its
+`composition` either a `file` path relative to the set or an `inline` description, then
+place the recipe under `scene.set.things`. the reader checks and retains the composition
+as part of the job input. the [gate set](../set/testdata/gate-composition-set.yaml)
+shows how to place a recipe. its [composition](../set/testdata/gate-composition.yaml)
+supplies the parts, connections and roads.
 
 ## places
 
@@ -451,7 +531,7 @@ contours, one above the next, with a lane between.
 - `door` is the way the fronts, and so the doors, look: `downhill` to the
   fall of the ground, `uphill` against it. the floor of each bay is the
   highest ground along its front wall, so the door is at the ground
-  outside it. a plinth of concrete carries the front down to the lowest
+  outside it. a plinth of cement-bound aggregate carries the front down to the lowest
   ground under the bay, and the hill is cut into behind it.
 - the ground says where the contours are, from the heights read 20 m
   either side of a place (`contour-span` in
@@ -515,6 +595,170 @@ says where the walls are.
   no stand on such a scene may say `above`, `below`, `steepest`, `atmosphere`
   or `alight`, which need terrain.
 
+## a field of a crop in rows
+
+a set on terrain may sow `fields` beside its things and stands: a crop
+in rows over a rectangle or a polygon of ground, every plant founded on
+the drawn ground under it, at the stage the scene's `date` puts it in.
+
+    set:
+      fields:
+        the corn:
+          crop: {file: "@builtin", species: zea-mays}
+          corners: [[1705.3, 1231.5], [1744.0, 1221.2],
+                    [1764.7, 1298.5], [1726.0, 1308.8]]
+          rows:
+            heading: {value: 15, unit: deg}
+            spacing: {value: 0.76, unit: m}
+          spacing: {value: 0.17, unit: m}
+          near: {value: 15, unit: m}
+          far: {value: 60, unit: m}
+          seed: 3
+
+- `crop` is a profile in a book of cereals: `@builtin` for the one slayer
+  carries (`manufacture/plants/cereals/profiles.yaml`, which holds
+  `zea-mays`), or a file beside the set. the book says everything about
+  the plant: its year by date, the sizes and counts of its parts, its
+  colours, and where each number came from.
+- `area` (west, south, east and north) or `corners` (3 to 64, each
+  `[east, north]`, in order round the field) is its outline, in the
+  terrain's metres as a thing's `east` and `north` are; one of the two.
+- `rows` is the way they run, degrees clockwise from north, and how far
+  apart they are; `spacing` is how far apart the places in a row are.
+  the rows start at the outline's first corner. a place is kept as often
+  as the book's crop comes up, and strays a little along and across.
+- `near` and `far` are how far from the set's camera the plants are drawn
+  at demo and at quick; past `far` they are drawn at hull. a few plants of
+  each level are made and shared by every place, so a field far off is
+  cheap. they are 15 m and 60 m where the field does not say them.
+- the places the rows walk across the box the outline fills, square to
+  the rows, are capped at 200000; the reader refuses a field past that,
+  saying how many it walks.
+- the stage is the date's, by the book's calendar: stubble through the
+  winter, bare from the day it is tilled till the seedlings are up, then
+  seedling, knee-high, green, tasselled with ears in husk and silk, ripe
+  and drying with its ears hanging, and stubble from the harvest. a field
+  needs the scene's date and its terrain, and is refused without them.
+
+`testdata/maize/study.yaml` is a field on the made ground of the
+distillery's window.
+
+## terraced ground
+
+a terrain may lay flights of `terraces`, built as terraces are: a
+dry-stone wall along each step's downhill edge, earth cut from the uphill
+part and filled behind it until the tread is level, and topsoil on the
+tread.
+
+    terrain:
+      terraces:
+        the corn terraces:
+          outline: [[1682.74, 1320.76], [1695.58, 1262.14],
+                    [1754.20, 1274.98], [1741.36, 1333.60]]
+          tread: {value: 4, unit: m}
+          batter: 0.2
+          stone: {value: 0.4, unit: m}
+          cope: {value: 0.6, unit: m}
+          grade: 0.4
+          soil: {name: grass, reflectance: [0.12, 0.2, 0.05], source: "..."}
+          tilled: {name: tilled earth, reflectance: [0.07, 0.05, 0.035],
+                   source: "..."}
+
+- `outline` is 3 to 64 corners `[east, north]`, convex. nothing outside
+  it changes, and nothing steps where it meets the made ground.
+- the margin is the band inside the outline across which each tread eases
+  into the natural ground: at a depth into it, the made ground departs
+  from the natural toward the tread's level by at most `grade` (rise over
+  run) times the depth. it keeps the ground's own cover, and no field is
+  sown on it.
+- the margin is the rise over the grade wide, the narrowest that takes a
+  whole rise, so each tread meets it at its own level; a `margin` may say
+  it wider, and one said narrower is refused.
+- across the margin each riser's wall runs on along the riser, as high as
+  the drop it holds at each place, tapering to nothing at the outline. it
+  ends cleanly where the drop is under half a course.
+- the treads are the ground between contours of the survey a `rise`
+  apart, or, with `tread`, the rise that depth gives on the outline's mean
+  slope; one of the two. each tread is set level where what is cut from
+  it and its margin fills what is under them; the draw's notes say the
+  rise, the walls' heights, the margin, how far it moved the levels, and
+  the earth moved.
+- each riser is the contour between two treads, and its wall is stacked of the terrain's
+  `strew` stones and colours (a flight needs a strew), as high as the drop, its foot on
+  the lower tread, leaning into the hill by `batter` (run over rise) so its top course's
+  back is on the contour, and capped with a course of `cope` stones. the strew's `clear`
+  outlines keep its strewn stones off their ground, and the walls stand through them, so
+  a flight kept clear of loose stones still has its walls.
+- the treads take `soil`, or `tilled` where a field lies over them; each
+  is a cover surface laid everywhere, with a `mottle` if it says one.
+- a field over a flight is sown along each tread's contour, half a row
+  clear of the walls, never on one; its `rows` heading is not used there.
+  each tread's rows follow the contour under it, or the one over it where
+  none of the one under lies past the margin, run on straight past its
+  ends, so the whole tread is sown however the contours meet the outline.
+  a field over terraces is convex.
+- cameras and things founded on the ground stand on the treads.
+
+a flight may carry `water` down it, as the Inca andenes do:
+
+    water:
+      head: [1747.30, 1329.79]
+      outfall: [1689.63, 1265.96]
+      width: {value: 0.3, unit: m}
+      depth: {value: 0.15, unit: m}
+      flow: {value: 0.08, unit: m}
+      fall: 0.005
+      spout: {value: 0.2, unit: m}
+      lining: {name: dressed basalt, reflectance: [0.09, 0.085, 0.08],
+               source: "..."}
+
+- each tread with room for one has a channel along it at the foot of the
+  wall over it, `width` wide between its linings, cut into the tread
+  `depth` deep where it begins, its bed falling `fall` (rise over run)
+  along it. the tread stays level, and no field is sown in a channel.
+- at the channel's downstream end the water runs across the tread to the
+  wall below, out through a spout reaching `spout` past the wall's top,
+  and falls into the next channel, which runs back the other way, so the
+  water zigzags down the flight.
+- the top channel begins at its end nearest `head`, fed across the tread
+  over it from the way toward the head; the lowest channel's water is led
+  toward `outfall` until it leaves the tread. neither is drawn past the
+  flight's treads.
+- the channels and spouts are lined with `lining`, a surface laid
+  everywhere; the water runs `flow` deep, clear water darkened over the
+  way light takes through it, so the stone shows through a shallow
+  channel. it falls from each spout as a sheet the channel's width,
+  thinning as it speeds. the draw's notes say each run's ends and fall.
+- where the water lands part way along the channel below, that channel
+  runs from there back the other way, and the rest of it is not dug.
+
+`testdata/terraces/study.yaml` is a flight of corn terraces on the
+distillery's hillside, south of the stair.
+
+## ground kept clear
+
+a set may keep ground clear: a walk, a stair, a yard, where nothing
+stands but what the set says the ground is for.
+
+    set:
+      clear:
+        the stair's first flight:
+          outline: [[1669.6, 1324.2], [1682.4, 1351.9],
+                    [1686.5, 1350.0], [1673.7, 1322.3]]
+          for: [the hillside stair, the walk's arbor, bank fern]
+
+- `outline` is 3 to 64 corners `[east, north]`, convex or not.
+- `for` is the names of what may stand in it: a thing by its name, its
+  recipe or its kind, a flight of terraces or a field by its name.
+- the set is refused when it is read, naming the ground and what is in
+  it, where a thing's foot (its `east` and `north`, or its `position`)
+  lies inside an outline, or a flight's outline or a field's corners
+  share any ground with one, and the ground is not for it. `slayer
+  assess` reads the set, so it says so before anything is drawn.
+- it checks feet and outlines, not a crown or a part of an assembly: a
+  tree whose trunk stands clear may still lean its crown over the walk,
+  and the posts of an assembly stand where its file puts them.
+
 ## how steep the ground a stand grows on may be
 
 a stand scattered over terrain, one with no habit, may say `steepest`: the
@@ -561,6 +805,22 @@ degrees:
           standoff_x: 12
           standoff_y: -17
           standoff_z: 6.4
+
+the asset is any thing of the set, a recipe or a kind. one written with
+`east` and `north` and no `up` is founded on the terrain. it stands on the
+ground the picture draws where the terrain asks made ground, with its beds
+and flutes; where it asks none, on the survey's nearest sample; and its own
+`height` above that. a camera that stands off one, or points to one, is
+placed from where it stands.
+
+by default `standoff_z` is metres over the thing's feet, as it always was. a camera may
+say `standoff_over: ground` (schema version 2) to stand over the ground instead: its
+`standoff_x` and `standoff_y` are still taken from the thing, and its `standoff_z` is
+its height over the ground drawn where the camera stands, so 1.65 is an eye's height up
+a slope or down it, and the thing's own height is not added.
+
+where there is no ground under the camera, it stands over the thing as by default.
+`standoff_over: thing` says the default, and any other word is refused.
 
 or stands at a place and looks at one:
 
@@ -1011,7 +1271,7 @@ or from a level `base`, with the share of what it meets it scatters, its
 - `nitrogen-dioxide` is that gas mixed through the mist where it is
   thickest, in parts in a thousand million. It absorbs and does not
   scatter, most in the blue: 0.33 inverse megametres a part at the green
-  channel (the revised IMPROVE equation), three times that at the blue and
+  channel (the revised atmospheric visibility equation), three times that at the blue and
   0.45 of it at the red, which two are not yet read from a measured
   spectrum.
 

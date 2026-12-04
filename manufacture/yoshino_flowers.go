@@ -14,6 +14,36 @@ const (
 	cherryAnther = 4
 )
 
+// farCoverage is how many times a far Yoshino's corolla is drawn wider
+// than a flower: a flower there is smaller than a pixel, so a wider one
+// stands for the area of its neighbours.
+const farCoverage = 2.65
+
+// Near sprays carry the one umbel of the spray and this many more round
+// it, so that a crown in bloom reads as a cloud of blossom; a far spray
+// carries three, as it always did.
+const (
+	nearReplicas = 4
+	farReplicas  = 3
+)
+
+// flowerStyle is how much of a flower is drawn: a corolla standing for it,
+// its anatomy lightened for a crown in view, or all of it for a close umbel.
+type flowerStyle int
+
+// The styles of a flower, from the lightest.
+const (
+	styleCorolla flowerStyle = iota
+	styleNear
+	styleFull
+)
+
+// nearStamens is the stamens a near flower draws, fewer than the twenty of
+// a flower seen in full; they are lost among the petals at crown range.
+// The full anatomy, seven replicas to a spray, took eleven gigabytes and
+// did not finish the arbor in sixteen minutes.
+const nearStamens = 5
+
 // cherrySurfaces are a Yoshino's flower surfaces: three petal tints, the
 // calyx and the anthers.
 type cherrySurfaces [5]surface
@@ -46,16 +76,42 @@ func (flowers *cherrySurfaces) dress(plant *good, smooth bool) {
 
 // bloom is one flower of a diameter in a tint: a corolla, or close up
 // its petals, calyx lobes and stamens one by one.
-func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint int, detailed, compact bool) {
+func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint int, style flowerStyle, compact bool) {
 	r := diameter * .5
-	if !detailed {
+	switch style {
+	case styleCorolla:
 		if compact {
 			flowers[tint] = flowering.CompactCorolla[face](flowers[tint], f, r, 5)
 		} else {
 			flowers[tint] = flowering.Corolla[face](flowers[tint], f, r, 5)
 		}
-		return
+	case styleNear:
+		flowers.nearBloom(f, r, tint)
+	default:
+		flowers.fullBloom(f, r, tint)
 	}
+}
+
+// nearBloom is a flower of radius r with five simple petals and a few
+// stamens, which is what the eye takes from a crown in view.
+func (flowers *cherrySurfaces) nearBloom(f flowering.Frame, r float64, tint int) {
+	for i := range 5 {
+		a := fullTurn * float64(i) / 5
+		at := flowering.At(f.Radial(.093*r, a, 0), f.Axis, 0)
+		at.Across = f.Radial(1, a, 0).Sub(f.Centre)
+		at.Side = at.Axis.Cross(at.Across)
+		flowers[tint] = flowering.SimplePetal[face](flowers[tint], at, .93*r, .79*r, .27*r, .16)
+	}
+	for i := range nearStamens {
+		a := float64(i) * 2.39996
+		end := f.Radial(r*(.14+.2*float64(i%3)/2), a, r*.4)
+		flowers[cherryAnther] = flowering.Spindle[face](flowers[cherryAnther], f.Centre, end, .02*r)
+	}
+}
+
+// fullBloom is a flower of radius r in all its anatomy, its petals,
+// calyx lobes and stamens one by one.
+func (flowers *cherrySurfaces) fullBloom(f flowering.Frame, r float64, tint int) {
 	for i := range 5 {
 		a := fullTurn * float64(i) / 5
 		at := flowering.At(f.Radial(.093*r, a, 0), f.Axis, 0)
@@ -79,7 +135,11 @@ func (flowers *cherrySurfaces) bloom(f flowering.Frame, diameter float64, tint i
 
 // umbel is one umbel of the seeded number of flowers.
 func (flowers *cherrySurfaces) umbel(from seed, base, axis maths.Vec, wood, detailed bool, coverage float64) {
-	flowers.umbelFlowers(from, base, axis, wood, detailed, coverage, yoshinoUmbelCount(from))
+	style := styleCorolla
+	if detailed {
+		style = styleFull
+	}
+	flowers.umbelFlowers(from, base, axis, wood, style, coverage, yoshinoUmbelCount(from))
 }
 
 // yoshinoUmbelCount gives the number of flowers carried by one umbel.
@@ -91,11 +151,15 @@ func yoshinoUmbelCount(from seed) int {
 // sprays the same flower count, with independently varied petals.
 func (flowers *cherrySurfaces) crownUmbels(from seed, base, axis maths.Vec, wood, detailed bool, coverage float64, stem func(maths.Vec)) {
 	count := yoshinoUmbelCount(from)
-	flowers.umbelFlowers(from, base, axis, wood, detailed, coverage, count)
+	style, replicas := styleCorolla, farReplicas
+	if detailed {
+		style, replicas = styleNear, nearReplicas
+	}
+	flowers.umbelFlowers(from, base, axis, wood, style, coverage, count)
 	rotation := fullTurn * from.draw(7, 0, 0)
-	for i := range 3 {
+	for i := range replicas {
 		replica := from.sprout(8, i)
-		angle := rotation + fullTurn*float64(i)/3 + .32*replica.swing(0, 0, 0)
+		angle := rotation + fullTurn*float64(i)/float64(replicas) + .32*replica.swing(0, 0, 0)
 		offset := gardenDirection(angle).Scale(.085 + .083*replica.draw(0, 0, 1))
 		offset = offset.Add(maths.V(0, .095*replica.swing(0, 0, 2), 0))
 		tip := base.Add(offset)
@@ -103,12 +167,12 @@ func (flowers *cherrySurfaces) crownUmbels(from seed, base, axis maths.Vec, wood
 			stem(tip)
 		}
 		normal := axis.Add(offset.Unit().Scale(.33)).Unit()
-		flowers.umbelFlowers(replica, tip, normal, wood, false, coverage, count)
+		flowers.umbelFlowers(replica, tip, normal, wood, style, coverage, count)
 	}
 }
 
 // umbelFlowers stages the given number of flowers around one spray.
-func (flowers *cherrySurfaces) umbelFlowers(from seed, base, axis maths.Vec, wood, detailed bool, coverage float64, count int) {
+func (flowers *cherrySurfaces) umbelFlowers(from seed, base, axis maths.Vec, wood bool, style flowerStyle, coverage float64, count int) {
 	f := flowering.At(base, axis, fullTurn*from.draw(1, 0, 0))
 	for i := range count {
 		a := fullTurn * (float64(i) + .37*from.swing(2, i, 0)) / float64(count)
@@ -118,7 +182,7 @@ func (flowers *cherrySurfaces) umbelFlowers(from seed, base, axis maths.Vec, woo
 			flowers[cherryCalyx] = flowering.Spindle[face](flowers[cherryCalyx], base, tip, .00065)
 		}
 		flowers.bloom(flowering.At(tip, normal, fullTurn*from.draw(2, i, 3)), coverage*(.038+.015*from.draw(2, i, 4)),
-			bloomColour(from.draw(2, i, 5)), detailed, !wood)
+			bloomColour(from.draw(2, i, 5)), style, !wood)
 	}
 }
 

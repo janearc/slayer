@@ -70,13 +70,20 @@ type CompositionRoad struct {
 
 const contactTolerance = 1e-6
 
+// finiteNumber excludes infinities and NaN from authored city coordinates and dimensions.
 func finiteNumber(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+
+// finitePoint checks each of the three authored coordinates.
 func finitePoint(p [3]float64) bool {
 	return finiteNumber(p[0]) && finiteNumber(p[1]) && finiteNumber(p[2])
 }
+
+// isBox recognizes composition parts that use rectangular bounds.
 func isBox(p CompositionPart) bool {
 	return p.Type == "body" || p.Type == "leg" || p.Type == "deck" || p.Type == "storey-band"
 }
+
+// contains checks whether the supplied point lies inside the part’s box.
 func (p CompositionPart) contains(q [3]float64) bool {
 	for axis := range 3 {
 		if q[axis] < p.At[axis]-contactTolerance || q[axis] > p.At[axis]+p.Size[axis]+contactTolerance {
@@ -85,6 +92,8 @@ func (p CompositionPart) contains(q [3]float64) bool {
 	}
 	return true
 }
+
+// surface checks whether the point lies on the part’s box surface.
 func (p CompositionPart) surface(q [3]float64) bool {
 	if !p.contains(q) {
 		return false
@@ -96,6 +105,8 @@ func (p CompositionPart) surface(q [3]float64) bool {
 	}
 	return false
 }
+
+// restsOn checks that the part touches a supporting top surface with overlapping bounds.
 func (p CompositionPart) restsOn(q CompositionPart) bool {
 	if math.Abs(p.At[1]-q.At[1]-q.Size[1]) > contactTolerance {
 		return false
@@ -107,6 +118,8 @@ func (p CompositionPart) restsOn(q CompositionPart) bool {
 	}
 	return true
 }
+
+// interpolate places a point between two city coordinates by the given share.
 func interpolate(a, b [3]float64, t float64) [3]float64 {
 	return [3]float64{a[0] + t*(b[0]-a[0]), a[1] + t*(b[1]-a[1]), a[2] + t*(b[2]-a[2])}
 }
@@ -450,7 +463,7 @@ func (c Composition) DesignSeed(seed Seed) (Design, error) {
 	d := Design{Name: c.Name}
 	for _, p := range c.Parts {
 		if p.Type == "helix" {
-			d.Elements = append(d.Elements, put(p.ID, helixForm{p}, look, maths.V(0, 0, 0)))
+			d.Elements = append(d.Elements, putAt(p.ID, helixForm{p}, look, 0, 0, 0))
 			continue
 		}
 		if p.Type == "ramp" {
@@ -492,19 +505,19 @@ func (c Composition) DesignSeed(seed Seed) (Design, error) {
 				if float64(x>>11)/float64(uint64(1)<<53) < p.LitShare {
 					look = &lit
 				}
-				d.Elements = append(d.Elements, put(p.ID, Box{size[0], size[1], size[2]}, look, maths.V(at[0], at[1], at[2])))
+				d.Elements = append(d.Elements, putAt(p.ID, Box{size[0], size[1], size[2]}, look, at[0], at[1], at[2]))
 			}
 			continue
 		}
 		if p.Type == "storey-band" {
 			height := p.Size[1] / float64(p.Count)
 			for floor := range p.Count {
-				d.Elements = append(d.Elements, put(p.ID, Box{p.Size[0], height, p.Size[2]}, look, maths.V(p.At[0], p.At[1]+float64(floor)*height, p.At[2])))
+				d.Elements = append(d.Elements, putAt(p.ID, Box{p.Size[0], height, p.Size[2]}, look, p.At[0], p.At[1]+float64(floor)*height, p.At[2]))
 			}
 			continue
 		}
 		if isBox(p) {
-			d.Elements = append(d.Elements, put(p.ID, Box{p.Size[0], p.Size[1], p.Size[2]}, look, maths.V(p.At[0], p.At[1], p.At[2])))
+			d.Elements = append(d.Elements, putAt(p.ID, Box{p.Size[0], p.Size[1], p.Size[2]}, look, p.At[0], p.At[1], p.At[2]))
 			continue
 		}
 		for i := 0; i < p.Count; i++ {

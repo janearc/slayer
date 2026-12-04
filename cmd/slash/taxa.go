@@ -24,7 +24,7 @@ var taxonFolders = []string{"manufacture/animals", "manufacture/plants"}
 // The words the taxon view says of itself.
 const (
 	taxaNote = "The taxa: the animals and plants the manufactory makes. " +
-		"cd into a taxon, ls to list it, ./NAME --help for a constructor."
+		"Use ls to explore, taxa search TERM to find a constructor, or taxa help."
 	noDocWords = "no PACKAGE.md here"
 	// groupingWords begin what a taxon folder with no code of its own
 	// says: the taxa it holds follow.

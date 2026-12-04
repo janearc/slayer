@@ -15,6 +15,7 @@ type fibres struct {
 	optical                *mesh.FibreField
 }
 
+// at builds the growth group’s posed strand mesh on the supplied skin.
 func (group growth) at(points, normals []maths.Vec, faces [][3]int, skin *mesh.Mesh) (thing.Thing, error) {
 	var cloth fibres
 	if group.material.Fibre != nil {
@@ -52,6 +53,7 @@ func (group growth) at(points, normals []maths.Vec, faces [][3]int, skin *mesh.M
 	return thing.Thing{Shape: made, Material: &group.material, Motion: thing.Still(maths.Local())}, nil
 }
 
+// mesh selects the mesh representation for strands with or without optical tangents.
 func (cloth fibres) mesh() (*mesh.Mesh, error) {
 	if cloth.optical != nil {
 		return mesh.NewWithFibres(cloth.points, cloth.paint, cloth.faces, cloth.normals, *cloth.optical)
@@ -189,6 +191,7 @@ func transport(axis, previous, tangent maths.Vec) maths.Vec {
 	return rotation.Out(axis)
 }
 
+// vertex appends a shaft vertex with its rest and optical data where available.
 func (cloth *fibres) vertex(point, rest, normal, centre, tangent maths.Vec) int {
 	index := len(cloth.points)
 	cloth.points = append(cloth.points, point)

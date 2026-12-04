@@ -11,6 +11,7 @@ const (
 	engineRing
 )
 
+// dressThrow adds the rotating throw’s display finishes to the shared engine palette.
 func dressThrow(a *gadgetAssembly) {
 	dressVEngine(a)
 	a.object.dressed[engineJournal] = &thing.Material{
@@ -24,6 +25,7 @@ func dressThrow(a *gadgetAssembly) {
 	}
 }
 
+// drawCrank builds the standalone throw’s crank geometry.
 func (one VEngineThrow) drawCrank(a *gadgetAssembly) {
 	one.drawCheeks(a)
 	for _, side := range []float64{-1, 1} {
@@ -33,6 +35,7 @@ func (one VEngineThrow) drawCrank(a *gadgetAssembly) {
 	}
 }
 
+// drawCheeks places the paired cheeks beside the crank journals.
 func (one VEngineThrow) drawCheeks(a *gadgetAssembly) {
 	b := one.bore
 	pin := maths.V(0, one.radius, 0)
@@ -43,6 +46,7 @@ func (one VEngineThrow) drawCheeks(a *gadgetAssembly) {
 	}
 }
 
+// drawCheek constructs one cheek at the requested side of the throw.
 func (one VEngineThrow) drawCheek(a *gadgetAssembly, side float64) {
 	b := one.bore
 	cheek := side * (one.cheekHalf + .06*b)
@@ -50,6 +54,7 @@ func (one VEngineThrow) drawCheek(a *gadgetAssembly, side float64) {
 	a.witnessRing(maths.V(0, -.16*b, cheek), .07*b, .183*b, .059*b, engineCrank)
 }
 
+// drawRod builds the small and large bearings and rod shank.
 func (one VEngineThrow) drawRod(a *gadgetAssembly) {
 	b := one.bore
 	big := maths.Vec{}
@@ -66,6 +71,7 @@ func (one VEngineThrow) drawRod(a *gadgetAssembly) {
 	}
 }
 
+// drawPiston constructs the piston and its wrist-pin geometry.
 func (one VEngineThrow) drawPiston(a *gadgetAssembly) {
 	b := one.bore
 	crown := gadgetAt(0, throwWristDepth*b, 0)
@@ -87,6 +93,7 @@ func (one VEngineThrow) drawPiston(a *gadgetAssembly) {
 		throwWristRadius*b, engineJournal)
 }
 
+// drawFixture builds the display support under the rotating throw.
 func (one VEngineThrow) drawFixture(a *gadgetAssembly) {
 	b, y := one.bore, one.centre().Y
 	a.casing(maths.Local(), gadgetBlack, .76*b, .095*b, 2*(one.cheekHalf+.40*b), .04*b)

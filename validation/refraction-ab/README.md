@@ -58,18 +58,17 @@ patch -d "$WORK/a2-1333" -p1 < validation/refraction-ab/patches/attempt-2-index-
 Each patched scene is byte-for-byte equal to the original scene used for that
 render; its SHA-256 appears in `sha256sums.txt`.
 
-The original four job YAMLs
-in the gallery retain their explicit relative output paths. The compact job
-plus `--out` replacement changes only the scene/output path coordinates: all
-other validated job settings are identical. Set `SLAYER_CACHE` to an
-absolute cache directory, then assess each generated job with
-`slayer assess JOB --out PNG`. To draw, submit `slayer draw JOB --out PNG --fresh`
-through [Azazel](../../doc/azazel.md), using distinct output paths.
-The checked-in
-render evidence used Game5 511afb9, source commit
-`f7889fb8fdfa167c2c12bb671d2d0f0ffab742c9`, and an unstamped custom Slayer
-binary with the hash in `sha256sums.txt`; exact commands and output logs are in
-the gallery `recipe.txt` and variant directories. No GPU or window was used.
+The original four job YAMLs in the gallery retain their explicit relative output paths.
+The compact job plus `--out` replacement changes only the scene/output path coordinates:
+all other validated job settings are identical. Set `SLAYER_CACHE` to an absolute cache
+directory, then assess each generated job with `slayer assess JOB --out PNG`.
+
+To draw, submit `slayer draw JOB --out PNG --fresh` through
+[Azazel](../../doc/azazel.md), using distinct output paths. The checked-in render
+evidence used Game5 511afb9, source commit `f7889fb8fdfa167c2c12bb671d2d0f0ffab742c9`,
+and an unstamped custom Slayer binary with the hash in `sha256sums.txt`; exact commands
+and output logs are in the gallery `recipe.txt` and variant directories. No GPU or
+window was used.
 
 ## Compact reproduction verification
 

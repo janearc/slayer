@@ -45,7 +45,7 @@ func (drawing *drawer) eraAt(at place) string {
 // bay's era has a palette of its own, one drawn from that.
 func (plan rowPlan) eraColour(drawing *drawer, at place) option {
 	if drawing.era != "" && drawing.has("palette-"+drawing.era) {
-		return drawing.pick("palette", drawing.options("palette"), at)
+		return drawing.optionAt("palette", at)
 	}
 	return plan.colours[at.Bay]
 }

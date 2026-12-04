@@ -96,7 +96,7 @@ func TestTheFirstWordCompletesFromCommands(t *testing.T) {
 	root, _ := completionFixture(t)
 	done := completing(t, root, root)
 	for line, want := range map[string]string{"inc": "incoming ",
-		"which-m": "which-model ", "  pre": "  pre-flight ",
+		"which-m": "which-model ", "  pre-": "  pre-flight ", "  prev": "  preview ", "  pre": "  pre",
 		"sha25": "sha256sum ", "tax": "taxa ", "gre": "grep ", "c": "c"} {
 		if got := finish(done, line); got != want {
 			t.Errorf("%q became %q, want %q", line, got, want)
@@ -450,8 +450,9 @@ func TestTheShellsCommandNamesAreOneListOfWhatItRuns(t *testing.T) {
 			t.Errorf("%s is not dispatched and listed", name)
 		}
 	}
-	if len(slashCommands) != len(slices.Compact(slices.Sorted(
-		slices.Values(slashCommands)))) {
+	names := slices.Sorted(slices.Values(slashCommands))
+	unique := slices.Compact(names)
+	if len(slashCommands) != len(unique) {
 		t.Errorf("a name is listed twice: %q", slashCommands)
 	}
 }
@@ -471,8 +472,8 @@ func TestTheTurtleProgramsAreTheTurtleModulesOwn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	source, err := os.ReadFile(filepath.Join(strings.TrimSpace(string(dir)),
-		"coreutils.go"))
+	root := strings.TrimSpace(string(dir))
+	source, err := os.ReadFile(filepath.Join(root, "coreutils.go"))
 	if err != nil {
 		t.Fatal(err)
 	}

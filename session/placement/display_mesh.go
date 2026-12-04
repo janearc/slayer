@@ -19,7 +19,8 @@ type displayBuilder struct {
 	edges           map[uint64]struct{}
 	components      displayComponents
 	// heightFields enables labeled height-field approximations for staged views.
-	heightFields bool
+	heightFields       bool
+	coarseHeightFields bool
 	// localPicking uses a light face index in the cached working view.
 	localPicking bool
 	// material is the name of the material of the part being added.

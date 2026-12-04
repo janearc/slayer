@@ -92,12 +92,12 @@ type staging struct {
 	have           stock
 	made           tally
 	places         map[string]maths.Vec
-	detailAnchors  map[string]set.Thing
 	radii          map[string]float64
 	recipes        set.Set
 	stood          []standing
 	ground         terrain.Window
 	near           *nearGround
+	drawn          *mesh.Mesh // made ground once laid (drawn_ground.go)
 	groundExtent   maths.Box
 	west           float64
 	north          float64
@@ -105,6 +105,13 @@ type staging struct {
 	worldShift     maths.Vec
 	groundlessAir  bool
 	airAltitude    float64
+	// grounds are the ground's drawn meshes, the coarse window's and the
+	// near window's and the terraces' treads, for what stands on the
+	// ground to find it under it.
+	grounds []*mesh.Mesh
+	// terraces are the flights of terraces laid on the ground
+	// (terraces.go).
+	terraces []flight
 	// airedSun is the exact value and insertion index emitted by aired; it
 	// is never inferred by matching floating-point light values.
 	airedSun *stagedDistantSource
@@ -456,6 +463,8 @@ func filmed(read set.Set, given asked) (asked, error) {
 		film.Sections()
 	given.sections.drift = film.Drift()
 	given.filter = film.Filter()
+	given.meterMost = film.MeterMost()
+	given.bounces = film.Bounces()
 	given.night = read.Light() == "moon"
 	given.cachedLighting = read.VolumeLighting() == "cached"
 	given = given.resolved(read.Flag)
@@ -497,7 +506,8 @@ func (stage *staging) eye(read set.Set) (maths.Subspace, error) {
 		return stage.faceEye(fit)
 	}
 	if stage.given.camera != "" {
-		shot, err := namedShot(read, stage.given.camera, stage.where)
+		shot, err := namedShot(read, stage.given.camera, stage.where,
+			stage.groundHeight)
 		if err != nil {
 			return maths.Subspace{}, fmt.Errorf("%s: %w", stage.given.set,
 				err)
@@ -514,7 +524,7 @@ func (stage *staging) eye(read set.Set) (maths.Subspace, error) {
 		}
 		return shot.Eye(), nil
 	}
-	shots, err := read.StaticShots(stage.where)
+	shots, err := read.StaticShotsOver(stage.where, stage.groundHeight)
 	if err != nil || len(shots) == 0 {
 		return maths.Subspace{}, fmt.Errorf("%s: no camera: %v",
 			stage.given.set, err)
@@ -680,6 +690,8 @@ func (given asked) lensOf(shot set.Shot) asked {
 // withShotOptics installs the named camera's framing where the rest of
 // the draw can honor it.
 func (given *asked) withShotOptics(shot set.Shot) error {
+	focus := shot.Focus()
+	given.shotFocus = &focus
 	optics, has := shot.Optics()
 	if !has {
 		return nil
@@ -699,29 +711,36 @@ func (given *asked) withShotOptics(shot set.Shot) error {
 
 // namedShot is the set's camera of a name, made ready. A name the set
 // has no camera by is refused, with the names it has.
-func namedShot(read set.Set, name string, where set.Where) (set.Shot,
-	error) {
+func namedShot(read set.Set, name string, where set.Where,
+	ground set.Ground) (set.Shot, error) {
 	names := read.Cameras()
 	if !slices.Contains(names, name) {
 		return set.Shot{}, fmt.Errorf("the set has no camera %q; its "+
 			"cameras are %s", name, strings.Join(names, ", "))
 	}
-	return read.Shot(name, where)
+	return read.ShotOver(name, where, ground)
 }
 
-// where is where a named thing stands, for the set's cameras.
+// where is where a named thing stands, for the set's cameras: where it
+// was stood, or else where the ground puts it, worked as staging works
+// it. A camera is asked before the things are made, by the leveller as it
+// lays made ground, so a thing founded on the ground has its place from
+// the ground and its height above it, and not from the set's own words.
+//
+// What it works out is not kept: before the made ground is laid the ground
+// is the survey's, and after it, the made ground's.
 func (stage *staging) where(name string) (maths.Vec, bool) {
-	at, found := stage.places[name]
-	if !found {
-		if placed, available := stage.detailAnchors[name]; available {
-			origin, err := stage.thingPlace(placed)
-			if err == nil {
-				stage.places[name] = origin
-				return origin, true
-			}
-		}
+	if at, stood := stage.places[name]; stood {
+		return at, true
 	}
-	return at, found
+	for _, placed := range stage.recipes.Things() {
+		if placed.Name() != name {
+			continue
+		}
+		origin, err := stage.thingPlace(placed)
+		return origin, err == nil
+	}
+	return maths.Vec{}, false
 }
 
 // sunDown is whether the set is lit by a sun that its place, date and
@@ -749,10 +768,10 @@ func (stage *staging) light(read set.Set) error {
 	}
 	if sunDown(read) {
 		world, _ := read.World()
-		if _, authored := world.Sky(); !authored {
-			stage.world.Sky = sky.Gradient{}
+		if _, authored := world.Sky(); authored {
+			return nil
 		}
-		return nil
+		return stage.twilight(read)
 	}
 	if read.Air() != "" {
 		return stage.aired(read)
@@ -871,8 +890,7 @@ func (stage *staging) skies(read set.Set, moon maths.Vec) error {
 // the sea is taken at the sea, where the dip is zero.
 func (stage *staging) twilit(sun set.Sun) (*moonlight.Sky, error) {
 	azimuth, altitude := sun.Where()
-	out := earthRadius / (earthRadius + math.Max(0, stage.lowest))
-	dip := math.Acos(out) / maths.Degree
+	dip := stage.dip()
 	if !(altitude < -dip) {
 		return nil, fmt.Errorf("%s: the sun at %g degrees is not "+
 			"hidden by the earth, whose horizon dips %.2f degrees "+
@@ -885,6 +903,13 @@ func (stage *staging) twilit(sun set.Sun) (*moonlight.Sky, error) {
 	return sky, err
 }
 
+// dip is how far, in degrees, the horizon dips seen from the ground's
+// lowest height, the sea's where the ground is under it.
+func (stage *staging) dip() float64 {
+	out := earthRadius / (earthRadius + math.Max(0, stage.lowest))
+	return math.Acos(out) / maths.Degree
+}
+
 // terrain is the set's ground from the model its source key pins,
 // checked as pinned on the reader's shelf before it is read.
 func (stage *staging) terrain(read set.Set) error {
@@ -895,7 +920,10 @@ func (stage *staging) terrain(read set.Set) error {
 	var asset *pinnedAsset
 	var err error
 	if catalogue := ground.Catalogue(); len(catalogue) > 0 {
-		asset, err = pinnedBundledTerrain(ground.From(), ground.File(), catalogue)
+		asset, err = pinnedBundledAsset(ground.From(), ground.File(), fetchFlag, catalogue)
+		if err == nil && asset == nil {
+			err = fmt.Errorf("%s is not in %s", ground.From(), listFile)
+		}
 	} else {
 		asset, err = pinnedAssetAt(ground.From(), ground.File(), filepath.Dir(stage.given.set), fetchFlag)
 	}
@@ -913,9 +941,38 @@ func (stage *staging) terrain(read set.Set) error {
 	}
 	stage.lowest = stage.groundLowest()
 	stage.given.floor = stage.lowest
-	stage.groundExtent, err = stage.addGround(groundLook(ground,
-		stage.lowest))
-	return err
+	stage.bedded(ground)
+	return stage.laidGround(ground)
+}
+
+// laidGround adds the ground to the world, its flights of terraces laid
+// first and the water they carry, the swards its cover grows on it, and
+// the stones strewn over it and the plants grown over it.
+func (stage *staging) laidGround(ground set.Terrain) error {
+	if err := stage.layTerraces(ground); err != nil {
+		return err
+	}
+	look, err := stage.handedLook(ground)
+	if err != nil {
+		return err
+	}
+	stage.groundExtent, err = stage.addGround(look)
+	if err != nil {
+		return err
+	}
+	if err := stage.addTreads(ground); err != nil {
+		return err
+	}
+	if err := stage.addWater(ground); err != nil {
+		return err
+	}
+	if err := stage.swards(ground); err != nil {
+		return err
+	}
+	if err := stage.strewStones(ground); err != nil {
+		return err
+	}
+	return stage.plantCover(ground)
 }
 
 // groundLook is what the ground is made of: the cover the set says, laid
@@ -1017,19 +1074,27 @@ func pinnedAssetAt(key, file, near, flag string) (*pinnedAsset, error) {
 	return checkedShelfAsset(shelf, listed, key, file, flag, list)
 }
 
-func pinnedBundledTerrain(key, file string, raw []byte) (*pinnedAsset, error) {
-	shelf, err := sources.Here()
-	if err != nil {
-		return nil, fmt.Errorf("dataset %q requires a source shelf: %w", key, err)
-	}
+// pinnedBundledAsset is a shelf asset as the sources list a bundle
+// carries pins it, found and checked on the shelf.
+func pinnedBundledAsset(key, file, flag string, raw []byte) (*pinnedAsset, error) {
 	const catalog = "embedded sources.yaml"
 	list, err := sources.ReadBytes(catalog, raw)
 	if err != nil {
 		return nil, err
 	}
-	return checkedShelfAsset(shelf, catalog, key, file, fetchFlag, list)
+	if _, found := list.Find(key); !found {
+		return nil, nil
+	}
+	shelf, err := sources.Here()
+	if err != nil {
+		return nil, fmt.Errorf("dataset %q requires a source shelf: %w", key, err)
+	}
+	return checkedShelfAsset(shelf, catalog, key, file, flag, list)
 }
 
+// checkedShelfAsset is a source's file found on a shelf as a list pins
+// it: its path, and the sum it was checked by where that sum is the
+// file's own.
 func checkedShelfAsset(shelf, listed, key, file, flag string, list sources.List) (*pinnedAsset, error) {
 	source, found := list.Find(key)
 	if !found {
@@ -1095,7 +1160,8 @@ func nearest(dir, name string) (string, error) {
 }
 
 // at is a point of the scene for an easting and a northing in the
-// model's metres, on the ground there.
+// model's metres, on the ground there: the near window's, or the made
+// ground's where it is laid, or else the survey's nearest sample.
 func (stage *staging) at(east, north float64) (maths.Vec, error) {
 	if stage.near != nil && stage.near.holds(east-stage.west,
 		stage.north-north) {
@@ -1110,7 +1176,19 @@ func (stage *staging) at(east, north float64) (maths.Vec, error) {
 			east, north)
 	}
 	height := stage.ground.At(column, row) - stage.lowest
+	if drawn, made := stage.drawnAt(east-stage.west,
+		stage.north-north); made {
+		height = drawn
+	}
 	return maths.V(east-stage.west, height, stage.north-north), nil
+}
+
+// groundHeight is how high the ground stands at a place of the scene's
+// frame, x east and z south: where a thing founded there would stand, and
+// false where the place is off the ground.
+func (stage *staging) groundHeight(x, z float64) (float64, bool) {
+	place, err := stage.at(x+stage.west, stage.north-z)
+	return place.Y, err == nil
 }
 
 // thingPlace is where a thing the set names stands: the place it gives
@@ -1178,6 +1256,9 @@ func (stage *staging) stand(read set.Set) error {
 		stage.recordAuthor(start, "scene.set.stands", each.Name())
 	}
 	stage.rungNote()
+	if err := stage.stepped("fields", stage.fields, read); err != nil {
+		return err
+	}
 	for _, each := range read.Texts() {
 		if err := stage.letters(each); err != nil {
 			return fmt.Errorf("%s: %w", each.Name(), err)

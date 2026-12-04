@@ -14,6 +14,7 @@ type vehiclePanels struct {
 	openStations [2]int
 }
 
+// valid checks the panel counts and their relation to the loft stations.
 func (p vehiclePanels) valid(stations int) bool {
 	return p.Along >= 1 && p.Along <= 8 && p.Around >= 3 && p.Around <= 20 &&
 		(stations-1)*p.Along*p.Around <= 768
@@ -86,10 +87,13 @@ func (b *showcaseBuild) panelLoft(role slot, rings [][]maths.Vec, panels *vehicl
 
 type vehicleSkin struct{ surface }
 
+// skin returns the panel triangles already built for this skin.
 func (skin vehicleSkin) skin(cut) surface { return skin.surface }
 
+// panelMix interpolates two panel points in the same frame.
 func panelMix(a, b maths.Vec, fraction float64) maths.Vec { return a.Add(b.Sub(a).Scale(fraction)) }
 
+// panelStrip builds a closed strip between neighbouring panel boundaries.
 func panelStrip(from, to []maths.Vec, near, far maths.Vec,
 	along0, along1, start, end, outer, inner float64, closeNear, closeFar, closeSides bool,
 ) surface {

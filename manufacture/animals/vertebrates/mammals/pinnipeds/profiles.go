@@ -144,7 +144,10 @@ func Read(file string, raw []byte) (*Book, error) {
 	return book, nil
 }
 
+// Embedded returns an independent copy of the embedded profile bytes.
 func Embedded() []byte { return append([]byte(nil), profileRaw...) }
+
+// Get looks up a named profile and returns an independent snapshot.
 func (book *Book) Get(name string) (Profile, bool) {
 	if book == nil {
 		return Profile{}, false
@@ -153,6 +156,7 @@ func (book *Book) Get(name string) (Profile, bool) {
 	return p.snapshot(), found
 }
 
+// snapshot copies the profile’s slices and optional values for independent use.
 func (p Profile) snapshot() Profile {
 	p.Outline = slices.Clone(p.Outline)
 	p.WalrusOutline = slices.Clone(p.WalrusOutline)
@@ -236,6 +240,7 @@ func validateLoftProfile(loft *loftProfile) error {
 	return nil
 }
 
+// copyNumber duplicates an optional scalar and preserves omission.
 func copyNumber(p *float64) *float64 {
 	if p == nil {
 		return nil
@@ -252,7 +257,10 @@ var defaultBook = func() *Book {
 	return book
 }()
 
+// Default returns the checked built-in profile book.
 func Default() *Book { return defaultBook }
+
+// defaultPinniped requires the named profile to exist in the embedded book.
 func defaultPinniped(name string) Profile {
 	p, found := defaultBook.Get(name)
 	if !found {
@@ -302,6 +310,7 @@ func validSealOutline(stations [][4]float64) bool {
 	return true
 }
 
+// validWalrusStations checks the number, dimensions and ordering of authored walrus stations.
 func validWalrusStations(rows [][5]float64) bool {
 	if len(rows) < 2 || len(rows) > 64 {
 		return false
@@ -364,4 +373,5 @@ func SpinePose(pose skeleton.Pose, names []string, flex, bend float64,
 	return pose, nil
 }
 
+// finite excludes infinities and NaN from profile values.
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }

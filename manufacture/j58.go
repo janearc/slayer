@@ -1003,8 +1003,8 @@ func (size j58Sizes) lyingAt(height float64) maths.Subspace {
 // the engine and as wide as the envelope, placed.
 func (size j58Sizes) extentIn(place maths.Subspace) maths.Box {
 	reach := size.Envelope * spaceHalf
-	low := maths.V(math.Inf(spaceOne), math.Inf(spaceOne), math.Inf(spaceOne))
-	high := low.Neg()
+	box := maths.EmptyBounds()
+	low, high := box.Min, box.Max
 	for _, x := range []float64{-reach, reach} {
 		for _, y := range []float64{spaceZero, size.Length} {
 			for _, z := range []float64{-reach, reach} {

@@ -20,7 +20,7 @@ func previewMutation(action string, apply pzm.Do) pzm.Do {
 			Options map[string]any `json:"options"`
 			Notice  string         `json:"notice"`
 		}{
-			DryRun: true, Action: action, Queue: call.Value("queue"), Args: call.Args(),
+			DryRun: true, Action: action, Queue: queueRoot(call), Args: call.Args(),
 			Options: previewOptions(action, call),
 			Notice:  "intent only; inputs and queue state are not validated; nothing was submitted or executed",
 		}

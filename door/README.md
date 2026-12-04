@@ -19,6 +19,7 @@ holds no picture-making of its own.
   `--out`, `--width`, `--height`, `--rays`, `--spp`, `--at`,
   `--camera`, `--renderer`, `--quality`, and the schema’s switches:
   `--vibes`, `--fastlight`, `--lamp-store`, `--sky-looks`, `--restir`.
+
   `--rays` sets the per-side count and `--spp` the total. both
   override the job’s sampling setting. give one or leave the job’s
   setting in place.

@@ -26,7 +26,7 @@ func New(eye maths.Subspace, field measure.Angle, width, height int,
 	pixelAspect float64, near measure.Length,
 ) (Perspective, error) {
 	angle, distance := field.InRadians(), near.InMetres()
-	if !finitePoint(eye.Origin) || !validOrientation(eye.Orientation) ||
+	if !eye.Origin.Finite() || !validOrientation(eye.Orientation) ||
 		(eye.Scale != 0 && eye.Scale != 1) || width < 1 || height < 1 ||
 		!finite(angle) || angle <= 0 || angle >= math.Pi ||
 		!finite(pixelAspect) || pixelAspect <= 0 || !finite(distance) || distance <= 0 {
@@ -55,7 +55,7 @@ func validOrientation(orientation maths.Orientation) bool {
 	allowance := math.Sqrt(math.Nextafter(1, 2) - 1)
 	axes := [3]maths.Vec{orientation.X, orientation.Y, orientation.Z}
 	for index, axis := range axes {
-		if !finitePoint(axis) || math.Abs(axis.Dot(axis)-1) > allowance {
+		if !axis.Finite() || math.Abs(axis.Dot(axis)-1) > allowance {
 			return false
 		}
 		for _, other := range axes[index+1:] {
@@ -69,6 +69,3 @@ func validOrientation(orientation maths.Orientation) bool {
 
 // finite rejects invalid arithmetic before culling or budget selection.
 func finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
-
-// finitePoint does not square large world coordinates to validate them.
-func finitePoint(point maths.Vec) bool { return finite(point.X) && finite(point.Y) && finite(point.Z) }

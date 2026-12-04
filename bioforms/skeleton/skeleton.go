@@ -64,6 +64,7 @@ type Skeleton struct {
 // New is a skeleton with no bones.
 func New() *Skeleton { return &Skeleton{byName: map[string]int{}} }
 
+// snapshot copies the skeleton’s bones and name lookup for independent use.
 func (skeleton *Skeleton) snapshot() Skeleton {
 	return Skeleton{bones: slices.Clone(skeleton.bones), byName: maps.Clone(skeleton.byName)}
 }

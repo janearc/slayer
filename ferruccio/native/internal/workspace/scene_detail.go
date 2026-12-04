@@ -16,6 +16,7 @@ type failedDetail struct {
 	id, message string
 }
 
+// canShowSceneDetail checks whether the selected placement has a supported local detail view.
 func (work *Workspace) canShowSceneDetail() bool {
 	id := work.play.selected
 	collection, name, ok := strings.Cut(id, "/")
@@ -34,6 +35,7 @@ func (work *Workspace) canShowSceneDetail() bool {
 	return grounded
 }
 
+// showSceneDetail opens a local detail request for the active placement.
 func (work *Workspace) showSceneDetail() {
 	if !work.canShowSceneDetail() {
 		return
@@ -41,6 +43,7 @@ func (work *Workspace) showSceneDetail() {
 	work.stageSceneDetail(work.play.selected, true)
 }
 
+// stageSceneDetail requests staged geometry for one placement and remembers the previous view.
 func (work *Workspace) stageSceneDetail(id string, navigating bool) {
 	live := &work.working
 	previous := live.detail
@@ -72,6 +75,7 @@ func (work *Workspace) stageSceneDetail(id string, navigating bool) {
 	work.refreshLayout = true
 }
 
+// restoreDetailFallback restores the previous view after a detail staging failure.
 func (work *Workspace) restoreDetailFallback(err error) bool {
 	live := &work.working
 	fallback := live.detailFallback
@@ -92,6 +96,7 @@ func (work *Workspace) restoreDetailFallback(err error) bool {
 	return true
 }
 
+// showSceneMap leaves the placement detail view and returns to the scene map.
 func (work *Workspace) showSceneMap() {
 	work.stopPreview()
 	work.cancelViewportGesture()

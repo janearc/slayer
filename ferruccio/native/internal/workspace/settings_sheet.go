@@ -216,6 +216,7 @@ func (work *Workspace) paragraph(text string, colour widget.Color) widget.Widget
 	return work.paragraphAtWidth(text, colour, settingsSheetWidth-2*settingsSheetPadding)
 }
 
+// paragraphAtWidth wraps a settings message for the available widget width.
 func (work *Workspace) paragraphAtWidth(text string, colour widget.Color, width float32) widget.Widget {
 	lines := wrapMessageLines(text, work.runesIn(width))
 	children := make([]widget.Widget, len(lines))

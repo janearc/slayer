@@ -57,6 +57,7 @@ func (pores Pores) Slope(rest maths.Vec, footprint float64) maths.Vec {
 	return slope
 }
 
+// cell finds the integer cell containing a noise coordinate.
 func cell(coordinate float64) int64 { return int64(math.Floor(coordinate)) }
 
 // Furrows describes shallow grooves following the contours of a seeded

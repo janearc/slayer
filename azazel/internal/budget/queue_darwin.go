@@ -12,6 +12,8 @@ import (
 type StopCause string
 
 const (
+	// MemoryPressureStop is memory pressure above normal: a hold at
+	// warning, a stop at critical.
 	MemoryPressureStop StopCause = "memory-pressure"
 	DiskSpaceStop      StopCause = "disk-space"
 )
@@ -59,7 +61,7 @@ func observeQueueHost(ctx context.Context, directory string, adapter admissionHo
 	}
 	sample, err := sampleAdmissionHost(ctx, file, admissionBinding{boot: boot, policy: policy, limit: 1}, adapter)
 	if errors.Is(err, errAdmissionPressure) {
-		return HostObservation{Stop: true, Cause: MemoryPressureStop, Pressure: "elevated", Reason: "system memory pressure is not normal"}, nil
+		return pressureObservation(err), nil
 	}
 	if err != nil {
 		return HostObservation{}, err
@@ -71,6 +73,18 @@ func observeQueueHost(ctx context.Context, directory string, adapter admissionHo
 	observation.Load = sample.sample.load
 	observation.LoadKnown = sample.sample.loadKnown
 	return observation, nil
+}
+
+// pressureObservation is the queue's reading of memory pressure above
+// normal. Warning holds new starts and stops nothing; only critical stops,
+// and the queue requeues what it stops. Neither pauses the queue.
+func pressureObservation(err error) HostObservation {
+	if errors.Is(err, errAdmissionCritical) {
+		return HostObservation{Stop: true, Cause: MemoryPressureStop,
+			Pressure: "critical", Reason: "system memory pressure is critical"}
+	}
+	return HostObservation{Cause: MemoryPressureStop, Pressure: "warning",
+		Reason: "system memory pressure is at warning; new starts wait for normal"}
 }
 
 // queueHostDecision follows pressure sampling; load and accumulated swap are advisory.

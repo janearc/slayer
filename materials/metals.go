@@ -27,6 +27,11 @@ package materials
 // release is the database release the metals' rows are read from
 const release = "refractiveindex.info database release v2026-05-24"
 
+// copperRelease is where copper's rows are read from: the database's
+// file for it, downloaded on its own, its release not recorded
+const copperRelease = "refractiveindex.info database, main/Cu/nk/Johnson" +
+	" downloaded 2026-12-02, release not recorded"
+
 // the papers the metals' rows come from
 const (
 	noble      = "P. B. Johnson and R. W. Christy, Optical constants of the noble metals, Phys. Rev. B 6, 4370-4379 (1972)"
@@ -48,12 +53,12 @@ type row struct {
 	text       string
 }
 
-// optics is readings from a table of rows, each read through the
-// constructors, refusing a bad row
-func optics(table []row) (Optics, error) {
+// optics is readings from a table of rows of a release, each read
+// through the constructors, refusing a bad row
+func optics(table []row, edition string) (Optics, error) {
 	bands := make(map[Band]Reading, len(table))
 	for _, each := range table {
-		where, err := newSource(release,
+		where, err := newSource(edition,
 			each.material+", "+each.file, each.paper, each.text)
 		if err != nil {
 			return Optics{}, err
@@ -78,6 +83,18 @@ type page struct {
 	stops []coefficientRow
 	proxy *reflectancePage
 	bulk  *bulkRow
+	// edition is the release its rows of optics are read from, where it
+	// is not release
+	edition string
+}
+
+// read is the release the page's rows of optics are read from: its own,
+// or release
+func (leaf page) read() string {
+	if leaf.edition == "" {
+		return release
+	}
+	return leaf.edition
 }
 
 // made is the page's material under a name, every part of it read
@@ -120,7 +137,7 @@ func (leaf page) plain(name string, formula formula) (Material, error) {
 	if len(leaf.sight) == 0 {
 		return NewSubstance(name, formula)
 	}
-	sight, err := optics(leaf.sight)
+	sight, err := optics(leaf.sight, leaf.read())
 	if err != nil {
 		return Material{}, err
 	}
@@ -141,7 +158,7 @@ func ByName(name string) (Material, error) {
 	return Material{}, refuse("no material %q", name)
 }
 
-// metals are the pages of the five metals, by name. No bulk density is
+// metals are the pages of the six metals, by name. No bulk density is
 // cited here for any but aluminium; one comes with a source in a later
 // step, and Density answers nought until then.
 var metals = map[string]page{
@@ -178,6 +195,15 @@ var metals = map[string]page{
 		{Green, 549.6, 3.3455, 3.1517, "beryllium", "main/Be/nk/Rakic-LD.yml", rakic, "5.4960e-01 3.3455e+00 3.1517e+00"},
 		{Blue, 465.62, 3.1353, 3.1466, "beryllium", "main/Be/nk/Rakic-LD.yml", rakic, "4.6562e-01 3.1353e+00 3.1466e+00"},
 	}},
+	// Johnson and Christy's copper, the rows 0.6168, 0.5486 and 0.4714
+	// of main/Cu/nk/Johnson.yml, the ones nearest the tracer's red,
+	// green and blue, as gold's and silver's are; at room temperature.
+	"copper": {parts: map[string]float64{"Cu": 1}, edition: copperRelease,
+		sight: []row{
+			{Red, 616.8, 0.30, 3.205, "copper", "main/Cu/nk/Johnson.yml", noble, "0.6168 0.30 3.205"},
+			{Green, 548.6, 1.02, 2.577, "copper", "main/Cu/nk/Johnson.yml", noble, "0.5486 1.02 2.577"},
+			{Blue, 471.4, 1.25, 2.483, "copper", "main/Cu/nk/Johnson.yml", noble, "0.4714 1.25 2.483"},
+		}},
 	// Johnson and Christy's titanium, the rows 0.617, 0.549 and 0.471
 	// of main/Ti/nk/Johnson.yml, the ones nearest the tracer's red,
 	// green and blue.

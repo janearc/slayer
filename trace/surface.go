@@ -236,6 +236,14 @@ type look struct {
 	// samples in each step; a look without one takes the middle.
 	shifted      bool
 	across, down uint32
+	// seed is the finished pixel's own number, which its rays share, and
+	// part which of its parts rays this ray is: each takes its own part
+	// of every look at the sky, turned by the seed (gathering)
+	seed        uint32
+	part, parts int
+	// diffused is how many times the look has left a matte surface to
+	// gather the light round it: nought for the eye's own and a mirror's
+	diffused int
 	// grain is the angular width of a pixel of the finished picture,
 	// which pixel's rays share: a wrinkle fades by it
 	grain  float64
@@ -632,7 +640,8 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 	colour := material.Colour
 	if placed.paint != nil {
 		if oriented, has := placed.paint.(texture.OrientedFootprinted); has {
-			width := footprint / max(.35, math.Abs(faced.Dot(ray.Dir)))
+			incidence := math.Abs(faced.Dot(ray.Dir))
+			width := footprint / max(.35, incidence)
 			colour = oriented.FacingWithin(chart, point, faced, width)
 		} else if oriented, has := placed.paint.(texture.Oriented); has {
 			colour = oriented.Facing(chart, point, faced)
@@ -649,8 +658,8 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 	emitted := emits(material, placed.shine, local, footprint)
 	if material != nil {
 		// a shining surface darkens toward its edge as a glowing one does
-		emitted = emitted.Scale(thing.LimbShare(material.Limb, normal,
-			ray.Dir.Neg()))
+		limbShare := thing.LimbShare(material.Limb, normal, ray.Dir.Neg())
+		emitted = emitted.Scale(limbShare)
 	}
 	lifted := met.raised(point, ray.Dir)
 	if material != nil && material.DirectSun != nil {
@@ -658,16 +667,25 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 		if material.DirectSunSize > 0 {
 			ways := placed.directSunWays
 			for _, way := range ways {
-				passed = passed.Add(scene.transmit(lifted, way, math.Inf(1)))
+				transmitted := scene.transmit(lifted, way, math.Inf(1))
+				passed = passed.Add(transmitted)
 			}
-			passed = passed.Scale(1 / float64(len(ways)))
+			samples := float64(len(ways))
+			passed = passed.Scale(1 / samples)
 		} else {
 			passed = scene.transmit(lifted, *material.DirectSun, math.Inf(1))
 		}
 		fill := material.DirectSunFill
-		emitted = emitted.Times(passed.Scale(1 - fill).Add(maths.Grey(fill)))
+		masked := passed.Scale(1 - fill)
+		illumination := masked.Add(maths.Grey(fill))
+		emitted = emitted.Times(illumination)
 	}
 	lit := scene.oceanLamplight(lifted, normal, colour, seen, placed.thing)
+	if material.Sheeted() {
+		// paper lit from behind: its lamps' light through it (sheet.go)
+		lit = lit.Add(scene.sheetBacklight(point, normal, material.Sheet,
+			placed.thing))
+	}
 	diffused, dermalShare := met.subsurfaceAt(ray)
 	scatters := dermalShare != (maths.Light{})
 	thin := material.ThinTissue.Enabled() && seen.holding == 0
@@ -677,8 +695,11 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 	// subsurface mixture needs the local sky term before applying its share.
 	var skylit maths.Light
 	skyAsked := told != nil || scatters || thin
+	// the sky's looks are turned by this ray's own seed, and gather the
+	// light off other surfaces while it has a bounce left
+	gathers := scene.gatheringOf(seen)
 	if skyAsked {
-		skylit = scene.skylight(lifted, normal, colour)
+		skylit = scene.skylightBy(lifted, normal, colour, gathers)
 	}
 	sum := emitted.Add(lit).Add(skylit)
 	var scattered maths.Light
@@ -691,7 +712,9 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 			sum = emitted.Add(local).Add(scattered)
 		}
 		if thin {
-			sum = emitted.Add(local.Add(scattered).Scale(1 - material.ThinTissue.Share()))
+			retained := 1 - material.ThinTissue.Share()
+			surfaceLight := local.Add(scattered).Scale(retained)
+			sum = emitted.Add(surfaceLight)
 		}
 	}
 	if told != nil {
@@ -762,8 +785,8 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 	if material.Through > 0 && material.Metal == nil {
 		reflects = maths.Light{}
 		if at.real {
-			reflects = maths.Grey(material.SplitsBetween(
-				-opticalNormal.Dot(ray.Dir), at.relative))
+			incidence := -opticalNormal.Dot(ray.Dir)
+			reflects = maths.Grey(material.SplitsBetween(incidence, at.relative))
 		}
 	}
 	// rough water mirrors by many small faces, and by their share
@@ -806,8 +829,8 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 			bent, total = refracted(ray.Dir, opticalNormal, at.relative)
 		}
 		if total {
-			bent = ray.Dir.Sub(opticalNormal.Scale(
-				2 * ray.Dir.Dot(opticalNormal))).Unit()
+			normalComponent := 2 * ray.Dir.Dot(opticalNormal)
+			bent = ray.Dir.Sub(opticalNormal.Scale(normalComponent)).Unit()
 			share, reflects = 1, maths.Grey(1)
 		}
 	} else if !oceanPolicy {
@@ -843,14 +866,15 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 		left := maths.RGB((1-reflects.R)*(1-through),
 			(1-reflects.G)*(1-through), (1-reflects.B)*(1-through))
 		if !skyAsked && left != (maths.Light{}) {
-			sum = sum.Add(scene.skylight(lifted, normal, colour))
+			sum = sum.Add(scene.skylightBy(lifted, normal, colour,
+				gathers))
 		}
 		kept := sum.Times(left)
 		if material.IndependentEmission {
 			// The ordinary surface mixture has already retained left of the
 			// emission. Add the remainder once, without changing transport.
-			kept = kept.Add(emitted.Times(maths.RGB(
-				1-left.R, 1-left.G, 1-left.B)))
+			emissionShare := maths.RGB(1-left.R, 1-left.G, 1-left.B)
+			kept = kept.Add(emitted.Times(emissionShare))
 		}
 		if follow && roughly {
 			kept = kept.Add(scene.roughMirror(highlit, met, ray, point, side,
@@ -913,7 +937,7 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 		}
 		sum = kept
 	} else if !skyAsked {
-		sum = sum.Add(scene.skylight(lifted, normal, colour))
+		sum = sum.Add(scene.skylightBy(lifted, normal, colour, gathers))
 	}
 	// the lamps' highlights, over what it keeps, mirrors and passes
 	sum = sum.Add(skyward)
@@ -924,8 +948,9 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 			told.tell("diffuse light across the tissue", "transmitted", transmitted)
 		}
 	}
-	// the slope the pixel cannot show widens the highlight's lobe
-	if glints(glossed) {
+	// the slope the pixel cannot show widens the highlight's lobe; a
+	// bounce's leg leaves the highlights out (bounce.go)
+	if glints(glossed) && seen.diffused == 0 {
 		glint := scene.oceanGlint(lifted, normal, ray.Dir.Neg(), glossed,
 			seen, placed.thing)
 		sum = sum.Add(glint)
@@ -940,10 +965,12 @@ func surfaceAt(scene *staged, seen look, met hit) frame.Pixel {
 			opaque.WakeFoam, opaque.Through = nil, 0
 			opaque.Colour, opaque.Satin = foam.Reflectance, foam.Satin
 			light := scene.oceanLamplight(lifted, normal, opaque.Colour,
-				seen, placed.thing).Add(scene.skylight(lifted, normal, opaque.Colour))
+				seen, placed.thing).Add(scene.skylightBy(lifted, normal,
+				opaque.Colour, gathers))
 			if glints(&opaque) {
-				light = light.Add(scene.oceanGlint(lifted, normal, ray.Dir.Neg(),
-					&opaque, seen, placed.thing))
+				towardEye := ray.Dir.Neg()
+				glint := scene.oceanGlint(lifted, normal, towardEye, &opaque, seen, placed.thing)
+				light = light.Add(glint)
 			}
 			sum = sum.Scale(1 - coverage).Add(light.Scale(coverage))
 		}
@@ -982,7 +1009,8 @@ func (met hit) surfaceFinish(finish texture.Finish, chart, normal, dir maths.Vec
 		slope = skin.PosedSlope(met.on.met, slope)
 	}
 	slope = met.thing.at.Orientation.Out(slope)
-	tangent := slope.Sub(normal.Scale(normal.Dot(slope)))
+	upSlope := normal.Dot(slope)
+	tangent := slope.Sub(normal.Scale(upSlope))
 	tilted := normal.Sub(tangent).Unit()
 	if tilted.Dot(dir) < -leastFacing {
 		return tilted, satin
@@ -1235,13 +1263,15 @@ func (scene *staged) air(along maths.Vec, dist float64,
 func (scene *staged) interfaceOrigin(placed placedThing, point, side, from maths.Vec) maths.Vec {
 	origin := scene.liftedAlong(point, side, from)
 	if sea, cleared := placed.thing.Shape.(clearedWater); cleared {
-		return point.Add(side.Unit().Scale(max(origin.Sub(point).Len(),
-			sea.Clearance()*placed.scale)))
+		liftDistance := origin.Sub(point).Len()
+		clearance := max(liftDistance, sea.Clearance()*placed.scale)
+		return point.Add(side.Unit().Scale(clearance))
 	}
 	water, ok := placed.thing.Shape.(*arid.InfiniteMeanContinuation)
 	if !ok {
 		return origin
 	}
 	local := placed.at.In(point)
-	return placed.at.Out(water.OffsetToSide(local, placed.at.In(origin).Sub(local)))
+	direction := placed.at.In(origin).Sub(local)
+	return placed.at.Out(water.OffsetToSide(local, direction))
 }

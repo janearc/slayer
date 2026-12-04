@@ -24,6 +24,7 @@ type sealPelt struct {
 // harborSealPelt is the checked harbor-seal profile's picked coat.
 var harborSealPelt = peltFromProfile(defaultPinniped("harbor-seal").Loft.Pelt)
 
+// peltFromProfile converts the authored pelt colours and patterns to the loft shading parameters.
 func peltFromProfile(p loftPelt) sealPelt {
 	light := func(c [3]float64) maths.Light { return maths.RGB(c[0], c[1], c[2]) }
 	return sealPelt{back: light(p.Back), belly: light(p.Belly), mark: light(p.Mark),

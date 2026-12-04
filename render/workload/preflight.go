@@ -43,12 +43,13 @@ type unknownReport struct {
 }
 
 // Preflight writes to out the estimate for the identity in the file at
-// identityPath, compared with host, as one JSON line. The profile is
-// looked up in the cache folder cacheHome, opened for reading: a
-// missing folder or file is never made. A file that holds no complete
-// identity, a cache that cannot be opened or read, and a profile that
-// is not there each give an unknown estimate and a nil error; only a
-// write to out can fail.
+// identityPath, compared with host, as one JSON line.
+//
+// The profile is looked up in the cache folder cacheHome, opened for
+// reading: a missing folder or file is never made. A file that holds no
+// complete identity, a cache that cannot be opened or read, and a
+// profile that is not there each give an unknown estimate and a nil
+// error; only a write to out can fail.
 func Preflight(cacheHome, identityPath string, host Host,
 	out io.Writer) error {
 	identity, err := readIdentity(identityPath)

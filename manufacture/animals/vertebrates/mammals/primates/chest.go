@@ -49,6 +49,7 @@ func (s Torso) wall(a, y float64) (maths.Vec, maths.Vec) {
 	return p, rest
 }
 
+// costalMargin shapes the lower rib-cage contour using width and front position.
 func (s Torso) costalMargin(x, y, front float64) float64 {
 	ribY := 1.125 - .044*math.Pow(x/(.151*s.Width), 1.48)
 	return front * .0038 * bell((y-ribY)/.018) * maths.Smooth(.010, .050, x)
@@ -64,6 +65,7 @@ var meridianStations = [...][2]float64{
 	{.17, .026}, {.075, .008}, {.02, 0}, {0, 0}, {0, 0},
 }
 
+// meridian interpolates depth and loading along the reference chest curve.
 func meridian(y float64) (depth, load float64) {
 	u := (y + .108) / .018
 	k := int(math.Floor(u))
@@ -125,6 +127,7 @@ func (s Torso) chestPoint(a, y float64) (maths.Vec, maths.Vec) {
 	return yaw.Out(roll.Out(p.Sub(pivot))).Add(pivot), rest
 }
 
+// sample chooses the requested chest contour and returns its point and chart coordinate.
 func (s Torso) sample(a, y float64, seed uint64) (maths.Vec, maths.Vec) {
 	if s.LegacyContour {
 		return s.legacySample(a, y, seed)

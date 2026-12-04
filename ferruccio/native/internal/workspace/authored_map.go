@@ -19,6 +19,7 @@ import (
 
 const authoredMapNotice = "Orbit rotates the plan. Travel pans or zooms with Shift. Squares show authored positions. Hollow marks show stand centres or referenced anchors. Lines show the terrain cut and declared rectangular stand areas. Choose overlapping marks by name. Terrain elevation, object size and generated geometry are unavailable."
 
+// authoredPlan retains map framing and source-only placement overlays.
 type authoredPlan struct {
 	east, north, span  float64
 	angle              float64
@@ -71,6 +72,7 @@ func prepareAuthoredMap(ctx context.Context, document *draft.Document, path stri
 	return makeAuthoredMap(source.Marks, readOnly, source.Terrain), nil
 }
 
+// makeAuthoredMap fits the authored marks and terrain into a square plan.
 func makeAuthoredMap(objects []draft.MapMark, readOnly bool, terrain *draft.MapRectangle) *stagedView {
 	scene := &placement.DisplayScene{Width: 1, Height: 1}
 	west, east, south, north := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
@@ -106,25 +108,30 @@ func makeAuthoredMap(objects []draft.MapMark, readOnly bool, terrain *draft.MapR
 	return &stagedView{scene: scene, notice: notice, plan: plan}
 }
 
+// point projects a stored mark from the viewer axes into the plan.
 func (plan *authoredPlan) point(mark placement.DisplayObject) (x, y float64) {
 	return plan.project(mark.At.Origin.X, -mark.At.Origin.Z)
 }
 
+// project maps east and north in metres to normalized image coordinates.
 func (plan *authoredPlan) project(east, north float64) (x, y float64) {
 	x, y = plan.rotate(east-plan.east, plan.north-north)
 	return x/plan.span + .5, y/plan.span + .5
 }
 
+// rotate applies the current rotation in the east-south plane.
 func (plan *authoredPlan) rotate(east, south float64) (x, y float64) {
 	sin, cos := math.Sincos(plan.angle)
 	return east*cos - south*sin, east*sin + south*cos
 }
 
+// worldDelta inverts map rotation and scale for a screen-space movement.
 func (plan *authoredPlan) worldDelta(x, y float64) (east, north float64) {
 	sin, cos := math.Sincos(plan.angle)
 	return (x*cos + y*sin) * plan.span, (x*sin - y*cos) * plan.span
 }
 
+// retainFraming keeps the previous view when it still contains a requested mark.
 func (plan *authoredPlan) retainFraming(previous *authoredPlan, marks []placement.DisplayObject, selected string) {
 	if previous == nil {
 		return
@@ -141,6 +148,7 @@ func (plan *authoredPlan) retainFraming(previous *authoredPlan, marks []placemen
 	}
 }
 
+// updateAuthoredMap redraws the map only when its contents or size change.
 func (work *Workspace) updateAuthoredMap() {
 	live := &work.working
 	size := int(fitImageBounds(work.viewer.Bounds(), 1).Width())
@@ -173,11 +181,13 @@ func (work *Workspace) updateAuthoredMap() {
 	work.viewer.SetNavigable(true)
 }
 
+// mapColour converts a widget colour to an image fill.
 func mapColour(swatch widget.Color) *image.Uniform {
 	r, g, b, a := swatch.RGBA8()
 	return image.NewUniform(color.NRGBA{R: r, G: g, B: b, A: a})
 }
 
+// drawMark draws a solid placement or a hollow group centre.
 func (plan *authoredPlan) drawMark(pixels *image.RGBA, mark placement.DisplayObject, swatch widget.Color, radius int) {
 	x, y := plan.point(mark)
 	size := float64(pixels.Bounds().Dx())
@@ -198,6 +208,7 @@ func (plan *authoredPlan) drawMark(pixels *image.RGBA, mark placement.DisplayObj
 	draw.Draw(pixels, rect, ink, image.Point{}, draw.Src)
 }
 
+// pickAuthoredMap picks the nearest visible mark within the pixel tolerance.
 func (work *Workspace) pickAuthoredMap(x, y float64) placement.DisplayObject {
 	live := &work.working
 	radius := 8.0
@@ -220,10 +231,12 @@ func (work *Workspace) pickAuthoredMap(x, y float64) placement.DisplayObject {
 	return selected
 }
 
+// mapDrag converts a normalized drag to distance east and north.
 func (work *Workspace) mapDrag(x0, y0, x1, y1 float64) (east, north float64) {
 	return work.working.plan.worldDelta(x1-x0, y1-y0)
 }
 
+// jobMapMarks returns marks available from the active job’s read-only plan.
 func (work *Workspace) jobMapMarks() []placement.DisplayObject {
 	live := &work.working
 	if live.plan == nil || !live.plan.readOnly || live.scene == nil {
@@ -232,6 +245,7 @@ func (work *Workspace) jobMapMarks() []placement.DisplayObject {
 	return live.scene.Objects
 }
 
+// refuseMapEdit guards edits with the checked terrain and current document.
 func (work *Workspace) refuseMapEdit() error {
 	if plan := work.working.plan; plan != nil && plan.readOnly {
 		return fmt.Errorf("open the job’s scene to edit its placements")
@@ -266,6 +280,7 @@ func (work *Workspace) chooseWorkingDisplay(mode string) error {
 	}
 }
 
+// moveMap updates framing from the original gesture transform.
 func (ball *cameraBall) moveMap(zoom bool) {
 	live := &ball.work.working
 	if live.plan != ball.mapStart {
@@ -289,6 +304,7 @@ func (ball *cameraBall) moveMap(zoom bool) {
 	ball.work.invalidate()
 }
 
+// finishMap commits the framing or restores it on a cancelled gesture.
 func (ball *cameraBall) finishMap(keep bool) {
 	if ball.mapStart == nil {
 		return

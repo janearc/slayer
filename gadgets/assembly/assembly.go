@@ -52,6 +52,7 @@ func CheckReference(root *Node) FitReport {
 	return report
 }
 
+// walk checks the assembly tree and resolves attachments in each node’s local namespace.
 func walk(report *FitReport, node *Node, prefix string, active map[*Node]bool, claimed map[string]bool) map[string]resolvedAttachment {
 	if node == nil || active[node] || !Rigid(node.Frame) || !validName(node.Name) {
 		report.Issues = append(report.Issues, violation(prefix+"node", "invalid or cyclic instance"))
@@ -99,12 +100,15 @@ func walk(report *FitReport, node *Node, prefix string, active map[*Node]bool, c
 	return own
 }
 
+// validName requires a single nonempty assembly path component.
 func validName(name string) bool { return name != "" && !strings.Contains(name, "/") }
 
+// violation records a failed fit with its path and explanation.
 func violation(name, message string) FitIssue {
 	return FitIssue{Name: name, Status: FitViolation, Message: message}
 }
 
+// checkMate resolves both attachment endpoints and tests their requested mating constraints.
 func checkMate(path string, mate Mate, children map[string]map[string]resolvedAttachment, claimed map[string]bool) FitIssue {
 	name := path + mate.Name
 	a := children[mate.A.Child][mate.A.Name]
@@ -136,6 +140,7 @@ func checkMate(path string, mate Mate, children map[string]map[string]resolvedAt
 	return result
 }
 
+// exportAttachment publishes a resolved attachment under a checked name and frame.
 func exportAttachment(path string, exp ExportedAttachment, found resolvedAttachment, duplicate bool) (resolvedAttachment, FitIssue) {
 	name := path + exp.Name
 	t := exp.Tolerance

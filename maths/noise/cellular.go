@@ -50,6 +50,7 @@ const side = 3
 // function", SIGGRAPH; from memory, to shelve) in three dimensions: each
 // cell of the integer lattice holds one point, put in it by the seed's
 // hash, and a point of space is asked how far the nearest two of them are.
+//
 // Space falls into irregular polyhedral cells, one to each point, which
 // meet along the planes midway between points. Border is the distance of
 // the point from the nearest of those planes of its own cell, worked as

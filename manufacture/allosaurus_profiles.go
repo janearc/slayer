@@ -20,6 +20,7 @@ func ReadTheropodProfiles(file string, raw []byte) (*TheropodProfiles, error) {
 	return &TheropodProfiles{book: book}, nil
 }
 
+// NewTheropod constructs the named theropod recipe at the requested motion time.
 func (book *TheropodProfiles) NewTheropod(species string, seconds float64) (Kind, error) {
 	if book == nil {
 		return Kind{}, fmt.Errorf("no theropod book")
@@ -31,6 +32,7 @@ func (book *TheropodProfiles) NewTheropod(species string, seconds float64) (Kind
 	return Kind{name: species, how: theropodKind{recipe: recipe}}, nil
 }
 
+// NewAllosaurus constructs the Allosaurus recipe from this profile book.
 func (book *TheropodProfiles) NewAllosaurus(seconds float64) (Kind, error) {
 	return book.NewTheropod("allosaurus", seconds)
 }
@@ -40,6 +42,7 @@ type theropodKind struct{ recipe *theropods.Recipe }
 // owner is the package that builds the theropods.
 func (theropodKind) owner() string { return packagePath[theropods.Recipe]() }
 
+// made constructs the selected theropod with the validated seed.
 func (row theropodKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

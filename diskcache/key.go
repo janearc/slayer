@@ -130,13 +130,18 @@ func Build() (string, error) { return build() }
 
 // build is Build, once.
 var build = sync.OnceValues(func() (string, error) {
-	path, err := os.Executable()
+	return digestExecutable(os.Executable)
+})
+
+// digestExecutable resolves the running executable before reading its digest.
+func digestExecutable(executable func() (string, error)) (string, error) {
+	path, err := executable()
 	if err != nil {
 		return "", fmt.Errorf("diskcache: the running program cannot be "+
 			"found (%w), so nothing it computes can be keyed", err)
 	}
 	return FileDigest(path)
-})
+}
 
 // FileDigest is the sha256 of a file's bytes, in hex, read as a stream.
 func FileDigest(path string) (string, error) {

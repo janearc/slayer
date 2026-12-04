@@ -73,6 +73,7 @@ type workingPreview struct {
 	source, path, notice string
 }
 
+// rememberWorking retains staged geometry and view state for a rollback with matching source.
 func (work *Workspace) rememberWorking(scene *placement.DisplayScene) {
 	live := &work.working
 	if scene == nil || live.plan != nil || live.provisional || live.source == "" || live.path != work.state.path {
@@ -140,6 +141,7 @@ func (work *Workspace) restoreProvisional(text string) bool {
 	return false
 }
 
+// restoreWorking reuses the rollback snapshot when it belongs to the restored source text.
 func (work *Workspace) restoreWorking(text string) bool {
 	live, saved := &work.working, work.working.rollback
 	if saved == nil || saved.document != work.state.document || saved.source != text || saved.path != work.state.path {
@@ -384,6 +386,7 @@ func (work *Workspace) beginWorking() {
 	work.beginWorkingGesture(false)
 }
 
+// beginWorkingGesture opens a gesture only for an active staged working view.
 func (work *Workspace) beginWorkingGesture(cameraBall bool) {
 	if work.photographVisible() || !work.workingCurrent() {
 		return
@@ -406,6 +409,7 @@ func (work *Workspace) beginWorkingGesture(cameraBall bool) {
 	work.working.dirty = true
 }
 
+// refuseObjectGesture explains why the selected placement cannot be manipulated directly.
 func (work *Workspace) refuseObjectGesture() bool {
 	if group, ok := work.selectedGroup(); ok {
 		work.status = group.Name + " · generated members cannot be dragged separately"
@@ -803,6 +807,7 @@ func (work *Workspace) LayoutReady() bool { return !work.viewer.Bounds().IsEmpty
 
 const splitWorldFallbackNotice = "High-precision world drawing is unavailable · Geometry at large scene coordinates may lose detail"
 
+// workingPrecisionNotice reports the depth precision limit when it affects the staged view.
 func (work *Workspace) workingPrecisionNotice() string {
 	live := &work.working
 	if live.displayed && live.plan == nil && live.scene != nil && live.scene.SplitWorldVertices && live.splitWorldFallback {
@@ -811,6 +816,7 @@ func (work *Workspace) workingPrecisionNotice() string {
 	return ""
 }
 
+// workingNotice combines staging and display precision notices for the user.
 func (work *Workspace) workingNotice() string {
 	notice, precision := work.working.notice, work.workingPrecisionNotice()
 	if precision == "" {

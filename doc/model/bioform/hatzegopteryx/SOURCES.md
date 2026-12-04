@@ -6,7 +6,7 @@ every dimension, colour and motion in the studies is chosen.
 
 ## Specimens
 
-- Holotype FGGUB R1083: rear skull material and an incomplete humerus.
+- Holotype `FGGUB R1083`: rear skull material and an incomplete humerus.
   Buffetaut and others (pubmed.ncbi.nlm.nih.gov/12061403/) extrapolated a
   wingspan of at least 12 m and a skull nearly 3 m. Those are estimates.
   The studies use an 11 m span as an authored intermediate scale for a

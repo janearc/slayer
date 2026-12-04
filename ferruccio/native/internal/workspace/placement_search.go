@@ -12,6 +12,7 @@ import (
 
 const placementResultLimit = 12
 
+// objectPicker shows either an inline placement list or a search control for large scenes.
 func (work *Workspace) objectPicker() widget.Widget {
 	labels, ids := work.placementChoices()
 	if len(ids) > placementResultLimit {
@@ -29,6 +30,7 @@ func (work *Workspace) objectPicker() widget.Widget {
 	return work.text("Open a scene to explore")
 }
 
+// placementSearch builds the placement search field and connects submit to selection.
 func (work *Workspace) placementSearch() widget.Widget {
 	labels, ids := work.placementChoices()
 	submit := func(text string) {
@@ -54,6 +56,7 @@ func (work *Workspace) placementSearch() widget.Widget {
 	return primitives.VBox(row, work.placementResults(labels, ids)).Gap(8)
 }
 
+// placementMatches finds matching placement names and identifiers without regard to case.
 func placementMatches(query string, labels, ids []string) []int {
 	query = strings.ToLower(strings.TrimSpace(query))
 	if query == "" {
@@ -77,6 +80,7 @@ func placementMatches(query string, labels, ids []string) []int {
 	return partial
 }
 
+// placementResults builds the bounded results list for the current placement query.
 func (work *Workspace) placementResults(labels, ids []string) widget.Widget {
 	query := work.play.placementFilter
 	matches := placementMatches(query, labels, ids)
@@ -97,6 +101,7 @@ func (work *Workspace) placementResults(labels, ids []string) widget.Widget {
 	return primitives.VBox(results...).Gap(4)
 }
 
+// chooseFoundPlacement closes the search panel and selects the resolved placement.
 func (work *Workspace) chooseFoundPlacement(id string) {
 	work.play.disclosure = ""
 	work.selectWorkingObject(id)

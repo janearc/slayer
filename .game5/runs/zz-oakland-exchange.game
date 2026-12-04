@@ -1,0 +1,3 @@
+oakland-exchange-check . :: go test -count=1 ./oakland ./scene/voxel/carve
+oakland-nanovdb-check . :: go test -count=1 -tags nanovdb ./oakland/...
+oakland-exchange-door-check . :: go test -count=1 -tags nanovdb ./door -run Vault

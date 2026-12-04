@@ -89,6 +89,7 @@ func (field *TangentField) Course(root Site, spec SurfaceCourseSpec) (SurfaceCou
 	return course, nil
 }
 
+// advance takes one tangent step while keeping the guide in its allowed surface domain.
 func (field *TangentField) advance(from Site, heading maths.Vec, domain int, step float64) (Site, bool) {
 	if domain < 0 || heading.Len() < weakTangent {
 		return Site{}, false
@@ -113,6 +114,7 @@ type fallingCourse struct {
 	turned, travel, length            float64
 }
 
+// release sets up the free-falling continuation at the surface course’s last root.
 func (field *TangentField) release(site Site, heading maths.Vec, spec SurfaceCourseSpec, length float64) fallingCourse {
 	face := field.faces[site.Face]
 	chart, real := edges(field.points, face), edges(field.rest, face)
@@ -134,6 +136,7 @@ func (field *TangentField) release(site Site, heading maths.Vec, spec SurfaceCou
 	}
 }
 
+// at advances along the free course up to the requested arc distance.
 func (fall *fallingCourse) at(distance float64) maths.Vec {
 	for distance-fall.travel > leastVector {
 		step := min(courseStep, distance-fall.travel)
@@ -152,11 +155,13 @@ func (fall *fallingCourse) at(distance float64) maths.Vec {
 		Add(fall.tip.Scale(maths.Smooth(.24, 1, t)))
 }
 
+// courseFrame builds the strand frame from the surface triangle’s edge and normal.
 func courseFrame(basis triangle) shaftFrame {
 	along, up := basis.first.Unit(), basis.area().Unit()
 	return shaftFrame{along, up, up.Cross(along)}
 }
 
+// valid checks that a course can be evaluated for the requested faces and segments.
 func (course SurfaceCourse) valid(faces [][3]int, segments int) bool {
 	if len(course.rings) == 0 {
 		return true
@@ -172,6 +177,7 @@ func (course SurfaceCourse) valid(faces [][3]int, segments int) bool {
 	return true
 }
 
+// posed reconstructs one course ring from its posed skin attachment.
 func (ring courseRing) posed(points, normals []maths.Vec) maths.Vec {
 	pin := ring.pin
 	basis := edges(points, pin.corners)

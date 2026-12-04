@@ -167,6 +167,22 @@ func (report *Report) Verdicts() []Verdict {
 	return slices.Clone(report.verdicts)
 }
 
+// TargetMismatch records a contradiction with a literal requested value.
+// The unresolved artistic meaning keeps its own verdict.
+func (report *Report) TargetMismatch(detail string) *Report {
+	last := len(report.verdicts) - 1
+	verdicts := append(slices.Clone(report.verdicts[:last]), failed("requested target", detail), report.verdicts[last])
+	return &Report{verdicts: verdicts}
+}
+
+// ForWholeSet reports the checks run for a whole-scene proposal. The human
+// reviews all changed paths, so there is no preservation verdict to claim.
+func (report *Report) ForWholeSet() *Report {
+	return &Report{verdicts: slices.DeleteFunc(report.Verdicts(), func(verdict Verdict) bool {
+		return verdict.name == Preserved && verdict.standing == Passed
+	})}
+}
+
 // Applied says the turn may become the working scene: shape, bounds,
 // read, assess and preserved all passed. Meaning has no say.
 func (report *Report) Applied() bool {

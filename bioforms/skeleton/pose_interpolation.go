@@ -6,6 +6,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// betweenPoses interpolates the union of bone turns present at either end of the interval.
 func betweenPoses(from, to Pose, share float64) Pose {
 	turns := make(map[string]Turn, len(from.turns)+len(to.turns))
 	for name, start := range from.turns {
@@ -29,6 +30,7 @@ func betweenPoses(from, to Pose, share float64) Pose {
 	return Pose{turns: turns, root: root}
 }
 
+// betweenTurns blends the translation and rotation of one bone turn.
 func betweenTurns(from, to Turn, share float64) Turn {
 	if from == to {
 		return from
@@ -38,6 +40,7 @@ func betweenTurns(from, to Turn, share float64) Turn {
 	return start.towards(end, share).turn()
 }
 
+// clipRotation represents the default orientation as an identity quaternion for interpolation.
 func clipRotation(turn maths.Orientation) quaternion {
 	if turn == (maths.Orientation{}) {
 		return quaternion{w: 1}

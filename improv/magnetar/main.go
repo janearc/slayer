@@ -7,7 +7,7 @@
 //	magnetar film PLAN FRAMES OUT.mp4
 //
 // A picture is the short's middle frame. film writes the short in the
-// house form from magnetar-film.yaml, the scene's frames under FRAMES.
+// house form from magnetar-film.yaml, the scene's frames under the supplied frame directory.
 // The scripts and pictures are the scene's; this command only hands
 // them to packages walk and host.
 package main

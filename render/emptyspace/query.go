@@ -75,14 +75,13 @@ func (mask *Mask) PacketEmpty(rays []maths.Ray, begin, end float64) (bool, error
 		!finite(begin) || !finite(end) || begin < 0 || end < begin {
 		return false, fmt.Errorf("emptyspace: invalid packet or finite forward interval")
 	}
-	bounds := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	bounds := maths.EmptyBounds()
 	for _, ray := range rays {
-		if !finiteVector(ray.At) || !finiteVector(ray.Dir) || ray.Dir == (maths.Vec{}) {
+		if !ray.At.Finite() || !ray.Dir.Finite() || ray.Dir == (maths.Vec{}) {
 			return false, fmt.Errorf("emptyspace: packet contains an invalid ray")
 		}
 		for _, point := range [2]maths.Vec{ray.Point(begin), ray.Point(end)} {
-			if !finiteVector(point) {
+			if !point.Finite() {
 				return false, fmt.Errorf("emptyspace: packet endpoint overflow")
 			}
 			bounds.Min = maths.V(min(bounds.Min.X, point.X), min(bounds.Min.Y, point.Y), min(bounds.Min.Z, point.Z))

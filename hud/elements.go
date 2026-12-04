@@ -36,36 +36,44 @@ func (made Text) lay(on *grid) error {
 	if !made.Within.Holds(on.at) {
 		return nil
 	}
-	return on.words(made.Words.At(on.at), on.cell(made.At), made.Align,
-		made.Ink, made.Ground)
+	words := made.Words.At(on.at)
+	var cell Cell
+	if err := on.inked(&cell, made.Ink, made.Ground); err != nil {
+		return err
+	}
+	on.words(words, on.cell(made.At), made.Align, cell)
+	return nil
 }
 
 // words sets a line of words' cells, aligned on the cell at: its start,
 // middle or end there. a character a cell, so a character a terminal
 // draws two cells wide, as many of the far east's are, is set too close.
-func (on *grid) words(words string, at image.Point, align Align, ink,
-	ground string) error {
-	cell, err := on.inked(ink, ground)
-	if err != nil {
-		return err
-	}
+func (on *grid) words(words string, at image.Point, align Align, cell Cell) {
 	letters := []rune(words)
 	start := at.X - len(letters)*int(align)/2
 	for i, letter := range letters {
 		cell.Rune = letter
 		on.cover.set(image.Pt(start+i, at.Y), cell)
 	}
-	return nil
 }
 
-// inked is a cell in an ink role on a ground role, clear with no ground.
-func (on *grid) inked(ink, ground string) (Cell, error) {
+// inked fills cell after resolving its roles. With no ground the cell
+// is clear. A refused role leaves cell unchanged.
+func (on *grid) inked(cell *Cell, ink, ground string) error {
 	fg, err := on.theme.Colour(ink)
-	if err != nil || ground == "" {
-		return Cell{Fg: fg, Clear: true}, err
+	if err != nil {
+		return err
 	}
-	bg, err := on.theme.Colour(ground)
-	return Cell{Fg: fg, Bg: bg}, err
+	made := Cell{Fg: fg, Clear: ground == ""}
+	if !made.Clear {
+		bg, err := on.theme.Colour(ground)
+		if err != nil {
+			return err
+		}
+		made.Bg = bg
+	}
+	*cell = made
+	return nil
 }
 
 // Frame is a box's edge drawn in lines, in the ink role, the picture
@@ -87,8 +95,8 @@ func (made Frame) lay(on *grid) error {
 		return fmt.Errorf("%w: a frame takes two cells each way, "+
 			"not %v", ErrHud, box.Size())
 	}
-	cell, err := on.inked(made.Ink, "")
-	if err != nil {
+	var cell Cell
+	if err := on.inked(&cell, made.Ink, ""); err != nil {
 		return err
 	}
 	last := box.Max.Sub(image.Pt(1, 1))
@@ -137,8 +145,8 @@ func (made Bar) lay(on *grid) error {
 		return fmt.Errorf("%w: a bar shows nought to one, not %v",
 			ErrHud, value)
 	}
-	cell, err := on.inked(made.Fill, made.Empty)
-	if err != nil {
+	var cell Cell
+	if err := on.inked(&cell, made.Fill, made.Empty); err != nil {
 		return err
 	}
 	box := on.cells(made.Box)
@@ -168,7 +176,8 @@ type Label struct {
 // theme has not is found the first frame and not when the label comes
 // into view.
 func (made Label) lay(on *grid) error {
-	if _, err := on.inked(made.Ink, made.Ground); err != nil {
+	var cell Cell
+	if err := on.inked(&cell, made.Ink, made.Ground); err != nil {
 		return err
 	}
 	across, down, ahead, err := on.view.Project(made.Point)
@@ -176,6 +185,6 @@ func (made Label) lay(on *grid) error {
 		return err
 	}
 	at := on.cell(Point{Across: across, Down: down})
-	return on.words(made.Words.At(on.at), at, made.Align, made.Ink,
-		made.Ground)
+	on.words(made.Words.At(on.at), at, made.Align, cell)
+	return nil
 }

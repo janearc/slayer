@@ -77,6 +77,7 @@ func NewSurface(spec Spec) (*Surface, error) {
 	return newSurface(spec), nil
 }
 
+// newSurface prepares pupil rotation and reusable iris parameters for sampling.
 func newSurface(spec Spec) *Surface {
 	sine, cosine := math.Sincos(spec.Pupil.Rotation)
 	surface := &Surface{spec: spec, sine: sine, cosine: cosine}
@@ -141,6 +142,7 @@ func (surface *Surface) Within(point maths.Vec, footprint float64) maths.Light {
 	return mix(sclera, mix(palette.Pupil, iris, irisFromPupil), irisShare)
 }
 
+// sclera samples the scleral colour and its visible detail at the specified footprint.
 func (surface *Surface) sclera(angle, radius, width float64) maths.Light {
 	colour := surface.spec.Palette.Sclera
 	strength := surface.spec.Morphology.ScleralVessels * (1 - maths.Smooth(.012, .12, width))
@@ -155,6 +157,7 @@ func (surface *Surface) sclera(angle, radius, width float64) maths.Light {
 	return colour.Times(maths.RGB(1, 1-.25*vessels, 1-.21*vessels))
 }
 
+// stroma samples the seed-dependent fibres and pigment across the iris.
 func (surface *Surface) stroma(angle, progress, radius, width float64) maths.Light {
 	seed, palette, morph := surface.spec.Seed, surface.spec.Palette, surface.spec.Morphology
 	coarse := 1 - maths.Smooth(.065, .26, width)
@@ -198,6 +201,7 @@ type stromaPoint struct {
 	angle, progress float64
 }
 
+// field samples angular and radial structure in one stroma layer.
 func (point stromaPoint) field(around, across, layer int64) float64 {
 	radius := point.progress*float64(across) + .37
 	row := int64(radius)
@@ -207,6 +211,7 @@ func (point stromaPoint) field(around, across, layer int64) float64 {
 	return first + (last-first)*maths.Smooth(0, 1, radius-float64(row))
 }
 
+// cryptRelief samples irregular relief near the iris collarette.
 func (surface *Surface) cryptRelief(angle, progressFromCollarette, strand float64) float64 {
 	at := angle * cryptSectors
 	sector := int(math.Floor(at))
@@ -220,6 +225,7 @@ func (surface *Surface) cryptRelief(angle, progressFromCollarette, strand float6
 	return mark.strength * ((.10+.21*strand)*rim - (.33-.20*strand)*shadow)
 }
 
+// furrows finds the strongest local groove across the outer iris folds.
 func (surface *Surface) furrows(angle, progress float64) float64 {
 	var deepest float64
 	for fold := range int64(3) {
@@ -246,14 +252,18 @@ func field(seed uint64, turn float64, sectors, layer int64) float64 {
 	return first + (last-first)*blend
 }
 
+// finite checks whether an authored optical parameter is finite.
 func finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
+// unit checks a normalized optical share.
 func unit(value float64) bool { return value >= 0 && value <= 1 }
 
+// mix interpolates two linear-light colours by the supplied share.
 func mix(first, last maths.Light, share float64) maths.Light {
 	return first.Scale(1 - share).Add(last.Scale(share))
 }
 
+// capColour bounds each colour channel before returning it.
 func capColour(colour maths.Light) maths.Light {
 	return maths.RGB(math.Max(0, math.Min(1, colour.R)), math.Max(0, math.Min(1, colour.G)),
 		math.Max(0, math.Min(1, colour.B)))

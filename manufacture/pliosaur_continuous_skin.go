@@ -12,6 +12,7 @@ func PliosaurContinuousSkin(phase float64) ([]thing.Thing, error) {
 	return pliosaurContinuousSkin(profile, phase)
 }
 
+// pliosaurContinuousSkin builds the authored pliosaur’s continuous exterior at the requested motion phase.
 func pliosaurContinuousSkin(profile reptiles.Profile, phase float64) ([]thing.Thing, error) {
 	return pliosaurs.NewContinuous(profile, phase)
 }

@@ -12,6 +12,7 @@ type facialSkin struct {
 	nose, cheek, forehead, chin, temple, underEye, ear float64
 }
 
+// facialSkinAt evaluates the regional skin parameters in the reference face chart.
 func facialSkinAt(rest maths.Vec) facialSkin {
 	if rest.Y < 1.42 {
 		return facialSkin{}

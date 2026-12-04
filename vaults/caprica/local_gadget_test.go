@@ -10,7 +10,6 @@ import (
 
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/set"
-	"github.com/janearc/slayer/vaults/authoring"
 	"github.com/janearc/slayer/vaults/boltstore"
 )
 
@@ -34,7 +33,7 @@ func TestSanOnofreReactorLocketOpensAssembly(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	doc, err := authoring.DecodeYAZ(file)
+	doc, err := decodeOpen(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +80,7 @@ func TestSanOnofreVaultCatalogResolvesGadgets(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	doc, err := authoring.DecodeYAZ(file)
+	doc, err := decodeOpen(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +134,7 @@ func TestSanOnofreVaultCatalogRefusesUnknownGadget(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	doc, err := authoring.DecodeYAZ(file)
+	doc, err := decodeOpen(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +179,7 @@ func TestSanOnofreVaultBundle(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	doc, err := authoring.DecodeYAZ(file)
+	doc, err := decodeOpen(file)
 	if err != nil {
 		t.Fatal(err)
 	}

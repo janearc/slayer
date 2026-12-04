@@ -185,4 +185,5 @@ func (book kelpBook) constantOf(name string) float64 {
 // Embedded returns an independent copy of the default species book.
 func Embedded() []byte { return append([]byte(nil), kelpRaw...) }
 
+// positive requires a positive finite profile number.
 func positive(n float64) bool { return n > 0 && !math.IsInf(n, 0) }

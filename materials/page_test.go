@@ -99,7 +99,7 @@ func TestAPageWithOneThingWrongIsRefusedByIt(t *testing.T) {
 	}
 }
 
-// Every page is made under its own name: five metals, one semiconductor,
+// Every page is made under its own name: six metals, one semiconductor,
 // the yard's six and the x-ray smoke's two. The anti-tests: no name is in two books, and a name in
 // none is refused by name.
 func TestEveryPageIsMadeUnderItsOwnName(t *testing.T) {
@@ -116,8 +116,8 @@ func TestEveryPageIsMadeUnderItsOwnName(t *testing.T) {
 			}
 		}
 	}
-	if len(seen) != 15 {
-		t.Errorf("%d materials by name, want 15 including nickel-aluminium bronze", len(seen))
+	if len(seen) != 16 {
+		t.Errorf("%d materials by name, want 16 including nickel-aluminium bronze and copper", len(seen))
 	}
 	if made, err := ByName("osmium"); err == nil || made.Name() != "" ||
 		!strings.Contains(err.Error(), `no material "osmium"`) {

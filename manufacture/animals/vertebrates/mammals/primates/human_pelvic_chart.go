@@ -25,6 +25,7 @@ type pelvicStation struct {
 	distance float64
 }
 
+// add adds a sagittal landmark and its adjacent front vertices to the chart.
 func (chart *pelvicChart) add(vertex int, front []int, point maths.Vec) {
 	point.X = 0
 	next := pelvicStation{vertex: vertex, front: front, point: point}
@@ -35,6 +36,7 @@ func (chart *pelvicChart) add(vertex int, front []int, point maths.Vec) {
 	chart.arc = append(chart.arc, next)
 }
 
+// pelvicChart builds the rest-space reference course from the pelvis surface topology.
 func (model *humanMesh) pelvicChart(trunk [][]int, firstCuff int, bridge []int, back int) pelvicChart {
 	var chart pelvicChart
 	for row := len(trunk) - 1; row >= 0; row-- {
@@ -61,6 +63,7 @@ func (model *humanMesh) pelvicChart(trunk [][]int, firstCuff int, bridge []int, 
 	return chart
 }
 
+// posteriorCourse maps posterior depth to the chart’s running coordinate.
 func (chart pelvicChart) posteriorCourse(depth float64) float64 {
 	for i := len(chart.arc) - 1; i > 0; i-- {
 		prior, next := chart.arc[i-1], chart.arc[i]
@@ -92,14 +95,21 @@ type pelvicVisit struct {
 
 type pelvicQueue []pelvicVisit
 
-func (queue pelvicQueue) Len() int           { return len(queue) }
-func (queue pelvicQueue) Less(i, j int) bool { return queue[i].distance < queue[j].distance }
-func (queue pelvicQueue) Swap(i, j int)      { queue[i], queue[j] = queue[j], queue[i] }
+// Len returns the number of queued distance samples.
+func (queue pelvicQueue) Len() int { return len(queue) }
 
+// Less orders pending samples by their current path distance.
+func (queue pelvicQueue) Less(i, j int) bool { return queue[i].distance < queue[j].distance }
+
+// Swap exchanges two entries in the pelvic chart heap.
+func (queue pelvicQueue) Swap(i, j int) { queue[i], queue[j] = queue[j], queue[i] }
+
+// Push appends a typed visit to the heap storage.
 func (queue *pelvicQueue) Push(value any) {
 	*queue = append(*queue, value.(pelvicVisit))
 }
 
+// Pop removes the final entry after the heap moves it into place.
 func (queue *pelvicQueue) Pop() any {
 	last := len(*queue) - 1
 	visit := (*queue)[last]
@@ -142,6 +152,7 @@ func walkPelvicSkin(nodes []pelvicNode, seeds []pelvicSeed) []pelvicReach {
 	return reach
 }
 
+// skinSites assigns chart coordinates to the pelvis nodes from the reference seeds.
 func (chart pelvicChart) skinSites(nodes []pelvicNode, lookup []int) []pelvicSkinSite {
 	var sagittal, anterior []pelvicSeed
 	anchored := make([]bool, len(nodes))
@@ -246,6 +257,7 @@ func (model *humanMesh) pelvicSurfaceNormals(nodes []pelvicNode) []maths.Vec {
 	return current
 }
 
+// displacement computes the authored surface displacement in the pelvic chart.
 func (chart pelvicChart) displacement(x float64, site pelvicSkinSite, normal maths.Vec, form VulvarForm) maths.Vec {
 	// Keep outer support on the anterior skin and adjacent groin. The
 	// inner relief follows the narrow skin path around the underside.

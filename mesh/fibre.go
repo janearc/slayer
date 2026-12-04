@@ -84,12 +84,14 @@ func (made *Mesh) FibreAt(met Met) (FibreHit, bool) {
 	return FibreHit{point, tangent, radial, normal, made.shaft(met.face)}, true
 }
 
+// shaft locates the shaft whose contiguous face range contains the given face.
 func (made *Mesh) shaft(face int) int {
 	return sort.Search(len(made.fibres.FaceEnds), func(shaft int) bool {
 		return face < made.fibres.FaceEnds[shaft]
 	})
 }
 
+// fibreFaceNormal reconstructs the geometric normal of a fibre triangle.
 func (made *Mesh) fibreFaceNormal(face int) maths.Vec {
 	a, b, c := made.Corners(face)
 	return b.Sub(a).Cross(c.Sub(a)).Unit()

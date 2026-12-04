@@ -34,7 +34,8 @@ sources for the existing measurements and rescue-sphere/sail notes.
 The factory leaves `quick` as the default. The masts and other extra surfaces
 are added only at `demo`; main and auxiliary screw blades are present at all
 levels. Both the ordinary and black-coated kinds use the same geometry and
-the same selectable complexity.
+the same selectable complexity. Their framing and preflight use one
+envelope over all four levels, including the demo mast height.
 
 The model establishes geometry and finish only. It does not establish
 accurate San Onofre water, a wake, or physical water optics.

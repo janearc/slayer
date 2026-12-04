@@ -35,12 +35,11 @@ not a measured individual.
 under authored studio light, with two cameras: `side` and `face`. The film
 uses a 39 degree lens. Each set supplies its own studio, cameras and light.
 
-The recipe selects `family: pinniped`, the `harbor-seal` species, and
-`study: bay` from the checked profile book. The study takes a seed and places
-the animal where the set puts it. Its drawn rig and pose are fixed by the
-study, with look settings from the profile; it does not use the profile's
-loft skeleton counts. The earlier
-`bay-nose-map` and `bay-face-map` comparisons are documented in the
+The recipe selects `family: pinniped`, the `harbor-seal` species, and `study: bay` from
+the checked profile book. The study takes a seed and places the animal where the set
+puts it. Its drawn rig and pose are fixed by the study, with look settings from the
+profile; it does not use the profile's loft skeleton counts. The earlier `bay-nose-map`
+and `bay-face-map` comparisons are documented in the
 [material study](../../../../study/harbor-seal-four-pass/BAY-MATERIAL-COMPARISON.md).
 
 For a set alongside `bay-seal.yaml`, the recipe is:

@@ -394,26 +394,26 @@ const (
 	shiftScale = 1 << shiftBits
 )
 
-// shiftEdge is how far from the edge of its step a sample is kept, as a
-// share of the step: 2^-12, a power of two, so a float32 holds it and the
-// shift beside it exactly. A sample at the very end of a crossing sits
-// where the medium stops, and a float32's rounding of its place puts it in
-// the gas or out of it where a float64's does not, so a ray whose shift
-// was a hair from nought or one differed between the two by the whole of
-// a sample's light. The kept share moves 1 in 2048 of the shifts by less
-// than a 2048th of a step, a lean of the second order, which the
-// unbiasedness test measures.
+// shiftEdge keeps a sample 2^-12 of a step away from either endpoint.
+// This power of two and the adjacent value are exact in float32.
+//
+// At the end of a crossing, float32 and float64 can round a sample
+// to opposite sides of the medium's boundary. The margin keeps that
+// rounding from changing a full sample's light. The unbiasedness test
+// bounds the effect of moving 1 in 2048 shifts by at most one margin.
 const shiftEdge = 1.0 / (1 << 12)
 
 // MarchShift is where in each step the ray of a fine pixel, at x and y
-// across the picture's rays, takes its samples: a share of the step from
-// nought up to under one, from the pixel's own integers by the PCG hash,
-// kept shiftEdge of a step from either end. Every ray of a picture has
-// its own, so the steps of a coarse march lie at different depths from
-// pixel to pixel, as fine noise that more rays to a pixel smooth, and not
-// as arcs where the steps line up (2026-11-26). Before this the march
-// took the middle of every step. The Metal kernel makes the same number
-// from the same integers, exactly.
+// across the picture's rays, takes its samples: a share of the step
+// from nought up to under one, from the pixel's own integers by the PCG
+// hash, kept shiftEdge of a step from either end.
+//
+// Every ray of a picture has its own, so the steps of a coarse march
+// lie at different depths from pixel to pixel, as fine noise that more
+// rays to a pixel smooth, and not as arcs where the steps line up
+// (2026-11-26). Before this the march took the middle of every step.
+// The Metal kernel makes the same number from the same integers,
+// exactly.
 func MarchShift(x, y uint32) float64 {
 	share := float64(pcgHash(x^pcgHash(y))>>shiftTop) / shiftScale
 	return min(max(share, shiftEdge), 1-shiftEdge)

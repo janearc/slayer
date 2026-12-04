@@ -42,6 +42,7 @@ type placedMotion struct {
 	local, parent Motion
 }
 
+// At composes the local and parent motions at the same scene time.
 func (motion placedMotion) At(at time.Duration) maths.Subspace {
 	return motion.local.At(at).Within(motion.parent.At(at))
 }

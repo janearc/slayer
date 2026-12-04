@@ -1171,10 +1171,10 @@ func (size veneraSizes) equipment(assembly *instrumentAssembly) {
 		if at%veneraBoxEvery == spaceZero {
 			facing := maths.Orientation{X: maths.Up.Cross(out), Y: maths.Up,
 				Z: out}
-			assembly.add(boxShape(box.Wide, box.Tall, box.Deep),
-				maths.NewSubspace(out.Scale(inner+box.Deep*spaceHalf).Add(
-					maths.Up.Scale(size.boxFloor())), facing, spaceOne),
-				veneraBox)
+			floor := maths.Up.Scale(size.boxFloor())
+			origin := out.Scale(inner + box.Deep*spaceHalf).Add(floor)
+			frame := maths.NewSubspace(origin, facing, spaceOne)
+			assembly.add(boxShape(box.Wide, box.Tall, box.Deep), frame, veneraBox)
 			continue
 		}
 		centre := out.Scale(inner).Add(maths.Up.Scale(size.boxFloor() +

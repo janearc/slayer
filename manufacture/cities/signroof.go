@@ -181,15 +181,15 @@ func (job signJob) feed(wide, lift float64) []placedElement {
 		drawing.fixed("sign-transformer-high"),
 		drawing.fixed("sign-transformer-deep")
 	parts := []placedElement{
-		put("sign transformer", Box{width, high, deep}, job.steel,
-			maths.V(x-width/half, 0, -over-deep/half)),
+		putAt("sign transformer", Box{width, high, deep}, job.steel,
+			x-width/half, 0, -over-deep/half),
 		strut("sign conduit", maths.V(x, high, -over),
 			maths.V(x, lift-junction, -over), pipe, job.frame),
-		put("sign junction", Box{junction, junction, junction}, job.steel,
-			maths.V(x-junction/half, lift-2*junction, -over-junction/half))}
+		putAt("sign junction", Box{junction, junction, junction}, job.steel,
+			x-junction/half, lift-2*junction, -over-junction/half)}
 	run := -over - deep/half - drawing.fixed("sign-feed-run")
 	return append(parts, strut("sign conduit", maths.V(x, high/half,
 		-over-deep/half), maths.V(x, high/half, run), pipe, job.frame),
-		put("sign junction", Box{junction, junction, junction}, job.steel,
-			maths.V(x-junction/half, high/half-junction/half, run-junction)))
+		putAt("sign junction", Box{junction, junction, junction}, job.steel,
+			x-junction/half, high/half-junction/half, run-junction))
 }

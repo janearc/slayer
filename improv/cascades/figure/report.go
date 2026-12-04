@@ -81,10 +81,10 @@ func printErrors(name string, field, reference flatland.Field, opaque []bool) {
 // percentile, and largest under name and label. errors must not be empty.
 func printSpread(name, label string, errors []float64) {
 	sort.Float64s(errors)
+	count := float64(len(errors))
+	rank := int(math.Ceil(percentile * count))
 	fmt.Printf("%s error, %s: mean %.4f, 99th percentile %.4f, largest %.4f\n",
-		name, label, mean(errors),
-		errors[int(math.Ceil(percentile*float64(len(errors))))-1],
-		errors[len(errors)-1])
+		name, label, mean(errors), errors[rank-1], errors[len(errors)-1])
 }
 
 // mean is the average of values, and NaN if there are none.

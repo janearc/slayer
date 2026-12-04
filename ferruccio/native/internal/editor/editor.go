@@ -98,6 +98,7 @@ func (w *Widget) RelocateText(text string, rebase func(string) string) {
 	}
 }
 
+// replaceText replaces the rune buffer and keeps the cursor inside its new length.
 func (w *Widget) replaceText(text string) {
 	w.text = []rune(text)
 	if w.cursor > len(w.text) {

@@ -7,6 +7,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// component selects a standalone display module and supplies its local and installed reference frames.
 func (e vEngineLayout) component(name string, side float64, i int) vEngineComponent {
 	p := vEngineComponent{layout: e, ref: EngineComponentReference{
 		Component: name, Anchors: map[string]maths.Subspace{"mount": engineFrameAt(maths.V(0, 0, 0))},
@@ -112,6 +113,7 @@ func (e vEngineLayout) component(name string, side float64, i int) vEngineCompon
 	return p
 }
 
+// headFrame places the cylinder head on the bank and applies the exploded offset when shown.
 func (e vEngineLayout) headFrame(side float64) maths.Subspace {
 	frame := e.bank(side)
 	deck := e.stroke + engineHeadDeck*e.bore
@@ -122,11 +124,13 @@ func (e vEngineLayout) headFrame(side float64) maths.Subspace {
 	return frame
 }
 
+// injectorTip locates the injector connection in the placed cylinder head frame.
 func (e vEngineLayout) injectorTip(side, z float64) maths.Vec {
 	b := e.bore
 	return e.headFrame(side).Out(maths.V(0, .53*b, z-.139*b))
 }
 
+// serviceRailPoint locates the fuel or hydraulic rail at a longitudinal station.
 func (e vEngineLayout) serviceRailPoint(side float64, hydraulic bool, z float64) maths.Vec {
 	b := e.bore
 	x := side * .63 * b
@@ -136,6 +140,7 @@ func (e vEngineLayout) serviceRailPoint(side float64, hydraulic bool, z float64)
 	return e.headFrame(side).Out(maths.V(x, .59*b, z))
 }
 
+// serviceBranch locates the branch endpoint on the injector or valve actuator.
 func (e vEngineLayout) serviceBranch(side float64, hydraulic bool, z float64) maths.Vec {
 	if !hydraulic {
 		return e.injectorTip(side, z)
@@ -144,6 +149,7 @@ func (e vEngineLayout) serviceBranch(side float64, hydraulic bool, z float64) ma
 	return e.headFrame(side).Out(maths.V(-side*.46*b, .507*b, z+.12*b))
 }
 
+// serviceManifold adds the bank’s lengthwise service rail and branches to its cylinders.
 func (e vEngineLayout) serviceManifold(a *gadgetAssembly, side float64, hydraulic bool) {
 	b, end := e.bore, e.length()/2
 	point := func(z float64) maths.Vec { return e.serviceRailPoint(side, hydraulic, z) }
@@ -159,33 +165,49 @@ func (e vEngineLayout) serviceManifold(a *gadgetAssembly, side float64, hydrauli
 	}
 }
 
+// coolerIn locates the charge inlet at the front of the intercooler.
 func (e vEngineLayout) coolerIn(side, height float64) maths.Vec {
 	return maths.V(side*e.intakeX(), height, -e.length()/2-.25*e.bore)
 }
+
+// coolerOut locates the charge outlet at the rear of the intercooler.
 func (e vEngineLayout) coolerOut(side float64) maths.Vec {
 	return maths.V(side*e.intakeX(), 2.62*e.bore, e.length()/2+.10*e.bore)
 }
+
+// coolerWaterOut locates the separate coolant outlet aft of the intercooler.
 func (e vEngineLayout) coolerWaterOut(side float64) maths.Vec {
 	return maths.V(side*1.28*e.bore, 1.46*e.bore, e.length()/2+.44*e.bore)
 }
+
+// intakeIn locates the charge connection on the intake manifold.
 func (e vEngineLayout) intakeIn(side float64) maths.Vec {
 	return maths.V(side*e.intakeX(), 3.26*e.bore, e.length()/2-.07*e.bore)
 }
 
+// exhaustRail locates the auxiliary exhaust rail on the selected bank.
 func (e vEngineLayout) exhaustRail(side float64) maths.Vec {
 	return maths.V(side*1.55*e.bore, 3.31*e.bore, e.length()*.37)
 }
+
+// exhaustOutlet places the tail connection relative to the turbine’s hot outlet.
 func (e vEngineLayout) exhaustOutlet(side float64) maths.Vec {
 	ports := e.turboPorts(side)
 	return maths.V(side*1.07*e.bore, ports.hotOut.Y+.25*e.bore, e.length()/2+.54*e.bore)
 }
+
+// exhaustInjectionSites locates the two auxiliary fittings on the exhaust path.
 func (e vEngineLayout) exhaustInjectionSites(side float64) (maths.Vec, maths.Vec) {
 	ports := e.turboPorts(side)
 	return maths.V(side*.66*e.bore, 2.83*e.bore+e.stroke/2, ports.hotIn.Z), e.exhaustOutlet(side)
 }
+
+// exhaustWitness offsets a fitting’s visible end from its exhaust connection.
 func (e vEngineLayout) exhaustWitness(side float64, port maths.Vec) maths.Vec {
 	return port.Add(maths.V(side*.24*e.bore, .07*e.bore, 0))
 }
+
+// exhaustFeed locates the auxiliary air or fuel feed on the selected bank.
 func (e vEngineLayout) exhaustFeed(side float64, air bool) maths.Vec {
 	direction := 1.0
 	if !air {

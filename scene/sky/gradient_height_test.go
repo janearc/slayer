@@ -95,3 +95,20 @@ func TestAnUpTooLongIsTheSameUp(t *testing.T) {
 		}
 	}
 }
+
+func TestGradientCanConcentrateItsColourNearTheHorizon(t *testing.T) {
+	horizon, zenith := maths.RGB(0.7, 0.2, 0.05), maths.RGB(0.05, 0.1, 0.25)
+	painted := Gradient{Horizon: horizon, Zenith: zenith, ZenithAltitude: 8 * maths.Degree}
+	if got := painted.Light(maths.XAxis); got != horizon {
+		t.Fatalf("horizon is %v, want %v", got, horizon)
+	}
+	a := 15 * maths.Degree
+	direction := maths.V(math.Cos(a), math.Sin(a), 0)
+	if got := painted.Light(direction); got != zenith {
+		t.Fatalf("at 15 degrees got %v, want %v", got, zenith)
+	}
+	uncompressed := Gradient{Horizon: horizon, Zenith: zenith}
+	if got := uncompressed.Light(direction); got == zenith {
+		t.Fatal("the default gradient should keep blending toward straight up")
+	}
+}

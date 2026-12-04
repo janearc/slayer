@@ -36,6 +36,7 @@ type Clouded struct {
 	Puffs []Puff
 }
 
+// Light applies cloud cover to the base sky in the requested direction.
 func (sky Clouded) Light(toward maths.Vec) maths.Light {
 	light := sky.Base.Light(toward)
 	way := direction(toward)

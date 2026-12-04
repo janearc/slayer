@@ -25,12 +25,9 @@ type roofKit struct{ steel, housing, tank *thing.Material }
 // roofKitOf draws the materials of a building's roof furniture.
 func (drawing *drawer) roofKitOf(at place) roofKit {
 	return roofKit{
-		steel: paint("roof steel", drawing.pick("roof-steel-colour",
-			drawing.options("roof-steel-colour"), at)),
-		housing: paint("roof housing", drawing.pick("roof-housing-colour",
-			drawing.options("roof-housing-colour"), at)),
-		tank: paint("roof tank", drawing.pick("roof-tank-colour",
-			drawing.options("roof-tank-colour"), at))}
+		steel:   paint("roof steel", drawing.optionAt("roof-steel-colour", at)),
+		housing: paint("roof housing", drawing.optionAt("roof-housing-colour", at)),
+		tank:    paint("roof tank", drawing.optionAt("roof-tank-colour", at))}
 }
 
 // roofWidth is how much of a roof's length a thing of a kind takes.

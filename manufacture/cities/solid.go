@@ -48,6 +48,12 @@ func put(name string, form form, material *thing.Material,
 		Material: material}, Place: standingAt(at)}
 }
 
+// putAt places an authored solid by its coordinates in the holder's frame.
+func putAt(name string, form form, material *thing.Material,
+	xCoord, yCoord, zCoord float64) placedElement {
+	return put(name, form, material, maths.V(xCoord, yCoord, zCoord))
+}
+
 // within is the parts as they stand in a parent frame: each place taken
 // out through the parent's. The parts given are not changed.
 func within(parts []placedElement, parent maths.Subspace) []placedElement {

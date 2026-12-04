@@ -16,6 +16,7 @@ type vehicleDuctSection struct {
 
 type vehicleDuctLoft struct{ sections []vehicleDuctSection }
 
+// readVehicleDuct checks the authored duct sections and computes their local bounds.
 func readVehicleDuct(rows [][]float64) (vehicleDuctLoft, maths.Box, error) {
 	if len(rows) < 2 || len(rows) > 48 {
 		return vehicleDuctLoft{}, maths.Box{}, fmt.Errorf("duct loft requires 2–48 sections")
@@ -55,6 +56,7 @@ func (before vehicleDuctSection) precedes(after vehicleDuctSection) bool {
 	return frontGap > after.halfHeight*deltaSlope && backGap > before.halfHeight*deltaSlope
 }
 
+// ring samples the rounded section at the requested inset.
 func (section vehicleDuctSection) ring(inset float64) []maths.Vec {
 	const quarterSteps = 4
 	var ring []maths.Vec
@@ -95,6 +97,7 @@ func (loft vehicleDuctLoft) skin(cut) surface {
 	return outwardMechanismSkin(skin)
 }
 
+// mirrored returns an independent duct loft reflected across its local centreline.
 func (loft vehicleDuctLoft) mirrored() vehicleDuctLoft {
 	reflected := vehicleDuctLoft{sections: append([]vehicleDuctSection(nil), loft.sections...)}
 	for i := range reflected.sections {

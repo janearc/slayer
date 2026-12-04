@@ -2,6 +2,7 @@ package hexes
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
@@ -78,7 +79,16 @@ func TestNearestIsTheTrueNearest(t *testing.T) {
 func TestNeighboursAreMutual(t *testing.T) {
 	tl := Sphere{Splits: 4}
 	for _, tile := range tl.Tiles() {
-		for _, nb := range tl.Neighbours(tile) {
+		neighbours := tl.Neighbours(tile)
+		var room [6]Tile
+		count := tl.NeighboursInto(tile, &room)
+		if count != len(neighbours) {
+			t.Fatalf("%v has %d neighbours in the caller's buffer, want %d", tile, count, len(neighbours))
+		}
+		for _, nb := range neighbours {
+			if !slices.Contains(room[:count], nb) {
+				t.Fatalf("buffer misses neighbour %v of %v", nb, tile)
+			}
 			if nb == tile {
 				t.Fatalf("%v is its own neighbour", tile)
 			}

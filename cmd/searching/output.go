@@ -177,8 +177,12 @@ func copyInputs(call pzm.Call, edit *searching.Edit, into string) error {
 		inputs = append(inputs, copiedInput{source: edit.Plan.CatalogueStudy.File,
 			target: "catalogue.json", sha: edit.Plan.CatalogueStudy.SHA})
 	}
-	if edit.Plan.FlowStudy != nil && edit.Plan.FlowStudy.Geometry != nil {
-		reference := edit.Plan.FlowStudy.Geometry
+	copiedGeometry := make(map[searching.FlowGeometryReference]bool)
+	for _, reference := range edit.Plan.FlowGeometryReferences() {
+		if copiedGeometry[reference] {
+			continue
+		}
+		copiedGeometry[reference] = true
 		inputs = append(inputs, copiedInput{source: filepath.Join(filepath.Dir(call.Args()[0]), reference.File),
 			target: reference.File, sha: reference.SHA, dependency: true})
 	}

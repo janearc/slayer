@@ -192,18 +192,38 @@ func (session *Session) Turns() []*Turn {
 // not be taken or recorded: the scene will not cut, the model gave no
 // reply, or the store refused. Ask clears what redo could bring back.
 func (session *Session) Ask(ctx context.Context, words string) (*Turn, error) {
-	request, err := session.request(words)
+	return session.AskUnder(ctx, words, session.agreement, session.answerer)
+}
+
+// AskUnder takes one turn with the contract and model selected for this
+// request. History and the current document belong to the same session.
+func (session *Session) AskUnder(ctx context.Context, words string, agreement contract.Contract, answerer model.Model) (*Turn, error) {
+	if agreement == nil || answerer == nil {
+		return nil, fmt.Errorf("rash/edits: a routed turn needs a contract and a model")
+	}
+	request, err := session.request(words, agreement)
 	if err != nil {
 		return nil, err
 	}
-	reply, err := session.answerer.Answer(ctx, request)
+	reply, err := answerer.Answer(ctx, request)
 	if err != nil {
 		return nil, fmt.Errorf("rash/edits: the model gave no reply, "+
 			"which was needed: %w", err)
 	}
-	found, err := session.weigh(reply, request.State())
+	found, err := session.weigh(reply, request.State(), agreement)
 	if err != nil {
 		return nil, err
+	}
+	if target, ok := agreement.(interface {
+		CheckTarget(string, *setdoc.Document, *setdoc.Document) error
+	}); ok && (found.declined || found.report.Applied()) {
+		after := found.after
+		if after == nil {
+			after = session.document
+		}
+		if err := target.CheckTarget(words, session.document, after); err != nil {
+			found.report = found.report.TargetMismatch(err.Error())
+		}
 	}
 	turn := session.newTurn(request, reply, found)
 	if err := session.commit(turn, found); err != nil {

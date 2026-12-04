@@ -42,12 +42,10 @@ func NewField(cells []Ignition, exposure float64) (*Field, error) {
 	if len(cells) < 1 || len(cells) > 64 {
 		return nil, errFlame
 	}
-	field := &Field{bounds: maths.Box{
-		Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}}
+	field := &Field{bounds: maths.EmptyBounds()}
 	palettes := map[paletteKey]glowing{}
 	for _, cell := range cells {
-		if !finitePoint(cell.At) || cell.Duration < 0 || cell.Fade < 0 || cell.Fade > cell.Duration/2 || cell.Start > time.Duration(math.MaxInt64)-cell.Duration {
+		if !cell.At.Finite() || cell.Duration < 0 || cell.Fade < 0 || cell.Fade > cell.Duration/2 || cell.Start > time.Duration(math.MaxInt64)-cell.Duration {
 			return nil, errFlame
 		}
 		body, err := bodyWithPalette(cell.Fire, exposure, palettes)
@@ -56,7 +54,7 @@ func NewField(cells []Ignition, exposure float64) (*Field, error) {
 		}
 		box := body.Bounds()
 		box.Min, box.Max = box.Min.Add(cell.At), box.Max.Add(cell.At)
-		if !finitePoint(box.Min) || !finitePoint(box.Max) {
+		if !box.Min.Finite() || !box.Max.Finite() {
 			return nil, errFlame
 		}
 		field.bounds = fieldBounds(field.bounds, box)
@@ -194,16 +192,6 @@ func (glow fieldShine) Tick(at time.Duration) texture.Texture {
 // Flames identifies the standard multi-source emission field.
 func (glow fieldShine) Flames() *Field {
 	return glow.field
-}
-
-// finitePoint rejects coordinates that cannot define a bounded source.
-func finitePoint(point maths.Vec) bool {
-	for _, v := range []float64{point.X, point.Y, point.Z} {
-		if math.IsNaN(v) || math.IsInf(v, 0) {
-			return false
-		}
-	}
-	return true
 }
 
 // fieldBounds encloses both component boxes.

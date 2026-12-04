@@ -54,6 +54,7 @@ func (event Event) Sample(shares [3]float64) ([4]Direction, error) {
 	return directions, nil
 }
 
+// polarCosine inverts the radial sampling distribution for the requested concentration.
 func polarCosine(radial, kappa float64) float64 {
 	if kappa < .5 {
 		return 1 + math.Log1p((1-radial)*math.Expm1(-2*kappa))/kappa
@@ -61,4 +62,5 @@ func polarCosine(radial, kappa float64) float64 {
 	return max(-1, 1+math.Log(radial+(1-radial)*math.Exp(-2*kappa))/kappa)
 }
 
+// safeAsin clamps floating-point spill before converting a sine to an angle.
 func safeAsin(sine float64) float64 { return math.Asin(max(-1, min(1, sine))) }

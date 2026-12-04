@@ -8,13 +8,12 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
-// Drop is what a caller gives to make a lava drop: a body above the
-// hydrogen-burning limit, mostly silicate, held up by the pressure of
-// its degenerate electrons, its magma ocean melted by the decay of
-// aluminium-26 and iron-60 (Mishra et al. 2026, arXiv 2605.19241, sec
-// 4.1.1: "predominantly silicate", a degenerate core, a magma ocean, an
-// outgassed atmosphere; the paper gives no structure or numbers beyond
-// that). It goes on a circle round the centre of mass of a Binary.
+// Drop describes a lava body above the hydrogen-burning limit, held up
+// by electron degeneracy pressure. Aluminium-26 and iron-60 decay melt
+// its silicate magma ocean. Mishra et al. (2026, arXiv 2605.19241,
+// section 4.1.1) describe its degenerate core and outgassed atmosphere.
+//
+// The drop follows a circular orbit about the binary's centre of mass.
 //
 // Its radius is not given: it follows from its mass by the cold
 // degenerate relation (see DegenerateRadius). Its atmosphere is not
@@ -156,12 +155,13 @@ func (drop Drop) MadeUp() []string {
 
 // placed is where the drop stands at a time after the binary's
 // periapsis, on a circle round the centre of mass (the origin) in the
-// binary's own plane, at a phase from the periapsis's side; and its year,
-// by Kepler's third law for the three masses together. The pair goes on
-// as it does alone: the drop's pull on it, a thirtieth of the pair's own,
-// is left out. It refuses a drop closer than the hierarchy law allows,
-// which would throw one of the three out, and a distance that is not
-// above nought.
+// binary's own plane, at a phase from the periapsis's side; and its
+// year, by Kepler's third law for the three masses together. The pair
+// goes on as it does alone: the drop's pull on it, a thirtieth of the
+// pair's own, is left out.
+//
+// It refuses a drop closer than the hierarchy law allows, which would
+// throw one of the three out, and a distance that is not above nought.
 func (drop Drop) placed(binary Binary, pair Pair, time Years) (Placed, Years,
 	error) {
 	shine, err := drop.Shine()

@@ -290,6 +290,7 @@ func Read(file string, raw []byte) (*Book, error) {
 	return &Book{file: read}, nil
 }
 
+// birdProfileBounds checks numerical construction margins for a checked bird profile.
 func birdProfileBounds(row birdSpecies) error {
 	// These are numerical margins, not biological limits. Joint positions
 	// combine several proportions, so keep each away from zero relative to

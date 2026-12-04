@@ -187,6 +187,11 @@ nav#TOC a::after {
   color: var(--link);
 }
 
+/* The printed contents replace the Visual Guide's opening section links. */
+nav#TOC ~ ul:has(> li > a[href="#build-and-draw-a-first-picture"]) {
+  display: none;
+}
+
 /* headings */
 h1, h2, h3, h4 {
   font-family: var(--display-font);
@@ -224,6 +229,9 @@ h3 {
 p:has(> img:only-child) {
   margin: 1.1em 0 0.3em;
   break-inside: avoid;
+}
+
+p:has(> img:only-child):has(+ p > em:only-child) {
   break-after: avoid;
 }
 
@@ -234,7 +242,7 @@ p > img {
   border: 0.75pt solid var(--border);
 }
 
-p:has(> img:only-child) + p {
+p:has(> img:only-child) + p:has(> em:only-child) {
   margin-top: 0;
   break-before: avoid;
   font: italic 500 9.8pt/1.45 var(--display-font);
@@ -325,7 +333,8 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   tab-size: 4;
-  break-inside: avoid;
+  widows: 4;
+  orphans: 4;
 }
 
 pre code {
@@ -338,11 +347,6 @@ pre code {
 /* a file name or a lead-in line stays with the code under it */
 p:has(+ pre) {
   break-after: avoid;
-}
-
-/* the whole-file listings are longer than a page and may break */
-details pre {
-  break-inside: auto;
 }
 
 code {

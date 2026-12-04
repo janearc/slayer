@@ -2,7 +2,7 @@
 
 `game run cavitation-clip-plan -- --recipe doc/examples/jobs/alfa/plan.yaml`
 authors120 actual1080x960 scene snapshots and native Slayer draw jobs. It does
-not render pixels. The local HALF-PORTRAIT convention is9:8,1080x960.
+not render pixels. The local half-portrait format is 9:8 (1080 × 960).
 
 A common linear map-space trajectory moves the Alfa and its attached screw
 field forward at approximately3m/s. The camera tracks the same trajectory.

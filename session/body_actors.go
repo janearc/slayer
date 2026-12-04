@@ -29,6 +29,7 @@ func attachedActorsWorld(read set.Set) bool {
 	return true
 }
 
+// refuseAttachedActors rejects body attachments outside the supported staging modes.
 func refuseAttachedActors(read set.Set, given asked) error {
 	for _, actor := range read.Things() {
 		if actor.Body() == "" {
@@ -47,6 +48,7 @@ func refuseAttachedActors(read set.Set, given asked) error {
 	return nil
 }
 
+// attachBodyActors stages authored actors attached to world bodies when the scene uses them.
 func (making *staging) attachBodyActors(read set.Set, world set.World, framed bool) error {
 	if !attachedActorsWorld(read) {
 		return nil
@@ -82,6 +84,7 @@ func bodyActorRayReference(scale float64) (thing.RayOriginReference, error) {
 	return thing.NewRayOriginReference(measure.Metres(localRayReferenceMetres * scale))
 }
 
+// attachBodyActor resolves an attached actor’s recipe, scale and local placement.
 func (making *staging) attachBodyActor(actor set.Thing, world set.World, scale float64) error {
 	recipe, has := making.recipes.Recipe(actor.Recipe())
 	city := actor.IsAttachmentCity()
@@ -89,17 +92,9 @@ func (making *staging) attachBodyActor(actor set.Thing, world set.World, scale f
 	if !city && !animal {
 		return fmt.Errorf("body attachment requires a static animal recipe or direct clustered city kind")
 	}
-	centre, err := world.AttachmentBodyCentre(actor.Body())
+	at, err := bodyActorPlace(actor, world, making.worldShift, scale)
 	if err != nil {
 		return err
-	}
-	local := afloatAt(actor)
-	if surface, has := actor.SurfaceFrame(); has {
-		local.Orientation = surface.Orientation().Then(local.Orientation)
-	}
-	at := local.Within(maths.Subspace{Origin: centre.Add(making.worldShift), Scale: scale})
-	if math.IsNaN(at.Origin.Len()) || math.IsInf(at.Origin.Len(), 0) {
-		return fmt.Errorf("body attachment has a non-finite placement")
 	}
 	one, err := making.stockedCraft(actor)
 	if err != nil {
@@ -115,4 +110,39 @@ func (making *staging) attachBodyActor(actor set.Thing, world set.World, scale f
 	making.places[actor.Name()] = at.Origin
 	making.recordThingAuthor(start, actor.Name())
 	return nil
+}
+
+// bodyActorPlace maps an attached actor to the sampled body centre and scene units.
+func bodyActorPlace(actor set.Thing, world set.World, shift maths.Vec, scale float64) (maths.Subspace, error) {
+	centre, err := world.AttachmentBodyCentre(actor.Body())
+	if err != nil {
+		return maths.Subspace{}, err
+	}
+	local := afloatAt(actor)
+	if surface, has := actor.SurfaceFrame(); has {
+		local.Orientation = surface.Orientation().Then(local.Orientation)
+	}
+	at := local.Within(maths.Subspace{Origin: centre.Add(shift), Scale: scale})
+	if math.IsNaN(at.Origin.Len()) || math.IsInf(at.Origin.Len(), 0) {
+		return maths.Subspace{}, fmt.Errorf("body attachment has a non-finite placement")
+	}
+	return at, nil
+}
+
+// voxelWorldWhere provides authored attachment origins before world geometry
+// has been staged, when a voxel detail ladder needs the camera already.
+func voxelWorldWhere(read set.Set, world set.World, shift maths.Vec) set.Where {
+	if !attachedActorsWorld(read) {
+		return nowhere
+	}
+	actors := read.Things()
+	return func(name string) (maths.Vec, bool) {
+		for _, actor := range actors {
+			if actor.Name() == name {
+				at, err := bodyActorPlace(actor, world, shift, 1/world.Unit())
+				return at.Origin, err == nil
+			}
+		}
+		return nowhere(name)
+	}
 }

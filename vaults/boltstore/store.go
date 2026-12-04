@@ -25,6 +25,7 @@ type Store struct {
 	wait time.Duration
 }
 
+// New configures a store with an absolute database path and bounded lock wait.
 func New(path string, wait time.Duration) (*Store, error) {
 	if !filepath.IsAbs(path) || wait <= 0 {
 		return nil, errors.New("vault store needs an absolute path and positive lock timeout")
@@ -45,6 +46,7 @@ type savedRecord struct {
 	Tombstone bool             `json:"tombstone"`
 }
 
+// saveRecords converts overlay records to the database representation, including tombstones.
 func saveRecords(records map[string]vaults.Record) map[string]savedRecord {
 	result := make(map[string]savedRecord, len(records))
 	for key, record := range records {
@@ -53,6 +55,7 @@ func saveRecords(records map[string]vaults.Record) map[string]savedRecord {
 	return result
 }
 
+// loadRecords restores overlay records and temporal state from their stored form.
 func loadRecords(records map[string]savedRecord) map[string]vaults.Record {
 	result := make(map[string]vaults.Record, len(records))
 	for key, record := range records {
@@ -61,6 +64,7 @@ func loadRecords(records map[string]savedRecord) map[string]vaults.Record {
 	return result
 }
 
+// scopeKey assigns a stable database key to one world and parent overlay.
 func scopeKey(scope vaults.Scope) []byte { return []byte(vaults.Identify(scope, "vault-overlay")) }
 
 // Load returns an empty snapshot for a scope that does not yet exist. Opening

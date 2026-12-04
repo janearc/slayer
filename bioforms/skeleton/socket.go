@@ -42,7 +42,7 @@ func (socket Socket) Place(frames BoneFrames) (maths.Subspace, error) {
 		return maths.Subspace{}, fmt.Errorf("%w: %s", errNoBone, socket.bone)
 	}
 	placement := frame.Place(socket.rest)
-	if !skinPointFinite(placement.Origin) {
+	if !placement.Origin.Finite() {
 		return maths.Subspace{}, fmt.Errorf("skeleton: attachment on %q exceeds the placement range", socket.bone)
 	}
 	return placement, nil

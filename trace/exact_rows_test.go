@@ -75,7 +75,7 @@ func TestExactRowsTakesFinishedRowsAndKeepsTheRest(t *testing.T) {
 	rows.EXPECT().Taken(1, 2).Return(nil, false)
 	rows.EXPECT().Drawn(1, []frame.Pixel{{R: 6}, {R: 7}})
 	var calls atomic.Int64
-	picture, err := exactRows(NewKeeping(nil, rows), 2, 2, func(x, y int) (frame.Pixel, bool) {
+	picture, err := exactRows(NewKeeping(t.Context(), rows), 2, 2, func(x, y int) (frame.Pixel, bool) {
 		calls.Add(1)
 		return frame.Pixel{R: float32(6 + x)}, true
 	}, func() bool { return true })
@@ -92,7 +92,7 @@ func TestExactRowsRedrawsAStoredRowOfTheWrongWidth(t *testing.T) {
 	rows.EXPECT().Begin(1)
 	rows.EXPECT().Taken(0, 2).Return([]frame.Pixel{{R: 99}}, true)
 	rows.EXPECT().Drawn(0, []frame.Pixel{{R: 2}, {R: 3}})
-	picture, err := exactRows(NewKeeping(nil, rows), 2, 1, func(x, y int) (frame.Pixel, bool) {
+	picture, err := exactRows(NewKeeping(t.Context(), rows), 2, 1, func(x, y int) (frame.Pixel, bool) {
 		return frame.Pixel{R: float32(2 + x)}, true
 	}, func() bool { return true })
 	if err != nil || picture == nil || picture.At(0, 0).R != 2 || picture.At(1, 0).R != 3 {
@@ -104,7 +104,7 @@ func TestExactRowsDoNotKeepARefusedSceneRow(t *testing.T) {
 	rows := NewMockRows(gomock.NewController(t))
 	rows.EXPECT().Begin(1)
 	rows.EXPECT().Taken(0, 1).Return(nil, false)
-	_, err := exactRows(NewKeeping(nil, rows), 1, 1, func(x, y int) (frame.Pixel, bool) {
+	_, err := exactRows(NewKeeping(t.Context(), rows), 1, 1, func(x, y int) (frame.Pixel, bool) {
 		return frame.Pixel{R: 1}, true
 	}, func() bool { return false })
 	if err != nil {
@@ -125,7 +125,7 @@ func TestExactKeptTakesACompleteStoredPictureWithoutTracing(t *testing.T) {
 	rows := NewMockRows(gomock.NewController(t))
 	rows.EXPECT().Begin(1)
 	rows.EXPECT().Taken(0, 1).Return([]frame.Pixel{{R: 8, G: 3, Depth: 2}}, true)
-	picture, err := ExactKept(smoking(), overTheScene, nil, 0, 1, 1, 7, nil, NewKeeping(nil, rows))
+	picture, err := ExactKept(smoking(), overTheScene, nil, 0, 1, 1, 7, nil, NewKeeping(t.Context(), rows))
 	if err != nil || picture == nil || picture.At(0, 0).R != 8 || picture.At(0, 0).Depth != 2 {
 		t.Fatalf("stored exact picture=%v, error=%v", picture, err)
 	}

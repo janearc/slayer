@@ -46,32 +46,66 @@ func (book *PlantProfiles) NewPlant(name string) (Kind, error) {
 }
 
 // Named species constructors use profile data from the caller's book.
-func (b *PlantProfiles) NewValleyOak() (Kind, error)       { return b.NewPlant("valley-oak") }
-func (b *PlantProfiles) NewAlder() (Kind, error)           { return b.NewPlant("alder") }
-func (b *PlantProfiles) NewPoplar() (Kind, error)          { return b.NewPlant("poplar") }
-func (b *PlantProfiles) NewManzanita() (Kind, error)       { return b.NewPlant("manzanita") }
-func (b *PlantProfiles) NewChaparralBrush() (Kind, error)  { return b.NewPlant("chaparral-brush") }
-func (b *PlantProfiles) NewJoshuaTree() (Kind, error)      { return b.NewPlant("joshua-tree") }
+func (b *PlantProfiles) NewValleyOak() (Kind, error) { return b.NewPlant("valley-oak") }
+
+// NewAlder constructs an alder from this profile book.
+func (b *PlantProfiles) NewAlder() (Kind, error) { return b.NewPlant("alder") }
+
+// NewPoplar constructs a poplar from this profile book.
+func (b *PlantProfiles) NewPoplar() (Kind, error) { return b.NewPlant("poplar") }
+
+// NewManzanita constructs a manzanita from this profile book.
+func (b *PlantProfiles) NewManzanita() (Kind, error) { return b.NewPlant("manzanita") }
+
+// NewChaparralBrush constructs chaparral brush from this profile book.
+func (b *PlantProfiles) NewChaparralBrush() (Kind, error) { return b.NewPlant("chaparral-brush") }
+
+// NewJoshuaTree constructs a Joshua tree from this profile book.
+func (b *PlantProfiles) NewJoshuaTree() (Kind, error) { return b.NewPlant("joshua-tree") }
+
+// NewKandeliaObovata constructs Kandelia obovata from this profile book.
 func (b *PlantProfiles) NewKandeliaObovata() (Kind, error) { return b.NewPlant("kandelia-obovata") }
+
+// NewAegicerasCorniculatum constructs Aegiceras corniculatum from this profile book.
 func (b *PlantProfiles) NewAegicerasCorniculatum() (Kind, error) {
 	return b.NewPlant("aegiceras-corniculatum")
 }
+
+// NewAvicenniaMarina constructs Avicennia marina from this profile book.
 func (b *PlantProfiles) NewAvicenniaMarina() (Kind, error) { return b.NewPlant("avicennia-marina") }
+
+// NewBruguieraGymnorhiza constructs Bruguiera gymnorhiza from this profile book.
 func (b *PlantProfiles) NewBruguieraGymnorhiza() (Kind, error) {
 	return b.NewPlant("bruguiera-gymnorhiza")
 }
+
+// NewSonneratiaApetala constructs Sonneratia apetala from this profile book.
 func (b *PlantProfiles) NewSonneratiaApetala() (Kind, error) { return b.NewPlant("sonneratia-apetala") }
+
+// NewPandanusTectorius constructs Pandanus tectorius from this profile book.
 func (b *PlantProfiles) NewPandanusTectorius() (Kind, error) { return b.NewPlant("pandanus-tectorius") }
-func (b *PlantProfiles) NewScaevolaTaccada() (Kind, error)   { return b.NewPlant("scaevola-taccada") }
+
+// NewScaevolaTaccada constructs Scaevola taccada from this profile book.
+func (b *PlantProfiles) NewScaevolaTaccada() (Kind, error) { return b.NewPlant("scaevola-taccada") }
+
+// NewMetrosiderosPolymorpha constructs Metrosideros polymorpha from this profile book.
 func (b *PlantProfiles) NewMetrosiderosPolymorpha() (Kind, error) {
 	return b.NewPlant("metrosideros-polymorpha")
 }
+
+// NewBarringtoniaAsiatica constructs Barringtonia asiatica from this profile book.
 func (b *PlantProfiles) NewBarringtoniaAsiatica() (Kind, error) {
 	return b.NewPlant("barringtonia-asiatica")
 }
-func (b *PlantProfiles) NewQuercusIlex() (Kind, error)  { return b.NewPlant("quercus-ilex") }
+
+// NewQuercusIlex constructs a holm oak from this profile book.
+func (b *PlantProfiles) NewQuercusIlex() (Kind, error) { return b.NewPlant("quercus-ilex") }
+
+// NewEricaArborea constructs a tree heath from this profile book.
 func (b *PlantProfiles) NewEricaArborea() (Kind, error) { return b.NewPlant("erica-arborea") }
-func (b *PlantProfiles) NewSalixAlba() (Kind, error)    { return b.NewPlant("salix-alba") }
+
+// NewSalixAlba constructs a white willow from this profile book.
+func (b *PlantProfiles) NewSalixAlba() (Kind, error) { return b.NewPlant("salix-alba") }
 
 // mustPlantProfiles retains the checked default book for existing callers.
 func mustPlantProfiles(raw []byte) *PlantProfiles {

@@ -12,6 +12,7 @@ const (
 	thinTissueTransmission
 )
 
+// materialLimits records material features that the working display cannot fully show.
 func materialLimits(material *thing.Material) MaterialLimits {
 	if material == nil {
 		return 0

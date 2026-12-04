@@ -72,22 +72,50 @@ func (shooting camera) pinhole() film.Pinhole {
 // answers this, and false means there is no such asset.
 type Where func(asset string) (maths.Vec, bool)
 
+// Ground says how high the ground the picture draws stands at a place, in
+// the world's space: x east and z south, the height in the world's own up,
+// and false where there is no ground there. A camera that says
+// standoff_over: ground stands over this, wherever it stands.
+type Ground func(x, z float64) (float64, bool)
+
+// What a camera's standoff_z is a height over: the thing it stands off, or
+// the ground where the camera stands.
+const (
+	standoffThing  = "thing"
+	standoffGround = "ground"
+)
+
 // Shots is every camera the set asks for, made ready to render, in the
 // order the set file gives them.
 func (s Set) Shots(where Where) ([]Shot, error) {
-	return s.shots(where, false)
+	return s.shots(where, nil, false)
+}
+
+// ShotsOver is Shots, with a camera that says standoff_over: ground
+// standing over the ground where it stands, as a person's eye is.
+func (s Set) ShotsOver(where Where, ground Ground) ([]Shot, error) {
+	return s.shots(where, ground, false)
 }
 
 // StaticShots resolves cameras that need no posed native subject.
-func (s Set) StaticShots(where Where) ([]Shot, error) { return s.shots(where, true) }
+func (s Set) StaticShots(where Where) ([]Shot, error) {
+	return s.shots(where, nil, true)
+}
 
-func (s Set) shots(where Where, skipFace bool) ([]Shot, error) {
+// StaticShotsOver is StaticShots, with its cameras stood as ShotsOver does.
+func (s Set) StaticShotsOver(where Where, ground Ground) ([]Shot, error) {
+	return s.shots(where, ground, true)
+}
+
+// shots resolves authored cameras in order using the available ground and placements.
+func (s Set) shots(where Where, ground Ground, skipFace bool) ([]Shot,
+	error) {
 	shots := make([]Shot, 0, len(s.cameras))
 	for _, each := range s.cameras {
 		if skipFace && each.face != nil {
 			continue
 		}
-		shot, err := each.shot(where)
+		shot, err := each.shot(where, ground)
 		if err != nil {
 			return nil, fmt.Errorf("camera %s: %w", each.name, err)
 		}
@@ -108,9 +136,15 @@ func (s Set) Cameras() []string {
 // Shot is the camera of a name, made ready to render. It refuses a name
 // the set has no camera by.
 func (s Set) Shot(name string, where Where) (Shot, error) {
+	return s.ShotOver(name, where, nil)
+}
+
+// ShotOver is Shot, with its camera stood as ShotsOver stands its cameras.
+func (s Set) ShotOver(name string, where Where, ground Ground) (Shot,
+	error) {
 	for _, each := range s.cameras {
 		if each.name == name {
-			shot, err := each.shot(where)
+			shot, err := each.shot(where, ground)
 			if err != nil {
 				return Shot{}, fmt.Errorf("camera %s: %w", name, err)
 			}
@@ -126,8 +160,10 @@ const noMoves = 0
 
 // shot stands the camera off the asset it is placed from and faces it
 // toward the asset it points to, tipped up from level; or stands it at
-// its place, facing the place it looks at.
-func (shooting camera) shot(where Where) (Shot, error) {
+// its place, facing the place it looks at. Its standoff_z is its height over
+// the asset it stands off, unless it says standoff_over: ground, and there is
+// ground, when it is its height over the ground where it stands.
+func (shooting camera) shot(where Where, ground Ground) (Shot, error) {
 	if shooting.face != nil {
 		return Shot{}, fmt.Errorf("face camera requires native subject staging")
 	}
@@ -151,7 +187,7 @@ func (shooting camera) shot(where Where) (Shot, error) {
 		return Shot{}, fmt.Errorf("points to %q, which is not on "+
 			"the set", shooting.pointTo)
 	}
-	eye := base.Add(fromMap(shooting.standoff))
+	eye := shooting.overGround(base.Add(fromMap(shooting.standoff)), ground)
 	ahead, heading, err := facing(eye, target, shooting.alpha)
 	if err != nil {
 		return Shot{}, err
@@ -172,12 +208,26 @@ func (shooting camera) shot(where Where) (Shot, error) {
 	}, nil
 }
 
+// overGround is the eye of a camera that says standoff_over: ground, stood
+// at its standoff_z over the ground where it is, and the eye as it was for
+// any other camera, or where there is no ground under it.
+func (shooting camera) overGround(eye maths.Vec, ground Ground) maths.Vec {
+	if shooting.over != standoffGround || ground == nil {
+		return eye
+	}
+	if height, found := ground(eye.X, eye.Z); found {
+		eye.Y = height + shooting.standoff[2]
+	}
+	return eye
+}
+
 // standing stands the camera at its place, facing the place it looks at.
 // Looking straight up or down, or at where it stands, gives no heading.
 func (shooting camera) standing() (Shot, error) {
 	return shooting.fixedEye(fromMap(*shooting.at), fromMap(*shooting.lookAt))
 }
 
+// fixedEye constructs the shot from resolved eye and aim points and the camera settings.
 func (shooting camera) fixedEye(eye, look maths.Vec) (Shot, error) {
 	ahead := look.Sub(eye)
 	var turn maths.Orientation

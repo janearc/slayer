@@ -14,6 +14,7 @@ import (
 
 	"github.com/janearc/puzzlemouth/pzm"
 	"github.com/janearc/slayer/cmd/slash/incoming"
+	"github.com/reeflective/readline"
 	"golang.org/x/term"
 	"mvdan.cc/sh/v3/interp"
 	"mvdan.cc/sh/v3/syntax"
@@ -34,11 +35,16 @@ type shell struct {
 	views  []view
 	saved  string
 	watch  *incoming.Watcher
+	// interactive identifies the live prompt where Slash offers its own help.
+	interactive bool
 	// read is how the shell asks for a line; rash's prompt uses it.
-	read reader
+	read           reader
+	terminalEditor *readline.Shell
 	// tools makes what a configured checkpoint's command is run and
 	// verified with; tests give mocks.
 	tools loopTools
+	// nativeModelCall lets local service fixtures supply their own admission.
+	nativeModelCall nativeRequestCall
 }
 
 // reader asks for one line under a prompt. It gives io.EOF when there are
@@ -48,18 +54,18 @@ type reader func(prompt string) (string, error)
 // open is a shell at start, inside the checkout at root. Its commands are
 // slash's own, then charm.land/turtle's coreutils run in this process,
 // then whatever is on PATH. stdin is what commands read, nil for none.
-func open(root, start string, stdin io.Reader, out io.Writer) (*shell,
-	error) {
+func open(root, start string, stdin io.Reader, out io.Writer, options ...interp.RunnerOption) (*shell, error) {
 	inside := &shell{root: root, out: out, views: []view{newTaxaView(root)},
 		tools: realTools}
-	runner, err := interp.New(interp.Dir(start),
+	defaults := []interp.RunnerOption{interp.Dir(start),
 		interp.StdIO(stdin, out, os.Stderr),
 		interp.StatHandler(inside.stat),
 		interp.AccessHandler(inside.access),
 		interp.ReadDirHandler2(inside.readDir),
 		interp.CallHandler(inside.guard),
 		interp.ExecHandlers(inside.commands, turtleCommands, inside.commands,
-			inside.diskOnly))
+			inside.diskOnly)}
+	runner, err := interp.New(append(defaults, options...)...)
 	inside.runner = runner
 	return inside, err
 }
@@ -88,13 +94,24 @@ func keep(call pzm.Call, root, start string, theme shellTheme) error {
 		return nil
 	}
 	if typed {
+		inside.interactive = true
 		inside.paint, _ = theme.terminalPainter(call.Out(), func() ground {
 			return groundOfTerminal(file, call.Out())
 		})
-		read = readlineReader(inside.editor())
+		inside.terminalEditor = inside.editor()
+		read = readlineReader(inside.terminalEditor)
 	}
 	ctx, stop := context.WithCancel(context.Background())
 	defer stop()
+	if inside.interactive {
+		inside.startup(ctx)
+		closeMCP, err := inside.openMCP(ctx, call.Value("mcp-listen"))
+		if err != nil {
+			inside.status("MCP unavailable  " + safeRashText(err.Error(), false))
+		} else {
+			defer closeMCP()
+		}
+	}
 	inside.watchRemotes(ctx, window)
 	inside.loop(ctx, read)
 	return nil
@@ -134,19 +151,46 @@ func (inside *shell) preview() {
 func (inside *shell) loop(ctx context.Context, read reader) {
 	inside.read = read
 	inside.say(inside.noticeOf(inside.runner.Dir))
+	if inside.interactive {
+		inside.status("Type help for Slash commands. Tab completes; Ctrl-R searches this session's history.")
+	}
 	for !inside.runner.Exited() {
 		inside.announce()
 		text, err := inside.command(read)
 		if err != nil {
 			return
 		}
-		if strings.TrimSpace(text) != "" {
-			inside.execute(ctx, text)
+		line := strings.TrimSpace(text)
+		if line == "" {
+			continue
 		}
+		if inside.interactive && (line == "help" || line == "?") {
+			inside.workflowHelp()
+			continue
+		}
+		inside.execute(ctx, text)
 	}
 }
 
-// prompt is "slash (NAME BRANCH) > ": the name is slayer at the root and
+// workflowHelp gives the commands an artist can use from this prompt.
+func (inside *shell) workflowHelp() {
+	fmt.Fprintln(inside.out, inside.paint.line(rolePlace, "Make a scene in Slash"))
+	inside.say(`  sketch a small clay ball under soft light
+    Save a checked set and queue a preview when configured.
+  refine FILE
+    Describe a change in your own words. Type help at the Rash prompt.
+  preview FILE   See the scene in your terminal. W A S D orbit it.
+  render FILE    Queue a preview.
+  render-status JOB    Check a queued render and find the result.
+  code                 Inspect packages, coverage, tests and mutations.
+  final FILE     Queue a render at the set's authored quality.
+
+Browse constructors with taxa search TERM, or enter taxa.
+Use help slash for this guide anywhere.
+Use help cd for help with shell commands.`)
+}
+
+// prompt is "slash (name branch) > ": the name is slayer at the root and
 // the directory's own name below it. After the branch it may say how far
 // behind the upstream is and how many remote branches merge cleanly. The
 // place, branch, counts and marker are each in their role; the rest is in

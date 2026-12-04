@@ -15,6 +15,7 @@ const volumeBoundsNotice = "Wisp and fizz outlines show read-only integration bo
 const giantBoundaryNotice = "When visible, gas giant overlays mark the read-only outer density boundary and may cross nearer objects · Cloud bands, opacity and illumination are omitted"
 const globeOutlineNotice = "When visible, distant globe outlines are read-only overlays and may cross nearer objects · Surface appearance and illumination are omitted"
 
+// localWorkingNotice explains renderer-dependent effects omitted or approximated in the working view.
 func localWorkingNotice(read set.Set, scene *placement.DisplayScene) string {
 	notices := scene.CachedMaterialNotices()
 	if light := localLightNotice(read, scene); light != "" {
@@ -48,6 +49,7 @@ type volumeOutline struct {
 	label string
 }
 
+// visibleVolumeBounds projects visible volume envelopes for the working-view overlay.
 func visibleVolumeBounds(scene *placement.DisplayScene) []volumeOutline {
 	var outlines []volumeOutline
 	for _, bound := range scene.VolumeBounds {
@@ -90,6 +92,7 @@ func (view *imageView) drawVolumeBounds(canvas widget.Canvas, fitted geometry.Re
 	}
 }
 
+// drawVolumeOutline draws an envelope in the view and returns the label anchor.
 func drawVolumeOutline(canvas widget.Canvas, fitted geometry.Rect, outline volumeOutline) geometry.Point {
 	top := geometry.Pt(fitted.Min.X, fitted.Max.Y)
 	for _, edge := range outline.edges {

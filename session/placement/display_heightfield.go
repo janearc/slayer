@@ -17,16 +17,24 @@ func (builder *displayBuilder) heightField(field *shape.HeightField, at maths.Su
 	}
 	heights, samples, extent, _, _, _ := field.Pack()
 	cells := samples - 1
-	if cells < 1 || cells > maxDisplayHeightCells/cells || len(heights) != samples*samples {
+	if cells < 1 || len(heights) != samples*samples {
 		return fmt.Errorf("working height field exceeds the %d-cell limit or is invalid", maxDisplayHeightCells)
+	}
+	stride := 1
+	if cells > maxDisplayHeightCells/cells {
+		if !builder.coarseHeightFields {
+			return fmt.Errorf("working height field exceeds the %d-cell limit", maxDisplayHeightCells)
+		}
+		stride = (cells + 511) / 512
 	}
 	step := extent / float64(cells)
 	point := func(x, z int) maths.Vec {
 		return maths.V(-extent/2+float64(x)*step, heights[z*samples+x], -extent/2+float64(z)*step)
 	}
-	for z := 0; z < cells; z++ {
-		for x := 0; x < cells; x++ {
-			a, b, c, d := point(x, z), point(x+1, z), point(x, z+1), point(x+1, z+1)
+	for z := 0; z < cells; z += stride {
+		for x := 0; x < cells; x += stride {
+			nextX, nextZ := min(x+stride, cells), min(z+stride, cells)
+			a, b, c, d := point(x, z), point(nextX, z), point(x, nextZ), point(nextX, nextZ)
 			builder.triangle([3]maths.Vec{a, c, b}, [3]maths.Vec{}, false, at, colour)
 			builder.triangle([3]maths.Vec{b, c, d}, [3]maths.Vec{}, false, at, colour)
 		}

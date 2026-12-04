@@ -17,6 +17,7 @@ func (a *gadgetAssembly) compressorCase(at maths.Vec, radius float64, role slot)
 		[2]float64{.61 * r, .23 * r}, [2]float64{0, .23 * r})
 }
 
+// compressorRotor builds the visible compressor hub and vanes for the cutaway.
 func (a *gadgetAssembly) compressorRotor(at maths.Vec, r float64) {
 	a.axialAt(at, gadgetHardware, [2]float64{0, -.37 * r}, [2]float64{.14 * r, -.31 * r},
 		[2]float64{.23 * r, -.10 * r}, [2]float64{.27 * r, .16 * r}, [2]float64{0, .16 * r})
@@ -29,6 +30,7 @@ func (a *gadgetAssembly) compressorRotor(at maths.Vec, r float64) {
 	}
 }
 
+// frontDrive lays out the pulleys and drive hardware at the front of the engine.
 func (e vEngineLayout) frontDrive(a *gadgetAssembly) {
 	b, front := e.bore, -e.length()/2
 	crank := maths.V(0, e.crankAxisY(), front)
@@ -68,15 +70,18 @@ func (e vEngineLayout) frontDrive(a *gadgetAssembly) {
 	}
 }
 
+// generatorAt locates the generator beside the front drive.
 func (e vEngineLayout) generatorAt() maths.Vec {
 	return maths.V(1.28*e.bore, 1.22*e.bore, -e.length()/2-.66*e.bore)
 }
 
+// turboAt places the compressor clear of the bank and its housing.
 func (e vEngineLayout) turboAt(side float64) maths.Vec {
 	return maths.V(side*max(.74*e.bore, 1.09*e.turboCaseRadius()),
 		max(3.71*e.bore+e.stroke/2, 1.14*e.turboCaseRadius()), -e.length()*.21)
 }
 
+// turboBank installs the bank’s turbocharger and connects its hot and cold sides.
 func (e vEngineLayout) turboBank(a *gadgetAssembly, side float64) {
 	b, length := e.bore, e.length()
 	e.installComponent(a, "turbocharger", side, 0)
@@ -103,6 +108,7 @@ func (e vEngineLayout) turboBank(a *gadgetAssembly, side float64) {
 	}
 }
 
+// chargeOutlet routes the compressor discharge toward the intercooler inlet.
 func (e vEngineLayout) chargeOutlet(a *gadgetAssembly, side, height float64) {
 	b, length := e.bore, e.length()
 	from := e.turboPorts(side).coldOut
@@ -112,6 +118,7 @@ func (e vEngineLayout) chargeOutlet(a *gadgetAssembly, side, height float64) {
 		e.coolerIn(side, height))
 }
 
+// intercooler installs the cooler and routes its exterior connections.
 func (e vEngineLayout) intercooler(a *gadgetAssembly, side float64) {
 	b, length := e.bore, e.length()
 	x := side * e.intakeX()
@@ -124,6 +131,7 @@ func (e vEngineLayout) intercooler(a *gadgetAssembly, side float64) {
 		maths.V(x, 3.16*b, length/2+.38*b), e.intakeIn(side))
 }
 
+// intercoolerCore builds the cooler housing and internal display surfaces.
 func (e vEngineLayout) intercoolerCore(a *gadgetAssembly, side float64) {
 	b, length := e.bore, e.length()
 	x := side * e.intakeX()
@@ -144,6 +152,7 @@ func (e vEngineLayout) intercoolerCore(a *gadgetAssembly, side float64) {
 		maths.V(side*1.28*b, 1.46*b, length/2+.44*b))
 }
 
+// exhaustFittings adds the visible auxiliary connections along the exhaust path.
 func (e vEngineLayout) exhaustFittings(a *gadgetAssembly, side float64, upstream, downstream maths.Vec) {
 	b := e.bore
 	// Visible, inert exhibit hardware. These two external lines and
@@ -161,6 +170,7 @@ func (e vEngineLayout) exhaustFittings(a *gadgetAssembly, side float64, upstream
 		rail.Add(maths.V(side*.40*b, -.055*b, .12*b)), .035*b, engineExhaustPropane)
 }
 
+// services places the drive and plumbing for the engine’s exterior services.
 func (e vEngineLayout) services(a *gadgetAssembly) {
 	b, rear := e.bore, e.length()/2
 	generator := e.generatorAt()

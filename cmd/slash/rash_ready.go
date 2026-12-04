@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"os/exec"
 	"strings"
 	"time"
@@ -39,11 +38,14 @@ type localReadier struct {
 func (localReadier) Answers(ctx context.Context, base string) bool {
 	ctx, stop := context.WithTimeout(ctx, answerTimeout)
 	defer stop()
+	if !isLocal(base) {
+		return false
+	}
 	asked, err := http.NewRequestWithContext(ctx, http.MethodGet, base, nil)
 	if err != nil {
 		return false
 	}
-	reply, err := http.DefaultClient.Do(asked)
+	reply, err := modelClient(true).Do(asked)
 	if err != nil {
 		return false
 	}
@@ -63,7 +65,7 @@ func hookPayload(directory, provider, model string) ([]byte, error) {
 // hookEnvironment is the environment crush gives a PreModelUse hook,
 // after the process's own.
 func hookEnvironment(directory, provider, model string) []string {
-	return append(os.Environ(), "CRUSH=1", "AGENT=crush", "AI_AGENT=crush",
+	return append(rashChildEnvironment(), "CRUSH=1", "AGENT=crush", "AI_AGENT=crush",
 		"CRUSH_EVENT="+hookEvent, "CRUSH_SESSION_ID="+hookSession,
 		"CRUSH_CWD="+directory, "CRUSH_PROJECT_DIR="+directory,
 		"CRUSH_PROVIDER="+provider, "CRUSH_MODEL="+model)

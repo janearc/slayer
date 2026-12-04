@@ -35,8 +35,16 @@ func (making *staging) halved(read set.Set) error {
 		return fmt.Errorf("%s: a terrain-backed ocean surface requires world unit 1 (metres); got %g",
 			making.given.set, said.Unit())
 	}
+	var opts stage.WorldOptions
+	if said.HasVoxelDetail() {
+		eye, err := making.seen()
+		if err != nil {
+			return err
+		}
+		opts.VoxelEye = &eye
+	}
 	before := len(making.world.Lamps)
-	if err := stage.Add(making.world, said.WithoutFlowing(), making.rebasing(read)); err != nil {
+	if err := stage.AddWithOptions(making.world, said.WithoutFlowing(), making.rebasing(read), opts); err != nil {
 		return fmt.Errorf("%s: %w", making.given.set, err)
 	}
 	if err := making.shored(read); err != nil {

@@ -4,6 +4,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"time"
@@ -51,15 +52,7 @@ func loopContract() contract.Contract {
 	return bodyratio.NewEditor()
 }
 
-// chooseAnswerer is the replay file's answerer when replay names one,
-// and else the configured checkpoint's.
-func chooseAnswerer(dir, replay string, settings slayerconfig.Settings,
-	tools loopTools) (*answerer, error) {
-	if replay == "" {
-		return configuredAnswerer(settings, tools)
-	}
-	return replayAnswerer(absolute(dir, replay))
-}
+var errNoCheckpoint = errors.New("no matching checkpoint")
 
 // replayAnswerer is the replay model over the recorded replies in the
 // file at path. It refuses a file that will not read and text that is
@@ -81,9 +74,9 @@ func replayAnswerer(path string) (*answerer, error) {
 // slayer's settings name for the loop's contract. The model package's
 // own refusal is given for a manifest that will not read and for pinned
 // files that do not verify.
-func configuredAnswerer(settings slayerconfig.Settings,
+func configuredAnswerer(agreement contract.Contract, settings slayerconfig.Settings,
 	tools loopTools) (*answerer, error) {
-	manifest, err := chosenManifest(loopContract(), settings.RashCheckpoints)
+	manifest, err := chosenManifest(agreement, settings.RashCheckpoints)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +109,7 @@ func chosenManifest(agreement contract.Contract,
 		}
 	}
 	if chosen == nil {
-		return nil, fmt.Errorf(noCheckpoint, agreement.Name())
+		return nil, fmt.Errorf("%w: %s", errNoCheckpoint, fmt.Sprintf(noCheckpoint, agreement.Name()))
 	}
 	return chosen, nil
 }

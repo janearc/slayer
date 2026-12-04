@@ -69,18 +69,13 @@ func (mask *Mask) Bytes() int64 { return int64(len(mask.words)) * 8 }
 // Dimensions returns the compact brick grid, not the original sample grid.
 func (mask *Mask) Dimensions() [3]int { return mask.bricks }
 
-// finiteVector checks components without overflowing a squared vector length.
-func finiteVector(point maths.Vec) bool {
-	return finite(point.X) && finite(point.Y) && finite(point.Z)
-}
-
 // finite rejects invalid bounds before coordinate/index conversion.
 func finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
 // validBox permits point/flat query boxes; field support must have positive
 // extent.
 func validBox(bounds maths.Box) bool {
-	return finiteVector(bounds.Min) && finiteVector(bounds.Max) &&
+	return bounds.Min.Finite() && bounds.Max.Finite() &&
 		bounds.Min.X <= bounds.Max.X && bounds.Min.Y <= bounds.Max.Y && bounds.Min.Z <= bounds.Max.Z
 }
 
@@ -90,7 +85,7 @@ func layout(bounds maths.Box, cells [3]int, fields []Field,
 ) ([3]int, int, error) {
 	var bricks [3]int
 	size := bounds.Max.Sub(bounds.Min)
-	if !validBox(bounds) || !finiteVector(size) || size.X <= 0 || size.Y <= 0 || size.Z <= 0 ||
+	if !validBox(bounds) || !size.Finite() || size.X <= 0 || size.Y <= 0 || size.Z <= 0 ||
 		options.BrickSide < 1 || options.Bytes < 8 || options.Rays < 1 ||
 		options.QueryBricks < 1 || len(fields) == 0 {
 		return bricks, 0, fmt.Errorf("emptyspace: invalid grid, support or policy")

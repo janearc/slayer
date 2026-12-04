@@ -32,6 +32,7 @@ func (s Set) FaceCamera(name string) (FaceCamera, bool) {
 	return FaceCamera{}, false
 }
 
+// faceCamera reads the v2 bioform camera fitting request and defaults to the front view.
 func (reading reader) faceCamera(shot *camera) step {
 	return reading.onlyTwo(func(_, value *yaml.Node) error {
 		fit := FaceCamera{View: framing.Front}

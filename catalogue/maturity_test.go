@@ -135,20 +135,11 @@ func TestMaturitySetsItsColumnsTwoSpacesApart(t *testing.T) {
 	}
 }
 
-// TestMaturityVerbRefusesAnUnknownFlag checks that the verb itself, not
-// only the report, is declared and turns away a flag it lacks.
-func TestMaturityVerbRefusesAnUnknownFlag(t *testing.T) {
-	var out, failed bytes.Buffer
-	status := tool(context.Background()).Run([]string{"maturity", "--colour"}, &out, &failed)
-	if status == 0 || out.Len() != 0 {
-		t.Errorf("status %d, stdout %q", status, out.String())
-	}
-}
-
+// Example_maturity shows the refusal for an unsupported flag.
 func Example_maturity() {
 	var out, failed bytes.Buffer
-	status := tool(context.Background()).Run([]string{"maturity", "--family", "no-such-family"}, &out, &failed)
-	fmt.Println(status != 0, out.Len(), strings.Contains(failed.String(), `no family "no-such-family"`))
-	// Output:
-	// true 0 true
+	status := tool(context.Background()).Run([]string{"maturity", "--colour"}, &out, &failed)
+	fmt.Println(status != 0, out.Len() == 0,
+		strings.Contains(failed.String(), "unknown flag: --colour"))
+	// Output: true true true
 }

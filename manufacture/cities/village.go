@@ -3,8 +3,6 @@ package cities
 import (
 	"cmp"
 	"fmt"
-
-	"github.com/janearc/slayer/maths"
 )
 
 // A village is a parcel packed with village houses, as an urban village
@@ -164,10 +162,9 @@ func (drawing *drawer) setBack(index int, plot rect) rect {
 // lanes, the alleys and the houses, wet.
 func (village *Village) paving(drawing *drawer) placedElement {
 	ask := village.Ask
-	look := paint("paving", drawing.pick("paving-colour",
-		drawing.options("paving-colour"), place{}))
-	return put("paving", Box{ask.Width, drawing.fixed("paving-thickness"),
-		ask.Depth}, look, maths.V(-ask.Width/half, 0, -ask.Depth/half))
+	look := paint("paving", drawing.optionAt("paving-colour", place{}))
+	return putAt("paving", Box{ask.Width, drawing.fixed("paving-thickness"),
+		ask.Depth}, look, -ask.Width/half, 0, -ask.Depth/half)
 }
 
 // hang strings the lanes and the alleys between the houses' walls, by

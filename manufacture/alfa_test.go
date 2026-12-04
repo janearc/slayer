@@ -811,3 +811,39 @@ func TestAnAlfaOneStepInsideItsLimitsIsRead(t *testing.T) {
 		}
 	}
 }
+
+// Both finishes describe the same physical envelope. It must hold the
+// rendered geometry at every detail, including the tall demo fittings.
+func TestTheAlfaHasOneEnvelopeAcrossDetails(t *testing.T) {
+	from := Sow(0)
+	var envelope maths.Box
+	for _, name := range []string{"alfa", "alfa-hero"} {
+		row, err := KindNamed(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bounds, err := ExtentOf(row, from)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if name == "alfa" {
+			envelope = bounds
+		}
+		if bounds != envelope {
+			t.Errorf("%s extent %+v differs from %+v", name, bounds, envelope)
+		}
+		for _, detail := range alfaDetails {
+			object, err := MakeWithComplexity(row, from, detail)
+			if err != nil {
+				t.Fatalf("%s/%s: %v", name, detail, err)
+			}
+			if got := object.Bounds(); got != envelope {
+				t.Errorf("%s/%s bounds %+v differ from %+v", name, detail, got, envelope)
+			}
+			geometry := partBounds(alfaParts(detail))
+			if !holds(envelope, geometry) {
+				t.Errorf("%s/%s geometry %+v lies outside %+v", name, detail, geometry, envelope)
+			}
+		}
+	}
+}

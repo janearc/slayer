@@ -2,6 +2,7 @@ package manufacture
 
 import "github.com/janearc/slayer/bioforms/skeleton"
 
+// poseRig provides the reference whale rig and its bound pose constructor.
 func (row whaleSwim) poseRig(seed) (poseRig, error) {
 	bones, err := row.profile.RestSkeleton()
 	if err != nil {

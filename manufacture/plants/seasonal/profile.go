@@ -35,7 +35,13 @@ func (profile Profile) valid() error {
 	if err := profile.validLeaves(); err != nil {
 		return err
 	}
-	return profile.validRoots()
+	for _, check := range []func() error{profile.validRoots,
+		profile.validBole, profile.validWeeping, profile.validForking} {
+		if err := check(); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // MaximumFigure bounds authored figures so intermediate geometry cannot
@@ -56,7 +62,11 @@ func (profile Profile) finite() error {
 			return fmt.Errorf("manufacture: non-finite plant profile %s", profile.Kind)
 		}
 	}
-	for _, colour := range []maths.Light{profile.Bark, profile.Green, profile.Autumn, profile.Dry} {
+	colours := []maths.Light{profile.Bark, profile.Green, profile.Autumn, profile.Dry}
+	if profile.Spring != nil {
+		colours = append(colours, *profile.Spring)
+	}
+	for _, colour := range colours {
 		for _, channel := range []float64{colour.R, colour.G, colour.B} {
 			if math.IsNaN(channel) || channel < spaceZero || channel > spaceOne {
 				return fmt.Errorf("manufacture: invalid plant colour for %s", profile.Kind)

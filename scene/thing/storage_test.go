@@ -120,3 +120,36 @@ type unaccountedShape struct{}
 
 func (unaccountedShape) Bounds() maths.Box          { return emptyBox() }
 func (unaccountedShape) Distance(maths.Vec) float64 { return nought }
+
+// TestStorageAndCensusCountAGroupedReferenceMesh checks that legacy
+// mutable meshes also contribute to grouped storage and staged face totals.
+func TestStorageAndCensusCountAGroupedReferenceMesh(t *testing.T) {
+	var corners []maths.Vec
+	for _, row := range readSheet(t, storageCornersFile) {
+		corners = append(corners, keyedVec(t, row, ""))
+	}
+	triangle, err := shape.NewMesh(corners, [][storageCorners]int{{nought, unity, pair}}, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	member := shape.MeshMember{Mesh: triangle, Space: maths.Local()}
+	group, err := shape.NewMeshGroup([]shape.MeshMember{member, member})
+	if err != nil {
+		t.Fatal(err)
+	}
+	world := NewWorld()
+	world.Add(Thing{Shape: group})
+	world.Add(Thing{Shape: triangle})
+	storage := Storage([]Thing{*world.Things[0], *world.Things[1]})
+	if storage.MutableMeshes != unity || storage.UniqueMeshes != unity ||
+		storage.StoredFaces != unity || storage.ReferencedFaces != storageCorners {
+		t.Errorf("reference prototype storage = %+v", storage)
+	}
+	staged, err := Count(world)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if faceCount := staged.Placed[1].Faces; faceCount == nil || *faceCount != unity {
+		t.Errorf("reference mesh census = %+v", staged.Placed[1])
+	}
+}

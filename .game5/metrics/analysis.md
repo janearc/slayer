@@ -1,4 +1,4 @@
-written by `game signature` and committed. taken at e1adc8c.
+written by `game signature` and committed. taken at 5efe717.
 
 # signature
 
@@ -6,14 +6,14 @@ written by `game signature` and committed. taken at e1adc8c.
 
 | directory | go | test | ratio | other | files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| . | 0 | 0 | - | 8082 | 17 |
+| . | 0 | 0 | - | 8217 | 16 |
 | .game5 | 0 | 0 | - | 9 | 1 |
 | .game5/excludes | 0 | 0 | - | 38 | 1 |
-| .game5/lint | 0 | 0 | - | 16 | 3 |
+| .game5/lint | 0 | 0 | - | 20 | 3 |
 | .game5/omissions | 0 | 0 | - | 142 | 1 |
-| .game5/runs | 0 | 0 | - | 292 | 142 |
-| .game5/sweep | 0 | 0 | - | 3 | 1 |
-| .game5/targets | 0 | 0 | - | 41 | 20 |
+| .game5/runs | 0 | 0 | - | 297 | 145 |
+| .game5/sweep | 0 | 0 | - | 17 | 1 |
+| .game5/targets | 0 | 0 | - | 48 | 24 |
 | .game5/wants | 0 | 0 | - | 11 | 3 |
 | .github | 0 | 0 | - | 94 | 2 |
 | .github/workflows | 0 | 0 | - | 110 | 2 |
@@ -21,15 +21,15 @@ written by `game signature` and committed. taken at e1adc8c.
 | airlight | 1267 | 2336 | 1.8 | 23 | 19 |
 | airlight/mocks | 84 | 0 | 0.0 | 16 | 2 |
 | airs | 1418 | 1770 | 1.2 | 736 | 21 |
-| arid | 4093 | 4055 | 1.0 | 151 | 45 |
+| arid | 4539 | 4326 | 1.0 | 151 | 49 |
 | art | 0 | 0 | - | 25 | 1 |
-| azazel | 0 | 0 | - | 798 | 9 |
-| azazel/cmd/azazel | 685 | 821 | 1.2 | 196 | 18 |
+| azazel | 0 | 0 | - | 802 | 9 |
+| azazel/cmd/azazel | 829 | 1151 | 1.4 | 205 | 22 |
 | azazel/cmd/azazel/testdata | 0 | 0 | - | 92 | 1 |
 | azazel/engine | 164 | 271 | 1.7 | 16 | 7 |
 | azazel/engine/testdata | 0 | 0 | - | 92 | 1 |
 | azazel/examples/validation | 0 | 0 | - | 55 | 3 |
-| azazel/internal/budget | 2370 | 5093 | 2.1 | 11 | 39 |
+| azazel/internal/budget | 2405 | 5146 | 2.1 | 11 | 40 |
 | azazel/internal/budget/testdata | 0 | 0 | - | 406 | 5 |
 | azazel/internal/footprint | 371 | 259 | 0.7 | 9 | 9 |
 | azazel/internal/locking | 71 | 539 | 7.6 | 28 | 6 |
@@ -38,7 +38,7 @@ written by `game signature` and committed. taken at e1adc8c.
 | azazel/internal/processinfo/testdata | 0 | 0 | - | 4 | 1 |
 | azazel/internal/publication | 391 | 2694 | 6.9 | 421 | 33 |
 | azazel/internal/publication/testdata | 0 | 0 | - | 38 | 3 |
-| azazel/internal/queue | 2882 | 4746 | 1.6 | 26 | 57 |
+| azazel/internal/queue | 3359 | 5572 | 1.7 | 26 | 62 |
 | azazel/internal/storageprobe | 0 | 169 | - | 50 | 3 |
 | azazel/internal/telemetry | 838 | 822 | 1.0 | 11 | 10 |
 | azazel/pages | 2526 | 2425 | 1.0 | 143 | 30 |
@@ -94,7 +94,7 @@ written by `game signature` and committed. taken at e1adc8c.
 | camera/testdata | 0 | 0 | - | 72 | 2 |
 | capricalookbook | 154 | 134 | 0.9 | 11 | 3 |
 | cast | 85 | 75 | 0.9 | 18 | 3 |
-| catalogue | 4314 | 5918 | 1.4 | 5785 | 78 |
+| catalogue | 4326 | 5990 | 1.4 | 5811 | 78 |
 | catalogue/testdata | 0 | 0 | - | 75 | 4 |
 | catalogue/testdata/book | 0 | 0 | - | 40 | 1 |
 | catalogue/testdata/book/fern-quick | 0 | 0 | - | 0 | 1 |
@@ -122,14 +122,17 @@ written by `game signature` and committed. taken at e1adc8c.
 | cmd/orbital/testdata | 0 | 0 | - | 83 | 3 |
 | cmd/refine-human | 945 | 280 | 0.3 | 11 | 10 |
 | cmd/ring | 143 | 150 | 1.0 | 11 | 5 |
-| cmd/searching | 1444 | 1375 | 1.0 | 39 | 19 |
-| cmd/slash | 5349 | 6434 | 1.2 | 235 | 66 |
+| cmd/searching | 1448 | 1375 | 0.9 | 39 | 19 |
+| cmd/slash | 23168 | 15108 | 0.7 | 334 | 246 |
 | cmd/slash/incoming | 673 | 484 | 0.7 | 9 | 5 |
 | cmd/slash/incoming/mocks | 205 | 0 | 0.0 | 12 | 3 |
 | cmd/slash/mocks | 146 | 0 | 0.0 | 19 | 3 |
 | cmd/slash/testdata | 0 | 0 | - | 295 | 6 |
-| cmd/slayer | 452 | 709 | 1.6 | 11 | 12 |
+| cmd/slayer | 440 | 728 | 1.7 | 11 | 12 |
+| cmd/slayer-model | 806 | 253 | 0.3 | 14 | 12 |
+| cmd/slayer-model-pack | 541 | 72 | 0.1 | 5 | 6 |
 | cmd/slayer/testdata | 0 | 0 | - | 116 | 1 |
+| cmd/voxel-face-study | 774 | 0 | 0.0 | 43 | 5 |
 | cmd/weather | 133 | 208 | 1.6 | 11 | 5 |
 | contrib/local-model | 0 | 0 | - | 1866 | 22 |
 | contrib/local-model/corpus | 0 | 0 | - | 840 | 17 |
@@ -246,14 +249,16 @@ written by `game signature` and committed. taken at e1adc8c.
 | contrib/local-model/object-edits | 0 | 0 | - | 354 | 7 |
 | contrib/local-model/self-refinement | 0 | 0 | - | 136 | 2 |
 | contrib/local-model/sequential-edits | 0 | 0 | - | 554 | 5 |
+| contrib/local-model/studio-subjects | 0 | 0 | - | 76 | 6 |
+| contrib/local-model/studio-subjects/data | 0 | 0 | - | 148 | 3 |
 | contrib/nvim | 16 | 40 | 2.5 | 111 | 4 |
 | cuesheet | 1058 | 693 | 0.7 | 37 | 13 |
 | demo | 440 | 46 | 0.1 | 183 | 11 |
 | diskcache | 813 | 1253 | 1.5 | 55 | 20 |
 | diskcache/testdata | 0 | 0 | - | 20 | 1 |
-| dispatch | 1374 | 1006 | 0.7 | 88 | 20 |
+| dispatch | 1380 | 1006 | 0.7 | 88 | 20 |
 | dispatch/testdata | 0 | 0 | - | 50 | 3 |
-| doc | 0 | 0 | - | 13959 | 133 |
+| doc | 0 | 0 | - | 14898 | 136 |
 | doc/applications/ferruccio | 0 | 0 | - | 432 | 12 |
 | doc/applications/ferruccio/quick-start-images | 0 | 0 | - | 0 | 2 |
 | doc/design | 0 | 0 | - | 542 | 4 |
@@ -282,10 +287,10 @@ written by `game signature` and committed. taken at e1adc8c.
 | doc/model/bioform/pliosaur | 0 | 0 | - | 128 | 1 |
 | doc/model/bioform/purussaurus | 0 | 0 | - | 138 | 1 |
 | doc/model/bioform/walrus | 0 | 0 | - | 178 | 1 |
-| doc/model/boat | 0 | 0 | - | 480 | 6 |
+| doc/model/boat | 0 | 0 | - | 481 | 6 |
 | doc/model/city | 0 | 0 | - | 284 | 3 |
 | doc/model/fire | 0 | 0 | - | 492 | 4 |
-| doc/model/gadgets | 0 | 0 | - | 699 | 2 |
+| doc/model/gadgets | 0 | 0 | - | 703 | 2 |
 | doc/model/material | 0 | 0 | - | 78 | 2 |
 | doc/model/observatory | 0 | 0 | - | 873 | 12 |
 | doc/model/ocean | 0 | 0 | - | 501 | 8 |
@@ -297,34 +302,35 @@ written by `game signature` and committed. taken at e1adc8c.
 | doc/model/spacecraft/guide/jobs | 0 | 0 | - | 75 | 9 |
 | doc/model/spacecraft/guide/sets | 0 | 0 | - | 249 | 8 |
 | doc/model/terrain | 0 | 0 | - | 187 | 1 |
-| doc/model/vegetation | 0 | 0 | - | 575 | 5 |
-| doc/model/vehicles | 0 | 0 | - | 73 | 1 |
-| doc/visualguide | 0 | 0 | - | 1678 | 6 |
+| doc/model/vegetation | 0 | 0 | - | 674 | 6 |
+| doc/model/vehicles | 0 | 0 | - | 79 | 1 |
+| doc/visualguide | 0 | 0 | - | 1679 | 6 |
 | doc/visualguide/images | 0 | 0 | - | 0 | 31 |
-| door | 10333 | 12023 | 1.2 | 547 | 138 |
+| door | 10922 | 12580 | 1.2 | 791 | 144 |
 | door/mocks | 121 | 0 | 0.0 | 23 | 3 |
 | door/testdata | 0 | 0 | - | 252 | 5 |
 | door/testdata/tunes | 0 | 0 | - | 11 | 2 |
+| door/testdata/voxels | 0 | 0 | - | 5 | 1 |
 | embers | 412 | 1005 | 2.4 | 21 | 15 |
 | embers/testdata | 23 | 0 | 0.0 | 98 | 7 |
 | emit | 752 | 1189 | 1.6 | 24 | 21 |
 | emit/testdata | 0 | 0 | - | 57 | 1 |
 | fermat | 281 | 234 | 0.8 | 21 | 5 |
-| ferruccio | 0 | 0 | - | 792 | 15 |
+| ferruccio | 0 | 0 | - | 799 | 15 |
 | ferruccio/assets | 0 | 0 | - | 0 | 1 |
 | ferruccio/cmd/atelier | 158 | 67 | 0.4 | 21 | 4 |
 | ferruccio/cmd/atelier-capture | 88 | 74 | 0.8 | 18 | 3 |
 | ferruccio/examples | 0 | 0 | - | 653 | 11 |
 | ferruccio/examples/oakland-larson | 0 | 0 | - | 304 | 5 |
 | ferruccio/gallery | 0 | 0 | - | 43 | 1 |
-| ferruccio/internal/assets | 48 | 55 | 1.1 | 21643 | 24 |
+| ferruccio/internal/assets | 48 | 78 | 1.6 | 22310 | 24 |
 | ferruccio/internal/capture | 44 | 70 | 1.6 | 16 | 3 |
-| ferruccio/internal/draft | 2110 | 2494 | 1.2 | 146 | 40 |
-| ferruccio/internal/preview | 2826 | 3798 | 1.3 | 277 | 59 |
+| ferruccio/internal/draft | 2112 | 2515 | 1.2 | 146 | 40 |
+| ferruccio/internal/preview | 2832 | 3798 | 1.3 | 277 | 59 |
 | ferruccio/internal/preview/testdata | 0 | 0 | - | 245 | 6 |
 | ferruccio/internal/studio | 1141 | 400 | 0.4 | 21 | 12 |
-| ferruccio/native | 0 | 0 | - | 560 | 10 |
-| ferruccio/native/cmd/ferruccio | 1893 | 1589 | 0.8 | 66 | 21 |
+| ferruccio/native | 0 | 0 | - | 565 | 10 |
+| ferruccio/native/cmd/ferruccio | 1914 | 1616 | 0.8 | 66 | 23 |
 | ferruccio/native/cmd/ferruccio-stage | 129 | 385 | 3.0 | 19 | 6 |
 | ferruccio/native/internal/appearance | 815 | 409 | 0.5 | 112 | 7 |
 | ferruccio/native/internal/appearance/themes | 0 | 0 | - | 1175 | 18 |
@@ -338,22 +344,22 @@ written by `game signature` and committed. taken at e1adc8c.
 | ferruccio/native/internal/stagewire | 948 | 532 | 0.6 | 21 | 9 |
 | ferruccio/native/internal/workingview | 1460 | 1214 | 0.8 | 97 | 20 |
 | ferruccio/native/internal/workingview/testdata | 0 | 0 | - | 63 | 1 |
-| ferruccio/native/internal/workspace | 10537 | 13940 | 1.3 | 139 | 153 |
+| ferruccio/native/internal/workspace | 10636 | 14081 | 1.3 | 139 | 154 |
 | ferruccio/native/internal/workspace/testdata | 0 | 0 | - | 349 | 6 |
 | ferruccio/native/patches | 0 | 0 | - | 550 | 2 |
 | ferruccio/native/third_party | 0 | 0 | - | 3 | 1 |
-| ferruccio/scripts | 0 | 0 | - | 758 | 12 |
-| film | 809 | 1123 | 1.4 | 23 | 22 |
+| ferruccio/scripts | 0 | 0 | - | 795 | 13 |
+| film | 803 | 1090 | 1.4 | 23 | 20 |
 | firefront | 184 | 431 | 2.3 | 18 | 7 |
 | flame | 1256 | 2110 | 1.7 | 22 | 39 |
 | flame/testdata | 82 | 0 | 0.0 | 153 | 5 |
 | forest | 105 | 182 | 1.7 | 17 | 3 |
 | fuelbed | 499 | 1163 | 2.3 | 70 | 24 |
 | fuelbed/testdata | 0 | 0 | - | 57 | 1 |
-| gadgets/assembly | 547 | 116 | 0.2 | 205 | 10 |
+| gadgets/assembly | 547 | 116 | 0.2 | 307 | 10 |
 | geom | 100 | 125 | 1.2 | 19 | 4 |
 | globe | 77 | 156 | 2.0 | 20 | 4 |
-| gpu | 12328 | 24653 | 2.0 | 6438 | 292 |
+| gpu | 12336 | 24712 | 2.0 | 6438 | 293 |
 | gpu/testdata | 0 | 0 | - | 702 | 12 |
 | hud | 816 | 1516 | 1.9 | 42 | 21 |
 | hud/mocks | 56 | 0 | 0.0 | 19 | 3 |
@@ -417,9 +423,8 @@ written by `game signature` and committed. taken at e1adc8c.
 | improv/quasar/photonring | 10 | 179 | 17.9 | 108 | 4 |
 | improv/quasar/rings | 515 | 295 | 0.6 | 24 | 10 |
 | improv/quasar/ringshots | 378 | 220 | 0.6 | 21 | 5 |
-| improv/searching | 6963 | 3921 | 0.6 | 35369 | 101 |
-| improv/searching/studies | 0 | 0 | - | 29334 | 49 |
-| improv/searching/studies/music | 0 | 0 | - | 1938 | 7 |
+| improv/searching | 7013 | 3882 | 0.6 | 1992 | 95 |
+| improv/searching/studies | 0 | 0 | - | 141 | 2 |
 | improv/searching/testdata | 0 | 0 | - | 34 | 1 |
 | improv/trucks | 0 | 0 | - | 78 | 1 |
 | improv/visualizer | 818 | 152 | 0.2 | 22 | 8 |
@@ -438,7 +443,7 @@ written by `game signature` and committed. taken at e1adc8c.
 | internal/appicon | 16 | 44 | 2.8 | 25 | 6 |
 | internal/commandtest | 25 | 36 | 1.4 | 18 | 3 |
 | internal/observability | 1322 | 1050 | 0.8 | 22 | 25 |
-| job | 3023 | 5960 | 2.0 | 1559 | 78 |
+| job | 3034 | 5960 | 2.0 | 1559 | 78 |
 | job/testdata | 0 | 0 | - | 30 | 1 |
 | job/testdata/crowd | 0 | 0 | - | 250 | 7 |
 | job/testdata/review | 0 | 0 | - | 6 | 1 |
@@ -447,7 +452,7 @@ written by `game signature` and committed. taken at e1adc8c.
 | lantern | 1209 | 538 | 0.4 | 208 | 16 |
 | lines | 67 | 297 | 4.4 | 20 | 5 |
 | lines/testdata | 0 | 0 | - | 19 | 1 |
-| manufacture | 50604 | 37923 | 0.7 | 11395 | 646 |
+| manufacture | 54218 | 40610 | 0.7 | 11598 | 679 |
 | manufacture/algae/kelp | 771 | 52 | 0.1 | 89 | 9 |
 | manufacture/animals/cnidarians/coral | 219 | 101 | 0.5 | 17 | 5 |
 | manufacture/animals/molluscs | 80 | 72 | 0.9 | 17 | 3 |
@@ -476,26 +481,36 @@ written by `game signature` and committed. taken at e1adc8c.
 | manufacture/new-horizons | 0 | 0 | - | 24 | 4 |
 | manufacture/new-horizons-vtad | 0 | 0 | - | 26 | 13 |
 | manufacture/plants/cacti | 391 | 75 | 0.2 | 51 | 5 |
-| manufacture/plants/conifers | 706 | 171 | 0.2 | 312 | 7 |
+| manufacture/plants/cereals | 1737 | 808 | 0.5 | 255 | 10 |
+| manufacture/plants/cereals/mocks | 57 | 0 | 0.0 | 19 | 3 |
+| manufacture/plants/conifers | 706 | 210 | 0.3 | 833 | 8 |
+| manufacture/plants/conifers/testdata | 0 | 0 | - | 37 | 1 |
+| manufacture/plants/cover | 1373 | 467 | 0.3 | 41 | 6 |
+| manufacture/plants/cover/mocks | 85 | 0 | 0.0 | 19 | 3 |
 | manufacture/plants/ferns | 173 | 147 | 0.8 | 39 | 7 |
-| manufacture/plants/flowering | 138 | 0 | 0.0 | 0 | 1 |
-| manufacture/plants/seasonal | 1040 | 626 | 0.6 | 1211 | 16 |
-| manufacture/profilecheck | 304 | 97 | 0.3 | 19 | 5 |
+| manufacture/plants/flowering | 144 | 0 | 0.0 | 0 | 1 |
+| manufacture/plants/grasses | 665 | 674 | 1.0 | 27 | 6 |
+| manufacture/plants/grasses/mocks | 85 | 0 | 0.0 | 19 | 3 |
+| manufacture/plants/seasonal | 1792 | 1224 | 0.7 | 9053 | 24 |
+| manufacture/profilecheck | 314 | 97 | 0.3 | 19 | 5 |
 | manufacture/propulsion | 0 | 0 | - | 22816 | 86 |
 | manufacture/propulsion/libraries | 0 | 0 | - | 389 | 7 |
+| manufacture/strew | 668 | 274 | 0.4 | 34 | 5 |
+| manufacture/strew/mocks | 71 | 0 | 0.0 | 19 | 3 |
 | manufacture/testdata | 498 | 331 | 0.7 | 5888 | 99 |
 | manufacture/testdata/history | 0 | 0 | - | 45 | 2 |
 | manufacture/testdata/history/historical-public-errors | 0 | 0 | - | 21 | 3 |
 | manufacture/testdata/history/orca-arithmetic-evidence | 0 | 0 | - | 33 | 3 |
 | manufacture/testdata/history/rubin-generic-enclosure | 0 | 0 | - | 77 | 2 |
 | manufacture/vehicles | 0 | 0 | - | 3432 | 34 |
-| materials | 1126 | 1785 | 1.6 | 22 | 23 |
+| materials | 1152 | 1872 | 1.6 | 22 | 25 |
 | materials/fibre | 305 | 0 | 0.0 | 113 | 5 |
-| materials/testdata | 0 | 0 | - | 64 | 1 |
+| materials/testdata | 0 | 0 | - | 74 | 1 |
 | materials/testdata/main/Ag/nk | 0 | 0 | - | 62 | 1 |
 | materials/testdata/main/Al/nk | 0 | 0 | - | 214 | 1 |
 | materials/testdata/main/Au/nk | 0 | 0 | - | 62 | 1 |
 | materials/testdata/main/Be/nk | 0 | 0 | - | 1014 | 1 |
+| materials/testdata/main/Cu/nk | 0 | 0 | - | 62 | 1 |
 | materials/testdata/main/GaAs/nk | 0 | 0 | - | 59 | 1 |
 | materials/testdata/main/Ti/nk | 0 | 0 | - | 62 | 1 |
 | materials/tissue | 125 | 0 | 0.0 | 20 | 2 |
@@ -506,7 +521,7 @@ written by `game signature` and committed. taken at e1adc8c.
 | maths/strategies | 725 | 620 | 0.9 | 9 | 8 |
 | maths/strategies/scrooge | 496 | 306 | 0.6 | 9 | 9 |
 | maths/testdata | 0 | 0 | - | 471 | 19 |
-| mesh | 1993 | 4533 | 2.3 | 22 | 38 |
+| mesh | 2009 | 4533 | 2.3 | 22 | 39 |
 | mesh/testdata | 0 | 0 | - | 1234 | 79 |
 | metal | 2152 | 4355 | 2.0 | 2699 | 62 |
 | metal/testdata | 0 | 0 | - | 99 | 1 |
@@ -553,7 +568,14 @@ written by `game signature` and committed. taken at e1adc8c.
 | ninjafilm/span | 121 | 515 | 4.3 | 13 | 6 |
 | ninjafilm/span/testdata | 0 | 0 | - | 27 | 3 |
 | ninjafilm/testdata | 0 | 0 | - | 16 | 2 |
-| oakland | 1526 | 550 | 0.4 | 187 | 10 |
+| oakland | 1940 | 647 | 0.3 | 239 | 17 |
+| oakland/internal/nanovdb | 62 | 0 | 0.0 | 154 | 3 |
+| oakland/internal/nanovdb/upstream | 0 | 0 | - | 197 | 3 |
+| oakland/internal/nanovdb/upstream/nanovdb | 0 | 0 | - | 8213 | 4 |
+| oakland/internal/nanovdb/upstream/nanovdb/io | 0 | 0 | - | 795 | 1 |
+| oakland/internal/nanovdb/upstream/nanovdb/math | 0 | 0 | - | 4171 | 4 |
+| oakland/internal/nanovdb/upstream/nanovdb/tools | 0 | 0 | - | 6135 | 5 |
+| oakland/internal/nanovdb/upstream/nanovdb/util | 0 | 0 | - | 1298 | 6 |
 | oakland/testdata | 0 | 0 | - | 214 | 4 |
 | observe | 243 | 95 | 0.4 | 19 | 4 |
 | observer | 158 | 338 | 2.1 | 18 | 7 |
@@ -565,20 +587,22 @@ written by `game signature` and committed. taken at e1adc8c.
 | plume | 320 | 233 | 0.7 | 17 | 6 |
 | radiance | 37 | 98 | 2.6 | 14 | 3 |
 | rash | 0 | 0 | - | 53 | 1 |
-| rash/bench | 178 | 552 | 3.1 | 34 | 3 |
+| rash/bench | 193 | 563 | 2.9 | 34 | 3 |
 | rash/bench/mocks | 56 | 0 | 0.0 | 23 | 3 |
-| rash/check | 292 | 1148 | 3.9 | 48 | 5 |
+| rash/check | 308 | 1148 | 3.7 | 48 | 5 |
 | rash/check/mocks | 93 | 0 | 0.0 | 25 | 3 |
 | rash/contract | 90 | 289 | 3.2 | 28 | 3 |
 | rash/contract/bodyratio | 488 | 1099 | 2.3 | 52 | 4 |
 | rash/contract/bodyratio/testdata | 0 | 0 | - | 223 | 1 |
+| rash/contract/camerafilm | 248 | 184 | 0.7 | 11 | 5 |
+| rash/contract/humanpatch | 600 | 223 | 0.4 | 38 | 6 |
 | rash/contract/mocks | 211 | 0 | 0.0 | 25 | 3 |
-| rash/edits | 831 | 2422 | 2.9 | 71 | 15 |
+| rash/edits | 1049 | 2464 | 2.3 | 71 | 18 |
 | rash/edits/mocks | 124 | 0 | 0.0 | 25 | 3 |
 | rash/model | 664 | 1855 | 2.8 | 78 | 7 |
 | rash/model/mocks | 169 | 0 | 0.0 | 31 | 5 |
 | rash/model/testdata | 0 | 0 | - | 16 | 2 |
-| rash/setdoc | 517 | 1059 | 2.0 | 49 | 5 |
+| rash/setdoc | 666 | 1093 | 1.6 | 49 | 8 |
 | raw | 146 | 178 | 1.2 | 16 | 3 |
 | render/beamstep | 266 | 605 | 2.3 | 37 | 9 |
 | render/beamstep/testdata | 0 | 0 | - | 78 | 2 |
@@ -633,37 +657,45 @@ written by `game signature` and committed. taken at e1adc8c.
 | scene/named | 5583 | 3454 | 0.6 | 326 | 67 |
 | scene/pier | 198 | 0 | 0.0 | 13 | 3 |
 | scene/seaside | 284 | 0 | 0.0 | 42 | 4 |
-| scene/shape | 2631 | 7793 | 3.0 | 58 | 55 |
+| scene/shape | 2646 | 7793 | 2.9 | 58 | 55 |
 | scene/shape/testdata | 0 | 0 | - | 1923 | 59 |
-| scene/sky | 556 | 1376 | 2.5 | 17 | 18 |
+| scene/sky | 565 | 1393 | 2.5 | 17 | 18 |
 | scene/smoke | 3697 | 5346 | 1.4 | 19 | 25 |
 | scene/storage | 16 | 0 | 0.0 | 16 | 2 |
-| scene/swatches | 349 | 363 | 1.0 | 15 | 8 |
+| scene/swatches | 393 | 399 | 1.0 | 15 | 10 |
 | scene/swatches/testdata | 0 | 0 | - | 176 | 1 |
-| scene/texture | 2830 | 4251 | 1.5 | 551 | 64 |
+| scene/texture | 2972 | 4595 | 1.5 | 556 | 66 |
 | scene/texture/mocks | 69 | 0 | 0.0 | 17 | 3 |
 | scene/texture/testdata | 0 | 0 | - | 78 | 1 |
-| scene/thing | 3644 | 6249 | 1.7 | 220 | 66 |
+| scene/thing | 3758 | 6294 | 1.7 | 225 | 68 |
 | scene/thing/testdata | 0 | 0 | - | 2138 | 76 |
-| scene/voxel | 373 | 875 | 2.3 | 30 | 7 |
+| scene/voxel | 1251 | 1453 | 1.2 | 38 | 17 |
+| scene/voxel/carve | 1190 | 598 | 0.5 | 29 | 13 |
+| scene/voxel/vox | 481 | 344 | 0.7 | 27 | 5 |
 | scene/world | 2638 | 3543 | 1.3 | 21 | 38 |
 | scenecomplexity | 369 | 242 | 0.7 | 70 | 5 |
 | scenecomplexity/testdata | 0 | 0 | - | 116 | 1 |
-| section | 724 | 2098 | 2.9 | 19 | 20 |
+| section | 724 | 2099 | 2.9 | 19 | 20 |
 | section/testdata | 0 | 0 | - | 334 | 5 |
-| session | 16787 | 32750 | 2.0 | 400 | 395 |
-| session/placement | 2730 | 2338 | 0.9 | 113 | 49 |
+| session | 18683 | 34748 | 1.9 | 400 | 421 |
+| session/placement | 2757 | 2338 | 0.8 | 113 | 49 |
 | session/placement/testdata | 0 | 0 | - | 53 | 1 |
 | session/testdata | 358 | 0 | 0.0 | 3274 | 59 |
 | session/testdata/propulsion | 0 | 0 | - | 234 | 6 |
-| set | 15434 | 18247 | 1.2 | 15580 | 237 |
+| set | 17792 | 20253 | 1.1 | 16219 | 261 |
 | set/testdata | 0 | 0 | - | 6823 | 72 |
 | set/testdata/climate | 0 | 0 | - | 379 | 2 |
 | set/testdata/propulsion | 0 | 0 | - | 225 | 5 |
-| sets | 10 | 0 | 0.0 | 4113 | 8 |
+| sets | 10 | 0 | 0.0 | 4207 | 9 |
+| sets/alder-mere-farm | 0 | 0 | - | 668 | 6 |
+| sets/alder-mere-farm/assets | 0 | 0 | - | 1006 | 14 |
+| sets/alder-mere-farm/voxel-study | 0 | 0 | - | 17 | 1 |
+| sets/alder-mere-farm/voxel-study/assets | 0 | 0 | - | 303 | 9 |
 | sets/heard | 0 | 0 | - | 2690 | 4 |
 | sets/moonlake | 0 | 0 | - | 0 | 1 |
 | sets/oakland-larson | 0 | 0 | - | 306 | 5 |
+| sets/voxel-furnishings | 0 | 0 | - | 397 | 7 |
+| sets/voxel-furnishings/assets | 0 | 0 | - | 879 | 42 |
 | shelf | 0 | 0 | - | 4 | 1 |
 | simulation/flow | 862 | 1145 | 1.3 | 153 | 10 |
 | simulation/gravitational | 335 | 684 | 2.0 | 66 | 6 |
@@ -676,33 +708,42 @@ written by `game signature` and committed. taken at e1adc8c.
 | skyglow | 844 | 705 | 0.8 | 18 | 12 |
 | skylight | 1180 | 2022 | 1.7 | 22 | 26 |
 | skytable | 92 | 87 | 0.9 | 19 | 3 |
-| slayerconfig | 136 | 161 | 1.2 | 9 | 3 |
+| slayerconfig | 311 | 284 | 0.9 | 9 | 6 |
 | smokes | 0 | 0 | - | 13 | 1 |
 | sources | 1715 | 2287 | 1.3 | 31 | 21 |
-| stage | 1695 | 2430 | 1.4 | 56 | 33 |
+| stage | 1847 | 2786 | 1.5 | 56 | 37 |
 | stage/testdata | 0 | 0 | - | 370 | 5 |
-| study/harbor-seal-four-pass | 0 | 0 | - | 22 | 1 |
-| study/harbor-seal-four-pass/01 | 0 | 0 | - | 21 | 2 |
-| study/harbor-seal-four-pass/02 | 0 | 0 | - | 16 | 2 |
-| study/harbor-seal-four-pass/03 | 0 | 0 | - | 16 | 2 |
-| study/harbor-seal-four-pass/04 | 0 | 0 | - | 18 | 2 |
-| study/harbor-seal-four-pass/05 | 0 | 0 | - | 33 | 3 |
-| study/mosasaurus-four-pass/01 | 0 | 0 | - | 22 | 2 |
-| study/mosasaurus-four-pass/02 | 0 | 0 | - | 16 | 2 |
-| study/mosasaurus-four-pass/03 | 0 | 0 | - | 16 | 2 |
-| study/mosasaurus-four-pass/04 | 0 | 0 | - | 14 | 2 |
-| study/mosasaurus-four-pass/05 | 0 | 0 | - | 32 | 3 |
 | systemanchor | 109 | 41 | 0.4 | 9 | 3 |
 | take | 115 | 722 | 6.3 | 19 | 6 |
 | take/mocks | 55 | 0 | 0.0 | 15 | 2 |
 | take/testdata | 0 | 0 | - | 117 | 4 |
-| terrain | 3280 | 4198 | 1.3 | 50 | 57 |
+| terrain | 3403 | 4328 | 1.3 | 50 | 59 |
 | terrain/testdata | 0 | 0 | - | 91 | 8 |
+| testdata/assembly-lamps | 0 | 0 | - | 65 | 2 |
 | testdata/caprica-binary | 0 | 0 | - | 4943 | 15 |
 | testdata/caprica-binary/population | 0 | 0 | - | 91 | 1 |
+| testdata/distillery | 0 | 0 | - | 1825 | 17 |
+| testdata/distillery-flowering | 0 | 0 | - | 475 | 3 |
+| testdata/distillery-flowering/assets | 0 | 0 | - | 0 | 2 |
+| testdata/distillery-founded | 0 | 0 | - | 167 | 2 |
+| testdata/distillery-site | 0 | 0 | - | 1919 | 16 |
+| testdata/distillery-site/assets | 0 | 0 | - | 322 | 8 |
+| testdata/distillery-site/studies | 0 | 0 | - | 57 | 1 |
+| testdata/distillery/assets | 0 | 0 | - | 322 | 8 |
+| testdata/distillery/hall | 0 | 0 | - | 302 | 3 |
+| testdata/distillery/studies | 0 | 0 | - | 134 | 2 |
+| testdata/maize | 0 | 0 | - | 90 | 1 |
+| testdata/sea-cpu | 0 | 0 | - | 183 | 2 |
+| testdata/stillhouse-hall | 0 | 0 | - | 543 | 6 |
+| testdata/stillhouse-hall/assets | 0 | 0 | - | 139 | 2 |
+| testdata/sward | 0 | 0 | - | 400 | 4 |
+| testdata/terraces | 0 | 0 | - | 251 | 1 |
+| testdata/water | 0 | 0 | - | 259 | 2 |
+| testdata/water/assets | 0 | 0 | - | 94 | 2 |
 | titan | 922 | 1255 | 1.4 | 23 | 11 |
 | titan/mocks | 86 | 0 | 0.0 | 15 | 2 |
 | titan/over | 2012 | 853 | 0.4 | 20 | 11 |
+| titan/terrace | 2604 | 1158 | 0.4 | 55 | 14 |
 | tools | 0 | 0 | - | 51 | 1 |
 | tools/antiproof | 224 | 369 | 1.6 | 9 | 5 |
 | tools/antiproof/testdata/mod | 4 | 16 | 4.0 | 3 | 3 |
@@ -713,9 +754,9 @@ written by `game signature` and committed. taken at e1adc8c.
 | tools/antitests/testdata/old | 0 | 11 | - | 0 | 1 |
 | tools/breakdown | 194 | 213 | 1.1 | 9 | 3 |
 | tools/ship-ready | 0 | 0 | - | 384 | 2 |
-| trace | 8927 | 18637 | 2.1 | 197 | 182 |
+| trace | 9472 | 19584 | 2.1 | 197 | 190 |
 | trace/testdata | 0 | 0 | - | 22 | 1 |
-| trace/testdata/golden | 0 | 0 | - | 2560 | 10 |
+| trace/testdata/golden | 0 | 0 | - | 2816 | 11 |
 | treebolt | 506 | 355 | 0.7 | 20 | 3 |
 | typography | 1375 | 2234 | 1.6 | 20 | 25 |
 | typography/mocks | 100 | 0 | 0.0 | 18 | 3 |
@@ -725,48 +766,48 @@ written by `game signature` and committed. taken at e1adc8c.
 | validation/ocean-interface | 0 | 0 | - | 99 | 4 |
 | validation/refraction-ab | 0 | 0 | - | 235 | 5 |
 | validation/refraction-ab/patches | 0 | 0 | - | 33 | 3 |
-| vaults | 464 | 389 | 0.8 | 79 | 7 |
-| vaults/authoring | 1017 | 577 | 0.6 | 395 | 12 |
+| vaults | 464 | 389 | 0.8 | 80 | 7 |
+| vaults/authoring | 1790 | 1281 | 0.7 | 528 | 16 |
 | vaults/boltstore | 179 | 169 | 0.9 | 30 | 4 |
-| vaults/caprica | 1135 | 1064 | 0.9 | 11 | 10 |
+| vaults/caprica | 1320 | 1314 | 1.0 | 11 | 12 |
 | vaults/gadget | 79 | 69 | 0.9 | 11 | 3 |
 | vaults/human | 110 | 108 | 1.0 | 9 | 3 |
-| vaults/inspect | 87 | 54 | 0.6 | 11 | 3 |
+| vaults/inspect | 71 | 54 | 0.8 | 11 | 3 |
 | vaults/query | 263 | 141 | 0.5 | 9 | 4 |
 | vaults/school | 310 | 167 | 0.5 | 37 | 5 |
 | weather | 1402 | 698 | 0.5 | 326 | 24 |
 | weathering | 2235 | 1651 | 0.7 | 22 | 20 |
 | weatherlandmarks | 172 | 52 | 0.3 | 11 | 3 |
-| total | 419225 | 477052 | 1.1 | 365714 | 9073 |
+| total | 463639 | 504238 | 1.1 | 345927 | 9658 |
 
 ## by language
 
 | language | files | lines |
 | --- | ---: | ---: |
-| go | 2592 | 419225 |
-| go test | 3289 | 477052 |
-| markdown | 819 | 53141 |
-| shell | 41 | 1727 |
-| c | 9 | 562 |
-| yaml | 949 | 192451 |
-| json | 209 | 55831 |
-| game | 175 | 576 |
-| other | 990 | 61426 |
+| go | 2828 | 463639 |
+| go test | 3483 | 504238 |
+| markdown | 821 | 54638 |
+| shell | 46 | 1780 |
+| c | 30 | 21189 |
+| yaml | 1028 | 149955 |
+| json | 205 | 55406 |
+| game | 182 | 606 |
+| other | 1035 | 62353 |
 
 ## go tests against go
 
 packages by band.
 
 ```
-fewer          138  ########################################
-about as many  100  #############################
-twice           90  ###########################
-five times      15  #####
-more            25  ########
+fewer          155  ########################################
+about as many   99  ##########################
+twice           91  ########################
+five times      15  ####
+more            25  #######
 ```
 
 ## totals
 
-lines     go 419225, go test 477052, everything 1261991
-files     9073
-packages  368
+lines     go 463639, go test 504238, everything 1313804
+files     9658
+packages  385

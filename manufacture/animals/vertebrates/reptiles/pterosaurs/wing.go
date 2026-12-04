@@ -10,6 +10,7 @@ import (
 // shoulder, the hind limb's ankle, and the free trailing edge from the
 // ankle to the tip. The forward panel (the propatagium) runs from the
 // arm and forearm to the neck's base, held out by the pteroid bone.
+//
 // Palmer and Dyke 2010 (PMC2842769) describe this arrangement for
 // pterosaurs; where Hatz's skin attached is not known, so the ankle and
 // the neck are authored attachments.

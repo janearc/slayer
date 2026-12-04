@@ -27,6 +27,7 @@ type BrowShape struct {
 	Rise, Arch, Fullness float64
 }
 
+// resolved fills the brow fullness defaults and checks the authored ranges.
 func (shape BrowShape) resolved() (BrowShape, bool) {
 	if shape.Fullness == 0 {
 		shape.Fullness = 1
@@ -35,6 +36,7 @@ func (shape BrowShape) resolved() (BrowShape, bool) {
 		between(shape.Fullness, .35, 1.6)
 }
 
+// layer prepares a groom layer limited to the eyebrows.
 func (spec Eyebrows) layer() (hair.Layer, error) {
 	if spec.Density == 0 {
 		spec.Density = 1_650_000
@@ -61,6 +63,7 @@ func (spec Eyebrows) layer() (hair.Layer, error) {
 	}, nil
 }
 
+// strand samples a brow fibre from the local chart and the chosen brow form.
 func (spec Eyebrows) strand(site hair.Site) hair.Strand {
 	point := site.Chart
 	x := math.Abs(point.X)
@@ -118,6 +121,7 @@ type LashLine struct {
 	Density, Length, Radius, Curl float64
 }
 
+// layers builds the upper and lower eyelash layers using the staged lid margins.
 func (spec Eyelashes) layers(margins [2]lidMargin) ([]hair.Layer, error) {
 	var layers []hair.Layer
 	for index, line := range [...]*LashLine{spec.Upper, spec.Lower} {
@@ -135,6 +139,7 @@ func (spec Eyelashes) layers(margins [2]lidMargin) ([]hair.Layer, error) {
 	return layers, nil
 }
 
+// layer creates the material and placement filter for one eyelash line.
 func (line LashLine) layer(material *thing.Material, seed uint64, upper bool, margins [2]lidMargin) (hair.Layer, error) {
 	standard := LashLine{Density: 1_650_000, Length: .0035, Radius: .000036}
 	if upper {
@@ -166,6 +171,7 @@ func (line LashLine) layer(material *thing.Material, seed uint64, upper bool, ma
 	}, nil
 }
 
+// strand computes an eyelash profile on the selected lid margin.
 func (line LashLine) strand(site hair.Site, seed uint64, upper bool, margins [2]lidMargin) hair.Strand {
 	side := humanSides[0]
 	if !margins[0].contains(site.Face) {
@@ -213,6 +219,7 @@ func (line LashLine) strand(site hair.Site, seed uint64, upper bool, margins [2]
 	}
 }
 
+// frontFaceBand reports whether a face reaches the specified front-facing height band.
 func frontFaceBand(corners [3]maths.Vec, low, high, front float64) bool {
 	return max(corners[0].Y, corners[1].Y, corners[2].Y) >= low &&
 		min(corners[0].Y, corners[1].Y, corners[2].Y) <= high &&

@@ -121,6 +121,7 @@ func New(request Request) (*tracker, error) {
 		across: across, down: down}, nil
 }
 
+// defaults fills omitted camera settings with the tracker’s default values.
 func (settings Settings) defaults() Settings {
 	if settings.Wide == 0 {
 		settings.Wide = .60
@@ -173,6 +174,7 @@ func (tracking *tracker) Suggestions(at time.Duration) ([]Shot, error) {
 	return shots, nil
 }
 
+// sample obtains and validates the posed bounds at the requested scene time.
 func (tracking *tracker) sample(at time.Duration) (posedBounds, error) {
 	if tracking == nil || tracking.source == nil {
 		return posedBounds{}, fmt.Errorf("framing: no tracker")
@@ -199,6 +201,7 @@ func (tracking *tracker) sample(at time.Duration) (posedBounds, error) {
 	return bounds, nil
 }
 
+// back returns the viewing offset for a front, side or other authored study view.
 func (view View) back() maths.Vec {
 	switch view {
 	case Front:
@@ -210,6 +213,7 @@ func (view View) back() maths.Vec {
 	}
 }
 
+// fit places the camera far enough to frame the posed bounds in the selected view.
 func (tracking *tracker) fit(bounds posedBounds, view View) (Shot, error) {
 	up := bounds.basis.Out(maths.YAxis)
 	back := bounds.basis.Out(view.back())

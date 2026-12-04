@@ -18,6 +18,7 @@ const (
 	tissueFootprintSlope = .10
 )
 
+// validateThinTissue checks staged thin-tissue materials against the optical band and starting medium.
 func (scene *staged) validateThinTissue(band maths.Band, inside bool) error {
 	for _, placed := range scene.crowd.things {
 		material := placed.thing.Material

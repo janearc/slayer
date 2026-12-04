@@ -11,6 +11,7 @@ func spot(x, y, width, height float64) float64 {
 	return math.Hypot(x/width, y/height)
 }
 
+// disk gives a rounded mark a soft transition around its radial edge.
 func disk(distance, radius, feather float64) float64 {
 	return 1 - smooth(radius-feather, radius+feather, distance)
 }
@@ -33,6 +34,7 @@ func bodyMarks(kind string, phase, turn, feather float64) coatMarks {
 	return coat
 }
 
+// marksInCell evaluates the markings of the selected coat family within one cell.
 func marksInCell(kind string, cell, across, turn, feather float64) coatMarks {
 	side := math.Abs(turn)
 	distance := math.Inf(1)

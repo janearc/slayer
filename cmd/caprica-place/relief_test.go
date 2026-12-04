@@ -97,7 +97,7 @@ func TestFindplaceReliefSetsRoundTrip(t *testing.T) {
 					t.Fatalf("staged patch differs from the epoch origin by %.9g m", errorMetres)
 				}
 				if trial.Grade != nil {
-					verifyReliefGrade(t, land, part.At(0), report)
+					verifyReliefGrade(t, land, part.At(0), *report)
 				}
 				return
 			}

@@ -69,3 +69,20 @@ func TestTheWorldBoxHoldsTheVolume(t *testing.T) {
 		t.Error("a puff's world box has no edge")
 	}
 }
+
+// TestUnboundedMediumStillAttenuatesAFiniteRay exercises the fallback
+// when volume staging cannot construct a finite culling box.
+func TestUnboundedMediumStillAttenuatesAFiniteRay(t *testing.T) {
+	const density, distance = .25, 2
+	scene := staging(thing.Volume{
+		Medium: slab{density: density, box: maths.Everywhere()},
+	})
+	if len(scene.volumes) != 1 || scene.volumes[0].walled {
+		t.Fatalf("unbounded medium acquired a culling box: %+v", scene.volumes)
+	}
+	got := through(scene, alongZ, distance).keep
+	want := math.Exp(-density * distance)
+	if !within(got.R, want, 1e-12) || !within(got.G, want, 1e-12) || !within(got.B, want, 1e-12) {
+		t.Fatalf("unbounded medium kept %v, want %g in each channel", got, want)
+	}
+}

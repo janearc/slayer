@@ -156,3 +156,26 @@ func TestASmallPieceFarOutIsWeighedFromItsMiddle(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+// TestAnInwardClosedSkinIsStillASurface checks that cavity faces can
+// be rendered without treating their winding as a closed solid.
+func TestAnInwardClosedSkinIsStillASurface(t *testing.T) {
+	faces := make([]meshFace, len(cornerFaces))
+	for i, face := range cornerFaces {
+		faces[i] = meshFace{face[meshFirst], face[meshThird], face[meshSecond]}
+	}
+	if _, err := NewMesh(corner, faces, nil, false); err == nil {
+		t.Fatal("an inward-wound solid was accepted")
+	}
+	built, err := NewSurfaceMesh(corner, faces, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if built.Closed() || built.Inside(maths.V(half/2, half/2, half/2)) {
+		t.Error("a cavity skin claimed to enclose a solid")
+	}
+	ray := maths.Ray{At: maths.V(half/2, half/2, -unity), Dir: maths.ZAxis}
+	if along, hit := built.Hit(ray, nought, pair); !hit || along != unity {
+		t.Errorf("cavity skin hit at %g, %t, want its nearest face a unit away", along, hit)
+	}
+}

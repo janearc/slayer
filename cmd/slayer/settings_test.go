@@ -55,6 +55,25 @@ func TestSettingsResolveDataAndSetsFromConfigAndReportOrigins(t *testing.T) {
 	}
 }
 
+// TestSettingsSetTheQueueForAzazel: slayer turns the queue key into
+// SLAYER_QUEUE by the same list azazel reads.
+func TestSettingsSetTheQueueForAzazel(t *testing.T) {
+	configPath := filepath.Join(t.TempDir(), "config")
+	if err := os.WriteFile(configPath, []byte("queue /configured/queue\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SLAYER_CONFIG", configPath)
+	t.Setenv("SLAYER_QUEUE", "restore-after-test")
+	if err := os.Unsetenv("SLAYER_QUEUE"); err != nil {
+		t.Fatal(err)
+	}
+	sources, err := resolveSettings()
+	if err != nil || os.Getenv("SLAYER_QUEUE") != "/configured/queue" ||
+		sources["SLAYER_QUEUE"] != door.SourceConfig {
+		t.Fatalf("queue %q, sources %v, %v", os.Getenv("SLAYER_QUEUE"), sources, err)
+	}
+}
+
 func TestSettingsNeverReplaceExplicitEmptyEnvironment(t *testing.T) {
 	configPath := filepath.Join(t.TempDir(), "config")
 	if err := os.WriteFile(configPath, []byte("data /configured/data\nsets /configured/sets\n"), 0600); err != nil {

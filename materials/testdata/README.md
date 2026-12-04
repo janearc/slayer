@@ -62,3 +62,13 @@ The archive was fetched and these files taken from it, byte for byte:
 
 Each copy was compared with cmp against the unzipped original before
 committing.
+
+main/Cu/nk/Johnson.yml, copper as Johnson and Christy measured it, at
+room temperature: Optical constants of the noble metals, Phys. Rev. B
+6, 4370-4379 (1972), doi 10.1103/PhysRevB.6.4370. It did not come from
+the release archive above: it was downloaded on 2026-12-02 as
+refractiveindex.info's main/Cu/nk/Johnson, 1685 bytes, sha256
+f745baa9b2a25dc9f86afbbe310f3c968fccd2a8d19d6b0fa8397f7ca3512d32, and
+committed whole and unchanged. Which release of the database it is was
+not recorded; its header states the same public-domain dedication
+(CC0 1.0) as the others.

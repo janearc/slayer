@@ -27,6 +27,7 @@ func (work *Workspace) rendererConfigured() bool {
 	return work.rendererConfiguredAt(work.renderTools(), work.evidenceFolder())
 }
 
+// rendererConfiguredAt checks for the renderer tools configured for the catalogue folder.
 func (work *Workspace) rendererConfiguredAt(tools preview.Tools, folder string) bool {
 	if folder == "" {
 		return false

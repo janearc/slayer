@@ -292,6 +292,7 @@ func roleRefused(roles map[string]string, words string) ([]string,
 	return nil, ""
 }
 
+// gifPath checks the explicit GIF path and returns its setting and diagnostic when invalid.
 func gifPath(wire document) ([]string, string) {
 	if wire.Outputs != nil && wire.Outputs.GIF != "" &&
 		!strings.EqualFold(filepath.Ext(wire.Outputs.GIF), gifExtension) {

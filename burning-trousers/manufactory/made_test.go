@@ -25,12 +25,6 @@ func made(t *testing.T, name string, seed uint64) []skin {
 	return readSkins(t, name, seed, standing(t, name, seed))
 }
 
-// madeKind reads the meshes from a checked profile-backed or registered kind.
-func madeKind(t *testing.T, name string, kind manufacture.Kind, seed uint64) []skin {
-	t.Helper()
-	return readSkins(t, name, seed, standingKind(t, name, kind, seed))
-}
-
 func readSkins(t *testing.T, name string, seed uint64, things []thing.Thing) []skin {
 	t.Helper()
 	var skins []skin
@@ -176,13 +170,13 @@ func standing(t *testing.T, name string, seed uint64) []thing.Thing {
 	var err error
 	family := map[string]string{"fern": "fern", "spruce": "conifer"}[name]
 	if family != "" {
-		file, raw, err := manufacture.EmbeddedPlantBook(family)
-		if err != nil {
-			t.Fatal(err)
+		file, raw, readErr := manufacture.EmbeddedPlantBook(family)
+		if readErr != nil {
+			t.Fatal(readErr)
 		}
-		book, err := manufacture.ReadPlantBook(family, file, raw)
-		if err != nil {
-			t.Fatal(err)
+		book, readErr := manufacture.ReadPlantBook(family, file, raw)
+		if readErr != nil {
+			t.Fatal(readErr)
 		}
 		kind, err = book.New(manufacture.PlantOptions{Species: name})
 	} else {

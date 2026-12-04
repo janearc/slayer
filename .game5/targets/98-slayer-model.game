@@ -1,0 +1,2 @@
+# The one-request bridge to the local native model runtime.
+slayer-model . :: go build -o bin/slayer-model ./cmd/slayer-model

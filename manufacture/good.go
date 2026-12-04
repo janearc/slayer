@@ -29,6 +29,7 @@ type good struct {
 	dressed    looks
 	lights     []lit
 	extent     *maths.Box
+	framing    *maths.Box
 	groups     map[slot]*shape.MeshGroup
 	groupParts map[slot]int
 }
@@ -207,6 +208,10 @@ func (made good) placed(space maths.Subspace) (good, error) {
 		box := transformed(*made.extent, space)
 		made.extent = &box
 	}
+	if made.framing != nil {
+		box := transformed(*made.framing, space)
+		made.framing = &box
+	}
 	return made, nil
 }
 
@@ -300,6 +305,7 @@ func (made good) thingsStrict(at maths.Subspace) ([]thing.Thing, error) {
 	return made.thingsWithTouching(at, false)
 }
 
+// thingsWithTouching chooses the ordinary or separate-contact placement path for the constructed parts.
 func (made good) thingsWithTouching(at maths.Subspace, separate bool) ([]thing.Thing, error) {
 	if !shape.ValidPlacement(at) {
 		return nil, errors.New("manufacture: invalid placement")

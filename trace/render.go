@@ -296,6 +296,8 @@ func (seen view) staging() (*staged, error) {
 	return seen.stagingIn(maths.Band{})
 }
 
+// stagingIn is staging for a picture of one spectral band, or of all
+// light for the zero band.
 func (seen view) stagingIn(band maths.Band) (*staged, error) {
 	scene := stage(seen.world, seen.at)
 	scene.enableClearInscatterFault(seen)
@@ -354,10 +356,21 @@ func (seen view) through(scene *staged, wide float64, x, y int) frame.Pixel {
 	}
 	asked := look{ray: ray, pixel: wide, grain: seen.grain(wide),
 		shifted: true, across: uint32(x), down: uint32(y)}
+	asked.seed, asked.part, asked.parts = seen.parted(x, y)
 	if seen.holding > 0 {
 		asked.inside, asked.holding = seen.inside, seen.holding
 	}
 	return shade(scene, asked)
+}
+
+// parted is the seed of the finished picture's pixel that fine pixel x, y
+// belongs to, which of that pixel's rays it is, and how many rays the
+// pixel has: its rays share the seed and each takes its own part of
+// every look at the sky (gathering).
+func (seen view) parted(x, y int) (seed uint32, part, parts int) {
+	side := max(seen.side, oneRay)
+	seed = pcgHash(uint32(x/side) ^ pcgHash(uint32(y/side)))
+	return seed, y%side*side + x%side, side * side
 }
 
 // Sampled traces rays by rays samples per pixel and averages linear light and

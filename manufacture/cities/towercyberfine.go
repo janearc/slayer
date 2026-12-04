@@ -35,8 +35,7 @@ func (job faceJob) fineGreebles() []placedElement {
 		if !ok {
 			continue
 		}
-		look := paint("greeble steel", drawing.pick("cyber-greeble-colour",
-			drawing.options("cyber-greeble-colour"), at))
+		look := paint("greeble steel", drawing.optionAt("cyber-greeble-colour", at))
 		kind := drawing.pick("cyber-fine-greeble", drawing.options(
 			"cyber-fine-greeble"), at).Name
 		parts = append(parts, job.fineGreeble(kind, at, along, up, look)...)

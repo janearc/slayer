@@ -60,11 +60,15 @@ remain true on a terminal job; state and result determine completion.
 process_group is historical too. Clients must not signal it.
 
 Scheduling targets 100% device GPU utilization while GPU work waits. The
-worker defaults to four GPU and two CPU attempts, spacing GPU starts by
-five seconds. Live tuning can change these GPU settings. CPU work remains
+worker defaults to four GPU attempts, spacing GPU starts by five seconds,
+and starts CPU attempts while measured load leaves room, up to 64. Live tuning can change these GPU settings. CPU work remains
 independently eligible. status.scheduling
 names the GPU counter, sample time, active counts and hold reason.
-Azazel admits GPU and CPU work directly, without launching Game for each job.
+Azazel admits GPU and CPU work itself. Each CPU job's supervisor then runs
+inside Game's lane of the job's kind (game lane render, tests or mutants)
+when the queue pins Game, so game lanes lists it; it starts when both
+measured room and the lane allow. While one job waits for a lane slot, no
+other job of that lane is claimed. GPU jobs do not take a Game lane.
 Direct Slayer renders and Game GPU tests do not yet share its render leases;
 the operator coordinates those activities during the transition.
 
@@ -72,8 +76,12 @@ Memory policy: monitor system memory pressure and record peak group residency.
 There is no forced Go heap limit or stop based solely on RSS. memory_bytes,
 if present in an older request, is an estimate only. Unknown observations
 hold unstarted work and stop running work. With pressure policy stop (the
-default), elevated pressure latches a stop; observe records it and continues.
-Free disk below 30 GiB always latches a stop. Load average and accumulated
+default), system memory pressure at warning holds new starts and stops
+nothing; starts begin again by themselves when pressure is normal. Critical
+pressure stops running jobs and requeues them; a job stopped this way three
+times fails. Memory pressure never pauses the queue, and a worker clears a
+memory pause left from before when it starts. Observe records pressure and
+continues. Free disk below 30 GiB always latches a stop. Load average and accumulated
 swap alone do not reject a job. Render processes default to eight Go workers;
 set SLAYER_CPU_WORKERS in a request's environment to choose 1 through 1024.
 This applies to that new job without restarting the worker; running processes
@@ -105,8 +113,9 @@ Live control: tune --queue /ABS/QUEUE --gpu-jobs 4
 It is durable across restarts and applies to running coordinators and
 supervisors. GPU jobs accept 1..64; start spacing accepts 1..3600 seconds.
 Reducing concurrency lets existing work finish before admitting more.
-Pressure policy observe records elevated pressure without pausing or killing
-jobs; stop restores automatic pressure stops. Disk and unknown-observation
+Pressure policy observe records memory pressure without holding, stopping or
+requeueing jobs; stop restores the warning hold and the critical requeue.
+Disk and unknown-observation
 checks remain active. Tuning does not clear an existing pause; use resume.
 Fenced uncertain attempts retain their slots until recovery resolves them.
 

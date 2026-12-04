@@ -27,7 +27,7 @@ func (app queueApplication) workerPages(call pzm.Call) (func(), error) {
 	if !filepath.IsAbs(root) {
 		return nil, errors.New("publication requires an absolute renders root")
 	}
-	log, err := pages.OpenLog(call.Value("queue"))
+	log, err := pages.OpenLog(queueRoot(call))
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +36,7 @@ func (app queueApplication) workerPages(call pzm.Call) (func(), error) {
 	go func() {
 		defer close(done)
 		defer log.Close()
-		if err := pages.Serve(ctx, call.Value("queue"), pages.Settings{Renders: root, Encoder: pages.FoundFfmpeg(), Now: time.Now, Location: time.Local, Every: pages.TickEvery}, log); err != nil {
+		if err := pages.Serve(ctx, queueRoot(call), pages.Settings{Renders: root, Encoder: pages.FoundFfmpeg(), Now: time.Now, Location: time.Local, Every: pages.TickEvery}, log); err != nil {
 			fmt.Fprintln(log, "publication:", err)
 		}
 	}()

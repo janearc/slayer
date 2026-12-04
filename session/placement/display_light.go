@@ -1,7 +1,6 @@
 package placement
 
 import (
-	"math"
 	"slices"
 
 	"github.com/janearc/celestial/measure"
@@ -31,7 +30,7 @@ func (light DisplayLight) Valid() bool {
 		return false
 	}
 	at, way := light.At, light.Way
-	if !finiteLightVector(at) || !finiteLightVector(way) {
+	if !at.Finite() || !way.Finite() {
 		return false
 	}
 	switch light.Kind {
@@ -43,12 +42,6 @@ func (light DisplayLight) Valid() bool {
 		return at == (maths.Vec{}) && way != (maths.Vec{})
 	}
 	return false
-}
-
-func finiteLightVector(v maths.Vec) bool {
-	return !math.IsInf(v.X, 0) && !math.IsNaN(v.X) &&
-		!math.IsInf(v.Y, 0) && !math.IsNaN(v.Y) &&
-		!math.IsInf(v.Z, 0) && !math.IsNaN(v.Z)
 }
 
 // WorkingLights prefers authored lights and direction-only sources when a
@@ -74,10 +67,12 @@ func WorkingLights(world *thing.World) []DisplayLight {
 	return append(lights, others[:min(len(others), LightLimit-len(lights))]...)
 }
 
+// preferred ranks important lights ahead of optional markers when the display budget is limited.
 func (light DisplayLight) preferred() bool {
 	return light.Author.Name != "" || light.Kind == "Sun" || light.Kind == "Moon" || light.Kind == "Distant"
 }
 
+// describeLight converts supported lamp types to representative working-view markers.
 func describeLight(lamp thing.Lamp, author thing.AuthorRef) DisplayLight {
 	switch source := lamp.(type) {
 	case emit.Lit:
@@ -135,6 +130,7 @@ func (scene *DisplayScene) addSpaceLight(read set.Set, worldLamps int) {
 	scene.Lights = scene.Lights[:min(len(scene.Lights), LightLimit)]
 }
 
+// spaceLight provides a fallback marker for supported space lighting when needed.
 func spaceLight(read set.Set, worldOnly bool) DisplayLight {
 	if !worldOnly {
 		if _, way, ok := stage.SpaceSun(read); ok {
@@ -193,7 +189,7 @@ func (scene *DisplayScene) ProjectLight(light DisplayLight) (LightProjection, bo
 	} else if depth := -point.Z; depth < DisplayNear || depth > DisplayFar {
 		return LightProjection{}, false
 	}
-	if !finiteLightVector(point) || point.Z >= 0 {
+	if !point.Finite() || point.Z >= 0 {
 		return LightProjection{}, false
 	}
 	x, y := scene.project(point)

@@ -81,6 +81,7 @@ type snakeKind struct{ profile snakes.Profile }
 // owner is the package that builds the snakes.
 func (snakeKind) owner() string { return packagePath[snakes.Profile]() }
 
+// made builds the profile-backed snake from the checked seed.
 func (row snakeKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

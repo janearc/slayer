@@ -28,8 +28,9 @@ func (s *structures) house(base maths.Vec, width, height, depth float64,
 	faces := [][3]int{{0, 2, 1}, {3, 4, 5}, {0, 3, 5}, {0, 5, 2},
 		{2, 5, 4}, {2, 4, 1}, {0, 1, 4}, {0, 4, 3}}
 	solid, err := mesh.New(verts, faces, nil, false)
-	s.solid(thing.Thing{Shape: solid, Material: roof, Motion: thing.Still(
-		maths.NewSubspace(base.Add(maths.V(0, height, 0)), maths.Identity, 1))}, err)
+	crest := base.Add(maths.V(0, height, 0))
+	frame := maths.NewSubspace(crest, maths.Identity, 1)
+	s.solid(thing.Thing{Shape: solid, Material: roof, Motion: thing.Still(frame)}, err)
 	for _, side := range [...]float64{-1, 1} {
 		for along := -depth * .34; along < depth*.41; along += 3.6 {
 			at := base.Add(maths.V(side*(width*.5+.035), height*.56, along))

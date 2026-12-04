@@ -9,6 +9,8 @@ import (
 	"github.com/janearc/slayer/slayerconfig"
 )
 
+// applySettings turns the settings file into SLAYER_* variables, as
+// resolveSettings does, and keeps only whether that worked.
 func applySettings() error {
 	_, err := resolveSettings()
 	return err
@@ -18,28 +20,13 @@ func applySettings() error {
 // SLAYER_* variables. An explicit environment value, including an empty
 // value, always wins over the file.
 func resolveSettings() (map[string]door.SettingSource, error) {
-	settings, found, err := slayerconfig.Read()
-	if err != nil || !found {
+	exported, err := slayerconfig.Export()
+	if err != nil {
 		return nil, err
 	}
 	sources := make(map[string]door.SettingSource)
-	for _, item := range []struct {
-		key, value string
-	}{
-		{"SLAYER_SHELF", settings.Shelf}, {"SLAYER_CACHE", settings.Cache},
-		{"SLAYER_RENDERS", settings.Renders}, {"SLAYER_TEAM", settings.Team},
-		{"SLAYER_DATA", settings.Data}, {"SLAYER_SETS", settings.Sets},
-	} {
-		if item.value == "" {
-			continue
-		}
-		if _, set := os.LookupEnv(item.key); set {
-			continue
-		}
-		if err := os.Setenv(item.key, item.value); err != nil {
-			return nil, err
-		}
-		sources[item.key] = door.SourceConfig
+	for _, name := range exported {
+		sources[name] = door.SourceConfig
 	}
 	return sources, nil
 }

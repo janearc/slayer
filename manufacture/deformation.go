@@ -73,6 +73,7 @@ func PrepareDeformation(row Kind, from seed, detail string) (func(time.Duration)
 	}, nil
 }
 
+// snapshotDeformation freezes one timed result for the ordinary static placement path.
 func snapshotDeformation(made good, at time.Duration) good {
 	// The ordinary good.Things path takes native part placements at zero.
 	// Snapshot each native part at the requested absolute scene time first;

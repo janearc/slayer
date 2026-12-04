@@ -20,6 +20,7 @@ var j58CoreSections = []struct {
 	{"nozzle", 1.75, j58Sizes.nozzle},
 }
 
+// compressor assembles the J58 compressor stages behind the spinner.
 func (size j58Sizes) compressor(build j58Build) {
 	size.spinner(build)
 	size.vanes(build)
@@ -36,6 +37,11 @@ func J58Component(name string, spec J58BypassSpec) (Kind, error) {
 	}
 	var draw func(j58Sizes, j58Build)
 	switch name {
+	case "lit-nozzle":
+		draw = func(size j58Sizes, build j58Build) {
+			size.nozzle(build)
+			size.afterburnerInside(build)
+		}
 	case "case":
 		draw = func(size j58Sizes, build j58Build) {
 			size.cases(build)
@@ -67,25 +73,32 @@ func J58Component(name string, spec J58BypassSpec) (Kind, error) {
 			return Kind{}, fmt.Errorf("manufacture: unknown J58 component %q", name)
 		}
 	}
-	return kind{name: "j58-" + name, how: j58Component{size: size, draw: draw}}, nil
+	return kind{name: "j58-" + name, how: j58Component{size: size, draw: draw, lit: name == "lit-nozzle"}}, nil
 }
 
 type j58Component struct {
 	size j58Sizes
 	draw func(j58Sizes, j58Build)
+	lit  bool
 }
 
+// made builds a standalone J58 component at the default detail.
 func (row j58Component) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt builds and finishes the selected J58 component at the requested detail.
 func (row j58Component) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
 	}
 	assembly := &instrumentAssembly{fine: cut{around: int(spacecraftValue("sides-" + detail))},
 		object: good{dressed: row.size.dressedCopy()}}
-	row.draw(row.size, j58Build{assembly: assembly, place: row.size.lying()})
+	frame := row.size.lying()
+	row.draw(row.size, j58Build{assembly: assembly, place: frame})
+	if row.lit {
+		assembly.object.volumes = row.size.displayFlame(frame, 0)
+	}
 	if err := assembly.shareRepeats(); err != nil {
 		return good{}, err
 	}

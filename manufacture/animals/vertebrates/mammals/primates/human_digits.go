@@ -25,6 +25,7 @@ type digitGroup struct {
 	digits  [5]humanDigit
 }
 
+// handDigits places the five authored finger chains in the reference hand.
 func (side humanSide) handDigits() digitGroup {
 	at := side.at
 	return digitGroup{
@@ -52,6 +53,7 @@ func (side humanSide) handDigits() digitGroup {
 	}
 }
 
+// footDigits places the five authored toe chains with their reference segment counts.
 func (side humanSide) footDigits() digitGroup {
 	at := side.at
 	toes := [5]humanDigit{
@@ -91,10 +93,12 @@ func (side humanSide) footDigits() digitGroup {
 	}
 }
 
+// boneName forms the stable name for one phalanx of the digit.
 func (digit humanDigit) boneName(index int) string {
 	return digit.name + [...]string{"-proximal", "-middle", "-distal"}[index]
 }
 
+// segmentAt gives a joint’s normalized position along the digit’s longitudinal chart.
 func (digit humanDigit) segmentAt(index int) float64 {
 	if digit.segments == 2 {
 		return [...]float64{0, .56, 1}[index]
@@ -102,6 +106,7 @@ func (digit humanDigit) segmentAt(index int) float64 {
 	return [...]float64{0, .46, .75, 1}[index]
 }
 
+// bones builds the digit bone chain from the group’s parent bone.
 func (digit humanDigit) bones(group digitGroup) []humanBone {
 	bones := make([]humanBone, digit.segments)
 	parent := group.parent
@@ -113,6 +118,7 @@ func (digit humanDigit) bones(group digitGroup) []humanBone {
 	return bones
 }
 
+// fan joins the hand or foot rim to the individual digit boundaries and their webs.
 func (model *humanMesh) fan(rim []int, group digitGroup) {
 	var columns [6]int
 	var webs [6][5]int
@@ -159,11 +165,13 @@ func (model *humanMesh) fan(rim []int, group digitGroup) {
 	}
 }
 
+// webArch gives the web its smooth height profile between adjoining digits.
 func webArch(share float64) float64 {
 	sine := math.Sin(math.Pi * share)
 	return sine * sine
 }
 
+// webInward chooses an inward direction for a point along the digit web.
 func (group digitGroup) webInward(sample, count int, side float64) maths.Vec {
 	share := float64(sample+1) / float64(count+1)
 	// The two branches leave the middle of a shared web in opposite
@@ -176,6 +184,7 @@ type digitAxes struct {
 	dorsal, taper      float64
 }
 
+// axes interpolates the centreline and local axes along the current digit segment.
 func (digit humanDigit) axes(at float64, group digitGroup) digitAxes {
 	segment := 0
 	for segment+1 < digit.segments && at > digit.segmentAt(segment+1) {
@@ -212,6 +221,7 @@ type digitHairPatch struct {
 	hand                  bool
 }
 
+// growDigit sweeps rings from the attached rim to the closed tip.
 func (model *humanMesh) growDigit(boundary skinBoundary, group digitGroup, digit humanDigit) {
 	rim := boundary.rim
 	axes := digit.axes(0, group)
@@ -252,6 +262,7 @@ func (model *humanMesh) growDigit(boundary skinBoundary, group digitGroup, digit
 	model.cap(previous, tip)
 }
 
+// digitJoins matches each boundary sample with the first contour of the digit.
 func (model *humanMesh) digitJoins(boundary skinBoundary, group digitGroup, digit humanDigit, angles rimAngles) []skinJoin {
 	const step = .0005
 	before := digit.axes(digitJoinAt-step, group)
@@ -271,6 +282,7 @@ func (model *humanMesh) digitJoins(boundary skinBoundary, group digitGroup, digi
 	return joins
 }
 
+// point samples one digit cross section with the authored dorsal and pad shape.
 func (digit humanDigit) point(at, angle float64, axes digitAxes) maths.Vec {
 	sine, cosine := math.Sincos(angle)
 	dorsal := sine * axes.dorsal
@@ -302,6 +314,7 @@ func nailProfile(at, dorsal float64) float64 {
 		(1 - maths.Smooth(.915, .954, at)) * maths.Smooth(.59, .78, dorsal)
 }
 
+// nailAt measures the nail region in the terminal digit segment.
 func (digit humanDigit) nailAt(point maths.Vec, group digitGroup) float64 {
 	last := digit.segments - 1
 	base := digit.joints[last]
@@ -322,6 +335,7 @@ func (digit humanDigit) nailAt(point maths.Vec, group digitGroup) float64 {
 	return nailProfile(at, up*axes.dorsal/radius)
 }
 
+// weight blends the skin between successive joints along the digit.
 func (digit humanDigit) weight(parent string, at float64) jointWeights {
 	for i := 0; i < digit.segments; i++ {
 		joint := digit.segmentAt(i)

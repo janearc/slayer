@@ -25,6 +25,7 @@ type view struct {
 	// they did
 	moment time.Duration
 	said   bool
+	orbit  orbit
 	thirds int // exposure, in thirds of a stop from the job's
 	mode   mode
 	// playing, and the frame and time play started from
@@ -79,6 +80,11 @@ func actionOf(key terminal.Key) (action, bool) {
 // key is what a key does: in the help or a full frame, any key but the
 // host's and quitting returns to the preview; otherwise its action.
 func (watching *Watcher) key(key terminal.Key) Change {
+	if watching.given.Console && watching.view.mode == previewing && key.Name() == terminal.KeyChar {
+		if change, handled := watching.orbitKey(key.Rune()); handled {
+			return change
+		}
+	}
 	act, known := actionOf(key)
 	if key.Name() == terminal.KeyHost {
 		return Unchanged

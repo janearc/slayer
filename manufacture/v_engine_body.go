@@ -38,6 +38,7 @@ const (
 	engineInjectorNose
 )
 
+// dressVEngine assigns the display finishes used by the V-engine components.
 func dressVEngine(a *gadgetAssembly) {
 	a.tint(gadgetCasting, maths.RGB(.32, .38, .41))
 	a.tint(gadgetCover, maths.RGB(.36, .055, .042))
@@ -77,6 +78,7 @@ func dressVEngine(a *gadgetAssembly) {
 	}
 }
 
+// build lays out the authored V-engine display and its installed modules.
 func (e vEngineLayout) build(a *gadgetAssembly) {
 	dressVEngine(a)
 	b, length := e.bore, e.length()
@@ -101,6 +103,7 @@ func (e vEngineLayout) build(a *gadgetAssembly) {
 	e.services(a)
 }
 
+// cylinderBank builds one bank’s block and cylinder geometry.
 func (e vEngineLayout) cylinderBank(a *gadgetAssembly, side float64) {
 	b, length := e.bore, e.length()
 	pose := e.bank(side)
@@ -138,6 +141,7 @@ func (e vEngineLayout) openCylinder(a *gadgetAssembly, bank maths.Subspace, z fl
 		[2]float64{.59 * b, top}, [2]float64{b / 2, top})
 }
 
+// intakes adds the bank’s intake hardware at the configured stations.
 func (e vEngineLayout) intakes(a *gadgetAssembly, side float64) {
 	b, length := e.bore, e.length()
 	x := side * e.intakeX()
@@ -151,10 +155,12 @@ func (e vEngineLayout) intakes(a *gadgetAssembly, side float64) {
 	}
 }
 
+// intakeX locates the intake horizontally from the engine centreline.
 func (e vEngineLayout) intakeX() float64 {
 	return 3.03*e.bore + .85*e.stroke
 }
 
+// displayPipe joins displayed pipe segments along the supplied sequence of points.
 func (a *gadgetAssembly) displayPipe(radius float64, material slot, path ...maths.Vec) {
 	const elbowBands = 8
 	for i := 1; i < len(path); i++ {
@@ -166,6 +172,7 @@ func (a *gadgetAssembly) displayPipe(radius float64, material slot, path ...math
 	}
 }
 
+// axialAt turns a radial profile about the local engine shaft axis.
 func (a *gadgetAssembly) axialAt(at maths.Vec, role slot, profile ...[2]float64) {
 	pose := maths.NewSubspace(at, maths.Rotation(maths.XAxis, math.Pi/2), 1)
 	a.turned(pose, role, profile...)

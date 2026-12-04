@@ -18,6 +18,8 @@ func ReadPinnipedProfiles(file string, raw []byte) (*PinnipedProfiles, error) {
 	}
 	return &PinnipedProfiles{book: b}, nil
 }
+
+// profile looks up the named checked pinniped profile.
 func (book *PinnipedProfiles) profile(name string) (pinnipedProfile, error) {
 	if book == nil {
 		return pinnipedProfile{}, fmt.Errorf("manufacture: no pinniped book")
@@ -136,11 +138,3 @@ func (book *PinnipedProfiles) NewWalrus() (Kind, error) {
 }
 
 var defaultPinnipedProfiles = &PinnipedProfiles{book: pinnipeds.Default()}
-
-func defaultPinniped(name string) pinnipedProfile {
-	p, err := defaultPinnipedProfiles.profile(name)
-	if err != nil {
-		panic(err)
-	}
-	return p
-}

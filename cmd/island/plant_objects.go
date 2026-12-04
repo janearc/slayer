@@ -135,6 +135,7 @@ func keepPlantSource(sources map[string][]byte, raw []byte, total *int) ([]byte,
 	return raw, source, nil
 }
 
+// modelFilename derives the relative set path for a pinned model profile.
 func modelFilename(source string) string { return "models/" + source + ".yaml" }
 
 // modelSourceRecords lists the exact books kept for a render, stably sorted.
@@ -151,6 +152,7 @@ func (plan *plan) modelSourceRecords() []modelSourceRecord {
 	return records
 }
 
+// writeModelSources writes the source pins used by the generated plant placements.
 func (plan *plan) writeModelSources(destination string) error {
 	if len(plan.modelSources) == 0 {
 		return nil

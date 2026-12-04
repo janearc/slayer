@@ -50,6 +50,7 @@ func refuseAttachedCloudDecks(read set.Set, given asked) error {
 	return nil
 }
 
+// refuseEpochAttachment enforces the fixed-epoch limits of body-attached views.
 func refuseEpochAttachment(read set.Set, given asked) error {
 	kind := ""
 	if read.UsesOrbitingAttachment(given.camera) {
@@ -77,6 +78,7 @@ func refuseEpochAttachment(read set.Set, given asked) error {
 	}
 }
 
+// refuseAttachedBoxes checks which attached boxes the requested scene mode can stage.
 func refuseAttachedBoxes(read set.Set, given asked) error {
 	world, _ := read.World()
 	for _, box := range world.Boxes() {

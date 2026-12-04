@@ -127,8 +127,9 @@ func newTools(t *testing.T) (*toolRig, loopTools) {
 // opens expects the pinned file of spec to be opened once, and to hold
 // what it should.
 func (rig *toolRig) opens(spec manifestSpec) {
-	rig.opener.EXPECT().Open(spec.pin).Return(
-		io.NopCloser(strings.NewReader(spec.content())), nil)
+	content := spec.content()
+	file := io.NopCloser(strings.NewReader(content))
+	rig.opener.EXPECT().Open(spec.pin).Return(file, nil)
 }
 
 // chosenFrom reads the inputs for the loop with no replay, so that the
@@ -234,8 +235,15 @@ func TestNoCheckpointIsChosenWhenNoneAnswersTheContract(t *testing.T) {
 	newer := qualified("newer", secondPin)
 	newer.version = loopVersion + 1
 	configured(t, other, newer)
-	_, err := chosenFrom(t, tools)
-	failWith(t, err, "no checkpoint is configured for body-ratio")
+	inputs, err := chosenFrom(t, tools)
+	if err != nil {
+		t.Fatal(err)
+	}
+	missing, ok := inputs.answerer.source.(missingSpecialist)
+	if !ok {
+		t.Fatal("a manifest for a different contract or version was used")
+	}
+	failWith(t, missing.err, "no checkpoint is configured for body-ratio")
 }
 
 func TestAReplayFileWinsOverAConfiguredCheckpoint(t *testing.T) {
@@ -380,8 +388,8 @@ func TestTheLoopIsAnsweredByTheConfiguredCheckpointWithNoReplay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantLines(t, strings.Split(strings.TrimSuffix(rig.out.String(), "\n"),
-		"\n"), "1  body-ratio, "+first.checkpointName()+", qualified, 0.0s",
+	output := strings.TrimSuffix(rig.out.String(), "\n")
+	wantLines(t, strings.Split(output, "\n"), "1  body-ratio, "+first.checkpointName()+", qualified, 0.0s",
 		"   declined", declinedReport,
 		"   no edit; the scene is unchanged")
 	if directory != "/checkout" || !strings.Contains(input, eyesWords) {

@@ -22,8 +22,17 @@ import (
 //
 // The lights stay as the sky meter made them; light is linear, so scaling
 // the print scales them all alike.
+//
+// The picture meter darkens freely but brightens at most meterMostUnsaid
+// times, or what the film's meter says: a room lit through its windows
+// asked 1,000 to 1,700 times and printed white, where the room is mostly
+// shadow and should stay dark, its sunlit parts keeping their colour.
 
 const (
+	// meterMostUnsaid is the most times past the sky meter's exposure the
+	// picture meter brightens a picture whose film does not say: two
+	// stops. picked, in the brief of 2026-12-02; no source.
+	meterMostUnsaid = 4
 	// meterWidth is how many pixels across the picture the meter reads
 	// is, its height in the film's shape. picked: enough to see sky,
 	// haze, street and sea apart, a hundredth of a small picture's work.
@@ -45,9 +54,10 @@ const (
 func (session *Session) pictureMetered() error {
 	look := session.given
 	look.width = meterWidth
-	look.height = max(singleRay, int(math.Round(float64(meterWidth)*
-		float64(session.given.height)/float64(max(session.given.width,
-		singleRay)))))
+	width := max(session.given.width, singleRay)
+	height := float64(meterWidth) * float64(session.given.height) / float64(width)
+	rounded := int(math.Round(height))
+	look.height = max(singleRay, rounded)
 	look.samples = singleRay
 	keeping := trace.NewKeeping(context.Background(), nil)
 	look.keeping = &keeping
@@ -60,14 +70,35 @@ func (session *Session) pictureMetered() error {
 	if !lit {
 		return nil
 	}
-	session.tone.Exposure = meterGrey / average
+	exposure, held := meteredExposure(average, session.given.meterMost)
+	session.tone.Exposure = exposure
+	said := ""
+	if held {
+		said = fmt.Sprintf(", held there by the meter's most from the "+
+			"%.4g it asked", meterGrey/average)
+	}
 	session.given.cached = append(session.given.cached, cacheNote{told: true,
 		what: fmt.Sprintf("the picture meter: a %dx%d picture of what the "+
 			"camera sees has a log-average luminance of %.4g at the sky "+
-			"meter's exposure %.4g; printed at %.4g times that, so it is "+
-			"%.2f", look.width, look.height, average, session.given.exposure,
-			session.tone.Exposure, meterGrey)})
+			"meter's exposure %.4g; printed at %.4g times that%s, so it "+
+			"is %.4g", look.width, look.height, average,
+			session.given.exposure, exposure, said, average*exposure)})
 	return nil
+}
+
+// meteredExposure is the print's exposure for a picture of a log-average
+// luminance, and whether the most held it back: what prints the picture
+// at meterGrey, darker freely, brighter no more than most times. A most
+// of nought is the meter's own, meterMostUnsaid.
+func meteredExposure(average, most float64) (float64, bool) {
+	if most <= 0 {
+		most = meterMostUnsaid
+	}
+	asked := meterGrey / average
+	if asked > most {
+		return most, true
+	}
+	return asked, false
 }
 
 // logAverage is the log-average luminance of a picture's pixels, each

@@ -18,7 +18,9 @@ import (
 const Version = 1
 
 // Document is an authored world and its named views. Its records are data for
-// an adapter, with no runtime world or renderer dependencies.
+// an adapter, with no runtime world or renderer dependencies. Files lists
+// the files a .yaz archive carries beside the document; a document read
+// from one, or gathered from a folder, keeps where to open them from.
 type Document struct {
 	Version    int                       `yaml:"version"`
 	World      string                    `yaml:"world"`
@@ -27,17 +29,49 @@ type Document struct {
 	Entities   map[string]Entity         `yaml:"entities,omitempty"`
 	Pins       map[string]Pin            `yaml:"pins,omitempty"`
 	Generators map[string]Generator      `yaml:"generators,omitempty"`
-	Assets     map[AssetPath]InlineAsset `yaml:"assets,omitempty"`
+	Files      map[AssetPath]BundledFile `yaml:"files,omitempty"`
+	// source is the archive or folder the listed files are read from.
+	source fileSource
 }
 
 // Camera names an existing camera within Scene. Anchor gives an ordered
 // entity path from the world root. An empty path anchors at the root.
 // Dependencies names additional authored entities needed by this view.
+// When, if given, is the moment the view is drawn at.
 type Camera struct {
 	Name         string    `yaml:"name"`
 	Scene        AssetPath `yaml:"scene,omitempty"`
 	Anchor       []string  `yaml:"anchor,omitempty"`
 	Dependencies []string  `yaml:"dependencies,omitempty"`
+	When         *When     `yaml:"when,omitempty"`
+}
+
+// When is a shot's moment: the day, the time on the local clock as hhmm,
+// and that clock's offset from UTC. Each means what the scene key of its
+// name means. Drawing the view writes them over the scene it names, so
+// one scene file serves many days.
+type When struct {
+	Date      string    `yaml:"date"`
+	TimeOfDay *int      `yaml:"timeofday"`
+	Offset    *Quantity `yaml:"utc-offset"`
+}
+
+// Quantity is a value and its unit, as a scene writes one.
+type Quantity struct {
+	Value *float64 `yaml:"value"`
+	Unit  string   `yaml:"unit"`
+}
+
+// validate refuses a when that leaves out any of its keys. What the keys
+// mean, and which values they refuse, is the set reader's to say when the
+// view is drawn, so a shot is held to the scene keys' own rules.
+func (when When) validate() error {
+	if when.Date == "" || when.TimeOfDay == nil || when.Offset == nil ||
+		when.Offset.Value == nil || when.Offset.Unit == "" {
+		return fmt.Errorf("when needs a date, a timeofday and a " +
+			"utc-offset with its value and unit")
+	}
+	return nil
 }
 
 // Entity declares an authored entity with optional scale, scene selector
@@ -74,6 +108,8 @@ var identifier = regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}$`)
 var versionIdentifier = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$`)
 var pathPart = regexp.MustCompile(`^[a-zA-Z0-9_.-]+$`)
 
+// validate refuses a path that is not clean, relative and made of plain
+// components, or that the platform cannot name.
 func (p AssetPath) validate() error {
 	value := string(p)
 	if value == "." || !fs.ValidPath(value) {
@@ -115,7 +151,7 @@ func (d Document) Validate() error {
 	if !identifier.MatchString(d.World) {
 		return fmt.Errorf("invalid world identifier %q", d.World)
 	}
-	if err := d.validateInlineAssets(); err != nil {
+	if err := d.validateFiles(); err != nil {
 		return err
 	}
 	if err := d.validateAssetReference(d.Scene); err != nil {
@@ -162,6 +198,16 @@ func (d Document) Validate() error {
 		if camera.Scene != "" {
 			if err := d.validateAssetReference(camera.Scene); err != nil {
 				return fmt.Errorf("camera %q scene: %w", key, err)
+			}
+		}
+		if camera.When != nil && camera.Scene == "" {
+			return fmt.Errorf("camera %q says a when and no scene: the "+
+				"document's own scene is drawn as a space world, where "+
+				"no sun is worked", key)
+		}
+		if camera.When != nil {
+			if err := camera.When.validate(); err != nil {
+				return fmt.Errorf("camera %q: %w", key, err)
 			}
 		}
 		parent := ""
@@ -212,6 +258,7 @@ func (d Document) Validate() error {
 	return nil
 }
 
+// validateHierarchy refuses a parent cycle among the entities.
 func (d Document) validateHierarchy(keys []string) error {
 	// Record the traversal that first visited each parent chain. Encountering
 	// that traversal again proves a cycle. Earlier walks already reached root.

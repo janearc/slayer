@@ -17,9 +17,7 @@ Before a scientific run, commit source and build that clean revision. `game run 
 
 Use the exact trainer patches and actual Xcode pins in [native-toolchain](../native-toolchain/README.md). Historical run scripts containing old build paths are not the maintained build recipe. Cleaning an agent home must leave both shared toolchain sources and committed operator sources available.
 
-The [continuation handoff](../CONTINUE.md) includes the shared deployment and
-commands for checking rebuild equivalence and installing the current-source
-caller. `clients/actions` is its maintained source; `profile.json` pins the
-qualified instruction, adapter and head. The real three-turn deployed smoke
-passed after the strict-wire mutable-state fix. Its public output remains a
-proposal until an independent request contract and Slayer verify it.
+`clients/actions` contains the caller. Its `profile.json` pins the
+instruction, adapter and head used in the three-turn evaluation.
+Slayer verifies every proposed edit against the request contract before
+applying it.

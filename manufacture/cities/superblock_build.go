@@ -198,8 +198,8 @@ func (growing *accretion) raise() {
 func (growing *accretion) add(plot plot, at place) {
 	drawing := growing.drawing
 	growing.walls = append(growing.walls, wall(
-		drawing.pick("palette", drawing.options("palette"), at),
-		drawing.pick("cladding", drawing.options("cladding"), at)))
+		drawing.optionAt("palette", at),
+		drawing.optionAt("cladding", at)))
 	growing.solids = append(growing.solids, plot.volume(len(
 		growing.out.Plots)))
 	growing.out.Plots = append(growing.out.Plots, plot)
@@ -281,9 +281,9 @@ func (growing *accretion) house(index int) {
 	drawing := growing.drawing
 	plot, wall := growing.out.Plots[index], growing.walls[index]
 	lot, recess := plot.Lot, drawing.fixed("recess")
-	body := put("wall", Box{lot.width() - 2*recess, plot.Height - plot.Base,
+	body := putAt("wall", Box{lot.width() - 2*recess, plot.Height - plot.Base,
 		lot.depth() - 2*recess}, wall,
-		maths.V(lot.X0+recess, plot.Base, lot.Z0+recess))
+		lot.X0+recess, plot.Base, lot.Z0+recess)
 	growing.parts = append(growing.parts, body)
 	for side := range sidesAround {
 		growing.face(index, side)
@@ -397,8 +397,8 @@ func (growing *accretion) jetty(index int) {
 		Low:  [3]float64{strip.X0, low, strip.Z0},
 		High: [3]float64{strip.X1, plot.Height, strip.Z1}}
 	if growing.settle(volume) {
-		growing.parts = append(growing.parts, put("jetty", Box{
+		growing.parts = append(growing.parts, putAt("jetty", Box{
 			strip.width(), plot.Height - low, strip.depth()},
-			growing.walls[index], maths.V(strip.X0, low, strip.Z0)))
+			growing.walls[index], strip.X0, low, strip.Z0))
 	}
 }

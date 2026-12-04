@@ -1,0 +1,1 @@
+ferruccio-assets . :: /bin/sh ferruccio/scripts/generate-assets.sh

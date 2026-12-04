@@ -102,6 +102,7 @@ func (document *Document) Objects() ([]Object, error) {
 	return poseObjects(placements, err)
 }
 
+// poseObjects exposes checked placement nodes as selectable objects.
 func poseObjects(placements []poseNodes, err error) ([]Object, error) {
 	if err != nil {
 		return nil, err
@@ -165,6 +166,7 @@ func (document *Document) ChangePose(change PoseChange) error {
 	return fmt.Errorf("scene object %q is not an editable placement", change.ID)
 }
 
+// savePoseTree encodes and validates the edited placement tree before replacing draft text.
 func (document *Document) savePoseTree(tree *yaml.Node) error {
 	var encoded bytes.Buffer
 	encoder := yaml.NewEncoder(&encoded)
@@ -202,6 +204,7 @@ func (document *Document) poseNodes() (*yaml.Node, []poseNodes, error) {
 	return document.posesIn(tree)
 }
 
+// posesIn finds editable placements and their source nodes in the draft scene.
 func (document *Document) posesIn(tree *yaml.Node) (*yaml.Node, []poseNodes, error) {
 	var err error
 	scene := member(tree.Content[0], "scene")
@@ -292,6 +295,7 @@ func (document *Document) posesIn(tree *yaml.Node) (*yaml.Node, []poseNodes, err
 	return tree, placements, nil
 }
 
+// editablePosition recognizes the authored position forms that support placement edits.
 func editablePosition(block, absolute *yaml.Node) bool {
 	east, north := member(block, "east"), member(block, "north")
 	if absolute == nil {

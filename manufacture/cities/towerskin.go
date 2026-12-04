@@ -139,7 +139,7 @@ func (tower *Tower) skinOf(pins Pins) Skin {
 	if !drawing.gate("skin-change", place{}, tower.Irregularity, nil) {
 		return skinCurtain
 	}
-	return Skin(drawing.pick("skin", drawing.options("skin"), place{}).Name)
+	return Skin(drawing.optionAt("skin", place{}).Name)
 }
 
 // paletteElements are the elements that name the main colour of a skin.
@@ -176,13 +176,11 @@ func (tower *Tower) used(shaft *shaft, at place, pins Pins) {
 	for index := range shaft.Segments {
 		at.Storey = index
 		segment := &shaft.Segments[index]
-		segment.Use = Use(drawing.pick("use", drawing.options("use"),
-			at).Name)
+		segment.Use = Use(drawing.optionAt("use", at).Name)
 		if pins.Use != "" {
 			segment.Use = pins.Use
 		}
-		segment.Style = drawing.pick("granite-style",
-			drawing.options("granite-style"), at).Name
+		segment.Style = drawing.optionAt("granite-style", at).Name
 		if pins.Style != "" {
 			segment.Style = pins.Style
 		}
@@ -262,8 +260,7 @@ func (tower *Tower) skinned(made *towerLooks) error {
 		made.skin = skinLooks{plate: pick("cantilever-colour"),
 			cable: pick("cantilever-cable-colour")}
 	case skinVaporwave:
-		made.body = paint("marble", drawing.pick("vapor-marble",
-			drawing.options("vapor-marble"), place{}))
+		made.body = paint("marble", drawing.optionAt("vapor-marble", place{}))
 		made.skin = tower.pastels(main, made.body)
 	}
 	return drawing.trouble
@@ -273,8 +270,7 @@ func (tower *Tower) skinned(made *towerLooks) error {
 // the finish it was given, named by both so that every ask is the same.
 func (tower *Tower) granite(colour option) *thing.Material {
 	drawing := tower.drawing
-	finish := drawing.pick("granite-finish",
-		drawing.options("granite-finish"), place{})
+	finish := drawing.optionAt("granite-finish", place{})
 	return &thing.Material{Name: fmt.Sprintf("cities granite %s %s",
 		colour.Name, finish.Name), Colour: colourOf(colour),
 		Gloss: finish.Gloss}
@@ -284,8 +280,7 @@ func (tower *Tower) granite(colour option) *thing.Material {
 // steps from its low pastel to its high one, each a mix of the two.
 func (tower *Tower) pastels(low option, marble *thing.Material) skinLooks {
 	drawing := tower.drawing
-	high := drawing.pick("vapor-high", drawing.options("vapor-high"),
-		place{})
+	high := drawing.optionAt("vapor-high", place{})
 	steps := drawing.count("vapor-steps", place{})
 	glow, tint := drawing.fixed("vapor-glow"), drawing.fixed("vapor-pane")
 	looks := skinLooks{stone: marble}

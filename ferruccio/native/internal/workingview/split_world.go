@@ -23,6 +23,7 @@ type splitWorldPipelines struct {
 	solid, lines, depth *wgpu.RenderPipeline
 }
 
+// splitWorldFits checks adapter limits for the expanded world-position vertex format.
 func splitWorldFits(limits gputypes.Limits, count int) bool {
 	return limits.MaxVertexAttributes >= 4 && limits.MaxVertexBufferArrayStride >= splitVertexBytes &&
 		uint64(count) <= limits.MaxBufferSize/splitVertexBytes
@@ -66,6 +67,7 @@ func (view *View) prepareSplitWorld() bool {
 	return true
 }
 
+// release releases the split-position pipelines owned by this view.
 func (pipelines *splitWorldPipelines) release() {
 	for _, pipeline := range []*wgpu.RenderPipeline{pipelines.solid, pipelines.lines, pipelines.depth} {
 		if pipeline != nil {
@@ -87,6 +89,7 @@ func splitPosition(position maths.Vec) (high, low [3]float32) {
 	return high, low
 }
 
+// vertexData allocates and packs vertices in the selected position format.
 func vertexData(vertices []placement.DisplayVertex, split bool) []byte {
 	stride := vertexBytes
 	if split {
@@ -97,6 +100,7 @@ func vertexData(vertices []placement.DisplayVertex, split bool) []byte {
 	return data
 }
 
+// packVertices writes display vertices to their fixed GPU byte layout.
 func packVertices(data []byte, vertices []placement.DisplayVertex, stride int) {
 	for index, vertex := range vertices {
 		position := vertex.Position

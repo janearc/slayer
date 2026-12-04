@@ -180,8 +180,7 @@ func (job *houseJob) doorSide() int {
 // darkened by the grime of its age, held to steps so that a village has
 // a few tiles and not one for every house.
 func (drawing *drawer) tile(at place) *thing.Material {
-	colour := drawing.pick("tile-colour", drawing.options("tile-colour"),
-		at)
+	colour := drawing.optionAt("tile-colour", at)
 	step := drawing.fixed("grime-step")
 	grime := math.Round(drawing.number("tile-grime", at)/step) * step
 	return &thing.Material{Name: fmt.Sprintf("cities tile %s %.2f",
@@ -274,8 +273,7 @@ func (job *houseJob) shop(at place, room float64) facadeOpening {
 	shop := facadeOpening{Width: room, Height: drawing.fixed("shop-height"),
 		Sill: drawing.fixed("shop-sill"), Extra: extra{Under: shopfront},
 		Frame: paint("frame", drawing.pick("frame-colour", frames, at)),
-		Pane: paint("roller shutter", drawing.pick("roller-colour",
-			drawing.options("roller-colour"), at))}
+		Pane:  paint("roller shutter", drawing.optionAt("roller-colour", at))}
 	if !drawing.chance("shop-open", at) {
 		return shop
 	}

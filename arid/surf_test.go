@@ -311,11 +311,14 @@ func TestSurfHasNoFoamOrWetnessWithoutASurf(t *testing.T) {
 
 func TestSurflineSaysItsCounts(t *testing.T) {
 	said := Surfline{Gain: 1.2, Capped: 40, CappedFrom: 2.5, Spilling: 3,
-		Plunging: 4, Surging: 5, RunupLeast: 0.4, RunupMost: 1.1,
-		Swashed: 7, Whitecaps: 0.01, Rounds: []int{3, 2, 2}}.String()
+		Plunging: 4, Surging: 5, Faces: 6, Rocks: 2, Collar: 3.5,
+		RunupLeast: 0.4, RunupMost: 1.1, Swashed: 7, Whitecaps: 0.01,
+		Rounds: []int{3, 2, 2}}.String()
 	for _, part := range []string{"sea over ground", "at most 1.2",
 		"at 40 heights from 2.5 m", "spilling at 3", "plunging at 4",
-		"surging at 5", "0.4 to 1.1 m", "wets 7", "[3 2 2] rounds"} {
+		"surging at 5", "6 heights of the waterline are faces",
+		"2 rocks", "3.5 m wide", "0.4 to 1.1 m", "wets 7",
+		"[3 2 2] rounds"} {
 		if !strings.Contains(said, part) {
 			t.Errorf("%q does not say %q", said, part)
 		}

@@ -51,6 +51,9 @@ type mechanismNode struct {
 	Joint         *mechanismJoint   `yaml:"joint,omitempty"`
 	Repeat        *mechanismRepeat  `yaml:"repeat,omitempty"`
 	Solid         *mechanismSolid   `yaml:"solid,omitempty"`
+	Lamp          *mechanismLamp    `yaml:"lamp,omitempty"`
+	Vary          *mechanismVary    `yaml:"vary,omitempty"`
+	Settle        *mechanismSettle  `yaml:"settle,omitempty"`
 	Parts         []mechanismNode   `yaml:"parts,omitempty"`
 }
 
@@ -93,6 +96,10 @@ type mechanismSolid struct {
 	Rim       float64    `yaml:"rim,omitempty"`
 	Eccentric float64    `yaml:"eccentric-m,omitempty"`
 	Wall      float64    `yaml:"wall-m,omitempty"`
+	// Profile is a turned solid's points, each a radius and a height.
+	Profile [][2]float64 `yaml:"profile,omitempty"`
+	// Path is a tube's points, which it bends smoothly through.
+	Path [][3]float64 `yaml:"path,omitempty"`
 }
 
 type mechanismPart struct {
@@ -101,6 +108,7 @@ type mechanismPart struct {
 	motion   thing.Motion
 	frames   []mechanismFrame
 	animated bool
+	lamp     *mechanismLamp
 }
 
 type mechanismFrame struct {
@@ -134,8 +142,16 @@ const (
 	mechanismAsphalt
 	mechanismSand
 	mechanismSea
+	mechanismPolishedCopper
+	mechanismDulledCopper
+	mechanismFloatGlass
+	mechanismOxideSteel
+	mechanismKraftPaper
+	mechanismWax
 )
 
+// mechanismFinishes are the finishes a solid may name, but the woods,
+// which woods.yaml names and each part wears as its own board.
 var mechanismFinishes = map[string]slot{
 	"casting": gadgetCasting, "paint": gadgetCover, "steel": gadgetHardware,
 	"hot": gadgetExhaust, "dark": gadgetBlack, "fin": gadgetFin,
@@ -143,6 +159,12 @@ var mechanismFinishes = map[string]slot{
 	"copper": mechanismCopper, "board": mechanismBoard, "ceramic": mechanismCeramic,
 	"concrete": mechanismConcrete, "asphalt": mechanismAsphalt,
 	"sand": mechanismSand, "sea": mechanismSea,
+	"polished-copper": mechanismPolishedCopper,
+	"dulled-copper":   mechanismDulledCopper,
+	"float-glass":     mechanismFloatGlass,
+	"oxide-steel":     mechanismOxideSteel,
+	"kraft-paper":     mechanismKraftPaper,
+	"wax":             mechanismWax,
 }
 
 // ReadGadgetAssembly compiles a versioned YAML mechanism into a maker for
@@ -167,6 +189,8 @@ func ReadGadgetAssemblyWithLibraries(file string, raw []byte, component string, 
 	return Kind{}, fmt.Errorf("%s: gadget assembly: %w", file, err)
 }
 
+// readMechanism is a profile read strictly, one document of known fields,
+// with its version, names, sources and drives checked.
 func readMechanism(raw []byte) (mechanismSpec, error) {
 	var spec mechanismSpec
 	if len(raw) > 1<<20 {
@@ -182,8 +206,8 @@ func readMechanism(raw []byte) (mechanismSpec, error) {
 	}
 	if spec.Version != mechanismVersion || !mechanismName.MatchString(spec.Name) ||
 		spec.Title == "" || spec.GeometryNotes == "" || len(spec.Sources) == 0 ||
-		len(spec.Parts) == 0 || len(spec.Drives) == 0 {
-		return spec, fmt.Errorf("version, name, title, sources, geometry notes, drives and parts are required")
+		len(spec.Parts) == 0 {
+		return spec, fmt.Errorf("version, name, title, sources, geometry notes and parts are required")
 	}
 	for name, drive := range spec.Drives {
 		if !mechanismName.MatchString(name) {
@@ -201,6 +225,8 @@ func readMechanism(raw []byte) (mechanismSpec, error) {
 	return spec, nil
 }
 
+// mechanismSelection is the view of a profile a component asks for: a
+// mode, assembled, exploded or cutaway, and the parts under a path.
 func mechanismSelection(spec mechanismSpec, component string) (mechanismView, error) {
 	viewMode, pathFilter := "assembled", component
 	switch mode, sub, _ := strings.Cut(component, "/"); mode {
@@ -249,6 +275,8 @@ func mechanismSelection(spec mechanismSpec, component string) (mechanismView, er
 	return view, nil
 }
 
+// expand walks a list of nodes, each repeat of each, into the maker's
+// leaf parts, carrying the frames above them and whether they move.
 func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]assembly.Drive,
 	prefix string, frames []mechanismFrame, animated bool, view string, depth int, phase float64,
 ) error {
@@ -288,6 +316,12 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 				return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
 			}
 		}
+		if err := node.checkLamp(); err != nil {
+			return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
+		}
+		if err := node.checkStanding(); err != nil {
+			return fmt.Errorf("%s%s: %w", prefix, node.ID, err)
+		}
 		for i := range repeat.Count {
 			id := node.ID
 			if node.Repeat != nil {
@@ -298,7 +332,17 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 			}
 			names[id] = true
 			path := prefix + id
-			frame.trans = node.placement(repeat, i, view)
+			frame.trans = node.Vary.varied(node.placement(repeat, i, view),
+				path)
+			if node.Settle != nil {
+				if animated || frame.joint != nil {
+					return fmt.Errorf("%s: %w", path, errMovingSettle)
+				}
+				if frame.trans, err = build.settled(*node.Settle, frames,
+					frame); err != nil {
+					return fmt.Errorf("%s: %w", path, err)
+				}
+			}
 			if view == "exploded" && node.Spread != [3]float64{} {
 				frame.displacement = frame.trans.Origin.Sub(node.placement(repeat, i, "assembled").Origin)
 			}
@@ -314,6 +358,9 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 				build.anchors[path] = mechanismMotion(anchor)
 			}
 			moves := animated || frame.joint != nil
+			if err := node.checkPlaced(moves, chain); err != nil {
+				return fmt.Errorf("%s: %w", path, err)
+			}
 			if node.Solid == nil {
 				childView := view
 				if node.Cover && view == "cutaway" {
@@ -336,12 +383,13 @@ func (build *mechanismMaker) expand(nodes []mechanismNode, drives map[string]ass
 			if view == "hidden" || view == "cutaway" && node.Cover {
 				continue
 			}
-			build.parts = append(build.parts, mechanismPart{path, *node.Solid, mechanismMotion(chain), chain, moves})
+			build.parts = append(build.parts, mechanismPart{path, *node.Solid, mechanismMotion(chain), chain, moves, node.Lamp})
 		}
 	}
 	return nil
 }
 
+// mechanismMotion is a chain of frames as one motion, the innermost last.
 func mechanismMotion(frames []mechanismFrame) thing.Motion {
 	var motion thing.Motion
 	for _, frame := range frames {
@@ -376,14 +424,19 @@ func (build *mechanismMaker) children(node mechanismNode, drives map[string]asse
 	return parts, available, nil
 }
 
+// mechanismNumber is whether a number is one a profile may give.
 func mechanismNumber(value float64) bool { return math.Abs(value) <= 100_000 }
 
+// mechanismVector is whether each of three numbers is one a profile may give.
 func mechanismVector(v [3]float64) bool {
 	return mechanismNumber(v[0]) && mechanismNumber(v[1]) && mechanismNumber(v[2])
 }
 
+// mechanismVec is three numbers as a vector.
 func mechanismVec(v [3]float64) maths.Vec { return maths.V(v[0], v[1], v[2]) }
 
+// placement is where one repeat of a node stands in its parent, moved
+// out along its explode offset in the exploded view.
 func (node mechanismNode) placement(repeat mechanismRepeat, index int, view string) maths.Subspace {
 	orientation := mechanismRotation(node.Rotate)
 	at := mechanismVec(node.At)
@@ -399,6 +452,7 @@ func (node mechanismNode) placement(repeat mechanismRepeat, index int, view stri
 	return maths.NewSubspace(at, orientation, scale).Within(outside)
 }
 
+// mechanismRotation is a turn of three angles in degrees, about z, y and x.
 func mechanismRotation(degrees [3]float64) maths.Orientation {
 	angle := mechanismVec(degrees).Scale(maths.Degree)
 	return maths.Rotation(maths.ZAxis, angle.Z).
@@ -406,6 +460,8 @@ func mechanismRotation(degrees [3]float64) maths.Orientation {
 		Then(maths.Rotation(maths.XAxis, angle.X))
 }
 
+// jointFrame is the motion a node's joint gives it on its drive, or none,
+// with each kind of joint's parameters checked.
 func (node mechanismNode) jointFrame(drives map[string]assembly.Drive, instancePhase float64) (mechanismFrame, error) {
 	joint := node.Joint
 	if joint == nil {
@@ -491,6 +547,7 @@ func (node mechanismNode) jointFrame(drives map[string]assembly.Drive, instanceP
 	}
 }
 
+// ratio is the joint's ratio to its drive, one where it gives none.
 func (joint mechanismJoint) ratio() float64 {
 	if joint.Ratio == nil {
 		return 1

@@ -124,7 +124,7 @@ func TestRashDrawsAGoodAnswerAndSaysWhatItLeftOut(t *testing.T) {
 	if _, err = os.Stat(setPath); err != nil {
 		t.Errorf("the set is not saved beside the frame: %v", err)
 	}
-	for _, want := range []string{pictureName, "Could not express:",
+	for _, want := range []string{pictureName, "The model reported these omissions:",
 		"  - speed is not drawn"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("output lacks %q:\n%s", want, out.String())
@@ -141,10 +141,10 @@ func TestRashSaysWhenNothingWasLeftOut(t *testing.T) {
 	if err := chat.handle(t.Context(), request{words: "a ball"}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "Nothing was left out.") {
+	if !strings.Contains(out.String(), "The model reported no omissions.") {
 		t.Errorf("no plain statement of an empty list:\n%s", out.String())
 	}
-	if strings.Contains(out.String(), "Could not express:") {
+	if strings.Contains(out.String(), "The model reported these omissions:") {
 		t.Errorf("an empty list was printed as a list:\n%s", out.String())
 	}
 }

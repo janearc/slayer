@@ -162,3 +162,24 @@ func TestGroupHitCornersMissesBesideTheGroup(t *testing.T) {
 		t.Errorf("a ray beside the group met %v", corners)
 	}
 }
+
+// TestGroupHitCornersWithDefaultScale checks the identity scale
+// convention even when the second hit asks for the corners themselves.
+func TestGroupHitCornersWithDefaultScale(t *testing.T) {
+	square := aSquare(t)
+	group, err := shape.NewMeshGroup([]shape.MeshMember{{Mesh: square, Space: maths.Local()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ray := cornersDown(t, "lower-right")
+	end := groupPicked(t, "corners-range-end")
+	wantDistance, wantCorners, ok := square.HitCorners(ray, groupNought, end)
+	if !ok {
+		t.Fatal("the reference square missed")
+	}
+	gotDistance, gotCorners, ok := group.HitCorners(ray, groupNought, end)
+	if !ok || gotDistance != wantDistance || !sameCorners(t, gotCorners, wantCorners) {
+		t.Errorf("default-scale group hit at %g, corners %v, found %t; want %g, %v",
+			gotDistance, gotCorners, ok, wantDistance, wantCorners)
+	}
+}

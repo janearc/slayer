@@ -29,6 +29,7 @@ type tensor struct {
 	Offsets []int  `json:"data_offsets"`
 }
 
+// main registers and runs the pinned lens conversion command.
 func main() {
 	tool := pzm.New("convert-jlens", "convert the pinned Qwen3.5-4B lens into Safetensors", pzm.Build(build), pzm.Built(built), pzm.Who(who), pzm.Sessions(sessions))
 	tool.Verb("convert", verb.NoShort, "repackage known tensor storages",
@@ -45,6 +46,7 @@ func main() {
 	os.Exit(tool.Run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
+// convert validates the source archive and writes the contracted Safetensors representation.
 func convert(source, destination string, contract lensContract) error {
 	archive, err := zip.OpenReader(source)
 	if err != nil {
@@ -132,6 +134,7 @@ func convert(source, destination string, contract lensContract) error {
 	return os.Link(output.Name(), destination)
 }
 
+// readMember reads an archive member within the declared size limit.
 func readMember(file *zip.File, limit int64) ([]byte, error) {
 	if file == nil || file.UncompressedSize64 > uint64(limit) {
 		return nil, fmt.Errorf("invalid archive member")

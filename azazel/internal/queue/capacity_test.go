@@ -31,9 +31,13 @@ func TestCapacitySeparatesUnknownDeviceFromHostStop(t *testing.T) {
 			system.EXPECT().Host(gomock.Any(), "/output").Return(test.host, test.err)
 			if test.err == nil {
 				system.EXPECT().GPU().Return(test.percent, test.known)
+				system.EXPECT().Processors().Return(sixteenProcessors)
 			}
 			got, err := readCapacity(t.Context(), "/output", system)
 			if !errors.Is(err, test.err) || got.GPUKnown != test.wantKnown || got.Ready != test.host.Ready || got.Stop != test.host.Stop || got.Pressure != test.host.Pressure {
+				t.Fatal(got, err)
+			}
+			if test.err == nil && got.Processors != sixteenProcessors {
 				t.Fatal(got, err)
 			}
 			if test.host.Reason != "" && got.Reason != test.host.Reason {

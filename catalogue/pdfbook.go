@@ -354,7 +354,7 @@ func (made *composer) provenance(laid *flow, each card) error {
 		laid.labelled("Binary", maker.BinarySHA256)
 		revision = maker.Revision
 	}
-	laid.write(quietStyle, margin, "Hashes are sha256. Compiled revision "+
+	laid.paragraph(quietStyle, "Hashes are sha256. Compiled revision "+
 		revision+"; device: "+device+".")
 	return nil
 }

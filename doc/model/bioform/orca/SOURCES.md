@@ -31,7 +31,7 @@ Delphinidae (Cetacea)", Zoological Journal of the Linnean Society
 140(3):383-401, figure 7, read on zenodo.org/record/5429021: "Orcinus
 orca, AMNH 34276, total count = 53". One specimen.
 
-## S3. Teeth, fin and size, OBIS-SEAMAP species page
+## S3. Teeth, fin and size, OBIS marine megafauna species page
 
 seamap.env.duke.edu/species/180469/html: "There are 10-12 large,
 recurved teeth in each half of both jaws, which are oval in cross

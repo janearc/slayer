@@ -100,8 +100,7 @@ func (rows *PlainRows) block(drawing *drawer, ask RowsAsk, at place,
 	rows.Volumes = append(rows.Volumes, Volume{Kind: plainRowsKind,
 		Plot: len(rows.Volumes), Low: [3]float64{west, 0, south},
 		High: [3]float64{east, height, south + width}})
-	wall := paint("plain wall", drawing.pick("block-wall",
-		drawing.options("block-wall"), at))
+	wall := paint("plain wall", drawing.optionAt("block-wall", at))
 	rows.design.Elements = append(rows.design.Elements, placedElement{
 		Element: solid{Name: "plain block", Form: Box{east - west, height,
 			width}, Material: wall},

@@ -188,8 +188,7 @@ func (job faceJob) blind(index, column int, start, end, up,
 		return nil
 	}
 	drop := drawing.number("blind-drop", at) * tall
-	cloth := paint("blind", drawing.pick("blind-colour",
-		drawing.options("blind-colour"), at))
+	cloth := paint("blind", drawing.optionAt("blind-colour", at))
 	return []placedElement{job.frame.onFace("blind", Box{end - start, drop,
 		drawing.fixed("blind-thick")}, cloth, start, up+tall-drop,
 		-job.recess-drawing.fixed("blind-set-back"))}
@@ -229,8 +228,7 @@ func (job faceJob) couch(at place, start, end, top float64) placedElement {
 	drawing := job.drawing
 	wide := min(drawing.fixed("couch-width"), end-start-
 		2*drawing.fixed("partition-thick"))
-	cloth := paint("couch", drawing.pick("couch-colour",
-		drawing.options("couch-colour"), at))
+	cloth := paint("couch", drawing.optionAt("couch-colour", at))
 	deep := drawing.fixed("couch-depth")
 	return job.frame.onFace("couch", Box{wide, drawing.fixed("couch-height"),
 		deep}, cloth, (start+end)/2-wide/2, top,

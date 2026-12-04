@@ -60,6 +60,18 @@ per foreground invocation, with a different key for each intended job.
 
 Only `SLAYER_*` environment overrides are accepted.
 
+For a personal CPU worker preference, put `render-cpu-workers 2` in
+`~/.config/slayer/render-preferences`. When `SLAYER_CONFIG` is set, Slash
+reads `render-preferences` beside that file. Slash puts the selected
+count in `SLAYER_CPU_WORKERS` on each CPU request, including automatic
+previews. GPU requests keep their usual worker settings.
+
+Use `render --cpu-workers 4 FILE` or `final --cpu-workers 4 FILE` to
+override the environment and preference file for one job. A scoped `SLAYER_CPU_WORKERS`
+environment value takes precedence over the file and applies to automatic
+previews as well. Counts from 1 to 1024 are accepted. An empty scoped
+environment value or an absent preference uses Azazel's own default.
+
 Jobs use Slayer's caches with the worker's environment and request overrides.
 Operators should set shared `SLAYER_CACHE`, `SLAYER_RENDERS` and source-shelf
 paths explicitly. Persistent GPU trees live in the cache home, `SLAYER_CACHE`, in
@@ -116,19 +128,44 @@ choose an absolute queue path whose parent exists.
 bin/azazel init --queue /ABS/QUEUE
 ```
 
-in the worker terminal, export the absolute cache path so the
-renderer processes inherit it.
+azazel's queue verbs read slayer's config (`~/.config/slayer/config`, or
+the file in `SLAYER_CONFIG`) as slayer does: each path key becomes its
+`SLAYER_*` variable unless the environment already sets it, even to
+empty. Put the queue and the cache there, and no verb needs `--queue`:
+
+```
+queue /ABS/QUEUE
+cache /ABS/CACHE
+renders /ABS/RENDERS
+```
+
+`--queue` still wins over the `queue` key. With neither, a verb refuses
+and names both. The worker's render children inherit `SLAYER_CACHE`, and
+`work` publishes to `SLAYER_RENDERS` when `--renders` is not given.
+
+`azazel submit` wakes a worker. After the job is committed, and never
+under `--dry-run`, it checks `worker.lock`; when no worker holds it,
+submit starts `azazel work --queue QUEUE` in a new session, with its
+output appended to `QUEUE/worker.log`, and says on stderr that it did,
+with the process id. The acknowledgement on stdout is unchanged. The
+started worker drains the queue and exits when nothing is left.
+
+Two submissions at once may both start a worker. The one that finds the
+lock taken says so in one line and exits zero. A worker that is leaving
+reads the ledger again after it lets go of the lock, and takes any job
+that arrived while it held it, so a submission that saw the lock held is
+never left waiting.
+
+To keep a worker in the foreground instead, run it yourself:
 
 ```sh
-export SLAYER_CACHE=/ABS/CACHE
 bin/azazel work --queue /ABS/QUEUE --serve
 ```
 
-run the worker in that terminal. It stays in the foreground and starts
-independent render supervisors. Azazel owns its CPU and GPU render admission;
-it does not launch Game to execute a render. A second main worker cannot
-dispatch from the same queue. Direct Slayer jobs and Game GPU tests do not
-yet share this admission.
+It starts independent render supervisors. Azazel owns its CPU and GPU
+render admission; it does not launch Game to execute a render. A second
+main worker cannot dispatch from the same queue. Direct Slayer jobs and
+Game GPU tests do not yet share this admission.
 Without `--serve`, the worker exits when no pending jobs remain.
 
 `status.scheduling` names the sampled counter (`Device Utilization %`), its
@@ -137,11 +174,12 @@ hold GPU starts. Host pressure and disk checks still govern both resources.
 
 ## Worker scheduling
 
-The scheduling target is 100% GPU utilization with a runnable backlog,
-with CPU jobs eligible alongside GPU work and admission governed by system
-pressure. The worker samples device utilization and independently admits CPU
-work. By default, GPU starts are spaced five seconds apart, with up to four
-GPU attempts and two CPU attempts. These bounds include claimed attempts.
+The scheduling target is 100% GPU utilization with a runnable backlog, with CPU jobs
+eligible alongside GPU work and admission governed by system pressure. The worker
+samples device utilization and independently admits CPU work. By default, GPU starts are
+spaced five seconds apart, with up to four GPU attempts. CPU attempts are governed by
+measured room under a ceiling of 64, described below. These bounds include claimed
+attempts. The queue itself has no depth limit: hundreds of jobs may wait.
 
 Use `work --gpu-jobs 1` to begin with one additional GPU job when large
 scenes need a measured ramp. Values from one through 64 are accepted;
@@ -195,13 +233,21 @@ an inherited `GOMEMLIMIT`, does not impose a small Go heap, and does not
 stop solely because RSS crosses an estimate. An optional `memory_bytes`
 field in an older request is retained as metadata, not an enforced ceiling.
 
-Load average and accumulated swap alone do not hold work. Render processes
-default to eight Go workers. Azazel retains the two-attempt CPU default;
-`azazel tune --queue PATH --cpu-jobs N` opts into up to N CPU attempts.
-Beyond two, it requires known GPU busy below 70%, one-minute load below
-14, normal admission pressure and ten seconds between starts. The 70% and
-ten seconds are provisional guardrails, not measured saturation points;
-they do not stop already-running jobs. Unknown readings hold extra starts.
+Load average and accumulated swap alone do not stop work. Render processes default to
+eight Go workers. Two CPU attempts start on a ready host without a load reading.
+
+Past two, another starts while the host has room: memory pressure normal, the one-minute
+load known, ten seconds since the last CPU start, and the load, with the workers of
+every CPU start in the last minute added because the load cannot show them yet, below
+seven eighths of the processors (14 on sixteen). Unknown readings hold extra starts;
+none of this stops a running job. GPU utilization does not hold CPU work.
+
+The number of CPU attempts is a ceiling, not the governor. It is 64 unless
+the worker is given one by slayer's config, as `azazel-cpu-jobs N`, or
+the queue is tuned with `azazel tune --queue PATH --cpu-jobs N`; a tuned
+value wins. `status.scheduling.cpu_limit` records the ceiling in force and
+`held` says which condition holds the next start.
+
 Set `SLAYER_CPU_WORKERS` in a request's
 environment to choose 1 through 1024 for that job without restarting the
 worker. A running process keeps the setting it started with; build and test

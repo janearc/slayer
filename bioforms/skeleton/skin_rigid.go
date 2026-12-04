@@ -13,6 +13,7 @@ type skinMotion struct {
 	offset   quaternion
 }
 
+// skinMotions prepares rotation and translation data for each skinning frame.
 func skinMotions(frames []Frame) []skinMotion {
 	motions := make([]skinMotion, len(frames))
 	for i, frame := range frames {
@@ -46,14 +47,17 @@ func skinRotation(orientation maths.Orientation) quaternion {
 	return q.scaled(1 / math.Sqrt(q.dot(q)))
 }
 
+// dot computes the four-component quaternion dot product.
 func (q quaternion) dot(other quaternion) float64 {
 	return q.w*other.w + q.v.Dot(other.v)
 }
 
+// scaled scales all four quaternion components by one factor.
 func (q quaternion) scaled(by float64) quaternion {
 	return quaternion{w: q.w * by, v: q.v.Scale(by)}
 }
 
+// plus adds corresponding quaternion components.
 func (q quaternion) plus(other quaternion) quaternion {
 	return quaternion{w: q.w + other.w, v: q.v.Add(other.v)}
 }

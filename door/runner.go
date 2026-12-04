@@ -188,7 +188,7 @@ func regionDevelopment(wanted job.Job, fallback colour.Tone) error {
 
 // light is frame index's light from the kit's source, its rows kept
 // where the kit has rows and the source keeps them.
-func (tools kit) light(ctx context.Context, index int) (drawn, error) {
+func (tools *kit) light(ctx context.Context, index int) (drawn, error) {
 	keeping, keeps := tools.source.(keepingSource)
 	if tools.rows == nil || !keeps {
 		return tools.source.Frame(ctx, index)
@@ -247,7 +247,7 @@ func (run runner) copied() error {
 // tools opens the job's source and makes its developer and titles; the
 // source is closed again when either cannot be made. What the source's
 // staging took from the disk caches is said, a line each.
-func (run runner) tools() (kit, error) {
+func (run runner) tools() (*kit, error) {
 	if observability.Enabled() {
 		started := time.Now()
 		defer func() {
@@ -256,27 +256,27 @@ func (run runner) tools() (kit, error) {
 	}
 	opened, err := run.shop.Source(run.ctx, run.wanted)
 	if err != nil {
-		return kit{}, err
+		return nil, err
 	}
 	if _, region := run.wanted.Film().Region(); region {
 		if err := regionDevelopment(run.wanted, opened.Tone()); err != nil {
-			return kit{}, errors.Join(err, opened.Close())
+			return nil, errors.Join(err, opened.Close())
 		}
 	}
 	if err := run.cached(opened); err != nil {
-		return kit{}, errors.Join(err, opened.Close())
+		return nil, errors.Join(err, opened.Close())
 	}
 	if err := run.placed(opened); err != nil {
-		return kit{}, errors.Join(err, opened.Close())
+		return nil, errors.Join(err, opened.Close())
 	}
-	tools := kit{source: opened}
+	tools := &kit{source: opened}
 	tools.developer, err = run.shop.Developer(run.wanted, opened.Tone())
 	if err != nil {
-		return kit{}, errors.Join(err, opened.Close())
+		return nil, errors.Join(err, opened.Close())
 	}
 	titles, has, err := run.shop.Titler(run.wanted)
 	if err != nil {
-		return kit{}, errors.Join(err, opened.Close())
+		return nil, errors.Join(err, opened.Close())
 	}
 	if has {
 		tools.titles = titles
@@ -314,7 +314,7 @@ type oceanSpectrumNoting interface {
 
 // frame draws frame index and finishes it: developed, the set's hud and
 // the titles at film time at drawn on it.
-func (run runner) frame(tools kit, index int, at time.Duration) (made,
+func (run runner) frame(tools *kit, index int, at time.Duration) (made,
 	error) {
 	start := run.now()
 	light, err := tools.light(run.ctx, index)
@@ -373,7 +373,7 @@ func (run runner) frame(tools kit, index int, at time.Duration) (made,
 
 // still draws the one frame of a still and writes its picture, and its
 // light where the job asks for it.
-func (run runner) still(tools kit) error {
+func (run runner) still(tools *kit) error {
 	finished, err := run.frame(tools, nothing, nothing)
 	if err != nil {
 		return err

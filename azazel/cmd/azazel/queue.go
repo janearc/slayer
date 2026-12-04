@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -30,7 +31,7 @@ func queueTool(ctx context.Context) *pzm.Tool {
 	gpuJobs := pzm.Value("gpu-jobs", verb.NoShort, "maximum concurrent GPU attempts, 1 through 64 (default 4)")
 	made.Verb("tune", verb.NoShort, "change running queue admission", "# tune\n\nApply durable live controls without restarting. Reducing concurrency lets active jobs finish.\n", "Example_queueTune", changes, previewMutation("tune", app.tune), root,
 		pzm.Value("gpu-jobs", verb.NoShort, "live concurrent GPU jobs, 1 through 64"),
-		pzm.Value("cpu-jobs", verb.NoShort, "maximum concurrent CPU attempts, 1 through 64"),
+		pzm.Value("cpu-jobs", verb.NoShort, "ceiling on CPU attempts, 1 through 64; load governs below it"),
 		pzm.Value("gpu-start-seconds", verb.NoShort, "seconds between GPU starts, 1 through 3600"),
 		pzm.Value("pressure-policy", verb.NoShort, "stop or observe memory pressure"),
 		pzm.Switch("reset", verb.NoShort, "restore worker defaults; use alone"))
@@ -108,12 +109,23 @@ func (app queueApplication) tune(call pzm.Call) error {
 	return app.status(call)
 }
 
-// store requires every agent to name the same shared root explicitly.
-func store(call pzm.Call) (queue.Store, error) {
-	if call.Value("queue") == "" {
-		return queue.Store{}, fmt.Errorf("--queue is required")
+// queueRoot is the queue the call names with --queue, or else the queue
+// key of slayer's config, which reaches azazel as SLAYER_QUEUE.
+func queueRoot(call pzm.Call) string {
+	if root := call.Value("queue"); root != "" {
+		return root
 	}
-	return queue.At(call.Value("queue")), nil
+	return os.Getenv("SLAYER_QUEUE")
+}
+
+// store opens the queue the call names, from the flag or slayer's config.
+func store(call pzm.Call) (queue.Store, error) {
+	root := queueRoot(call)
+	if root == "" {
+		return queue.Store{}, fmt.Errorf("no queue: give --queue, or set " +
+			"the queue key in slayer's config (SLAYER_QUEUE)")
+	}
+	return queue.At(root), nil
 }
 
 // init creates rather than resets existing queue state.
@@ -163,7 +175,10 @@ func (app queueApplication) submit(call pzm.Call) error {
 	if err != nil {
 		return err
 	}
-	return json.NewEncoder(call.Out()).Encode(job)
+	if err := json.NewEncoder(call.Out()).Encode(job); err != nil {
+		return err
+	}
+	return wake.ensure(s, queueRoot(call))
 }
 
 // status prints the complete retained job ledger.
@@ -240,7 +255,7 @@ func (app queueApplication) work(call pzm.Call) error {
 	if err != nil {
 		return err
 	}
-	collector := telemetry.NewCollector(s, call.Value("queue"))
+	collector := telemetry.NewCollector(s, queueRoot(call))
 	stopReporter := telemetry.StartReporter(app.ctx, collector, call.Out())
 	defer stopReporter()
 	if os.Getenv("SLAYER_METRICS_ADDR") != "" || os.Getenv("SLAYER_PPROF_ADDR") != "" {
@@ -264,7 +279,24 @@ func (app queueApplication) work(call pzm.Call) error {
 		return err
 	}
 	defer stopPages()
-	return s.Dispatch(app.ctx, queue.RenderExecutor{Store: s, Executable: executable}, queue.NativeCapacityProbe{}, call.On("serve"))
+	executor := queue.RenderExecutor{Store: s, Executable: executable}
+	if call.On("serve") {
+		err = s.Dispatch(app.ctx, executor, queue.NativeCapacityProbe{}, true)
+	} else {
+		err = s.Drain(app.ctx, executor, queue.NativeCapacityProbe{})
+	}
+	return quietWhenServed(err, call.Out())
+}
+
+// quietWhenServed turns another worker's hold on the queue into success:
+// two submissions may each start a worker, and the one that finds the
+// lock taken has nothing to do. It says so in one line.
+func quietWhenServed(err error, out io.Writer) error {
+	if !errors.Is(err, queue.ErrActive) {
+		return err
+	}
+	_, err = fmt.Fprintln(out, "another worker holds this queue; nothing to do")
+	return err
 }
 
 // gpuWork always refuses: the work verb owns GPU and CPU admission.
@@ -293,7 +325,25 @@ func workerStore(call pzm.Call) (queue.Store, error) {
 			return queue.Store{}, fmt.Errorf("invalid --gpu-jobs: %w", err)
 		}
 	}
-	return s.WithGPUJobs(limit)
+	if s, err = s.WithGPUJobs(limit); err != nil {
+		return s, err
+	}
+	return withCPUCeiling(s)
+}
+
+// withCPUCeiling sets the worker's ceiling on CPU attempts from slayer's
+// azazel-cpu-jobs key, which reaches azazel as SLAYER_AZAZEL_CPU_JOBS. A
+// tuned value in the queue still wins over it.
+func withCPUCeiling(s queue.Store) (queue.Store, error) {
+	value := os.Getenv("SLAYER_AZAZEL_CPU_JOBS")
+	if value == "" {
+		return s, nil
+	}
+	limit, err := strconv.Atoi(value)
+	if err != nil {
+		return queue.Store{}, fmt.Errorf("invalid SLAYER_AZAZEL_CPU_JOBS: %w", err)
+	}
+	return s.WithCPUJobs(limit)
 }
 
 // recover requires the operator's exact attempt and stopped acknowledgement.

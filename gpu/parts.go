@@ -15,6 +15,7 @@ import (
 	"github.com/janearc/slayer/scene/shape"
 	"github.com/janearc/slayer/scene/texture"
 	"github.com/janearc/slayer/scene/thing"
+	"github.com/janearc/slayer/scene/voxel"
 )
 
 // grey is the material a thing with none gets.
@@ -245,6 +246,9 @@ func (encoded *scene) place(placed *thing.Thing, at time.Duration) error {
 		if material.Finish != nil {
 			return unsupported{"CPU-only procedural surface finish"}
 		}
+		if material.Bumps != 0 {
+			return unsupported{"CPU-only rough mirror"}
+		}
 		if _, covered := material.Texture.(texture.Cover); covered {
 			return unsupported{"a ground cover, which only the processor " +
 				"renderer (--renderer cpu) reads by slope"}
@@ -299,6 +303,10 @@ func (encoded *scene) place(placed *thing.Thing, at time.Duration) error {
 		return nil
 	case *arid.Sea:
 		return encoded.sea(made.Pack(), space, material, clear)
+	case *voxel.Grid:
+		// the kernel walks no grid of cubes; there is no fallback
+		return unsupported{"a voxel grid, which only the processor " +
+			"renderer (--renderer cpu) draws"}
 	case *arid.InfiniteMeanContinuation:
 		if level, ok := made.ExactPlaneLevel(); ok && encoded.oceanMoon != nil &&
 			encoded.oceanMoon.Unbounded && placed == encoded.oceanMoon.Boundary {

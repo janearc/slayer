@@ -32,6 +32,7 @@ func (scene *staged) surfFoam(sum maths.Light, local, point,
 		return sum
 	}
 	light := scene.oceanLamplight(point, normal, reflectance, seen,
-		target).Add(scene.skylight(point, normal, reflectance))
+		target).Add(scene.skylightBy(point, normal, reflectance,
+		scene.gatheringOf(seen)))
 	return sum.Scale(1 - coverage).Add(light.Scale(coverage))
 }

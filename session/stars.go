@@ -34,13 +34,12 @@ const wholeSphere = 4 * math.Pi
 // three.
 func limbMeanShare(coefficient float64) float64 { return 1 - coefficient/3 }
 
-// starOf is a star as a thing and a lamp: a ball of its radius at a
-// place in the world's unit, glowing at the centre of its disc so that
-// the disc's mean light is the star's exitance, the light it gives a
-// square metre of its surface, times the exposure; and a point lamp at
-// its centre, of its luminosity a steradian over the unit squared, times
-// the exposure, that starts at the ball's surface, so the ball does not
-// shade what it lights. The ball casts no shadow.
+// starOf represents a star with a glowing sphere and a point lamp.
+// The sphere's mean disc brightness is its radiant exitance times
+// exposure. The sphere casts no shadow.
+//
+// The lamp starts at the star's surface and supplies luminosity per
+// steradian, scaled by exposure and the world's squared length unit.
 //
 // A star too far off to cover a pixel is a point source of its true
 // brightness (the design's Drawing): seen is the least radius, in the

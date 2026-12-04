@@ -15,6 +15,7 @@ import (
 	"github.com/janearc/libtheme-css/spaces/srgb"
 	"github.com/janearc/slayer/film"
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/maths/strategies"
 	"github.com/janearc/slayer/observer"
 	"github.com/janearc/slayer/render/colour"
 	"github.com/janearc/slayer/scene/swatches"
@@ -50,19 +51,33 @@ func World(said set.World) (*thing.World, error) {
 // sun and a spot's aim name no place, so they do not move. On a refusal
 // the world may hold some of what was added, so a caller drops it.
 func Add(world *thing.World, said set.World, shift maths.Vec) error {
-	if len(said.ReliefPatches()) > 0 {
-		return fmt.Errorf("sampled relief requires the epoch-checked CPU scene route")
-	}
-	return addWorld(world, said, shift)
+	return AddWithOptions(world, said, shift, WorldOptions{})
 }
 
 // AddEpochCPUWorld adds the world after the caller has validated an epoch-zero
 // CPU full-scene request and will stage its actors in the same shifted frame.
 func AddEpochCPUWorld(world *thing.World, said set.World, shift maths.Vec) error {
-	return addWorld(world, said, shift)
+	return AddWithOptions(world, said, shift, WorldOptions{EpochCPU: true})
 }
 
-func addWorld(world *thing.World, said set.World, shift maths.Vec) error {
+// WorldOptions supplies a view for voxel detail and selects the checked
+// epoch CPU world route when the caller needs it.
+type WorldOptions struct {
+	VoxelEye *strategies.Eye
+	EpochCPU bool
+}
+
+// AddWithOptions stages the world with the caller's optional detail view.
+func AddWithOptions(world *thing.World, said set.World, shift maths.Vec,
+	opts WorldOptions) error {
+	if len(said.ReliefPatches()) > 0 && !opts.EpochCPU {
+		return fmt.Errorf("sampled relief requires the epoch-checked CPU scene route")
+	}
+	if opts.VoxelEye != nil {
+		if err := opts.VoxelEye.Check(); err != nil {
+			return err
+		}
+	}
 	worn := map[string]*thing.Material{}
 	for _, each := range said.Materials() {
 		made, err := material(each, said.Unit())
@@ -72,6 +87,12 @@ func addWorld(world *thing.World, said set.World, shift maths.Vec) error {
 		worn[each.Name()] = made
 	}
 	for _, key := range said.Order() {
+		if key == "voxels" {
+			if err := voxels(world, said, worn, shift, opts.VoxelEye); err != nil {
+				return err
+			}
+			continue
+		}
 		if build, builds := builders[key]; builds {
 			if err := build(world, said, worn, shift); err != nil {
 				return err
@@ -108,6 +129,7 @@ func material(said set.Material, metresPerUnit float64) (*thing.Material, error)
 		made.Index = clear.Index
 		made.Gloss = clear.Gloss
 		made.Rank = clear.Rank
+		made.Pane = clear.Pane
 		if name, extinction, optical := clear.OpticalMedium(); optical {
 			absorption, scattering, phaseG, steps, maxDistance, participating :=
 				clear.ParticipatingMedium()

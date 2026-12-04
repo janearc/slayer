@@ -34,9 +34,13 @@ func TestExternalPlantProfilesConstructSpeciesWithoutRegistry(t *testing.T) {
 	if referenceDigest(t, made) != referenceDigest(t, original) {
 		t.Fatal("external profile changed the plant")
 	}
-	source = bytes.ReplaceAll(source, []byte("meadow-oak"), []byte("vanished"))
-	if _, err := Make(row, Sow(5)); err != nil {
+	clear(source)
+	again, err := MakeWithComplexity(row, Sow(5), "hull")
+	if err != nil {
 		t.Fatalf("profile not retained: %v", err)
+	}
+	if referenceDigest(t, again) != referenceDigest(t, made) {
+		t.Fatal("changing the source changed the constructed plant")
 	}
 }
 

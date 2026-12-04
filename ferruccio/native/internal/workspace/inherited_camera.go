@@ -7,6 +7,7 @@ import (
 	"github.com/janearc/slayer/job"
 )
 
+// inheritedStillCameraPath resolves the referenced scene and time of a job whose camera is inherited.
 func inheritedStillCameraPath(path, source string) (string, time.Duration, error) {
 	wanted, err := job.ReadSource(path, []byte(source))
 	if err != nil {

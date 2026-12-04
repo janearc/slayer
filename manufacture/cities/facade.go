@@ -181,13 +181,13 @@ func (facade facade) skin(openings []facadeOpening, storey float64) []placedElem
 	for _, opening := range openings {
 		boxes = append(boxes, facade.column(right, opening.Left, storey)...)
 		if opening.Sill > 0 {
-			boxes = append(boxes, put("wall", Box{opening.Width, opening.Sill,
-				facade.shell()}, facade.Wall, maths.V(opening.Left, 0, back)))
+			boxes = append(boxes, putAt("wall", Box{opening.Width, opening.Sill,
+				facade.shell()}, facade.Wall, opening.Left, 0, back))
 		}
 		head := opening.Sill + opening.Height
 		if above := storey - head; above > 0 {
-			boxes = append(boxes, put("wall", Box{opening.Width, above,
-				facade.shell()}, facade.Wall, maths.V(opening.Left, head, back)))
+			boxes = append(boxes, putAt("wall", Box{opening.Width, above,
+				facade.shell()}, facade.Wall, opening.Left, head, back))
 		}
 		right = opening.Left + opening.Width
 	}
@@ -200,8 +200,8 @@ func (facade facade) column(from, to, storey float64) []placedElement {
 	if !(to > from) {
 		return nil
 	}
-	return []placedElement{put("wall", Box{to - from, storey, facade.shell()},
-		facade.Wall, maths.V(from, 0, -facade.shell()))}
+	return []placedElement{putAt("wall", Box{to - from, storey, facade.shell()},
+		facade.Wall, from, 0, -facade.shell())}
 }
 
 // fill is the openings of one storey drawn: each one's frame, pane and
@@ -242,20 +242,20 @@ func (facade facade) recessed(opening facadeOpening) []placedElement {
 	inner := opening.Height - 2*bar
 	back := -facade.Recess
 	parts := []placedElement{
-		put("frame", Box{opening.Width, bar, recess}, opening.Frame,
-			maths.V(left, foot, back)),
-		put("frame", Box{opening.Width, bar, recess}, opening.Frame,
-			maths.V(left, foot+opening.Height-bar, back)),
-		put("frame", Box{bar, inner, recess}, opening.Frame,
-			maths.V(left, foot+bar, back)),
-		put("frame", Box{bar, inner, recess}, opening.Frame,
-			maths.V(left+opening.Width-bar, foot+bar, back)),
+		putAt("frame", Box{opening.Width, bar, recess}, opening.Frame,
+			left, foot, back),
+		putAt("frame", Box{opening.Width, bar, recess}, opening.Frame,
+			left, foot+opening.Height-bar, back),
+		putAt("frame", Box{bar, inner, recess}, opening.Frame,
+			left, foot+bar, back),
+		putAt("frame", Box{bar, inner, recess}, opening.Frame,
+			left+opening.Width-bar, foot+bar, back),
 	}
 	switch {
 	case facade.Level != demoLevel:
-		return append(parts, put("pane", Box{opening.Width - 2*bar, inner,
+		return append(parts, putAt("pane", Box{opening.Width - 2*bar, inner,
 			facade.GlassThickness}, opening.Pane,
-			maths.V(left+bar, foot+bar, back)))
+			left+bar, foot+bar, back))
 	case opening.Garage:
 		return append(parts, facade.sectional(opening)...)
 	case opening.Door:
@@ -269,12 +269,12 @@ func (facade facade) recessed(opening facadeOpening) []placedElement {
 func (facade facade) projecting(opening facadeOpening) []placedElement {
 	bar := facade.FrameWidth
 	return []placedElement{
-		put("bay", Box{opening.Width, opening.Height,
+		putAt("bay", Box{opening.Width, opening.Height,
 			opening.Proud + facade.Recess}, opening.Frame,
-			maths.V(opening.Left, opening.Sill, -facade.Recess)),
-		put("pane", Box{opening.Width - 2*bar, opening.Height - 2*bar,
+			opening.Left, opening.Sill, -facade.Recess),
+		putAt("pane", Box{opening.Width - 2*bar, opening.Height - 2*bar,
 			facade.GlassThickness}, opening.Pane,
-			maths.V(opening.Left+bar, opening.Sill+bar, opening.Proud)),
+			opening.Left+bar, opening.Sill+bar, opening.Proud),
 	}
 }
 
@@ -293,10 +293,8 @@ func (facade facade) shutters(opening facadeOpening) []placedElement {
 	panel := Box{opening.ShutterWidth, opening.Height,
 		facade.ShutterThickness}
 	return []placedElement{
-		put("shutter", panel, opening.Shutter, maths.V(
-			opening.Left-opening.ShutterWidth, opening.Sill, 0)),
-		put("shutter", panel, opening.Shutter, maths.V(
-			opening.Left+opening.Width, opening.Sill, 0)),
+		putAt("shutter", panel, opening.Shutter, opening.Left-opening.ShutterWidth, opening.Sill, 0),
+		putAt("shutter", panel, opening.Shutter, opening.Left+opening.Width, opening.Sill, 0),
 	}
 }
 

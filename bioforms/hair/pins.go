@@ -87,6 +87,7 @@ func (pins *PinSurface) Project(point maths.Vec, height, share float64) (GuidePi
 	return pin, near.Point, true
 }
 
+// valid checks that an active skin pin names a valid face and has usable weights.
 func (pin GuidePin) valid(faces [][3]int) bool {
 	return pin.share == 0 || (pin.face >= 0 && pin.face < len(faces) && faces[pin.face] == pin.corners)
 }
@@ -98,6 +99,7 @@ type guideOffsets struct {
 	end        float64
 }
 
+// pinOffsets derives guide adjustments from the posed skin pins in the shaft frame.
 func (strand Strand) pinOffsets(origin maths.Vec, frame shaftFrame, points, normals []maths.Vec) guideOffsets {
 	if strand.Pins == (GuidePins{}) {
 		return guideOffsets{}
@@ -113,6 +115,7 @@ func (strand Strand) pinOffsets(origin maths.Vec, frame shaftFrame, points, norm
 	}
 }
 
+// offset computes the shift from an authored handle toward its posed skin target.
 func (pin GuidePin) offset(origin, handle maths.Vec, points, normals []maths.Vec) maths.Vec {
 	if pin.share == 0 {
 		return maths.Vec{}
@@ -122,6 +125,7 @@ func (pin GuidePin) offset(origin, handle maths.Vec, points, normals []maths.Vec
 	return target.Sub(origin).Sub(handle).Scale(pin.share)
 }
 
+// at samples the pin adjustment only over the guided part of the strand.
 func (offsets guideOffsets) at(t float64) maths.Vec {
 	if t >= offsets.end {
 		return maths.Vec{}

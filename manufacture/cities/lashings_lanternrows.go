@@ -81,8 +81,7 @@ func (job *stringing) redLantern(at place, top maths.Vec, number int) {
 	drop := drawing.fixed("row-lantern-drop")
 	half := radius * stretch
 	middle := top.Sub(maths.V(0, drop+half, 0))
-	paper := drawing.pick("row-lantern-colour",
-		drawing.options("row-lantern-colour"), at)
+	paper := drawing.optionAt("row-lantern-colour", at)
 	shell := &thing.Material{Name: "cities lantern " + paper.Name,
 		Colour: colourOf(paper).Scale(paperShare),
 		Glow:   colourOf(paper).Scale(drawing.fixed("row-lantern-glow"))}
@@ -110,8 +109,7 @@ func (job *stringing) caps(at place, middle maths.Vec, half float64) []placedEle
 	drawing := job.drawing
 	wide := drawing.fixed("row-lantern-radius") * drawing.fixed("row-cap-share")
 	high := drawing.fixed("row-cap-height")
-	dark := paint("lantern cap", drawing.pick("row-cap-colour",
-		drawing.options("row-cap-colour"), at))
+	dark := paint("lantern cap", drawing.optionAt("row-cap-colour", at))
 	sunk := high * capSink
 	return []placedElement{
 		{Element: solid{Name: "lantern cap", Material: dark, Form: prism{
@@ -128,8 +126,7 @@ func (job *stringing) caps(at place, middle maths.Vec, half float64) []placedEle
 // a skirt of strands that is wide at its foot.
 func (job *stringing) tassel(at place, middle maths.Vec, half float64) []placedElement {
 	drawing := job.drawing
-	gold := paint("lantern tassel", drawing.pick("row-tassel-colour",
-		drawing.options("row-tassel-colour"), at))
+	gold := paint("lantern tassel", drawing.optionAt("row-tassel-colour", at))
 	long := drawing.fixed("row-tassel-length")
 	thin := drawing.fixed("row-tassel-radius")
 	start := middle.Y - half - drawing.fixed("row-cap-height")*(1-capSink)
@@ -144,8 +141,7 @@ func (job *stringing) tassel(at place, middle maths.Vec, half float64) []placedE
 func (job *stringing) bulb(on maths.Vec) {
 	drawing := job.drawing
 	radius := drawing.fixed("row-bulb-radius")
-	white := drawing.pick("row-bulb-colour", drawing.options("row-bulb-colour"),
-		place{})
+	white := drawing.optionAt("row-bulb-colour", place{})
 	glass := &thing.Material{Name: "cities bulb " + white.Name,
 		Colour: colourOf(white).Scale(paperShare),
 		Glow:   colourOf(white).Scale(drawing.fixed("row-bulb-glow"))}

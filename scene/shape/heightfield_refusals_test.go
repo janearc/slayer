@@ -233,3 +233,35 @@ func TestShadingSlopesAreTheFieldsOwn(t *testing.T) {
 		t.Error("a plain field has shading slopes")
 	}
 }
+
+// TestShadingCopiesRequireAConstructedHeightField checks both ways of
+// adding shading data to absent geometry.
+func TestShadingCopiesRequireAConstructedHeightField(t *testing.T) {
+	for _, field := range []*HeightField{nil, {}} {
+		if made, err := field.WithApproximateSmoothNormals(); made != nil || err == nil ||
+			!strings.Contains(err.Error(), "valid height field") {
+			t.Errorf("smooth shading on %v: made %v, error %v", field, made, err)
+		}
+		if made, err := field.WithApproximateSpectralNormals(nil, nil); made != nil || err == nil ||
+			!strings.Contains(err.Error(), "valid height field") {
+			t.Errorf("spectral shading on %v: made %v, error %v", field, made, err)
+		}
+	}
+}
+
+// TestSmoothShadingRefusesOverflowingSlopes keeps arithmetic overflows
+// from turning valid finite height samples into nonfinite normals.
+func TestSmoothShadingRefusesOverflowingSlopes(t *testing.T) {
+	height := math.MaxFloat64
+	field, err := NewHeightField([]float64{nought, height, nought, height}, pair, half)
+	if err != nil {
+		t.Fatal(err)
+	}
+	made, err := field.WithApproximateSmoothNormals()
+	if made != nil || err == nil || !strings.Contains(err.Error(), "finite vertex slopes") {
+		t.Errorf("smooth shading with overflowing slopes: made %v, error %v", made, err)
+	}
+	if mode := field.ApproximateShadingNormalMode(); mode != "" {
+		t.Errorf("failed shading copy changed the original mode to %q", mode)
+	}
+}

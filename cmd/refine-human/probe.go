@@ -43,6 +43,7 @@ type probeResponse struct {
 	Neurons           []neuronAblation `json:"neurons,omitempty"`
 }
 
+// registerProbe registers the command that reads a lens on native model activations.
 func registerProbe(tool *pzm.Tool) {
 	tool.Verb("probe", verb.NoShort, "read a fitted lens on native Qwen activations",
 		"probe --backend BINARY --base MODEL --lens SAFETENSORS --prompt FILE --out NEWFILE [--adapter ADAPTER]\nCompares the Jacobian and direct readouts at all 31 fitted layers, at the final input token. Requires the native backend's captured and ordinary forward passes to agree exactly.",
@@ -52,6 +53,7 @@ func registerProbe(tool *pzm.Tool) {
 		pzm.Value("out", verb.NoShort, "new probe JSON file"), pzm.Value("adapter", verb.NoShort, "optional adapter directory"), pzm.Value("bypass", verb.NoShort, "optional typed bypass checkpoint JSON"))
 }
 
+// probe checks the requested model, lens and prompt before running the probe.
 func probe(call pzm.Call) error {
 	for _, key := range []string{"backend", "base", "lens", "prompt", "out"} {
 		if !filepath.IsAbs(call.Value(key)) {
@@ -132,6 +134,7 @@ func probe(call pzm.Call) error {
 	return closeErr
 }
 
+// validateProbe checks the shape and numerical invariants of a probe result.
 func validateProbe(response probeResponse) error {
 	if response.ForwardDifference != 0 || response.TokenCount < 1 || response.TokenCount > 1024 || len(response.Final) != 10 || len(response.Layers) != 31 {
 		return fmt.Errorf("invalid native conformance result")
@@ -144,6 +147,7 @@ func validateProbe(response probeResponse) error {
 	return nil
 }
 
+// validateProbeAgainst checks the returned result against the exact probe request.
 func validateProbeAgainst(request probeRequest, response probeResponse) error {
 	if err := validateProbe(response); err != nil {
 		return err

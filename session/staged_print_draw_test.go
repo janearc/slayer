@@ -75,10 +75,33 @@ func TestTheMeterKeepsTheStagedPrintsKneeAndTop(t *testing.T) {
 	if err = session.pictureMetered(); err != nil {
 		t.Fatal(err)
 	}
-	want := meterGrey / dimGrey
+	// the grey asks five times, and the meter's own most holds it at four
+	want := float64(meterMostUnsaid)
 	if math.Abs(session.tone.Exposure-want) > 1e-6 ||
 		session.tone.Knee != 0.3 || session.tone.Top != 4 {
 		t.Errorf("the tone is %+v, want exposure %v, knee 0.3, top 4",
 			session.tone, want)
+	}
+}
+
+// TestAFilmsMeterLetsThePictureMeterBrightenFurther says that a film
+// whose meter says a most of eight lets the stand-in's grey have all
+// five times it asks, where the meter's own most of four would hold it.
+func TestAFilmsMeterLetsThePictureMeterBrightenFurther(t *testing.T) {
+	given := mustParse(t)
+	given.set = onFixture(t, fixtureExposure,
+		fixtureExposure+"    meter: {most: 8}\n")
+	got, err := filmed(readSet(t, given.set), given)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := &Session{source: dimmest{}, given: got, tone: got.tone(),
+		times: []time.Duration{nothing}}
+	if err = session.pictureMetered(); err != nil {
+		t.Fatal(err)
+	}
+	if want := meterGrey / dimGrey; math.Abs(session.tone.Exposure-want) >
+		1e-6 {
+		t.Errorf("the exposure is %v, want %v", session.tone.Exposure, want)
 	}
 }

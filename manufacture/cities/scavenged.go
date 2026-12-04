@@ -83,8 +83,8 @@ func NewPiece(name string, triangles []Triangle, axis maths.Vec,
 // BoxOf is the smallest box, with sides along the axes, that holds the
 // faces.
 func BoxOf(triangles []Triangle) maths.Box {
-	low := maths.V(math.Inf(1), math.Inf(1), math.Inf(1))
-	high := maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))
+	box := maths.EmptyBounds()
+	low, high := box.Min, box.Max
 	for _, triangle := range triangles {
 		for _, corner := range triangle {
 			low = maths.V(math.Min(low.X, corner.X),

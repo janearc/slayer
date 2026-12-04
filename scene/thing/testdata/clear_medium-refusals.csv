@@ -7,3 +7,6 @@ zero steps,0,0,0,1,1,1,0.5,1,0,0,10
 too many steps,0,0,0,1,1,1,0.5,1,0,1,10
 zero distance limit,0,0,0,1,1,1,0.5,1,4,0,0
 infinite distance limit,0,0,0,1,1,1,0.5,1,4,0,+Inf
+negative absorption,0,-1,0,1,1,1,0.5,1,4,0,10
+zero world unit,0,0,0,1,1,1,0.5,0,4,0,10
+ untrimmed,0,0,0,1,1,1,0.5,1,4,0,10

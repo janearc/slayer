@@ -19,10 +19,12 @@ type chineRing struct {
 	station, edge, shoulder, crown, belly float64
 }
 
+// made builds the aircraft display at the default detail.
 func (row a12Display) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt assembles the aircraft and its installed engine displays at the requested detail.
 func (row a12Display) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -73,10 +75,8 @@ func (row a12Display) madeAt(from seed, detail string) (good, error) {
 			a12DisplayMounts(&display, side, j58Display)
 		}
 		if row.afterburner {
-			outlet := a12Outlet(side, j58Display)
-			radius := j58Display.Nozzle.Exit
 			display.object.volumes = append(display.object.volumes,
-				displayExhaust(outlet, radius, radius, 15*radius, 1.3*side)...)
+				j58Display.displayFlame(a12EngineFrame(side), 1.3*side)...)
 		}
 	}
 
@@ -132,6 +132,7 @@ func a12Canopy() alfaLoft {
 
 type a12CanopyPaint struct{}
 
+// At samples the canopy finish from the surface position.
 func (a12CanopyPaint) At(point maths.Vec) maths.Light {
 	width := math.Abs(point.X)
 	if width > .11 && width < .415 &&
@@ -177,6 +178,7 @@ func a12Chines(sections []chineRing) alfaLoft {
 	return alfaLoft{rings: rings}
 }
 
+// a12Wing builds a wing or fin with the selected handedness.
 func a12Wing(display *gadgetAssembly, side float64, fin bool) {
 	display.add(flightWing(side,
 		wingSection{4.18, .035, -1.48, 10.98, .29},
@@ -208,15 +210,18 @@ func a12EngineFrame(side float64) maths.Subspace {
 	return a12Axial(side, a12EngineStart)
 }
 
+// a12Outlet sets the nacelle outlet frame from the engine length and side.
 func a12Outlet(side float64, engine j58Sizes) maths.Subspace {
 	return gadgetAt(0, engine.Length, 0).Within(a12EngineFrame(side))
 }
 
+// a12Axial places an axial nacelle section on the selected side.
 func a12Axial(side, station float64) maths.Subspace {
 	return maths.NewSubspace(maths.V(side*a12NacelleX, a12NacelleY, station),
 		maths.Rotation(maths.XAxis, math.Pi/2), 1)
 }
 
+// a12Inlet assembles the visible inlet surfaces and internal intake parts.
 func a12Inlet(display *gadgetAssembly, side float64) {
 	at := a12Axial(side, -1.78)
 	display.turned(at, gadgetHardware,
@@ -228,6 +233,7 @@ func a12Inlet(display *gadgetAssembly, side float64) {
 	display.turned(at, gadgetBlack, j58Ring(.25, .80, 1.45, 1.63)...)
 }
 
+// a12Cowling builds the nacelle shell with the requested cutaway opening.
 func a12Cowling(display *gadgetAssembly, side float64, engine j58Sizes, open bool) {
 	at := a12Axial(side, 0)
 	a12Inlet(display, side)

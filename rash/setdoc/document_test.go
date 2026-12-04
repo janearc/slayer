@@ -314,7 +314,8 @@ func TestBytesDiffersAfterEdit(t *testing.T) {
 
 func TestBytesIsDeterministic(t *testing.T) {
 	document := mustDocument(t, blockSource)
-	if mustBytes(t, document) != mustBytes(t, document) {
+	first := mustBytes(t, document)
+	if second := mustBytes(t, document); second != first {
 		t.Fatalf("one tree gave two byte strings")
 	}
 }

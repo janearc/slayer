@@ -2,8 +2,11 @@ package assets
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -35,5 +38,25 @@ func TestProducerContractsMatchSlayer(t *testing.T) {
 				t.Fatalf("%s differs from Slayer %s", asset, source)
 			}
 		})
+	}
+}
+
+func TestBundledChecksumsMatch(t *testing.T) {
+	checksums, err := os.ReadFile("SHA256SUMS")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(checksums)), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 2 {
+			t.Fatalf("invalid checksum line %q", line)
+		}
+		raw, err := Read(fields[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := fmt.Sprintf("%x", sha256.Sum256(raw)); got != fields[0] {
+			t.Errorf("%s: checksum %s, want %s", fields[1], got, fields[0])
+		}
 	}
 }

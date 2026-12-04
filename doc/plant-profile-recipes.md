@@ -95,15 +95,15 @@ palette, are authored too:
 | green | full-leaf | summer, light and dark |
 | autumn | colouring, falling | amber, copper, late green |
 
-The elm and the plane have no `leaf-out` palette; leafing out they wear
-their summer greens. A full Yoshino crown lays a leaf up to .4 m past
-where its spray's twig ends; thin, that leaves leaves floating clear. So a
-Yoshino in bud or leafing out hangs each leaf at its twig's tip, with a
-twig to it. So does a Yoshino in full leaf, colouring or falling, and its
-crown is fuller: 22 leaves to a spray where the old row had nine, each
-1.3 times as long, lying .4 of the usual distance from its twig's end. A twigged Yoshino's
-finest twigs are three times as thick as the old row's, so wood shows
-under the leaves.
+The elm and the plane have no `leaf-out` palette; leafing out they wear their summer
+greens. A full Yoshino crown lays a leaf up to .4 m past where its spray's twig ends;
+thin, that leaves leaves floating clear. So a Yoshino in bud or leafing out hangs each
+leaf at its twig's tip, with a twig to it.
+
+So does a Yoshino in full leaf, colouring or falling, and its crown is fuller: 22 leaves
+to a spray where the old row had nine, each 1.3 times as long, lying .4 of the usual
+distance from its twig's end. A twigged Yoshino's finest twigs are three times as thick
+as the old row's, so wood shows under the leaves.
 
 Its leaves also glow, so seen from below they stay lit and soft: a
 quarter of their colour leafing out, .3 in full leaf, .32 in autumn.
@@ -125,6 +125,11 @@ row is still made as it was.
 `american-elm`, `american-elm-autumn` and `american-elm-bare` are the elm
 in full leaf, colouring and dormant. The plane at those three stages is
 its profile at summer, autumn and winter.
+
+Slayer uses a conservative box for each of its Yoshino and elm models
+when planning or framing a catalogue picture. It stays the same across
+seeds, seasons and detail levels. Measuring a specimen uses the surfaces
+it actually grew. Gophernology supplies foliage and bloom timing by date.
 
 The plane's profile is the Tidal Basin set's authored backdrop plane,
 copied into the manufactory with its binomial
@@ -209,13 +214,10 @@ is drawn as it says and asks nothing of the date.
 A scene that names `climate-normals` with no plant by date is refused,
 since nothing reads them.
 
-As of gophernology v0.0.1 no plant can be drawn by date. None of the
-species the built-in profiles name is in gophernology's catalogue, nor is
-the American elm, so each is refused as not in it.
-
-The Yoshino and the London plane are in it with no fitted events, so each
-is refused for `no_model`. By date draws a plant once its species has fits
-there.
+The [tree allometry profiles](model/vegetation/tree-allometry.md) add
+hundreds of binomials to the geometry catalogue. The installed
+Gophernology catalogue determines which of them can be drawn by date.
+Use an explicit season for a species or place without the necessary fits.
 
 `species` is optional in a seasonal profile, and nothing in the plant's
 shape reads it. The built-in book names it where the row's kind is a
@@ -235,13 +237,12 @@ coast-redwood, representation: shoot}`. Coast redwood and giant sequoia
 support this representation; the other current conifers and plant families
 refuse it. Omitting `representation` keeps the whole plant.
 
-The book is read and validated with the set. Its bytes participate in the
-recipe and job render keys, and the checked set is frozen for a draw and its
-resume. Editing a book changes those keys; an already read job keeps its
-snapshot. Foliage cells are shared only within a checked book and keyed by the
-geometry of the foliage, detail and variant. Two versions with the same
-species name do not share the wrong leaves. Species names do not control
-scene behavior: a profile named `fire` remains a plant, not a fire.
+The book is read and validated with the set. Its bytes participate in the recipe and job
+render keys, and the checked set is frozen for a draw and its resume. Editing a book
+changes those keys; an already read job keeps its snapshot. Foliage cells are shared
+only within a checked book and keyed by the geometry of the foliage, detail and variant.
+Two versions with the same species name do not share the wrong leaves. Species names do
+not control scene behavior: a profile named `fire` remains a plant, not a fire.
 
 A tower or a tree-bearing clustered city can use the same seasonal book for
 its planted trees:
@@ -259,12 +260,13 @@ scene:
 ```
 
 The file path is relative to the set. `tree-profiles` is also supported by
-`city-clustered-night-10000`; other city kinds and unrelated recipes refuse
-it. The book must contain every species that the selected tower or city can
-choose. An explicitly named missing, invalid, or incomplete book is refused;
-when the field is omitted, the existing embedded profiles are used. Its exact
-bytes join the recipe and job keys, and an opened job keeps the checked book
-for staging and resumption even if the source file later changes or disappears.
+`city-clustered-night-10000`; other city kinds and unrelated recipes refuse it. The book
+must contain every species that the selected tower or city can choose.
+
+An explicitly named missing, invalid, or incomplete book is refused; when the field is
+omitted, the existing embedded profiles are used. Its exact bytes join the recipe and
+job keys, and an opened job keeps the checked book for staging and resumption even if
+the source file later changes or disappears.
 
 Books are limited to 1 MiB and 256 profiles. A seasonal plant with more than
 100,000 foliage attachments is refused rather than truncated. Authored
@@ -283,13 +285,12 @@ selected profile descriptor and a source identity derived from the card and
 the exact checked book bytes, along with geometry counts and limitations.
 It does not turn authored profile provenance into measured-number counts.
 
-Numeric profile values must be present and non-null, including every color
-channel; zero is a value where the field's range permits it. Seasonal `roots`
-and conifer `shoots` blocks may be omitted. If supplied, their numeric fields
-must be complete. A seasonal profile may omit fields for its other foliage
-form, and a plant without a leader may omit `leader-gain`. Books contain one
-YAML document and do not use null values or YAML merge keys. Regular YAML
-aliases may be used.
+Numeric profile values must be present and non-null, including every color channel; zero
+is a value where the field's range permits it. Seasonal `roots` and conifer `shoots`
+blocks may be omitted. If supplied, their numeric fields must be complete. A seasonal
+profile may omit fields for its other foliage form, and a plant without a leader may
+omit `leader-gain`. Books contain one YAML document and do not use null values or YAML
+merge keys. Regular YAML aliases may be used.
 
 In Go, `manufacture.ReadPlantProfiles(path, bytes)` gives a checked seasonal
 book and `book.NewPlant(name)` constructs a species from it. The other

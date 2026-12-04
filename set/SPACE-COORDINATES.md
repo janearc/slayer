@@ -83,6 +83,7 @@ and refuses stands, moving job cameras and deforming clips.
 
 When static body-attached animals are viewed through a body-local camera,
 the CPU session sets a 1 km reference for the secondary-ray origin offset.
+
 The tracer works in native world coordinates. The session divides 1,000 m
 by `world.unit` before passing the value to `RayOriginReference`. The
 current `measure.Length` wrapper and `Metres()` accessor carry that native

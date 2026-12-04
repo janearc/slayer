@@ -2,7 +2,6 @@ package emptyspace
 
 import (
 	"fmt"
-	"math"
 
 	"github.com/janearc/slayer/maths"
 )
@@ -53,7 +52,7 @@ func (mask *Mask) prefixCount(runs []Run, suggested int) (int, error) {
 	}
 	count := suggested
 	for _, run := range runs {
-		if !finiteVector(run.Ray.At) || !finiteVector(run.Ray.Dir) || run.Ray.Dir == (maths.Vec{}) ||
+		if !run.Ray.At.Finite() || !run.Ray.Dir.Finite() || run.Ray.Dir == (maths.Vec{}) ||
 			!finite(run.First) || run.First < 0 || !finite(run.Stride) || run.Stride <= 0 || run.Count < 0 {
 			return 0, fmt.Errorf("emptyspace: invalid sample run")
 		}
@@ -64,15 +63,14 @@ func (mask *Mask) prefixCount(runs []Run, suggested int) (int, error) {
 
 // prefixEmpty encloses every sample in each member's proposed ordinal prefix.
 func (mask *Mask) prefixEmpty(runs []Run, count int) (bool, error) {
-	bounds := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	bounds := maths.EmptyBounds()
 	for _, run := range runs {
 		last := run.First + float64(count-1)*run.Stride
 		if !finite(last) {
 			return false, fmt.Errorf("emptyspace: sample interval overflow")
 		}
 		for _, point := range [2]maths.Vec{run.Ray.Point(run.First), run.Ray.Point(last)} {
-			if !finiteVector(point) {
+			if !point.Finite() {
 				return false, fmt.Errorf("emptyspace: sample endpoint overflow")
 			}
 			bounds.Min = maths.V(min(bounds.Min.X, point.X), min(bounds.Min.Y, point.Y), min(bounds.Min.Z, point.Z))

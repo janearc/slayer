@@ -13,10 +13,15 @@ const kelpFloat slot = 2
 
 type kelpRow struct{ specimen *kelp.Specimen }
 
+// made builds the kelp at the initial motion time.
 func (row kelpRow) made(from seed) (good, error) { return row.madeAt(from, 0) }
+
+// madeAtTime converts the requested scene time to the specimen’s motion clock.
 func (row kelpRow) madeAtTime(from seed, _ string, at time.Duration) (good, error) {
 	return row.madeAt(from, at.Seconds())
 }
+
+// madeAt constructs a kelp specimen at the provided clock value.
 func (row kelpRow) madeAt(from seed, clock float64) (good, error) {
 	if row.specimen == nil {
 		return good{}, fmt.Errorf("manufacture: no kelp specimen")

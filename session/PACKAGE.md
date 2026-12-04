@@ -9,13 +9,12 @@ file, a sequence of frames or a hillside of made things, it stages the scene
 (terrain, sky, light, things) and draws it, writing through render/finish.
 `Run` is the whole of it.
 
-**Where it sits.** Called by `cmd/hillside`, `cmd/slayer`, `door`, Azazel's
-`engine` and `cmd/azazel`, `scenecomplexity`, `render/regioncompare`, the
-Ferruccio native workspace, `improv/moonlake/omnipositor` and
-`improv/searching`. It leans on 73
-slayer packages directly (measured with `go list`), from `set` and
-`manufacture` to `gpu` and `trace`. Not to be confused with `door`, which is
-the command surface and draws nothing, or `set`, which only reads.
+**Where it sits.** Called by `cmd/hillside`, `cmd/slayer`, `door`, Azazel's `engine` and
+`cmd/azazel`, `scenecomplexity`, `render/regioncompare`, the Ferruccio native workspace,
+`improv/moonlake/omnipositor` and `improv/searching`. It leans on 73 slayer packages
+directly (measured with `go list`), from `set` and `manufacture` to `gpu` and `trace`.
+Not to be confused with `door`, which is the command surface and draws nothing, or
+`set`, which only reads.
 
 **Start reading at.** `run.go` for `Run`; `afloat.go` for the space stage;
 `undrawn.go` for the refusal of set features not yet drawn.

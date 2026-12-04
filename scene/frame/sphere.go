@@ -69,7 +69,3 @@ func validAngles(latitude, longitude float64) bool {
 
 // finite separates invalid geometry from a legitimate large displacement.
 func finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
-
-// finitePoint checks every position before it reaches a subtraction or
-// encoding.
-func finitePoint(point maths.Vec) bool { return finite(point.X) && finite(point.Y) && finite(point.Z) }

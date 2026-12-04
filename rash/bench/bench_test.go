@@ -329,6 +329,17 @@ func TestAssessRuns(t *testing.T) {
 	}
 }
 
+func TestAssessFromPassesTheAuthoredSourceBesideTheCopy(t *testing.T) {
+	slayer, mock, root := newBench(t)
+	binary := filepath.Join(root, "bin", "slayer")
+	ctx := t.Context()
+	mock.EXPECT().Run(ctx, root, words(binary, "assess", "working.yaml",
+		"--source-path", "authored.yaml")).Return(bytesOf("ok"), nil)
+	if err := slayer.AssessFrom(ctx, "working.yaml", "authored.yaml"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // TestAssessFails is the anti-test: the same call with the runner
 // failing is refused, carrying the end of the output and the cause.
 func TestAssessFails(t *testing.T) {

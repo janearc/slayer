@@ -2,7 +2,6 @@ package authoring_test
 
 import (
 	"bytes"
-	"compress/gzip"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -72,7 +71,7 @@ func TestCapricaAuthoring(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	reopened, err := authoring.DecodeYAZ(bytes.NewReader(companion))
+	reopened, err := authoring.DecodeYAZ(reading(companion))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,33 +79,21 @@ func TestCapricaAuthoring(t *testing.T) {
 		t.Fatalf("companion authoring values differ: %+v", reopened)
 	}
 
-	var yaz, again, yaml bytes.Buffer
-	if err := authoring.EncodeYAZ(&yaz, doc); err != nil {
+	var yaz, again, canonical bytes.Buffer
+	if err := authoring.EncodeYAZ(&yaz, doc, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err := authoring.EncodeYAZ(&again, reopened); err != nil {
+	if err := authoring.EncodeYAZ(&again, reopened, nil); err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(yaz.Bytes(), again.Bytes()) {
-		t.Fatal("round-tripped gzip bytes changed")
+		t.Fatal("round-tripped archive bytes changed")
 	}
-	if err := authoring.EncodeYAML(&yaml, reopened); err != nil {
+	if err := authoring.EncodeYAML(&canonical, reopened); err != nil {
 		t.Fatal(err)
 	}
-	zip, err := gzip.NewReader(&yaz)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zip.Close()
-	if !zip.ModTime.IsZero() || zip.Name != "" || zip.Comment != "" {
-		t.Fatalf("unexpected gzip metadata: %+v", zip.Header)
-	}
-	unzipped := new(bytes.Buffer)
-	if _, err := unzipped.ReadFrom(zip); err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(unzipped.Bytes(), yaml.Bytes()) {
-		t.Fatal("gzip member differs from canonical YAML")
+	if !bytes.Equal(plainYAML(t, yaz.Bytes()), canonical.Bytes()) {
+		t.Fatal("the archive's yaz.yaml differs from canonical YAML")
 	}
 }
 
@@ -119,6 +106,7 @@ func TestYAMLValidation(t *testing.T) {
 		"multiple documents": valid + "---\n" + valid,
 		"duplicate key":      valid + "world: caprica\n",
 		"unknown key":        valid + "ships: {}\n",
+		"old inline assets":  valid + "assets: {system.yaml: {sha256: x, text: y}}\n",
 		"dangling pin":       valid + "pins: {lost: {entity: missing}}\n",
 		"bad path":           strings.Replace(valid, "system.yaml", "../system.yaml", 1),
 		"bad version":        strings.Replace(valid, "version: 1", "version: 2", 1),
@@ -160,38 +148,63 @@ entities:
 	}
 }
 
-func TestGzipBoundsAndIntegrity(t *testing.T) {
-	gzipData := func(data string) []byte {
-		t.Helper()
-		var buffer bytes.Buffer
-		zip := gzip.NewWriter(&buffer)
-		if _, err := zip.Write([]byte(data)); err != nil {
-			t.Fatal(err)
-		}
-		if err := zip.Close(); err != nil {
-			t.Fatal(err)
-		}
-		return buffer.Bytes()
-	}
-	atLimit := valid + strings.Repeat(" ", authoring.MaxYAMLBytes-len(valid))
-	if _, err := authoring.DecodeYAZ(bytes.NewReader(gzipData(atLimit))); err != nil {
-		t.Fatalf("at expanded limit: %v", err)
-	}
+// shotCamera is a view of a named scene with a when, written as a scene
+// writes the keys: a bare date, a plain clock time and an offset in hours.
+const shotCamera = "{name: transfer, scene: system.yaml, when: {date: " +
+	"2026-03-20, timeofday: 830, utc-offset: {value: -4, unit: h}}}"
 
-	member := gzipData(valid)
-	corrupt := bytes.Clone(member)
-	corrupt[len(corrupt)-8] ^= 1
-	for name, input := range map[string][]byte{
-		"checksum":    corrupt,
-		"truncated":   member[:len(member)-1],
-		"two members": append(bytes.Clone(member), member...),
-		"trailing":    append(bytes.Clone(member), 0),
-		"expansion":   gzipData(atLimit + " "),
-		"compressed":  bytes.Repeat([]byte{0}, authoring.MaxYAZBytes+1),
+// A view's when is read with the scene keys' own YAML forms, and comes
+// back the same through the codec.
+func TestWhenIsReadAsTheSceneKeysWriteIt(t *testing.T) {
+	input := strings.Replace(valid, "{name: transfer}", shotCamera, 1)
+	doc, err := authoring.DecodeYAML(strings.NewReader(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	when := doc.Cameras["transfer"].When
+	if when == nil || when.Date != "2026-03-20" || when.TimeOfDay == nil ||
+		*when.TimeOfDay != 830 || when.Offset == nil ||
+		when.Offset.Value == nil || *when.Offset.Value != -4 ||
+		when.Offset.Unit != "h" {
+		t.Fatalf("the when was not read as written: %+v", when)
+	}
+	var encoded bytes.Buffer
+	if err := authoring.EncodeYAML(&encoded, doc); err != nil {
+		t.Fatal(err)
+	}
+	again, err := authoring.DecodeYAML(&encoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(doc, again) {
+		t.Fatalf("the when changed through the codec: %+v", again.Cameras)
+	}
+}
+
+// the anti-test: a when that leaves out a key, writes a clock time as
+// text, as a float or with a leading zero or a base, says a key a when
+// does not take, or stands on a view with no scene, is refused.
+// anti-test of TestWhenIsReadAsTheSceneKeysWriteIt
+func TestWhenRefusesWhatIsNotAMoment(t *testing.T) {
+	const view = "{name: transfer, scene: system.yaml, when: {date: '2026-03-20', "
+	const offset = "utc-offset: {value: -4, unit: h}"
+	for name, camera := range map[string]string{
+		"no clock time":    view + offset + "}}",
+		"no offset":        view + "timeofday: 830}}",
+		"no unit":          view + "timeofday: 830, utc-offset: {value: -4}}}",
+		"clock as text":    view + "timeofday: noon, " + offset + "}}",
+		"clock as a float": view + "timeofday: 830.0, " + offset + "}}",
+		"float-looking":    view + "timeofday: 0830, " + offset + "}}",
+		"octal-looking":    view + "timeofday: 0730, " + offset + "}}",
+		"hexadecimal":      view + "timeofday: 0x33e, " + offset + "}}",
+		"unknown key":      view + "timeofday: 830, " + offset + ", sun: up}}",
+		"space route": "{name: transfer, when: {date: '2026-03-20', " +
+			"timeofday: 830, " + offset + "}}",
 	} {
 		t.Run(name, func(t *testing.T) {
-			if _, err := authoring.DecodeYAZ(bytes.NewReader(input)); err == nil {
-				t.Fatal("accepted invalid gzip")
+			input := strings.Replace(valid, "{name: transfer}", camera, 1)
+			if _, err := authoring.DecodeYAML(strings.NewReader(input)); err == nil {
+				t.Fatal("accepted a when that is not a moment")
 			}
 		})
 	}

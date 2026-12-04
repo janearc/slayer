@@ -8,24 +8,29 @@ import (
 )
 
 // Lava is the light of a molten ball: a cooling crust of dark, rigid,
-// polygonal plates of many sizes drifting on magma, which shows bright in
-// thin seams between them where it wells up, as it does in the Hawaiian
-// lava lakes and at Io's Loki Patera. The seam's glow falls off quickly
-// into the plates on either side. Glow is the light of the open magma,
-// the ball's own temperature's colour; a plate's crust is a dull red,
-// dimmer where it is thick, and brighter beside a seam where it is thin.
-// The light is scaled, in each colour, so that its mean over the ball is
-// Glow: a ball drawn with this texture gives the light a ball of its
+// polygonal plates of many sizes drifting on magma, which shows bright
+// in thin seams between them where it wells up, as it does in the
+// Hawaiian lava lakes and at Io's Loki Patera. The seam's glow falls
+// off quickly into the plates on either side.
+//
+// Glow is the light of the open magma, the ball's own temperature's
+// colour; a plate's crust is a dull red, dimmer where it is thick, and
+// brighter beside a seam where it is thin.
+//
+// The light is scaled, in each colour, so that its mean over the ball
+// is Glow: a ball drawn with this texture gives the light a ball of its
 // temperature and radius gives, only in plates and seams, and its
 // luminosity is not changed by the crust.
 //
 // Radius is the ball's, in the units of the points the texture is asked
 // at. A ball far enough off that a pixel covers more than a few plates
-// is its mean light, Glow, with no plates. It is a model of a crust, not
-// a simulation of one: the plates are the cells of cellular noise (see
-// noise.Cellular), bent a little so their sides are not straight, and
-// made smaller in one place and larger in another by a smooth change of
-// the lattice's scale, so that plate sizes run into one another.
+// is its mean light, Glow, with no plates.
+//
+// It is a model of a crust, not a simulation of one: the plates are the
+// cells of cellular noise (see noise.Cellular), bent a little so their
+// sides are not straight, and made smaller in one place and larger in
+// another by a smooth change of the lattice's scale, so that plate
+// sizes run into one another.
 type Lava struct {
 	Seed    uint64
 	Radius  float64
@@ -84,6 +89,7 @@ func NewMottledLava(seed uint64, radius float64, glow maths.Light) Lava {
 	return newLava(seed, radius, glow, true)
 }
 
+// newLava sets up the seeded lava texture and integrates its mean over sampled directions.
 func newLava(seed uint64, radius float64, glow maths.Light, mottled bool) Lava {
 	lava := Lava{Seed: seed, Radius: radius, Glow: glow, mottled: mottled,
 		mean: maths.Light{R: 1, G: 1, B: 1}}

@@ -61,7 +61,7 @@ Unrelated factual questions can supply contrastive probes for bounded ablation e
 
 The [checkpointed ablation fixture](ABLATION.md) implements paired native completions with whole feed-forward branch bypasses, fresh caches and warm inference timing. It leaves the shared weight files unchanged.
 
-See the [full experiment history](../HISTORY.md) for completed and rejected
+See the [local model overview](../README.md) for completed and rejected
 rounds, and the [native training audits](../native-training/README.md) for
 the controlled routing-loss and constrained-update comparison.
 

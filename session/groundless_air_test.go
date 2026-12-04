@@ -1,7 +1,6 @@
 package session
 
 import (
-	"os"
 	"strings"
 	"testing"
 
@@ -102,11 +101,8 @@ func TestGroundlessAirAllowsWorldOceanWithoutManufacturedThings(t *testing.T) {
 }
 
 func TestGroundlessEarthAirStagesAbsoluteThingAndWorldOcean(t *testing.T) {
-	if os.Getenv(sources.Placed) == "" {
-		t.Skip("no shelf named in SLAYER_SHELF")
-	}
 	read := groundlessAirRead(t, groundlessAirFixture)
-	stage := testStaging()
+	stage := injectedAiredFields(t)
 	stage.recipes = read
 	stage.given.set = "../groundless-air.yaml"
 	if err := stage.place(read, set.Planet{}, false); err != nil {
@@ -122,8 +118,8 @@ func TestGroundlessEarthAirStagesAbsoluteThingAndWorldOcean(t *testing.T) {
 	if err := stage.halved(read); err != nil {
 		t.Fatalf("groundless world ocean: %v", err)
 	}
-	if len(stage.world.Things) < 2 {
-		t.Fatalf("staged %d world things; want manufactured thing and ocean interface",
+	if stage.world.OceanSurface == nil || len(stage.world.Things) < 2 {
+		t.Fatalf("staged %d things or missed the ocean interface; want both the specimen and ocean",
 			len(stage.world.Things))
 	}
 }

@@ -14,11 +14,13 @@ const (
 	pubisTopRow      = 14
 )
 
+// malePubicOpening identifies trunk cells reserved for the attached pelvic geometry.
 func malePubicOpening(column, lowerRow int) bool {
 	return lowerRow < pubisTopRow &&
 		(column < pubisHalfColumns || column >= humanAround-pubisHalfColumns)
 }
 
+// pubicChart converts a front-facing trunk position to its pelvic chart coordinates.
 func pubicChart(angle, y, top float64) (float64, float64) {
 	fromFront := math.Remainder(angle, 2*math.Pi)
 	half := 2 * math.Pi * pubisHalfColumns / humanAround
@@ -33,10 +35,12 @@ func pubicChart(angle, y, top float64) (float64, float64) {
 	return angle - .16*fromFront*weight, y - .012*weight
 }
 
+// wrappedPubisColumn wraps a seam-crossing pubic column into the trunk index range.
 func wrappedPubisColumn(column int) int {
 	return (column + humanAround) % humanAround
 }
 
+// pubicBoundary collects the oriented trunk rim for the local pelvic attachment.
 func (model *humanMesh) pubicBoundary(trunk [][]int) skinBoundary {
 	count := 4*pubisHalfColumns + 2*pubisTopRow
 	boundary := skinBoundary{rim: make([]int, 0, count), inward: make([]maths.Vec, 0, count)}
@@ -77,6 +81,7 @@ func (model *humanMesh) pubicBoundary(trunk [][]int) skinBoundary {
 	return boundary
 }
 
+// maleGroin joins the authored male pelvic geometry to the trunk boundary.
 func (model *humanMesh) maleGroin(trunk [][]int) {
 	boundary := model.pubicBoundary(trunk)
 	stations := []limbSection{
@@ -90,6 +95,7 @@ func (model *humanMesh) maleGroin(trunk [][]int) {
 	model.scrotum(lower)
 }
 
+// pubicApronRelief adds a shallow contour that fades along the attachment.
 func pubicApronRelief(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	fade := maths.Smooth(0, .85, at)
 	point.Z += .0034 * fade * bell(sine/.57) * (.75 + .25*cosine)
@@ -128,11 +134,13 @@ func (model *humanMesh) splitPubicApron(apron skinBoundary) (skinBoundary, skinB
 	return upper, lower
 }
 
+// append adds a rim vertex and its corresponding inward direction.
 func (boundary *skinBoundary) append(index int, inward maths.Vec) {
 	boundary.rim = append(boundary.rim, index)
 	boundary.inward = append(boundary.inward, inward)
 }
 
+// pubicLoft sets up the shared loft frame and detail for the local pelvic geometry.
 func pubicLoft(stations []limbSection, rows int, join float64,
 	detail func(maths.Vec, float64, float64, float64) maths.Vec,
 ) limbSweep {
@@ -150,6 +158,7 @@ func pubicLoft(stations []limbSection, rows int, join float64,
 	}
 }
 
+// shaft lofts the authored neutral shaft from its insertion boundary.
 func (model *humanMesh) shaft(boundary skinBoundary) {
 	// Neutral longitudinal sections continue from the pubic insertion
 	// through the shaft, coronal sulcus, glans and recessed meatal rim.
@@ -171,6 +180,7 @@ func (model *humanMesh) shaft(boundary skinBoundary) {
 	model.cap(end.rim, model.point(maths.V(.006, .762, .162), fixedWeight("pelvis")))
 }
 
+// shaftRelief shapes the local radial profile and terminal transition.
 func shaftRelief(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	dorsal := maths.Smooth(.13, .96, -cosine)
 	corona := bell((at - .788) / .036)
@@ -181,6 +191,7 @@ func shaftRelief(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	return point
 }
 
+// scrotum builds the scrotal loft along its authored neutral sections.
 func (model *humanMesh) scrotum(boundary skinBoundary) {
 	stations := []limbSection{
 		{0, .033, .016, .13, model.centre(boundary.rim)},
@@ -195,6 +206,7 @@ func (model *humanMesh) scrotum(boundary skinBoundary) {
 	model.cap(end.rim, model.point(maths.V(-.003, .726, .100), fixedWeight("pelvis")))
 }
 
+// scrotalRelief adds paired local contours and a shallow centre transition.
 func scrotalRelief(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	body := bell((at - .71) / .27)
 	lobe := bell((math.Abs(sine) - .44) / .31)
@@ -205,6 +217,7 @@ func scrotalRelief(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	return point
 }
 
+// malePerineum shapes the transition between the pelvis and the adjacent body surface.
 func malePerineum(point maths.Vec) maths.Vec {
 	x, y, z := point.X, point.Y, point.Z
 	window := maths.Smooth(.721, .743, y) * (1 - maths.Smooth(.787, .817, y))

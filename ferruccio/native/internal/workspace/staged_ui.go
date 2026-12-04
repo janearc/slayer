@@ -56,6 +56,7 @@ func (work *Workspace) stagedBuilder() stageBuild {
 	}
 }
 
+// canRetryStaging reports whether the current staging state can be retried.
 func (work *Workspace) canRetryStaging() bool {
 	live := &work.working
 	return live.stager != nil && (live.failure != "" || live.detailRetry != nil) && !live.staging &&
@@ -268,7 +269,9 @@ func (work *Workspace) stagedAuthoring(initial bool) stagePrepare {
 	detail := work.working.detail
 	snapshot := *document
 	snapshot.Replace(work.working.source)
-	useMap := !work.working.fullScene
+	// A provisional scene is already displayed during an edit. Keep it
+	// until the helper returns current geometry.
+	useMap := initial && !work.working.fullScene
 	var cache *placement.DisplayCache
 	if initial && useMap && document.Kind() != "job" && work.working.cameraName == "" && work.working.cameraPath == "" {
 		if work.working.cache == nil {
@@ -353,6 +356,7 @@ func (work *Workspace) authoringSet() *set.Set {
 	return live.parsed
 }
 
+// drainStagedAuthoring drains completed authoring changes into the working view.
 func (work *Workspace) drainStagedAuthoring() {
 	live := &work.working
 	authoring := live.stageAuthoring

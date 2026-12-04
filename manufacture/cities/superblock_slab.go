@@ -23,17 +23,15 @@ func faceKey(index, side int) int {
 func (growing *accretion) podium() {
 	drawing := growing.drawing
 	out := growing.out
-	concrete := paint("podium", drawing.pick("podium-colour",
-		drawing.options("podium-colour"), place{}))
+	concrete := paint("podium", drawing.optionAt("podium-colour", place{}))
 	recess := drawing.fixed("recess")
 	body := out.Podium.inset(recess)
-	growing.parts = append(growing.parts, put("podium", Box{body.width(),
-		out.Deck, body.depth()}, concrete, maths.V(body.X0, 0, body.Z0)))
-	paving := paint("paving", drawing.pick("court-paving",
-		drawing.options("court-paving"), place{}))
-	growing.parts = append(growing.parts, put("court", Box{out.Court.width(),
+	growing.parts = append(growing.parts, putAt("podium", Box{body.width(),
+		out.Deck, body.depth()}, concrete, body.X0, 0, body.Z0))
+	paving := paint("paving", drawing.optionAt("court-paving", place{}))
+	growing.parts = append(growing.parts, putAt("court", Box{out.Court.width(),
 		drawing.fixed("paving-thickness"), out.Court.depth()}, paving,
-		maths.V(out.Court.X0, out.Deck, out.Court.Z0)))
+		out.Court.X0, out.Deck, out.Court.Z0))
 	growing.ramp(concrete)
 	for side := range sidesAround {
 		growing.shops(side, concrete)
@@ -86,8 +84,7 @@ func (growing *accretion) shopRow(side, count int, length float64) []facadeOpeni
 // each shop, dark.
 func (growing *accretion) parking(count int, length float64) []facadeOpening {
 	drawing := growing.drawing
-	dark := paint("parking", drawing.pick("carpark-dark",
-		drawing.options("carpark-dark"), place{}))
+	dark := paint("parking", drawing.optionAt("carpark-dark", place{}))
 	slots := make([]facadeOpening, count)
 	widths := make([]float64, count)
 	for slot := range slots {
@@ -124,17 +121,17 @@ func (growing *accretion) fascia(at place, frame maths.Subspace,
 	if !growing.settle(volumeOf("canopy", -1, frame, size, corner)) {
 		return
 	}
-	lamp := drawing.pick("sign-colour", drawing.options("sign-colour"), at)
+	lamp := drawing.optionAt("sign-colour", at)
 	sign := &thing.Material{Name: "cities sign " + lamp.Name,
 		Colour: colourOf(lamp), Gloss: lamp.Gloss,
 		Glow: colourOf(lamp).Scale(drawing.fixed("sign-glow"))}
-	canopy := paint("canopy", drawing.pick("box-colour",
-		drawing.options("box-colour"), at))
-	growing.parts = append(growing.parts, within([]placedElement{
+	canopy := paint("canopy", drawing.optionAt("box-colour", at))
+	signOrigin := corner.Add(maths.V(0, thick, 0))
+	local := []placedElement{
 		put("canopy", Box{wide, thick, size.Depth}, canopy, corner),
-		put("sign", Box{wide, drawing.fixed("fascia-height"),
-			drawing.fixed("fascia-proud")}, sign,
-			corner.Add(maths.V(0, thick, 0)))}, frame)...)
+		put("sign", Box{wide, drawing.fixed("fascia-height"), drawing.fixed("fascia-proud")}, sign, signOrigin),
+	}
+	growing.parts = append(growing.parts, within(local, frame)...)
 }
 
 // ramp is the car ramp: a slab rising along the podium's back, in the
@@ -176,9 +173,9 @@ func (growing *accretion) slab(index int) {
 	}
 	body := plot.Lot.trimmed(plot.Out, shells[plot.Out]).trimmed(court,
 		shells[court])
-	growing.parts = append(growing.parts, put("wall", Box{body.width(),
+	growing.parts = append(growing.parts, putAt("wall", Box{body.width(),
 		plot.Height - plot.Base, body.depth()}, growing.walls[index],
-		maths.V(body.X0, plot.Base, body.Z0)))
+		body.X0, plot.Base, body.Z0))
 	growing.roofed(index)
 	growing.decks(index)
 }
@@ -289,8 +286,7 @@ func (growing *accretion) decks(index int) {
 	court := opposite(plot.Out)
 	thick, rail := drawing.fixed("deck-thickness"), drawing.fixed("rail-height")
 	bar := drawing.fixed("rail-bar")
-	concrete := paint("deck", drawing.pick("podium-colour",
-		drawing.options("podium-colour"), place{}))
+	concrete := paint("deck", drawing.optionAt("podium-colour", place{}))
 	steel := paint("rail", drawing.pick("cage-colour",
 		drawing.options("cage-colour"), place{Bay: index}))
 	strip := plot.Lot.beyond(court, drawing.fixed("deck-depth"))
@@ -303,10 +299,10 @@ func (growing *accretion) decks(index int) {
 			continue
 		}
 		growing.parts = append(growing.parts,
-			put("deck", Box{strip.width(), thick, strip.depth()}, concrete,
-				maths.V(strip.X0, floor-thick, strip.Z0)),
-			put("rail", Box{edge.width(), rail, edge.depth()}, steel,
-				maths.V(edge.X0, floor, edge.Z0)))
+			putAt("deck", Box{strip.width(), thick, strip.depth()}, concrete,
+				strip.X0, floor-thick, strip.Z0),
+			putAt("rail", Box{edge.width(), rail, edge.depth()}, steel,
+				edge.X0, floor, edge.Z0))
 	}
 }
 
@@ -323,9 +319,9 @@ func (growing *accretion) core(index int) {
 			body = body.trimmed(side, recess)
 		}
 	}
-	growing.parts = append(growing.parts, put("wall", Box{body.width(),
+	growing.parts = append(growing.parts, putAt("wall", Box{body.width(),
 		plot.Height - plot.Base, body.depth()}, growing.walls[index],
-		maths.V(body.X0, plot.Base, body.Z0)))
+		body.X0, plot.Base, body.Z0))
 	for side := range sidesAround {
 		if growing.open(index, side) {
 			growing.landings(index, side)

@@ -52,6 +52,7 @@ func ReadFishProfiles(file string, raw []byte) (*FishProfiles, error) {
 	return &FishProfiles{file: data}, nil
 }
 
+// profileBounds validates the fish profile’s counts and finite proportions.
 func (species fishSpecies) profileBounds(name string) error {
 	counts := []string{"first-dorsal-spines", "first-dorsal-rays", "second-dorsal-spines", "second-dorsal-rays", "anal-spines", "anal-rays", "dorsal-finlets", "anal-finlets", "caudal-rays", "pectoral-rays", "pelvic-rays", "vertebrae", "precaudal", "keels", "spot-rows", "ribs-from", "bar-count", "school-variants"}
 	for key, row := range species.Figures {

@@ -110,8 +110,8 @@ func (job signJob) unlit(of string) *thing.Material {
 
 // slab is the dark board of a face, standing back from its front.
 func (job signJob) slab(plan facePlan, material *thing.Material) placedElement {
-	return put("sign board", Box{plan.wide, plan.high, plan.depth}, material,
-		maths.V(0, 0, -plan.depth))
+	return putAt("sign board", Box{plan.wide, plan.high, plan.depth}, material,
+		0, 0, -plan.depth)
 }
 
 // lines are words set one line under the next on a board, in ems of the
@@ -189,8 +189,8 @@ func (job signJob) streaks(plan facePlan, plane float64) []placedElement {
 		wide := drawing.number("sign-streak-width", at)
 		long := plan.high * drawing.number("sign-streak-length", at)
 		left := (plan.wide - wide) * drawing.number("sign-streak-at", at)
-		parts = append(parts, put("sign streak", Box{wide, long, depth},
-			stain, maths.V(left, plan.high-long, plane)))
+		parts = append(parts, putAt("sign streak", Box{wide, long, depth},
+			stain, left, plan.high-long, plane))
 	}
 	return parts
 }
@@ -264,14 +264,14 @@ func (job signJob) lampedFace(plan facePlan) ([]placedElement, error) {
 func (job signJob) trims(plan facePlan, across, out float64,
 	material *thing.Material) []placedElement {
 	return []placedElement{
-		put("sign trim", Box{plan.wide, across, out}, material, maths.V(0, 0,
-			0)),
-		put("sign trim", Box{plan.wide, across, out}, material,
-			maths.V(0, plan.high-across, 0)),
-		put("sign trim", Box{across, plan.high - 2*across, out}, material,
-			maths.V(0, across, 0)),
-		put("sign trim", Box{across, plan.high - 2*across, out}, material,
-			maths.V(plan.wide-across, across, 0))}
+		putAt("sign trim", Box{plan.wide, across, out}, material, 0, 0,
+			0),
+		putAt("sign trim", Box{plan.wide, across, out}, material,
+			0, plan.high-across, 0),
+		putAt("sign trim", Box{across, plan.high - 2*across, out}, material,
+			0, across, 0),
+		putAt("sign trim", Box{across, plan.high - 2*across, out}, material,
+			plan.wide-across, across, 0)}
 }
 
 // boxFace is a lit box: a dark cabinet with a face of translucent panels
@@ -294,14 +294,14 @@ func (job signJob) boxFace(plan facePlan) ([]placedElement, error) {
 	for index := range panels {
 		left := bezel + float64(index)*across
 		if index > 0 {
-			parts = append(parts, put("sign mullion", Box{seam,
+			parts = append(parts, putAt("sign mullion", Box{seam,
 				plan.high - 2*bezel, lip}, job.frame,
-				maths.V(left-seam/half, bezel, 0)))
+				left-seam/half, bezel, 0))
 		}
 		if index != missing {
-			parts = append(parts, put("sign panel", Box{across - seam,
+			parts = append(parts, putAt("sign panel", Box{across - seam,
 				plan.high - 2*bezel, skin}, glass,
-				maths.V(left+seam/half, bezel, 0)))
+				left+seam/half, bezel, 0))
 		}
 	}
 	for _, line := range plan.lines {
@@ -375,8 +375,10 @@ func (job signJob) bulbSpots(plan facePlan) []maths.Vec {
 // among them. One may be out.
 func (job signJob) arms(plan facePlan) []placedElement {
 	drawing := job.drawing
-	count := max(2, min(int(math.Ceil(plan.wide/
-		drawing.fixed("sign-arm-spacing"))), int(drawing.fixed("sign-arm-most"))))
+	spacing := drawing.fixed("sign-arm-spacing")
+	needed := int(math.Ceil(plan.wide / spacing))
+	limit := int(drawing.fixed("sign-arm-most"))
+	count := max(2, min(needed, limit))
 	rise, reach := drawing.fixed("sign-arm-rise"), drawing.fixed("sign-arm-reach")
 	side, head := drawing.fixed("sign-arm-side"), drawing.fixed("sign-lamp-head")
 	warm := drawing.pick("sign-lamp-warm", drawing.options("sign-lamp-warm"),

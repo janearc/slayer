@@ -65,6 +65,7 @@ func StillFromBundle(reference string, read set.Set, source, bundle []byte) (Job
 	return stillFromSet(absolute, reference, read, source, bundle)
 }
 
+// stillFromSet builds a still job and its content identity from a checked set or bundle.
 func stillFromSet(absolute, path string, read set.Set, raw, bundle []byte) (Job, error) {
 	inputs := &digested{paths: map[string]string{inputSet: absolute}}
 	retained, err := freezeSet(read, raw, inputs, bundle != nil)

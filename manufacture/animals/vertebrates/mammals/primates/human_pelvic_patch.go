@@ -113,6 +113,7 @@ func (model *humanMesh) fairPelvicPatch(nodes []pelvicNode) {
 	}
 }
 
+// movePelvicPoint updates a pelvis vertex and preserves its associated chart displacement.
 func (model *humanMesh) movePelvicPoint(index int, point maths.Vec) {
 	vertex := &model.vertices[index]
 	vertex.chart = vertex.chart.Add(point.Sub(vertex.point))

@@ -14,12 +14,14 @@ type GuideWave struct {
 	Width, Height, Turns, Phase float64
 }
 
+// valid checks the authored wave size and frequency limits.
 func (wave GuideWave) valid() bool {
 	return wave.Width >= 0 && wave.Width <= .18 &&
 		wave.Height >= 0 && wave.Height <= .18 &&
 		wave.Turns >= 0 && wave.Turns <= 3 && finite(wave.Phase)
 }
 
+// offset returns the local lateral and vertical wave displacement along the guide.
 func (wave GuideWave) offset(t float64) maths.Vec {
 	if wave.Width == 0 && wave.Height == 0 {
 		return maths.Vec{}

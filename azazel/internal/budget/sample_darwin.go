@@ -12,7 +12,24 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+// errAdmissionPressure is any memory pressure level above normal.
 var errAdmissionPressure = errors.New("admission memory pressure is not normal")
+
+// errAdmissionWarning is the warning level: new work waits, running work
+// goes on.
+var errAdmissionWarning = fmt.Errorf("%w: warning", errAdmissionPressure)
+
+// errAdmissionCritical is the critical level, the only one that may stop
+// running work.
+var errAdmissionCritical = fmt.Errorf("%w: critical", errAdmissionPressure)
+
+// The values of kern.memorystatus_vm_pressure_level, from the kernel's
+// memorystatus interface: normal, warning and critical.
+const (
+	pressureNormal   = 1
+	pressureWarning  = 2
+	pressureCritical = 4
+)
 
 type admissionHostAdapter interface {
 	SysctlRaw(string) ([]byte, error)
@@ -91,12 +108,14 @@ func measureAdmissionHost(ctx context.Context, output *os.File, binding admissio
 	return sampleAdmissionHost(ctx, output, binding, nativeAdmissionHost{})
 }
 
-// sampleAdmissionHost reads load average, swap use, memory pressure and free
-// disk space of output's file system through adapter, with the times the
-// sample began and ended. It returns errAdmissionUnsafe for a bad argument, a
-// boot that is not binding's or changes mid-sample, a value that does not
-// parse, or a sample older than admissionSampleAge. Pressure 2 or 4 gives
-// errAdmissionPressure.
+// sampleAdmissionHost reads load average, swap use, memory pressure and
+// free disk space of output's file system through adapter, with the
+// times the sample began and ended. It returns errAdmissionUnsafe for a
+// bad argument, a boot that is not binding's or changes mid-sample, a
+// value that does not parse, or a sample older than admissionSampleAge.
+//
+// Pressure 2 gives errAdmissionWarning and 4 errAdmissionCritical; both
+// are errAdmissionPressure.
 func sampleAdmissionHost(ctx context.Context, output *os.File, binding admissionBinding, adapter admissionHostAdapter) (admissionMeasurement, error) {
 	var empty admissionMeasurement
 	if ctx == nil || output == nil || adapter == nil || binding.limit == 0 || binding.policy.assess(hostSample{}) == hostInvalidPolicy {
@@ -158,10 +177,13 @@ func sampleAdmissionHost(ctx context.Context, output *os.File, binding admission
 		return empty, errAdmissionUnsafe
 	}
 	level := binary.NativeEndian.Uint32(pressure)
-	if level != 1 {
-		if level == 2 || level == 4 {
-			return empty, errAdmissionPressure
-		}
+	switch level {
+	case pressureNormal:
+	case pressureWarning:
+		return empty, errAdmissionWarning
+	case pressureCritical:
+		return empty, errAdmissionCritical
+	default:
 		return empty, errAdmissionUnsafe
 	}
 	if err := ctx.Err(); err != nil {

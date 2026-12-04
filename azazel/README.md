@@ -10,4 +10,4 @@ limits. Run `bin/azazel --agent-help` for a client example and
 
 - [Scheduler design](DESIGN.md)
 - [Gallery publisher](pages/README.md)
-- [Dated validation results and smoke recipes](VALIDATION.md)
+- [Queue smoke recipes](examples/validation/README.md)

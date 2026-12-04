@@ -96,7 +96,7 @@ type object interface {
 	seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error)
 }
 
-// maker is the concrete recipe. A kind supplies object behaviour around it;
+// maker builds the recipe's object. A kind supplies object behaviour around it;
 // recipes declare a bound or an explicitly greedy planning strategy.
 type maker interface {
 	made(from seed) (good, error)
@@ -115,7 +115,10 @@ type kind struct {
 
 var _ object = kind{}
 
+// extent resolves the kind’s declared or measured bounds using the supplied seed.
 func (row kind) extent(from seed) (maths.Box, error) { return extentOf(row, from) }
+
+// seen chooses the kind’s view-dependent representation.
 func (row kind) seen(from seed, at maths.Subspace, by strategies.Eye) (strategies.Seen, error) {
 	return seenOf(row, from, at, by)
 }

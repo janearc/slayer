@@ -174,21 +174,9 @@ func memberBox(member MeshMember) maths.Box {
 			point.Z = local.Max.Z
 		}
 		placed := member.Space.Out(point)
-		box = groupUnion(box, maths.Box{Min: placed, Max: placed})
+		box = join(box, maths.Box{Min: placed, Max: placed})
 	}
 	return box
-}
-
-// groupUnion is the enclosure of two member boxes.
-func groupUnion(first, second maths.Box) maths.Box {
-	return maths.Box{
-		Min: maths.V(math.Min(first.Min.X, second.Min.X),
-			math.Min(first.Min.Y, second.Min.Y),
-			math.Min(first.Min.Z, second.Min.Z)),
-		Max: maths.V(math.Max(first.Max.X, second.Max.X),
-			math.Max(first.Max.Y, second.Max.Y),
-			math.Max(first.Max.Z, second.Max.Z)),
-	}
 }
 
 // leafMembers is how many members a node holds before it is cut in two. It
@@ -251,7 +239,7 @@ func centreAlong(box maths.Box, axis int) float64 {
 func (group *MeshGroup) split(boxes []maths.Box, node, first, last int) {
 	box := boxes[first]
 	for _, next := range boxes[first+unity : last] {
-		box = groupUnion(box, next)
+		box = join(box, next)
 	}
 	group.nodes[node] = groupNode{box: box, first: first, count: last - first}
 	if last-first <= leafMembers {

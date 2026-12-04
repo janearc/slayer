@@ -32,17 +32,30 @@ func allSpecimens(t *testing.T) []specimens.Specimen {
 	return profiled
 }
 
-// The same kind from the same seed is the same thing, bit for bit.
-func TestTheSameSeedMakesTheSameThing(t *testing.T) {
+// TestSpecimenContracts shares construction between checks for the same
+// specimen and seed. The second build tests determinism independently.
+func TestSpecimenContracts(t *testing.T) {
 	for _, specimen := range allSpecimens(t) {
 		t.Run(specimen.Name, func(t *testing.T) {
 			for seed := range uint64(seeds) {
 				t.Run(strconv.FormatUint(seed, 10), func(t *testing.T) {
 					first := standingKind(t, specimen.Name, specimen.Kind, seed)
-					again := standingKind(t, specimen.Name, specimen.Kind, seed)
-					if !reflect.DeepEqual(first, again) {
-						t.Errorf("%s from seed %d is made two ways", specimen.Name, seed)
-					}
+					// Compare before inspecting mesh bounds, which may build caches.
+					t.Run("determinism", func(t *testing.T) {
+						again := standingKind(t, specimen.Name, specimen.Kind, seed)
+						if !reflect.DeepEqual(first, again) {
+							t.Error("the same seed made two different specimens")
+						}
+					})
+					t.Run("mesh", func(t *testing.T) {
+						skins := readSkins(t, specimen.Name, seed, first)
+						t.Run("finite-coordinates", func(t *testing.T) {
+							checkFiniteCorners(t, skins)
+						})
+						t.Run("closed-outward", func(t *testing.T) {
+							checkClosedSurfaces(t, skins)
+						})
+					})
 				})
 			}
 		})
@@ -101,49 +114,31 @@ func middleStanding(t *testing.T, things []thing.Thing) maths.Vec {
 	return sum.Scale(1 / float64(corners))
 }
 
-// Every corner of every kind is a number, from every seed.
-func TestEveryCornerIsANumber(t *testing.T) {
-	for _, specimen := range allSpecimens(t) {
-		t.Run(specimen.Name, func(t *testing.T) {
-			for seed := range uint64(seeds) {
-				t.Run(strconv.FormatUint(seed, 10), func(t *testing.T) {
-					for at, read := range madeKind(t, specimen.Name, specimen.Kind, seed) {
-						for _, corner := range read.points {
-							if !finite(corner) {
-								t.Errorf("%s from seed %d, part %d, has a corner "+
-									"at %v", specimen.Name, seed, at, corner)
-								break
-							}
-						}
-					}
-				})
+// checkFiniteCorners reports the first nonfinite corner of each mesh.
+func checkFiniteCorners(t *testing.T, skins []skin) {
+	t.Helper()
+	for part, read := range skins {
+		for _, corner := range read.points {
+			if !finite(corner) {
+				t.Errorf("part %d has a nonfinite corner at %v", part, corner)
+				break
 			}
-		})
+		}
 	}
 }
 
-// A skin the mesh calls closed is closed when its corners are read by where
-// they are, wound one way, and holds a space greater than zero, so its faces
-// face out.
-func TestAClosedSkinIsClosedAndFacesOut(t *testing.T) {
-	for _, specimen := range allSpecimens(t) {
-		t.Run(specimen.Name, func(t *testing.T) {
-			for seed := range uint64(seeds) {
-				t.Run(strconv.FormatUint(seed, 10), func(t *testing.T) {
-					for at, read := range madeKind(t, specimen.Name, specimen.Kind, seed) {
-						if !read.closed {
-							continue
-						}
-						if err := read.unclosed(); err != nil {
-							t.Errorf("%s from seed %d, part %d: %v", specimen.Name, seed, at,
-								err)
-						} else if held := read.volume(); held <= 0 {
-							t.Errorf("%s from seed %d, part %d, holds %g: it "+
-								"faces in", specimen.Name, seed, at, held)
-						}
-					}
-				})
-			}
-		})
+// checkClosedSurfaces verifies shared edges and positive signed volume
+// for every mesh that declares itself closed.
+func checkClosedSurfaces(t *testing.T, skins []skin) {
+	t.Helper()
+	for part, read := range skins {
+		if !read.closed {
+			continue
+		}
+		if err := read.unclosed(); err != nil {
+			t.Errorf("part %d: %v", part, err)
+		} else if held := read.volume(); held <= 0 {
+			t.Errorf("part %d holds %g: it faces in", part, held)
+		}
 	}
 }

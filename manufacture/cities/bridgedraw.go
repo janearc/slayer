@@ -147,15 +147,15 @@ func (bridge *Bridge) deck(stretches []stretch, looks deckLooks) []placedElement
 	for _, each := range stretches {
 		long := each.to - each.from
 		parts = append(parts,
-			put("deck", Box{long, thick, width}, looks.deck,
-				maths.V(each.from, each.height-thick, -width/2)),
-			put("street", Box{long, thick / 10, street}, looks.street,
-				maths.V(each.from, each.height, -street/2)))
+			putAt("deck", Box{long, thick, width}, looks.deck,
+				each.from, each.height-thick, -width/2),
+			putAt("street", Box{long, thick / 10, street}, looks.street,
+				each.from, each.height, -street/2))
 		if bridge.Second && !each.approach {
-			parts = append(parts, put("second deck", Box{long, thick, width},
-				looks.deck, maths.V(each.from, each.height+
+			parts = append(parts, putAt("second deck", Box{long, thick, width},
+				looks.deck, each.from, each.height+
 					drawing.number("second-deck-gap", place{})-thick,
-					-width/2)))
+				-width/2))
 		}
 	}
 	return parts

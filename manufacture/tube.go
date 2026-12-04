@@ -86,18 +86,22 @@ func refuseTube(length, foot, tip measure.Length) error {
 	return geometry.CheckTube(inScene(length), inScene(foot), inScene(tip))
 }
 
+// ring returns the circular samples at the specified radius and height.
 func (made tube) ring(radius, height float64, fine cut) []maths.Vec {
 	return geometry.TubeRing(radius, height, fine.around, made.flat)
 }
 
+// wall builds the tube wall at the requested mesh detail.
 func (made tube) wall(fine cut) surface {
 	return geometry.TubeWall[face](inScene(made.length), inScene(made.foot), inScene(made.tip), fine.around, made.flat)
 }
 
+// caps builds the closure surfaces at the ends of the tube.
 func (made tube) caps(fine cut) surface {
 	return geometry.TubeCaps[face](inScene(made.length), inScene(made.foot), inScene(made.tip), fine.around, made.flat)
 }
 
+// skin combines the wall and end closures into the tube surface.
 func (made tube) skin(fine cut) surface { return append(made.wall(fine), made.caps(fine)...) }
 
 var errNoRun = branching.ErrNoRun

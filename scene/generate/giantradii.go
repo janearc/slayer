@@ -201,14 +201,16 @@ type inflationBin struct {
 // (Enoch et al. 2012, as it cites), so its rise is none, with the next
 // bin's threshold.
 //
-// Inside a bin, A and the threshold are the paper's. Below each edge, over
-// the blend, they are mixed into the next bin's by a smoothstep of the
-// logarithm of mass, and at the edge they are the next bin's: so the
-// planets at and over an edge, Jupiter's among them, are the paper's, and
-// inflation fades in across the 0.37 edge and does not switch on. That
-// smooth transition is specific to the generator. The paper's bins step
-// at each edge: a step of a hundredth in mass would otherwise
-// jump a radius by near half a Jupiter's at the strongest light.
+// Inside a bin, A and the threshold are the paper's. Below each edge,
+// over the blend, they are mixed into the next bin's by a smoothstep of
+// the logarithm of mass, and at the edge they are the next bin's: so
+// the planets at and over an edge, Jupiter's among them, are the
+// paper's, and inflation fades in across the 0.37 edge and does not
+// switch on. That smooth transition is specific to the generator.
+//
+// The paper's bins step at each edge: a step of a hundredth in mass
+// would otherwise jump a radius by near half a Jupiter's at the
+// strongest light.
 //
 // The blends are 0.32, 0.06 and 0.09 in log10 of mass, near the narrowest
 // that keep a hundredth step in mass to three per cent of the radius at

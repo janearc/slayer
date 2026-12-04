@@ -346,3 +346,59 @@ func TestAHeightFieldRefusesWhatItCannotBe(t *testing.T) {
 
 // closeTo is within a billionth, absolutely.
 func closeTo(got, want float64) bool { return math.Abs(got-want) < 1e-9 }
+
+// TestExactHeightFieldRefusesUnusableSearches covers direct callers that
+// do not go through Hit's tracing interval validation.
+func TestExactHeightFieldRefusesUnusableSearches(t *testing.T) {
+	field := flat(t, unity)
+	ray := maths.Ray{Dir: maths.Up}
+	unboundedNear, unboundedFar := math.Inf(-unity), math.Inf(unity)
+
+	// Before the actual surface, these valid finite coordinates multiply
+	// or divide beyond the representable range of the exact intersection.
+	huge := math.MaxFloat64
+	tiny := math.SmallestNonzeroFloat64
+	for _, example := range []struct {
+		name      string
+		field     *HeightField
+		ray       maths.Ray
+		near, far float64
+	}{
+		{"missing field", nil, ray, nought, pair},
+		{"reversed search", field, ray, pair, nought},
+		{"away from field", field, maths.Ray{Dir: maths.Up.Neg()}, nought, unboundedFar},
+		{"unrepresentable entry", field, maths.Ray{Dir: maths.Up.Scale(tiny)}, unboundedNear, unboundedFar},
+		{"overflowing cell evaluation", field, maths.Ray{At: maths.Up.Scale(huge), Dir: maths.Up.Scale(huge)}, unity, pair},
+	} {
+		if along, ok := example.field.IntersectExact(example.ray, example.near, example.far); ok || along != nought {
+			t.Errorf("%s: intersection %g, %t, want a miss", example.name, along, ok)
+		}
+	}
+	if along, ok := field.Hit(ray, pair, unity); ok || along != nought {
+		t.Errorf("tracing a reversed search: intersection %g, %t, want a miss", along, ok)
+	}
+}
+
+// TestHeightFieldArithmeticRefusesInvalidInputs checks the internal
+// search boundaries independently of the ray's public validation.
+func TestHeightFieldArithmeticRefusesInvalidInputs(t *testing.T) {
+	entry, exit := float64(nought), float64(pair)
+	if clipHeightfieldAxis(math.NaN(), unity, nought, unity, &entry, &exit) ||
+		entry != nought || exit != pair {
+		t.Errorf("a nonfinite origin changed the interval to [%g,%g]", entry, exit)
+	}
+	if step := sign(nought); step != nought {
+		t.Errorf("an axis with no direction stepped %d cells", step)
+	}
+
+	field := flat(t, unity)
+	ray := maths.Ray{Dir: maths.Up}
+	if along, ok := field.hitCell(ray, nought, pair, pair, unity, nought, nought, unity, unity); ok || along != nought {
+		t.Errorf("a reversed cell interval met the field at %g, %t", along, ok)
+	}
+	for _, bad := range []float64{math.NaN(), math.Inf(unity)} {
+		if first, second, count := heightfieldRoots(unity, bad, unity); count != nought || first != nought || second != nought {
+			t.Errorf("a nonfinite coefficient gave %d roots, %g and %g", count, first, second)
+		}
+	}
+}

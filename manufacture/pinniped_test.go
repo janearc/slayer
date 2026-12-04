@@ -22,12 +22,11 @@ func TestPinnipedProfileRefusals(t *testing.T) {
 			t.Fatalf("accepted %q", edit[1])
 		}
 	}
-	book, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw)
-	if err != nil {
+	if _, err := ReadPinnipedProfiles("pinnipeds.yaml", pinnipedProfilesRaw); err != nil {
 		t.Fatal(err)
 	}
 	renamed := bytes.Replace(pinnipedProfilesRaw, []byte("kind: harbor-seal"), []byte("kind: renamed-seal"), 1)
-	book, err = ReadPinnipedProfiles("renamed.yaml", renamed)
+	book, err := ReadPinnipedProfiles("renamed.yaml", renamed)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -260,6 +260,7 @@ type sealForm struct {
 // space's own size.
 var harborSealForm = formFromProfile(defaultPinniped("harbor-seal"))
 
+// formFromProfile prepares the checked seal profile for body and flipper lofting.
 func formFromProfile(profile Profile) sealForm {
 	return sealForm{profile: profile, outline: profile.sealOutline(), source: profile.Loft.Reference,
 		axillary: profile.Loft.Axillary, scale: *profile.Length / sealLength,

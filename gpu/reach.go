@@ -42,6 +42,7 @@ import (
 // wake are lit exactly, as before. A giant's clouds and a body's air and
 // clouds are shells far thinner than a cell over their box, and from a
 // grid a giant rippled.
+//
 // A world with more lamps than are each lit at a point (lampsEvery) is
 // refused by name, since the exact tracer picks among those and a store
 // would not.

@@ -305,3 +305,113 @@ numbers:
   says: share of the trunk radius, from its axis, a prop root starts at
   kind: picked
   by: mangrove study, 2026-11-20
+- name: buttress-start-share
+  value: 0.35
+  says: share of the bole's reach from the trunk's axis, its stems' spread and radius, at which a buttress root leaves it, inside the bark
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: maximum-burls
+  value: 16
+  says: most burls one stem of a bole carries
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-lowest
+  value: 0.12
+  says: lowest a burl stands on its stem, as a share of the stem's length
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-highest
+  value: 0.92
+  says: highest a burl stands on its stem, as a share of the stem's length
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-rise-deg
+  value: 25
+  says: degrees a burl rises from level as it leaves its stem
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-reach
+  value: 0.8
+  says: how far a burl stands proud of the bark, as a share of its own radius
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: burl-tip
+  value: 0.35
+  says: radius of a burl at its end, as a share of its radius at the stem
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: maximum-shoots
+  value: 6000
+  says: most hanging shoots one tree's crown may hang; a profile that could hang more is refused
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: maximum-shoot-leaves
+  value: 400
+  says: most leaves one hanging shoot may bear; a profile whose longest shoot bears more is refused
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-variants
+  value: 16
+  says: lengths of hanging shoot drawn once and shared, evenly from the shortest to the longest
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-reach-share
+  value: 0.5
+  says: share of a tip's length, back from its end, along which its shoots hang, so a tip's shoots hang together as one clump
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: shoot-length-variation
+  value: 0.2
+  says: most share by which the seed shortens a shoot from its clump's length, so a clump's hem is ragged
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: shoot-clump-least
+  value: 0.3
+  says: least share of the drop under it a tip's clump of shoots hangs, the seed picking each clump's share up to all of it, so some clumps sweep near the ground and others stop high
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: shoot-heading-variation-deg
+  value: 20
+  says: most degrees a shoot's arch strays either side of the way its tip runs, so a tip's shoots fall as one clump
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: most-stagger
+  value: 0.9
+  says: most share of its parent's length back from its end over which a profile's forks may leave it
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: most-arching
+  value: 1.0
+  says: most share a profile's last order of branches may bend down from its way
+  kind: picked
+  by: weeping willow study, 2026-12-03
+- name: shoot-rise-deg
+  value: 35
+  says: degrees a shoot rises from level as it leaves its tip, before it arches over
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-arch-joints
+  value: 8
+  says: joints a shoot's arch is drawn in
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-joint-length
+  value: 0.5
+  says: metres between the joints of the hanging part of a shoot
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-leaf-angle-deg
+  value: 35
+  says: degrees a shoot's leaf leans off the shoot, toward its end
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-leaf-divergence-deg
+  value: 144
+  says: degrees round the shoot from one leaf to the next, two fifths of a turn
+  kind: picked
+  by: weeping willow study, 2026-12-02
+- name: shoot-leaf-sides
+  value: 6
+  says: longitudinal strips in a hanging shoot's leaf, short of the finest detail
+  kind: picked
+  by: weeping willow study, 2026-12-02

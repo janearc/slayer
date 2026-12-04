@@ -16,6 +16,12 @@ var kinds = []string{"house"}
 func (reading reader) scene(_, value *yaml.Node) error {
 	reading.spaceCoordinates = reading.second && valueOf(value, "setting") == settingSpace
 	made := reading.set
+	noUpperLimit := math.Inf(1)
+	boundedBox := reading.block(map[string]step{
+		"size_x": reading.number(&made.bounds[0], 0, noUpperLimit),
+		"size_y": reading.number(&made.bounds[1], 0, noUpperLimit),
+		"size_z": reading.number(&made.bounds[2], 0, noUpperLimit),
+	})
 	steps := reading.with(map[string]step{
 		"renderer": reading.word(&made.renderer,
 			"gpu", "cpu", "gpu-native-shadows", "gpu-native"),
@@ -58,18 +64,19 @@ func (reading reader) scene(_, value *yaml.Node) error {
 		"utc-offset": reading.quantity(&made.offset, "h", leastOffsetHours, mostOffsetHours),
 		"cameras":    reading.cameras,
 		"set": reading.block(map[string]step{
-			"bounded_box": reading.block(map[string]step{
-				"size_x": reading.number(&made.bounds[0], 0, math.Inf(1)),
-				"size_y": reading.number(&made.bounds[1], 0, math.Inf(1)),
-				"size_z": reading.number(&made.bounds[2], 0,
-					math.Inf(1))}),
-			"assets": reading.assets,
-			"things": reading.things,
-			"stands": reading.stands,
-			"texts":  reading.texts}),
+			"bounded_box": boundedBox,
+			"assets":      reading.assets,
+			"things":      reading.things,
+			"stands":      reading.stands,
+			"fields":      reading.fields,
+			"clear":       reading.keptClear,
+			"texts":       reading.texts}),
 		"climate-normals": reading.text(&made.climateNormals),
 	}, reading.spaceScene())
 	if err := reading.keys(value, steps, nil); err != nil {
+		return err
+	}
+	if err := reading.cleared(); err != nil {
 		return err
 	}
 	if err := reading.foliageByDate(value); err != nil {
@@ -203,7 +210,9 @@ func (reading reader) locationKeys(shot *camera, at *[3]float64) step {
 		"standoff_y": reading.number(&shot.standoff[1],
 			math.Inf(-1), math.Inf(1)),
 		"standoff_z": reading.number(&shot.standoff[2],
-			math.Inf(-1), math.Inf(1))})
+			math.Inf(-1), math.Inf(1)),
+		"standoff_over": reading.word(&shot.over, standoffThing,
+			standoffGround)})
 	places := map[string]step{
 		"loc_relative": off,
 		"at":           reading.three(at, -farthest, farthest),

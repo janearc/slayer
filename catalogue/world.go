@@ -33,7 +33,16 @@ type specimen struct {
 type specimenSource interface {
 	Things(maths.Subspace) ([]thing.Thing, error)
 	Bounds() maths.Box
+	FramingBounds() (maths.Box, bool)
 	Descriptions() []manufacture.AttachedLight
+}
+
+// framingBounds uses a prescribed envelope where the model supplies one.
+func framingBounds(object specimenSource) (maths.Box, bool) {
+	if bounds, prescribed := object.FramingBounds(); prescribed {
+		return bounds, true
+	}
+	return object.Bounds(), false
 }
 
 // construct releases procedural parts after placing their meshes and lamps.
@@ -83,16 +92,19 @@ func (plan plan) compose(entry entry,
 		faces += storedFaces(part.Shape)
 		world.Add(part)
 	}
-	bounds := object.Bounds()
+	bounds, prescribed := framingBounds(object)
 	if plan.Presentation == "cove" {
 		heading := maths.About(maths.YAxis, entry.Yaw*maths.Degree)
-		var count int
-		var err error
 		cameraPoint := entry.camera(plan.Camera)
-		bounds, count, err = addCove(world, bounds, heading.Out(cameraPoint), "quick")
+		studioBounds := bounds
+		if prescribed {
+			studioBounds.Min.Y = object.Bounds().Min.Y
+		}
+		shown, count, err := addCove(world, studioBounds, heading.Out(cameraPoint), "quick")
 		if err != nil {
 			return nil, err
 		}
+		bounds = unionBounds(bounds, shown)
 		faces += count
 	}
 	if faces > plan.FaceLimit {

@@ -31,6 +31,7 @@ var scavengedCandidates = sync.OnceValues(func() ([]string, error) {
 	return names, nil
 })
 
+// checkScavengedCandidates checks that candidate names and their registered model constructors agree.
 func checkScavengedCandidates(names, public []string, models map[string]func() (Kind, error)) error {
 	publicNames := make(map[string]bool, len(public))
 	for _, name := range public {

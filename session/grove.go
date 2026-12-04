@@ -49,10 +49,15 @@ func (stage *staging) populationMist(name string, fade bool, trees []groveTree) 
 	return nil
 }
 
-// groundAt interpolates on the same diagonals as the terrain mesh.
+// groundAt is the height of the ground as it is drawn: the near window's,
+// the made ground's where it is laid, or else the survey's, interpolated
+// on the same diagonals as the terrain mesh.
 func (stage *staging) groundAt(x, z float64) float64 {
 	if stage.near != nil && stage.near.holds(x, z) {
 		return stage.near.height(x, z, stage.lowest)
+	}
+	if height, made := stage.drawnAt(x, z); made {
+		return height
 	}
 	floor := terrainFloor{window: stage.ground, lowest: stage.lowest}
 	return floor.height(x, z)

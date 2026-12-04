@@ -25,6 +25,7 @@ type importCopy struct {
 	info fs.FileInfo
 }
 
+// rollback removes only import copies still owned by the failed save.
 func (copies *importCopies) rollback() {
 	for _, entry := range slices.Backward(copies.created) {
 		info, err := copies.root.Lstat(entry.name)
@@ -34,6 +35,7 @@ func (copies *importCopies) rollback() {
 	}
 }
 
+// directory creates a destination directory and records it for rollback.
 func (copies *importCopies) directory(name string) error {
 	if name == "." {
 		return nil
@@ -65,7 +67,23 @@ func (copies *importCopies) directory(name string) error {
 	return nil
 }
 
+// install copies a checked import resource into the destination root.
 func (copies *importCopies) install(source *os.Root, name string, checked oakland.Source) error {
+	return copies.installChecked(name, checked.Size(), checked.SHA256(), func(output io.Writer) error {
+		return readCheckedCopy(source, name, checked.Size(), checked.SHA256(), output)
+	})
+}
+
+// installBytes gives saved metadata the same rollback and collision rules as assets.
+func (copies *importCopies) installBytes(name string, raw []byte) error {
+	return copies.installChecked(name, int64(len(raw)), sha256.Sum256(raw), func(output io.Writer) error {
+		_, err := output.Write(raw)
+		return err
+	})
+}
+
+// installChecked publishes a checked file without replacing an existing one.
+func (copies *importCopies) installChecked(name string, size int64, digest [32]byte, write func(io.Writer) error) error {
 	if err := copies.directory(filepath.Dir(name)); err != nil {
 		return err
 	}
@@ -73,10 +91,10 @@ func (copies *importCopies) install(source *os.Root, name string, checked oaklan
 		if err != nil {
 			return err
 		}
-		return readCheckedImport(copies.root, name, checked, io.Discard)
+		return readCheckedCopy(copies.root, name, size, digest, io.Discard)
 	}
 	temporary := ".ferruccio-import-" + rand.Text()
-	info, err := copies.writeTemporary(temporary, source, name, checked)
+	info, err := copies.writeTemporary(temporary, write)
 	if err != nil {
 		return err
 	}
@@ -84,7 +102,7 @@ func (copies *importCopies) install(source *os.Root, name string, checked oaklan
 
 	if err := copies.root.Link(temporary, name); err != nil {
 		if errors.Is(err, fs.ErrExist) {
-			return readCheckedImport(copies.root, name, checked, io.Discard)
+			return readCheckedCopy(copies.root, name, size, digest, io.Discard)
 		}
 		return err
 	}
@@ -92,12 +110,13 @@ func (copies *importCopies) install(source *os.Root, name string, checked oaklan
 	return nil
 }
 
-func (copies *importCopies) writeTemporary(temporary string, source *os.Root, name string, checked oakland.Source) (fs.FileInfo, error) {
+// writeTemporary writes an unpublished resource file and returns its identity.
+func (copies *importCopies) writeTemporary(temporary string, write func(io.Writer) error) (fs.FileInfo, error) {
 	file, err := copies.root.OpenFile(temporary, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		return nil, err
 	}
-	writeErr := readCheckedImport(source, name, checked, file)
+	writeErr := write(file)
 	if writeErr == nil {
 		writeErr = file.Sync()
 	}
@@ -109,13 +128,14 @@ func (copies *importCopies) writeTemporary(temporary string, source *os.Root, na
 	return info, nil
 }
 
-func readCheckedImport(root *os.Root, name string, checked oakland.Source, output io.Writer) error {
+// readCheckedCopy streams a resource and verifies its expected size and digest.
+func readCheckedCopy(root *os.Root, name string, size int64, expected [32]byte, output io.Writer) error {
 	info, err := root.Lstat(name)
 	if err != nil {
 		return err
 	}
-	if !info.Mode().IsRegular() || info.Size() != checked.Size() {
-		return fmt.Errorf("the resource differs from the verified import")
+	if !info.Mode().IsRegular() || info.Size() != size {
+		return fmt.Errorf("the resource differs from the source file")
 	}
 	file, err := root.Open(name)
 	if err != nil {
@@ -123,13 +143,12 @@ func readCheckedImport(root *os.Root, name string, checked oakland.Source, outpu
 	}
 	defer file.Close()
 	digest := sha256.New()
-	count, err := io.Copy(io.MultiWriter(output, digest), io.LimitReader(file, checked.Size()+1))
+	count, err := io.Copy(io.MultiWriter(output, digest), io.LimitReader(file, size+1))
 	if err != nil {
 		return err
 	}
-	expected := checked.SHA256()
-	if count != checked.Size() || !bytes.Equal(digest.Sum(nil), expected[:]) {
-		return fmt.Errorf("the resource differs from the verified import")
+	if count != size || !bytes.Equal(digest.Sum(nil), expected[:]) {
+		return fmt.Errorf("the resource differs from the source file")
 	}
 	return nil
 }

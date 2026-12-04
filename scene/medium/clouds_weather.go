@@ -89,32 +89,33 @@ type Storm struct {
 // renderer that asks the same density itself. Equator is how much more
 // cover the equator's belt has, Dry how much less the dry belts have at
 // DryAt, and Track how much more the storm tracks have at TrackAt, each
-// belt Width wide, all latitudes in radians. Stretch is how many times
-// longer along the wind than across a cloud is drawn, and Jet how far, in
-// radians, the winds slide the sky round the axis. A storm turns the sky
-// by Turn radians at its heart, over Size radians of the sphere, and
-// clouds its heart Core more, bar an eye, Eye radii wide, that it clears
-// by EyeClear. Its Arms arms are banded by ArmCover, clearer between,
-// thinning outward. Filament is how much of a noise finer Across times
-// across the wind breaks a streak into filaments. Cluster is how far the
-// equator's belt is broken, in Beads clusters round the body. Storms are
-// where the seed put them.
+// belt Width wide, all latitudes in radians.
 //
-// A sky that is Locked has one face to its sun, toward the unit vector
-// Toward in the medium's frame, and its weather is laid about that point
-// and not by latitude (Yang, Cowan and Abbot 2013, from memory, to
-// shelve): a thick convective Deck of cover at the substellar point, Deck
-// wide in radians of arc; a turbulent belt of Terminator more cover about
-// the terminator, TerminatorWidth wide, broken by finer noise to the
-// extent of Broken; Night less cover from NightFrom radians out, coming
-// on over NightWidth, and a negative Night is more, the air that rose at
-// the substellar point carrying its cloud over the rest of the planet; and
-// Far less again from FarFrom, coming on over FarWidth, where the night's
-// cloud thins. Its whorls turn round the terminator, each the way the
-// rotation turns it in its hemisphere, and as wide and as strong as
-// the seed says; the winds' sliding and stretching are Jet and Stretch,
-// which a locked sky has none of, and Filament is none. Its clouds are
-// Towers: see Top.
+// Stretch is how many times longer along the wind than across a cloud
+// is drawn, and Jet how far, in radians, the winds slide the sky round
+// the axis. A storm turns the sky by Turn radians at its heart, over
+// Size radians of the sphere, and clouds its heart Core more, bar an
+// eye, Eye radii wide, that it clears by EyeClear. Its Arms arms are
+// banded by ArmCover, clearer between, thinning outward.
+//
+// Filament is how much of a noise finer Across times across the wind
+// breaks a streak into filaments. Cluster is how far the equator's belt
+// is broken, in Beads clusters round the body. Storms are where the
+// seed put them.
+//
+// Locked places the same face toward its sun, along Toward in the
+// medium's frame. Cloud patterns are centred on that direction.
+// Deck adds convective cover within DeckWidth radians of the
+// substellar point. Terminator adds a belt of width TerminatorWidth
+// that higher-frequency noise breaks up by Broken.
+//
+// Night reduces cover from NightFrom over NightWidth radians.
+// A negative Night instead adds cover on the night side. Far thins
+// that cover further from FarFrom over FarWidth.
+//
+// Seeded whorls follow rotation around the terminator. Locked skies
+// omit Jet, Stretch and Filament. Top describes their Towers.
+// The authored convection pattern draws on Yang, Cowan and Abbot (2013).
 type CloudWeather struct {
 	Equator, Dry, Track float64
 	Width, DryAt        float64
@@ -285,14 +286,16 @@ func (weather CloudWeather) Cover(direction maths.Vec,
 	return weather.Beaded(latitude, direction), nought
 }
 
-// Table is the weather as numbers for the kernel: the nineteen of Equator,
-// Dry, Track, Width, DryAt, TrackAt, Stretch, Jet, Size, Turn, Core,
-// Filament, Across, Cluster, Beads, Eye, EyeClear, Arms and ArmCover,
-// then each storm's centre and sign, then twenty-one for a locked sky: one
-// where it is locked and nought where it is not, Toward's three, Deck,
-// DeckWidth, Terminator, TerminatorWidth, Night, NightFrom, NightWidth,
-// Broken, TowerBase, TowerWidth, Towers, TowerFrequency, Far, FarFrom,
-// FarWidth, TowerBillow and WhorlThin.
+// Table packs the kernel's weather inputs in order. The first nineteen
+// are Equator, Dry, Track, Width, DryAt, TrackAt, Stretch, Jet, Size,
+// Turn, Core, Filament, Across, Cluster, Beads, Eye, EyeClear, Arms and
+// ArmCover. Each storm then contributes its centre and sign.
+//
+// The locked-sky block starts with a lock flag and Toward's three
+// coordinates. It continues with Deck, DeckWidth, Terminator,
+// TerminatorWidth, Night, NightFrom, NightWidth, Broken, TowerBase,
+// TowerWidth, Towers, TowerFrequency, Far, FarFrom, FarWidth,
+// TowerBillow and WhorlThin.
 func (weather CloudWeather) Table() []float64 {
 	table := make([]float64, 0, weatherNumbers+stormCount*stormNumbers+
 		lockedNumbers)
@@ -334,16 +337,13 @@ func (weather CloudWeather) Relief(direction maths.Vec) float64 {
 		unity+weather.WhorlThin*arms))
 }
 
-// Top is how much of the layer's height a cloud at a direction reaches, from
-// nought to one, which a renderer multiplies the cloud's reach by. A sky
-// that turns has every cloud as tall as its patch says, and it is one. A
-// locked sky has convective towers: tallest at the substellar point, where
-// the air rises, falling to TowerBase of that toward the terminator
-// TowerWidth radians out, and from tower to tower by noise, the least of
-// them Towers lower than the greatest (Yang, Cowan and Abbot 2013, from
-// memory, to shelve, for the tallest cloud being at the substellar point).
-// Finer noise, TowerBillow of it, billows the tops, so that a tower is
-// cauliflower and not a hill.
+// Top gives the fraction of a layer's reach occupied by a cloud.
+// It returns one for an unlocked sky.
+//
+// Locked skies have convective towers tallest at the substellar point
+// (Yang, Cowan and Abbot, 2013). Height falls to TowerBase over
+// TowerWidth radians toward the terminator. Noise varies tower heights
+// across Towers and billows their tops by TowerBillow.
 func (weather CloudWeather) Top(direction maths.Vec) float64 {
 	if !weather.Locked {
 		return unity

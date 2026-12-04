@@ -75,7 +75,7 @@ func TestIdentityCaptureAndDurableIncarnation(t *testing.T) {
 	if err != nil || got != ownerExpected() {
 		t.Fatalf("capture: %+v %v", got, err)
 	}
-	if got.Boot() != ownerTestBoot || got.PID() != 42 || got.Start() != 100 {
+	if got.boot != ownerTestBoot || got.pid != 42 || got.start != 100 {
 		t.Fatal("identity accessors")
 	}
 	if got.Incarnation() != "process-v1."+ownerTestBoot+".42.100" {
@@ -297,7 +297,7 @@ func TestOwnerNativeIdentityAndReapedChild(t *testing.T) {
 	}
 	child := startUsageChild(t)
 	id, err := CaptureOwner(ctx, child.command.Process.Pid)
-	if err != nil || id == own || id.Start() <= own.Start() {
+	if err != nil || id == own || id.start <= own.start {
 		t.Fatalf("child identity: %+v %v", id, err)
 	}
 	if got := ObserveOwner(ctx, id); got.State != OwnerPresent || got.Err != nil {

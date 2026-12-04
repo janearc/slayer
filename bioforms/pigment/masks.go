@@ -35,6 +35,7 @@ func NewPatch(patch Patch) (Mask, error) {
 	return ellipse{patch.Centre, across, normal.Cross(across), normal, radius}, nil
 }
 
+// Coverage evaluates the feathered elliptical patch in its local axes.
 func (patch ellipse) Coverage(point maths.Vec, footprint float64) float64 {
 	delta := point.Sub(patch.centre)
 	first, second := delta.Dot(patch.across), delta.Dot(patch.along)
@@ -84,6 +85,7 @@ func newStroke(stroke Stroke, taper float64) (Mask, error) {
 	return strokeMask{slices.Clone(stroke.Points), stroke.Radius, stroke.Feather, taper}, nil
 }
 
+// Coverage uses the closest point on the stroke to evaluate its feathered coverage.
 func (stroke strokeMask) Coverage(point maths.Vec, footprint float64) float64 {
 	distance := math.Inf(1)
 	progress := 0.0

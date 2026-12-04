@@ -2,74 +2,45 @@ package main
 
 import (
 	"bytes"
-	"math"
 	"os"
-	"strconv"
 	"strings"
 	"testing"
 
 	"charm.land/tone"
 	"github.com/charmbracelet/colorprofile"
+	"github.com/janearc/libreadme/colour"
+	"github.com/janearc/libreadme/profile"
 	"pgregory.net/rapid"
 )
 
-// The two grounds the colours are held to, as hexadecimal, and the least
-// contrast a role may have against its ground. 4.5 to 1 is the WCAG
-// level AA for text of normal size.
+// The two reference grounds against which the semantic colours are tested.
 const (
 	darkGroundHex  = "#1d1430" // defined: the ground of her terminal today
 	lightGroundHex = "#f5f2ea" // defined: a light ground, warm white
-	leastContrast  = 4.5       // defined: WCAG AA for normal text
 )
 
-// The WCAG definition of relative luminance: the linear light of each
-// channel, weighted by how much the eye gives it.
-const (
-	linearKnee   = 0.03928 // defined: the sRGB curve's joint
-	linearSlope  = 12.92   // defined: the straight part of the curve
-	linearOffset = 0.055   // defined: the power part's offset
-	linearScale  = 1.055   // defined: the power part's scale
-	linearPower  = 2.4     // defined: the power part's exponent
-	flare        = 0.05    // defined: the glare WCAG adds to both lights
-	weightRed    = 0.2126  // defined: the eye's weight for red
-	weightGreen  = 0.7152  // defined: the eye's weight for green
-	weightBlue   = 0.0722  // defined: the eye's weight for blue
-	channelMax   = 255.0   // defined: the top of an eight-bit channel
-	hexBase      = 16      // defined: the base of a hexadecimal channel
-	hexBits      = 64      // defined: the width of the parsed number
-)
-
-// linear is an eight-bit channel as linear light.
-func linear(channel float64) float64 {
-	share := channel / channelMax
-	if share <= linearKnee {
-		return share / linearSlope
-	}
-	return math.Pow((share+linearOffset)/linearScale, linearPower)
-}
-
-// luminance is the relative luminance of a colour written as #rrggbb.
-func luminance(t *testing.T, hex string) float64 {
+// accentFloor reads the measured floor for semantic terminal roles.
+func accentFloor(t *testing.T) float64 {
 	t.Helper()
-	whole, err := strconv.ParseUint(strings.TrimPrefix(hex, "#"), hexBase,
-		hexBits)
+	personal, err := profile.Current()
 	if err != nil {
 		t.Fatal(err)
 	}
-	const channelWidth = 8 // defined: bits in a channel
-	red := float64(whole >> (2 * channelWidth) & 0xff)
-	green := float64(whole >> channelWidth & 0xff)
-	blue := float64(whole & 0xff)
-	return weightRed*linear(red) + weightGreen*linear(green) +
-		weightBlue*linear(blue)
+	return personal.Contrast.ChipMin
 }
 
 // contrast is the WCAG contrast ratio of a key against a ground.
 func contrast(t *testing.T, key tone.Key, groundHex string) float64 {
 	t.Helper()
-	inkLight, groundLight := luminance(t, key.Hex()), luminance(t, groundHex)
-	return (max(inkLight, groundLight) + flare) /
-		(min(inkLight, groundLight) + flare)
+	ink, err := colour.Parse(key.Hex())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ground, err := colour.Parse(groundHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return colour.Contrast(ink.RGB, ground.RGB)
 }
 
 // groundHexOf is the hexadecimal of the ground a role set is for.
@@ -83,6 +54,7 @@ func groundHexOf(under ground) string {
 // TestEveryRoleReadsOnItsGround is the guard: no role has less than 4.5
 // to 1 against the ground it is meant for.
 func TestEveryRoleReadsOnItsGround(t *testing.T) {
+	leastContrast := accentFloor(t)
 	for _, under := range []ground{darkGround, lightGround} {
 		for kind, choice := range rolesOn(under) {
 			ratio := contrast(t, choice.key, groundHexOf(under))
@@ -98,6 +70,7 @@ func TestEveryRoleReadsOnItsGround(t *testing.T) {
 // guard says no. Charple, which the first plan gave the marker, is under
 // the line on the dark ground, and so is Malibu on the light one.
 func TestTheGuardRefusesAPaleKey(t *testing.T) {
+	leastContrast := accentFloor(t)
 	if got := contrast(t, tone.Charple, darkGroundHex); got >= leastContrast {
 		t.Errorf("Charple on dark is %.2f to 1", got)
 	}
@@ -472,8 +445,15 @@ func TestRefusalsAreOnlyPaintedAtTheTerminal(t *testing.T) {
 	if got := inside.refusalsTo(&out); got != &out {
 		t.Errorf("a buffer was wrapped")
 	}
-	if got := inside.refusalsTo(os.Stdout); got != os.Stdout {
-		t.Errorf("stdout was wrapped")
+	// The Go JSON test runner aliases stderr to stdout. Use a distinct
+	// file to check that refusal painting is limited to the error stream.
+	other, err := os.Open(os.DevNull)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	if got := inside.refusalsTo(other); got != other {
+		t.Errorf("another file was wrapped")
 	}
 }
 

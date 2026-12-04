@@ -7,6 +7,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+// vehicleRecipe reads a profile path, registered model and optional vehicle view.
 func (reading reader) vehicleRecipe(name, block *yaml.Node) error {
 	var file, model, view string
 	if err := reading.keys(block, map[string]step{

@@ -60,14 +60,11 @@ var fixtures = []fixture{
 	{"back-right", "strobe", 64, 263142.8, 2148397.1, 305},
 }
 
-// fireRecipe is the wood fire from fire-night's 13-night-film.yaml,
-// "the frames for this came out STUNNING", its flames 24 m tall
-// and its absorption a fifth, so a flame that size looks as deep.
+// fireRecipe adapts the wood fire in fire-night's 13-night-film.yaml.
+// The flames rise 24 m and absorption is one fifth.
 //
-// it bursts from the towers' top decks (2026-11-10: "bar 97.1 is
-// when the fires should BURST from the towers"), so its sources are
-// eight over a disc 5 m across, the deck's depth, not the lake fire's
-// 24 over 24 m; sparks thrown from 16 m. No smoke yet.
+// At bar 97.1 the eight sources fire from the tower decks across a
+// disc 5 m wide. Sparks start 16 m above the deck.
 const fireRecipe = `  recipes:
     the moonlake fire:
       kind: fire

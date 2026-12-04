@@ -15,6 +15,7 @@ type thighColumn struct {
 	top, bottom, fromY, toY      float64
 }
 
+// point interpolates the thigh root transition along one chart column.
 func (column thighColumn) point(share float64) maths.Vec {
 	radius := hermite(column.radius, 1, column.fromRadius, column.toRadius, share)
 	point := column.origin.Add(column.radial.Scale(radius))
@@ -32,6 +33,7 @@ func orderedSlopes(start, end, from, to float64) (float64, float64) {
 	return direction * startSpeed, direction * endSpeed
 }
 
+// meridianTangent chooses a surface tangent for a thigh meridian in its local basis.
 func meridianTangent(wall, across, radial maths.Vec) maths.Vec {
 	cross := across.X*radial.Z - across.Z*radial.X
 	if math.Abs(cross) <= 1e-10 {
@@ -42,6 +44,7 @@ func meridianTangent(wall, across, radial maths.Vec) maths.Vec {
 	return wall.Sub(across.Scale(drift))
 }
 
+// thighColumns builds the transition columns from the hip rim into the limb loft.
 func thighColumns(model *humanMesh, limb limbSweep, boundary skinBoundary, angles rimAngles) []thighColumn {
 	joinAt := limb.blendEnd
 	section := limbSectionAt(limb.stations, joinAt)

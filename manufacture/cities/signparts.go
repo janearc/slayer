@@ -75,8 +75,8 @@ func (job signJob) fixing(wide, high float64) []placedElement {
 		drawing.fixed("sign-bolt-side")
 	inset, head := drawing.fixed("sign-bolt-inset"),
 		drawing.fixed("sign-bolt-head")
-	parts := []placedElement{put("sign plate", Box{wide, high, thick}, job.frame,
-		maths.V(-wide/half, -high/half, -thick))}
+	parts := []placedElement{putAt("sign plate", Box{wide, high, thick}, job.frame,
+		-wide/half, -high/half, -thick)}
 	for _, across := range []float64{-1, 1} {
 		for _, up := range []float64{-1, 1} {
 			at := maths.V(across*(wide/half-inset), up*(high/half-inset), 0)

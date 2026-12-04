@@ -84,13 +84,13 @@ func Line(row Kind, from uint64, boxed Boxed) string {
 // member's placement), any other shape by every field it holds. A texture
 // is written by its fields and by the colours it gives at six places.
 //
-// Equal digests mean the same object in all of that, byte for byte. What a
-// digest does not cover: what a function, channel or unsafe pointer does,
-// which is written as there or not and counted in boxed; the contents of a
-// mesh's fibre field, written as there or not; the trees and locks that
-// meshes and other values build for themselves, which are left out; and a
-// thing's motion at any time but zero. A nil boxed is allowed, and counts
-// nothing. A material that is on several things is counted once.
+// Equal digests mean the covered values agree byte for byte. Functions,
+// channels, unsafe pointers and mesh fibre fields are recorded only as
+// present or absent. The digest skips internal caches and locks and
+// samples motion at time zero.
+//
+// A nil boxed counter is allowed. A material shared by several things
+// is counted once.
 func Digest(made []thing.Thing, boxed Boxed) string {
 	if boxed == nil {
 		boxed = Boxed{}

@@ -45,15 +45,15 @@ func (facade facade) flowerBox(opening facadeOpening) []placedElement {
 	top := facade.foot(opening)
 	extra := opening.Extra
 	parts := []placedElement{
-		put("planter", Box{opening.Width, high, deep}, extra.Planter,
-			maths.V(opening.Left, top-high, 0)),
-		put("foliage", Box{opening.Width - 2*bloom/half, bloom, deep - bloom},
-			extra.Leaf, maths.V(opening.Left+bloom/half, top, bloom/half)),
+		putAt("planter", Box{opening.Width, high, deep}, extra.Planter,
+			opening.Left, top-high, 0),
+		putAt("foliage", Box{opening.Width - 2*bloom/half, bloom, deep - bloom},
+			extra.Leaf, opening.Left+bloom/half, top, bloom/half),
 	}
 	for along := pitch / half; along+bloom < opening.Width; along += pitch {
-		parts = append(parts, put("bloom", Box{bloom, bloom, bloom},
-			extra.Bloom, maths.V(opening.Left+along, top+bloom/half,
-				(deep-bloom)/half)))
+		parts = append(parts, putAt("bloom", Box{bloom, bloom, bloom},
+			extra.Bloom, opening.Left+along, top+bloom/half,
+			(deep-bloom)/half))
 	}
 	return parts
 }
@@ -61,9 +61,9 @@ func (facade facade) flowerBox(opening facadeOpening) []placedElement {
 // aircon is an air-conditioning unit hung on the wall under a window.
 func (facade facade) aircon(opening facadeOpening) []placedElement {
 	wide, high := facade.measured("unit-width"), facade.measured("unit-height")
-	return []placedElement{put("unit", Box{wide, high, facade.measured("unit-depth")},
-		opening.Extra.Unit, maths.V(opening.Left+(opening.Width-wide)/half,
-			facade.foot(opening)-high-facade.Finish.SillThickness, 0))}
+	return []placedElement{putAt("unit", Box{wide, high, facade.measured("unit-depth")},
+		opening.Extra.Unit, opening.Left+(opening.Width-wide)/half,
+		facade.foot(opening)-high-facade.Finish.SillThickness, 0)}
 }
 
 // balcony is a floor under a window, standing out of the wall, with a rail
@@ -74,8 +74,8 @@ func (facade facade) balcony(opening facadeOpening) []placedElement {
 	slab, rail := facade.measured("balcony-slab"), facade.measured("rail-top")
 	left, wide := opening.Left-side, opening.Width+2*side
 	floor := facade.foot(opening)
-	parts := []placedElement{put("balcony", Box{wide, slab, deep}, facade.Wall,
-		maths.V(left, floor-slab, 0))}
+	parts := []placedElement{putAt("balcony", Box{wide, slab, deep}, facade.Wall,
+		left, floor-slab, 0)}
 	parts = append(parts, facade.rails(left, floor, wide, deep, rail)...)
 	return append(parts, facade.uprights(left, floor, wide, deep, rail)...)
 }
@@ -86,12 +86,12 @@ func (facade facade) rails(left, floor, wide, deep, rail float64) []placedElemen
 	bar := facade.measured("rail-bar")
 	top := floor + rail - bar
 	return []placedElement{
-		put("handrail", Box{wide, bar, bar}, facade.Iron, maths.V(left, top,
-			deep-bar)),
-		put("handrail", Box{bar, bar, deep}, facade.Iron,
-			maths.V(left, top, 0)),
-		put("handrail", Box{bar, bar, deep}, facade.Iron,
-			maths.V(left+wide-bar, top, 0)),
+		putAt("handrail", Box{wide, bar, bar}, facade.Iron, left, top,
+			deep-bar),
+		putAt("handrail", Box{bar, bar, deep}, facade.Iron,
+			left, top, 0),
+		putAt("handrail", Box{bar, bar, deep}, facade.Iron,
+			left+wide-bar, top, 0),
 	}
 }
 
@@ -103,15 +103,15 @@ func (facade facade) uprights(left, floor, wide, deep, rail float64) []placedEle
 	high := rail - facade.measured("rail-bar")
 	var parts []placedElement
 	for along := pitch / half; along+thin <= wide; along += pitch {
-		parts = append(parts, put("upright", Box{thin, high, thin}, facade.Iron,
-			maths.V(left+along, floor, deep-thin)))
+		parts = append(parts, putAt("upright", Box{thin, high, thin}, facade.Iron,
+			left+along, floor, deep-thin))
 	}
 	for along := pitch / half; along < deep-thin; along += pitch {
 		parts = append(parts,
-			put("upright", Box{thin, high, thin}, facade.Iron,
-				maths.V(left, floor, along)),
-			put("upright", Box{thin, high, thin}, facade.Iron,
-				maths.V(left+wide-thin, floor, along)))
+			putAt("upright", Box{thin, high, thin}, facade.Iron,
+				left, floor, along),
+			putAt("upright", Box{thin, high, thin}, facade.Iron,
+				left+wide-thin, floor, along))
 	}
 	return parts
 }
@@ -178,8 +178,8 @@ func (facade facade) dish() []placedElement {
 	lean := maths.Rotation(maths.XAxis, -facade.measured("dish-tilt")*
 		maths.Degree)
 	return []placedElement{
-		put("arm", Box{armWidth, armWidth, arm}, facade.Iron,
-			maths.V(across, high, 0)),
+		putAt("arm", Box{armWidth, armWidth, arm}, facade.Iron,
+			across, high, 0),
 		{Place: maths.NewSubspace(maths.V(across-size/half, high, arm), lean,
 			0), Element: solid{Name: "dish", Material: facade.Fixtures.Receiver,
 			Form: Box{size, size, armWidth}}},
@@ -199,8 +199,8 @@ const (
 // edge.
 func (facade facade) pipe() []placedElement {
 	size := facade.measured("pipe-size")
-	return []placedElement{put("pipe", Box{size, facade.Height, size}, facade.Iron,
-		maths.V(facade.Width-facade.measured("pipe-edge")-size, 0, 0))}
+	return []placedElement{putAt("pipe", Box{size, facade.Height, size}, facade.Iron,
+		facade.Width-facade.measured("pipe-edge")-size, 0, 0)}
 }
 
 // cable is a cable run along the face under the windows of the first
@@ -211,11 +211,11 @@ func (facade facade) cable() []placedElement {
 	}
 	size := facade.measured("cable-size")
 	run := facade.floorAt(1) + cableUnder
-	parts := []placedElement{put("cable", Box{facade.Width, size, size}, facade.Iron,
-		maths.V(0, run, 0))}
+	parts := []placedElement{putAt("cable", Box{facade.Width, size, size}, facade.Iron,
+		0, run, 0)}
 	for _, share := range []float64{cableFirst, cableSecond} {
-		parts = append(parts, put("cable", Box{size, run, size}, facade.Iron,
-			maths.V(facade.Width*share, 0, 0)))
+		parts = append(parts, putAt("cable", Box{size, run, size}, facade.Iron,
+			facade.Width*share, 0, 0))
 	}
 	return parts
 }
@@ -242,12 +242,12 @@ func (facade facade) laundry() []placedElement {
 	reach, size := facade.measured("line-reach"), facade.measured("line-size")
 	high := facade.floorAt(1) + left.Sill + left.Height*laundryUp
 	parts := []placedElement{
-		put("pole", Box{armWidth, armWidth, reach}, facade.Iron,
-			maths.V(from, high, 0)),
-		put("pole", Box{armWidth, armWidth, reach}, facade.Iron,
-			maths.V(to-armWidth, high, 0)),
-		put("line", Box{to - from, size, size}, facade.Iron,
-			maths.V(from, high, reach)),
+		putAt("pole", Box{armWidth, armWidth, reach}, facade.Iron,
+			from, high, 0),
+		putAt("pole", Box{armWidth, armWidth, reach}, facade.Iron,
+			to-armWidth, high, 0),
+		putAt("line", Box{to - from, size, size}, facade.Iron,
+			from, high, reach),
 	}
 	return append(parts, facade.washing(from, to, high, reach)...)
 }
@@ -262,9 +262,9 @@ func (facade facade) washing(from, to, high, reach float64) []placedElement {
 	wide, drop := facade.measured("cloth-width"), facade.measured("cloth-drop")
 	var parts []placedElement
 	for index, along := 0, from+washingGap; along+wide < to-washingGap; index++ {
-		parts = append(parts, put("washing", Box{wide, drop, washingThick},
+		parts = append(parts, putAt("washing", Box{wide, drop, washingThick},
 			facade.Fixtures.Cloth[index%len(facade.Fixtures.Cloth)],
-			maths.V(along, high-drop, reach)))
+			along, high-drop, reach))
 		along += wide + washingGap
 	}
 	return parts
@@ -301,8 +301,8 @@ func (facade facade) plinthTo(from, to, high, proud float64) []placedElement {
 	if !(to > from) {
 		return nil
 	}
-	return []placedElement{put("plinth", Box{to - from, high, proud},
-		facade.Fixtures.Stone, maths.V(from, 0, 0))}
+	return []placedElement{putAt("plinth", Box{to - from, high, proud},
+		facade.Fixtures.Stone, from, 0, 0)}
 }
 
 // sign is a board over the door of the ground floor, above its awning.
@@ -312,11 +312,11 @@ func (facade facade) sign() []placedElement {
 			continue
 		}
 		wide := facade.measured("sign-width")
-		return []placedElement{put("sign", Box{wide, facade.measured("sign-height"),
+		return []placedElement{putAt("sign", Box{wide, facade.measured("sign-height"),
 			facade.measured("sign-thick")}, facade.Fixtures.Board,
-			maths.V(opening.Left+(opening.Width-wide)/half, opening.Sill+
+			opening.Left+(opening.Width-wide)/half, opening.Sill+
 				opening.Height+facade.measured("awning-rise")+
-				facade.measured("sign-rise"), 0))}
+				facade.measured("sign-rise"), 0)}
 	}
 	return nil
 }

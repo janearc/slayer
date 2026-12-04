@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"fmt"
 	"math"
+	"sync"
 
 	"github.com/janearc/celestial/measure"
 	"github.com/janearc/puzzlemouth/yamlfile"
@@ -461,6 +462,20 @@ func (size alfaSizes) build(assembly *instrumentAssembly, detail string) {
 // alfaBoat is the maker of the boat, on its keel in its own space.
 type alfaBoat struct{ finish string }
 
+// alfaEnvelope encloses every representation of the fixed hull and
+// fittings, including the masts that only demo draws.
+var alfaEnvelope = sync.OnceValue(func() maths.Box {
+	bounds := partBounds(nil)
+	for _, detail := range Complexities() {
+		assembly := alfaRead.laid(detail)
+		bounds = enclosing(bounds, partBounds(assembly.object.parts))
+	}
+	return bounds
+})
+
+// extent gives both finishes the same physical box at every detail.
+func (alfaBoat) extent(seed) (maths.Box, error) { return alfaEnvelope(), nil }
+
 // alfaRows supplies the boat by name. A sizes file that cannot be read
 // stops the build, as the other embedded data files do.
 func alfaRows() map[string]maker {
@@ -475,7 +490,7 @@ func (row alfaBoat) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
-// madeAt builds the boat at a detail, its box round every part. Its
+// madeAt builds the boat at a detail with its common physical box. Its
 // repeated flat parts are kept as shared mesh groups.
 func (row alfaBoat) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
@@ -492,12 +507,11 @@ func (row alfaBoat) madeAt(from seed, detail string) (good, error) {
 		size.dressed = dressed
 	}
 	assembly := size.laid(detail)
-	bounds := partBounds(assembly.object.parts)
 	if err := assembly.shareRepeats(); err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
 	}
-	object, err := assembly.finish(bounds)
+	object, err := assembly.finish(alfaEnvelope())
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err

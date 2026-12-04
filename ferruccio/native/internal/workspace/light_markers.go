@@ -41,6 +41,7 @@ type lightMarker struct {
 	label string
 }
 
+// visibleLightMarkers projects visible scene lights into the working viewport.
 func visibleLightMarkers(scene *placement.DisplayScene) []lightMarker {
 	var visible []lightMarker
 	for _, light := range scene.Lights {
@@ -83,6 +84,7 @@ func (view *imageView) drawLightMarkers(canvas widget.Canvas, fitted geometry.Re
 	}
 }
 
+// drawLightSymbol draws the light marker and its projected direction cue.
 func drawLightSymbol(canvas widget.Canvas, at geometry.Point, projection placement.LightProjection) {
 	canvas.DrawCircle(at, 6, appearance.Panel)
 	canvas.StrokeCircle(at, 4, appearance.Cyan, 2)
@@ -97,6 +99,7 @@ func drawLightSymbol(canvas widget.Canvas, at geometry.Point, projection placeme
 	canvas.DrawLine(end, geometry.Pt(end.X-x*6-y*4, end.Y-y*6+x*4), appearance.Cyan, 2)
 }
 
+// lightLabelBounds measures and places the light label inside the view.
 func lightLabelBounds(canvas widget.Canvas, clip geometry.Rect, at geometry.Point, label string, size float32) geometry.Rect {
 	width, height := canvas.MeasureText(label, size, false)+12, size+8
 	if width > clip.Width() || height+8 > clip.Height() {
@@ -110,6 +113,7 @@ func lightLabelBounds(canvas widget.Canvas, clip geometry.Rect, at geometry.Poin
 	return geometry.Rect{Min: geometry.Pt(x, y), Max: geometry.Pt(x+width, y+height)}
 }
 
+// intersectsLightLabel checks a candidate label against the already placed labels.
 func intersectsLightLabel(next geometry.Rect, labels []geometry.Rect) bool {
 	for _, label := range labels {
 		if next.Intersects(label) {

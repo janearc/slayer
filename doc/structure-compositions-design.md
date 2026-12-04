@@ -6,18 +6,20 @@ hub-bridge sketch. For the implemented input see [sets](sets.md).
 
 ## Boundary
 
-A composition is data read when a set is read. It describes named parts,
-measures, placements, connections and roads. Code owns a small vocabulary of
-parts and the checks; data owns a particular structure. A set can contain a
-composition inline or name a YAML file relative to the set file. Both paths
-produce the same checked, immutable construction. The set's existing recipe
-and placement path then makes it, so seed, placement and detail work as for
-other manufactured things. No new executable or command is needed.
+A composition is data read when a set is read. It describes named parts, measures,
+placements, connections and roads. Code owns a small vocabulary of parts and the checks;
+data owns a particular structure.
+
+A set can contain a composition inline or name a YAML file relative to the set file.
+Both paths produce the same checked, immutable construction. The set's existing recipe
+and placement path then makes it, so seed, placement and detail work as for other
+manufactured things. No new executable or command is needed.
 
 `set.Recipe.Construction` currently selects `manufacture.Kind`, and a
 `kind` wraps a `maker` with `made`, `extent` and `seen`. Add a composition
 constructor at that boundary, backed by cities' `Design` and its existing
 rendering/placement adapter. Do not add every composition to `table()`.
+
 Reading, resolving and checking must finish before staging or drawing; retain
 the resolved data, not a path to reread halfway through a draw. The recipe's
 digest and every draw/kept-still cache key must include the actual resolved
@@ -91,26 +93,31 @@ the under-deck and side storey bands, windows, columns, stays on both sides
 of each arm, and road connections to the shores. A helix road specifies
 centre, radius, start angle, turns, start and end elevations, width, and
 orientation. A road is a continuous path, not merely a decorative deck.
+
 IDs are unique across parts and roads. Reject unknown keys, types, duplicate
 IDs, unresolved references, nonfinite or nonpositive dimensions, impossible
 counts, and mutually exclusive keys. Errors name file, composition and part.
 Bound file size, part count, fan count and path subdivision before allocation.
+
 A file reference resolves relative to its containing set, with an explicit
 error for an in-memory set without a usable base path. Do not allow recursive
 composition includes in version 1. Update both set reader routes and the set
 schema together, with matching refusal tests.
 
-The gate's void is edited by changing leg heights, tower's base and height in
-the YAML; all of those values must stay consistent. Version 1 does not imply
-that editing a single value automatically shifts dependent parts. To meet
-the one-edit demonstration without compiled constants, add a small named
+The gate's void is edited by changing leg heights, tower's base and height in the YAML;
+all of those values must stay consistent. Version 1 does not imply that editing a single
+value automatically shifts dependent parts.
+
+To meet the one-edit demonstration without compiled constants, add a small named
 parameter/reference facility: `parameters: {void: 220}`, with a typed
-`{parameter: void}` scalar used for leg height and tower base; a body specified
-by `top: 750` and `size: [250, 0, 250]` derives its height from its
-base; zero is the explicit height placeholder. The same reference is changed
-to 300 in the second draw. References resolve before geometry and checks;
-unknown names, nonnumeric values and invalid resulting dimensions are
-errors. Parameters are numeric literals, so references cannot contain cycles. No general arithmetic or executable templating is needed.
+`{parameter: void}` scalar used for leg height and tower base; a body specified by
+`top: 750` and `size: [250, 0, 250]` derives its height from its base; zero is the
+explicit height placeholder.
+
+The same reference is changed to 300 in the second draw. References resolve before
+geometry and checks; unknown names, nonnumeric values and invalid resulting dimensions
+are errors. Parameters are numeric literals, so references cannot contain cycles. No
+general arithmetic or executable templating is needed.
 
 ## Parts and existing work
 
@@ -156,49 +163,52 @@ These are geometric authoring checks, not a structural engineering or load
 calculation. No claim of strength, stability, collision clearance or vehicle
 safety follows from passing them.
 
-Each solid has a contact surface or a declared support relation, checked
-against the resolved geometry with one documented metre tolerance. Ground or
-seabed roots must actually meet the composition's explicitly declared datum;
-`ground: true` cannot make a floating part pass. For a resting connection,
-check that the lower face meets a support's upper face and has positive
-horizontal overlap. Resolve the directed support graph from rooted parts;
-reject missing links, unsupported parts and cycles that have no rooted route.
-For multiple legs require the declared contacts to exist; this check does not
-prove the body is balanced. Window ribbons are attached to a named face and
-validated against it, rather than asked to stand independently.
+Each solid has a contact surface or a declared support relation, checked against the
+resolved geometry with one documented metre tolerance. Ground or seabed roots must
+actually meet the composition's explicitly declared datum; `ground: true` cannot make a
+floating part pass. For a resting connection, check that the lower face meets a
+support's upper face and has positive horizontal overlap.
 
-A stay or hanger has two endpoints, each geometrically on its named part.
-Its direction of support is explicit: the deck depends on the stay and the
-stay leads to the anchored tower; touching the deck at its other endpoint is
-not a circular claim that the deck anchors itself. Each member of a fan is
-checked, not only the fan's bounding box. A hanging band can depend on an
-anchored deck; its attachment points must actually meet the deck. Validate
-all attachments and root reachability before making geometry. A displaced
-endpoint, floating foot and unrooted cycle each get a named refusal.
+Resolve the directed support graph from rooted parts; reject missing links, unsupported
+parts and cycles that have no rooted route. For multiple legs require the declared
+contacts to exist; this check does not prove the body is balanced. Window ribbons are
+attached to a named face and validated against it, rather than asked to stand
+independently.
 
-For each road, check its full ordered path and all joins from one declared
-end to the other. Grade is absolute vertical rise divided by horizontal run,
-not slope angle: straight segments use their endpoints; a constant-radius,
-constant-rise helix uses `abs(rise)/(2*pi*radius*abs(turns))`. Zero horizontal
-run, discontinuity, reversed or disconnected joins, and any grade over 0.04
-are refused by road and segment name. A road must lie on its declared support
-surface; a valid slope in empty space is not a drivable crossing. If a later
-road form has varying grade, it needs an analytic maximum or a conservative
-bound; sparse point sampling is not proof of the limit. Check ramps and
-shore connections as part of the end-to-end route, not just the level spans.
+A stay or hanger has two endpoints, each geometrically on its named part. Its direction
+of support is explicit: the deck depends on the stay and the stay leads to the anchored
+tower; touching the deck at its other endpoint is not a circular claim that the deck
+anchors itself.
+
+Each member of a fan is checked, not only the fan's bounding box. A hanging band can
+depend on an anchored deck; its attachment points must actually meet the deck. Validate
+all attachments and root reachability before making geometry. A displaced endpoint,
+floating foot and unrooted cycle each get a named refusal.
+
+For each road, check its full ordered path and all joins from one declared end to the
+other. Grade is absolute vertical rise divided by horizontal run, not slope angle:
+straight segments use their endpoints; a constant-radius, constant-rise helix uses
+`abs(rise)/(2*pi*radius*abs(turns))`. Zero horizontal run, discontinuity, reversed or
+disconnected joins, and any grade over 0.04 are refused by road and segment name.
+
+A road must lie on its declared support surface; a valid slope in empty space is not a
+drivable crossing. If a later road form has varying grade, it needs an analytic maximum
+or a conservative bound; sparse point sampling is not proof of the limit. Check ramps
+and shore connections as part of the end-to-end route, not just the level spans.
 
 ## Proof and migration
 
-Test the reader's two forms, path resolution, changed external bytes, bad
-references and all limits. For every primitive test geometry, placement and
-refusals, with anti-tests that actually perturb the condition under test.
-Test rooted and floating structures, detached fan ends, cycles and valid
-hanging assemblies. Test 4% exactly, just above it, zero run, disconnected
-roads and helices in both directions. A fixture makes the gate from data;
-compare its geometry and ferruccio wireframe with the sketch's wireframe 08, then change void
-220 to 300 in YAML and redraw with the same binary. Record the binary and
-input digests, both outputs and the named refusals of deliberately invalid
-compositions. Draws use the brief's Scrooge, shelf and cache settings.
+Test the reader's two forms, path resolution, changed external bytes, bad references and
+all limits. For every primitive test geometry, placement and refusals, with anti-tests
+that actually perturb the condition under test. Test rooted and floating structures,
+detached fan ends, cycles and valid hanging assemblies. Test 4% exactly, just above it,
+zero run, disconnected roads and helices in both directions.
+
+A fixture makes the gate from data; compare its geometry and ferruccio wireframe with
+the sketch's wireframe 08, then change void 220 to 300 in YAML and redraw with the same
+binary. Record the binary and input digests, both outputs and the named refusals of
+deliberately invalid compositions. Draws use the brief's Scrooge, shelf and cache
+settings.
 
 The existing tower, condominium and bridge could migrate later by mapping
 culture-driven decisions into explicit reusable part inputs, preserving seed,
@@ -206,6 +216,7 @@ detail, materials and reference geometry. Their present interfaces and kinds
 stay put in this work. Culture YAML should eventually be loadable from disk
 with explicit provenance and cache invalidation, so an authored culture need
 not require a rebuild; its embedded copies can remain a versioned default.
+
 Moving it is outside this change.
 
 ## Manufacture taxonomy
@@ -220,13 +231,16 @@ This design also calls for compact taxonomic structure and shared
 constructors. The current `manufacture` is a single Go package with extensive private helpers
 and 957 files below it; moving species to Go subpackages changes visibility
 and risks import cycles, so moving files into directories is not sufficient.
+
 The numbered Humboldt squid and Hatz files include distinct successive designs,
 not merely fragments: catalogue their registered kinds, dependencies and
 reference geometry before deciding which variants can share a constructor.
+
 Keep existing kind names and geometry contracts while extracting general
 mollusc/squid features into lower-level packages that do not import their
 callers. Species constructors should pass their own parameters to shared
 constructors; do not disguise duplicated species builders as inheritance.
+
 Move one coherent family at a time, preserve source attribution, update
 callers, and prove each existing kind still resolves and keeps its expected
 geometry. Inventory all numbered families rather than assuming those two are
@@ -240,6 +254,7 @@ wireframe proof were revised. For the current fixture see [sets](sets.md).
 
 The first data fixture has a 36 m under-deck envelope: ten 3.5 m floors
 and a 1 m base. Each deck road joins grounded shore blocks via ramps.
+
 The lower approaches rise 61 m over 1550 m; the upper rise 77 m over
 2000 m. Both are below 4%. The shore blocks represent support, not a
 terrain or water scene. Its lower deck has its own stays; the sketch's

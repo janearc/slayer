@@ -281,6 +281,7 @@ number of it is picked by eye, in metres; none is engineering.
   largest and its looks are picked, in
   [its sizes file](../manufacture/j58.yaml). It is its own kind so that
   a nacelle or a stand can place it by its mount.
+
   The catalogue display uses six 130 mm bypass ducts in an authored
   1.58 m envelope. A [J58 display recipe](model/gadgets/engine-displays.md)
   can change both dimensions together.

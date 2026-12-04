@@ -152,3 +152,17 @@ func TestValuesChangeWithTheFrame(t *testing.T) {
 		t.Error("words change")
 	}
 }
+
+// TestInkResolutionLeavesTheCellAloneOnFailure checks that a refused
+// foreground or background cannot leave a partly initialized cell.
+func TestInkResolutionLeavesTheCellAloneOnFailure(t *testing.T) {
+	on := grid{theme: dusk}
+	before := Cell{Rune: 'X', Fg: rgba("#aabbcc"), Bg: rgba("#223344")}
+	for _, roles := range [][2]string{{"missing", ""}, {"ink", "missing"}} {
+		cell := before
+		err := on.inked(&cell, roles[0], roles[1])
+		if !errors.Is(err, ErrHud) || cell != before {
+			t.Errorf("roles %q made %+v with error %v, want the cell unchanged", roles, cell, err)
+		}
+	}
+}

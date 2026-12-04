@@ -29,7 +29,7 @@ func (sphere Sphere) Position(location Location) (maths.Vec, error) {
 	point := maths.V(radius*cosLatitude*math.Sin(deltaLongitude),
 		(height-sphere.height)-2*radius*haversine,
 		radius*(-math.Sin(deltaLatitude)-2*sinAnchor*cosLatitude*lonHalf*lonHalf))
-	if !finitePoint(point) {
+	if !point.Finite() {
 		return maths.Vec{}, fmt.Errorf("frame: spherical position overflow")
 	}
 	return point, nil
@@ -40,7 +40,7 @@ func (sphere Sphere) radial(point maths.Vec) (maths.Vec, float64, error) {
 	if err := sphere.valid(); err != nil {
 		return maths.Vec{}, 0, err
 	}
-	if !finitePoint(point) {
+	if !point.Finite() {
 		return maths.Vec{}, 0, fmt.Errorf("frame: non-finite world position")
 	}
 	radial := point.Sub(sphere.Centre())

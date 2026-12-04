@@ -72,6 +72,11 @@ type Size struct {
 	width, height, rays int
 }
 
+// Dimensions gives the preview's width, height and rays per side.
+func (size *Size) Dimensions() (width, height, rays int) {
+	return size.width, size.height, size.rays
+}
+
 // within says whether x is from low to high, both included.
 func within(x, low, high int) bool {
 	return x >= low && x <= high
@@ -153,7 +158,17 @@ func (slayer *Slayer) drawArgv(setPath, picturePath string,
 // own assess verb. A refusal carries the end of what slayer printed,
 // at most 600 bytes of it.
 func (slayer *Slayer) Assess(ctx context.Context, setPath string) error {
-	out, err := slayer.runner.Run(ctx, slayer.root, slayer.assessArgv(setPath))
+	return slayer.AssessFrom(ctx, setPath, setPath)
+}
+
+// AssessFrom reads a frozen set while resolving relative files from its
+// original authored path.
+func (slayer *Slayer) AssessFrom(ctx context.Context, setPath, original string) error {
+	args := slayer.assessArgv(setPath)
+	if original != setPath {
+		args = append(args, "--source-path", original)
+	}
+	out, err := slayer.runner.Run(ctx, slayer.root, args)
 	if err != nil {
 		return fmt.Errorf("rash/bench: slayer assess %s failed: %w\n%s",
 			setPath, err, clipEnd(out))

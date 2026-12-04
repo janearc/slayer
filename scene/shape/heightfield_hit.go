@@ -24,7 +24,7 @@ func (field *HeightField) IntersectExact(r maths.Ray, near,
 		!(near < far) || math.IsNaN(near) || math.IsNaN(far) {
 		return 0, false
 	}
-	if !finiteHeightfieldVec(r.At) || !finiteHeightfieldVec(r.Dir) ||
+	if !r.At.Finite() || !r.Dir.Finite() ||
 		r.Dir == (maths.Vec{}) {
 		return 0, false
 	}
@@ -89,13 +89,6 @@ func (field *HeightField) IntersectExact(r maths.Ray, near,
 	return 0, false
 }
 
-// finiteHeightfieldVec reports whether every component of v is a real number.
-func finiteHeightfieldVec(v maths.Vec) bool {
-	return !math.IsNaN(v.X) && !math.IsInf(v.X, 0) &&
-		!math.IsNaN(v.Y) && !math.IsInf(v.Y, 0) &&
-		!math.IsNaN(v.Z) && !math.IsInf(v.Z, 0)
-}
-
 // sign returns 1, -1 or 0 for the sign of value.
 func sign(value float64) int {
 	if value > 0 {
@@ -134,7 +127,8 @@ func heightfieldCell(at, half, step float64, samples int, direction float64) int
 	if direction < 0 && grid == math.Trunc(grid) {
 		grid = math.Nextafter(grid, math.Inf(-1))
 	}
-	return min(max(int(math.Floor(grid)), 0), samples-2)
+	cell := int(math.Floor(grid))
+	return min(max(cell, 0), samples-2)
 }
 
 // heightfieldNextCell returns the ray distance to the next cell boundary on
@@ -180,13 +174,12 @@ func (field *HeightField) hitCell(r maths.Ray, near, far, start, end float64,
 	b := r.Dir.Y - (dxHeight*dx + dzHeight*dz +
 		dxzHeight*(qx*dz+qz*dx))
 	a := -dxzHeight * dx * dz
-	if math.IsNaN(a) || math.IsInf(a, 0) || math.IsNaN(b) ||
-		math.IsInf(b, 0) || math.IsNaN(c) || math.IsInf(c, 0) {
+	one, two, roots := heightfieldRoots(a, b, c)
+	if roots == 0 {
 		return 0, false
 	}
 	width := end - start
 	slack := seamSlack * step / r.Dir.Len()
-	one, two, roots := heightfieldRoots(a, b, c)
 	for index, root := range [2]float64{one, two} {
 		if index >= roots {
 			break
@@ -206,8 +199,7 @@ func (field *HeightField) hitCell(r maths.Ray, near, far, start, end float64,
 // heightfieldRoots returns the real roots of a quadratic, or none when any
 // coefficient is not finite.
 func heightfieldRoots(a, b, c float64) (one, two float64, count int) {
-	if math.IsNaN(a) || math.IsInf(a, 0) || math.IsNaN(b) ||
-		math.IsInf(b, 0) || math.IsNaN(c) || math.IsInf(c, 0) {
+	if !finiteNumber(a) || !finiteNumber(b) || !finiteNumber(c) {
 		return 0, 0, 0
 	}
 	scale := max(math.Abs(a), math.Abs(b), math.Abs(c))
@@ -221,10 +213,9 @@ func heightfieldRoots(a, b, c float64) (one, two float64, count int) {
 		}
 		return -c / b, 0, 1
 	}
+	// Normalization keeps each coefficient within [-1, 1], so the
+	// discriminant is finite and lies within [-4, 5].
 	disc := math.FMA(-4*a, c, b*b)
-	if math.IsNaN(disc) || math.IsInf(disc, 0) {
-		return 0, 0, 0
-	}
 	if disc < 0 {
 		errorBound := 8 * (math.Nextafter(1, 2) - 1) *
 			(math.Abs(b*b) + math.Abs(4*a*c))

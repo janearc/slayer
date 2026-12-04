@@ -48,6 +48,7 @@ func (reading reader) humanRecipe(name, block *yaml.Node) error {
 	return nil
 }
 
+// humanControls applies bounded authored anatomy overrides to the selected human profile.
 func (reading reader) humanControls(block *yaml.Node, spec primates.HumanSpec) (primates.HumanSpec, error) {
 	var chest primates.HumanChestControls
 	ears := spec.AuricleControls()
@@ -115,6 +116,7 @@ func (reading reader) humanControls(block *yaml.Node, spec primates.HumanSpec) (
 	return spec, nil
 }
 
+// humanChestSide reads the optional geometric controls for one side of the chest.
 func (reading reader) humanChestSide(side *primates.ChestSideControls) step {
 	return reading.block(map[string]step{
 		"width":                reading.optionalHumanFloat(&side.Width, 0.055, 0.11),
@@ -142,6 +144,7 @@ func (reading reader) humanChestSide(side *primates.ChestSideControls) step {
 	})
 }
 
+// optionalHumanFloat preserves an explicitly supplied number after checking its range.
 func (reading reader) optionalHumanFloat(target **float64, lo, hi float64) step {
 	return func(key, value *yaml.Node) error {
 		var amount float64

@@ -41,6 +41,7 @@ func (spec HumanSpec) WithChestControls(controls HumanChestControls) (HumanSpec,
 	return spec, nil
 }
 
+// applyChestSide applies only explicitly authored overrides to the selected chest side.
 func applyChestSide(side *Side, form *BreastSideForm, controls ChestSideControls) {
 	set := func(dst *float64, src *float64) {
 		if src != nil {

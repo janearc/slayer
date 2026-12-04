@@ -106,8 +106,6 @@ func PlanShoot(style int, length float64, from branching.Seed, foliage ShootProf
 	return plan
 }
 
-// needleSpacing is an authored spacing, not implied by a published length.
-
 // addNeedles uses redwood's flat ranks, sequoia's appressed scale rows, or
 // spruce needles around the stem. Redwood/sequoia lengths are in research
 // data. Spruce dimensions, rows and alternating phases are authored choices.

@@ -130,11 +130,13 @@ func (human *Human) Groom(style HumanHair) (*hair.Groom, error) {
 	return hair.New(surface, layers)
 }
 
+// hairRootDraw returns stable seeded variation from the root’s face and chart coordinates.
 func hairRootDraw(seed uint64, site hair.Site) float64 {
 	return noise.Hash3(seed, int64(site.Face), int64(math.Float64bits(site.Weights[1])),
 		int64(math.Float64bits(site.Weights[2])))
 }
 
+// layers selects the scalp groom implementation for the authored style.
 func (spec ScalpHair) layers(surface hair.Surface) ([]hair.Layer, error) {
 	switch spec.Style {
 	case SweptCrop:
@@ -146,6 +148,7 @@ func (spec ScalpHair) layers(surface hair.Surface) ([]hair.Layer, error) {
 	}
 }
 
+// cropLayers builds the short crop’s root populations and strand properties.
 func (spec ScalpHair) cropLayers() ([]hair.Layer, error) {
 	if spec.Density == 0 {
 		spec.Density = 670_000
@@ -201,10 +204,12 @@ const (
 	scalpLoose
 )
 
+// scalpFace limits candidate hair roots to the upper head surface.
 func scalpFace(points [3]maths.Vec) bool {
 	return max(points[0].Y, points[1].Y, points[2].Y) >= 1.512
 }
 
+// partDistance measures a scalp point from the curved part in the reference chart.
 func (spec ScalpHair) partDistance(point maths.Vec) float64 {
 	bend := .011 * maths.Smooth(-.035, .080, point.Z)
 	irregular := noise.Gradient(spec.Seed+11, point.Z*111, 0, 0)
@@ -212,6 +217,7 @@ func (spec ScalpHair) partDistance(point maths.Vec) float64 {
 	return point.X - line
 }
 
+// valid checks the authored hairline adjustments against their supported bounds.
 func (line Hairline) valid() bool {
 	return between(line.FrontRise, -.018, .027) && between(line.NapeRise, -.015, .025) &&
 		between(line.TempleRecession, 0, .032) && between(line.Peak, 0, .018) &&

@@ -2,6 +2,7 @@ package workspace
 
 import "path/filepath"
 
+// saveJob writes the job to its destination with scene paths relocated as needed.
 func (work *Workspace) saveJob(path string) error {
 	absolute, err := filepath.Abs(path)
 	if err != nil {

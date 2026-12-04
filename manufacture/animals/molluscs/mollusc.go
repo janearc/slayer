@@ -29,12 +29,6 @@ type Mollusc struct {
 	rest, posed []maths.Vec
 }
 
-func molluscFinite(p maths.Vec) bool {
-	return !math.IsNaN(p.X) && !math.IsInf(p.X, 0) &&
-		!math.IsNaN(p.Y) && !math.IsInf(p.Y, 0) &&
-		!math.IsNaN(p.Z) && !math.IsInf(p.Z, 0)
-}
-
 // NewMollusc makes a smooth deformable body and retains its rest coordinates
 // for attaching details. The input mesh may be released or changed afterwards.
 func NewMollusc(spec Spec) (*Mollusc, error) {
@@ -53,7 +47,7 @@ func NewMollusc(spec Spec) (*Mollusc, error) {
 	rest, posed := make([]maths.Vec, len(source)), make([]maths.Vec, len(source))
 	for i, p := range source {
 		rest[i], posed[i] = p.Scale(spec.Scale), spec.Pose(p)
-		if !molluscFinite(rest[i]) || !molluscFinite(posed[i]) {
+		if !rest[i].Finite() || !posed[i].Finite() {
 			return nil, fmt.Errorf("mollusc: nonfinite body point %d", i)
 		}
 	}

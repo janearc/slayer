@@ -14,7 +14,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janearc/slayer/manufacture"
 	"github.com/janearc/slayer/moonlight"
 	"github.com/janearc/slayer/raw"
 	"github.com/janearc/slayer/render/frame"
@@ -28,8 +27,8 @@ import (
 const terrainFixture = "../terrain/testdata/fixture-plain.tif"
 
 const fixtureRecipes = `  recipes:
-    fixture-spruce: {plant: {family: conifer, file: ../manufacture/conifer-profiles.yaml, species: spruce}}
-    fixture-fern: {plant: {family: fern, file: ../manufacture/fern-profiles.yaml, species: fern}}
+    fixture-spruce: {plant: {family: conifer, file: "@builtin", species: spruce}}
+    fixture-fern: {plant: {family: fern, file: "@builtin", species: fern}}
 `
 
 // a scene in a set file, standing on terrain's fixture: a tree alight
@@ -106,19 +105,6 @@ func onFixture(t *testing.T, was, now string) string {
 			hex.EncodeToString(sum[:])+"\n"), 0o644)
 	os.MkdirAll(filepath.Join(root, "sets"), 0o755)
 	path := filepath.Join(root, "sets", "scene.yaml")
-	models := filepath.Join(root, "manufacture")
-	if err := os.MkdirAll(models, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	for _, family := range []string{"conifer", "fern"} {
-		name, raw, err := manufacture.EmbeddedPlantBook(family)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(models, name), raw, 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
 	scene := strings.Replace(fixtureScene, was, now, 1)
 	// Some tests insert another recipe block before the fixture's block.
 	// Merge them rather than emitting a duplicate mapping key.
@@ -272,10 +258,8 @@ func TestASetsSunLightsItsTwilight(t *testing.T) {
 	}
 }
 
-// every set file in sets/ that stands on terrain, has a planet or is set
-// in space, which is the session's to draw, stages: its ground from the
-// shelf, its things, its stands and its light. without a shelf there is
-// nothing to stand them on, and the test says so and skips.
+// TestEverySetStages parses the catalogue and stages its terrain and
+// space sets on the CPU. Futian is reserved for GPU checks.
 func TestEverySetStages(t *testing.T) {
 	if os.Getenv("SLAYER_SHELF") == "" || testing.Short() {
 		t.Skip("no shelf named by SLAYER_SHELF, or short")
@@ -284,34 +268,33 @@ func TestEverySetStages(t *testing.T) {
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no set files: %v", err)
 	}
-	parked := map[string]string{}
 	for _, path := range files {
-		if why, is := parked[filepath.Base(path)]; is {
-			t.Logf("%s: parked, %s", filepath.Base(path), why)
-			continue
-		}
-		source, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		read, err := set.Read(path, source)
-		if err != nil {
-			t.Errorf("%s: %v", filepath.Base(path), err)
-			continue
-		}
-		_, ground := read.Ground()
-		if _, space := read.Planet(); !ground && !space && !read.InSpace() {
-			t.Logf("%s: no terrain, no planet and not in space, not hillside's",
-				filepath.Base(path))
-			continue
-		}
-		given := mustParse(t)
-		given.set = path
-		if _, made, _, err := staged(given); err != nil {
-			t.Errorf("%s: %v", filepath.Base(path), err)
-		} else {
-			t.Logf("%s: %s", filepath.Base(path), made)
-		}
+		name := filepath.Base(path)
+		t.Run(name, func(t *testing.T) {
+			source, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			read, err := set.Read(path, source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch name {
+			case "futian-shore.yaml", "futian-night.yaml":
+				t.Skip("CPU staging skipped because Futian requires a GPU")
+			}
+			_, ground := read.Ground()
+			if _, space := read.Planet(); !ground && !space && !read.InSpace() {
+				t.Skip("no terrain, planet or space scene")
+			}
+			given := mustParse(t)
+			given.set = path
+			_, made, _, err := staged(given)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Log(made)
+		})
 	}
 }
 

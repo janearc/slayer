@@ -56,6 +56,9 @@ func TestSceneLightingKeepsModeAndOptionalSunCoordinatesSeparate(t *testing.T) {
 			}
 			text := strings.Replace(string(raw), "light: moon", "light: "+check.mode, 1)
 			text = strings.Replace(text, "alight: true", "alight: false", 1)
+			if check.mode == "sun" {
+				text = strings.Replace(text, "  timeofday: 2200\n", "", 1)
+			}
 			if check.sun != "" {
 				text = strings.Replace(text, "  terrain:", "  sun: "+check.sun+"\n  terrain:", 1)
 			}

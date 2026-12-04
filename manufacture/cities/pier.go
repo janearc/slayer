@@ -21,11 +21,10 @@ func Pier(seed Seed) (Design, error) {
 	at := place{}
 	length, width := drawing.number("length", at), drawing.number("width", at)
 	height := drawing.fixed("deck-height")
-	deck := paint("deck", drawing.pick("deck-colour",
-		drawing.options("deck-colour"), at))
-	parts := []placedElement{put("deck", Box{width, drawing.fixed("deck-thickness"),
-		length}, deck, maths.V(-width/half, height-
-		drawing.fixed("deck-thickness"), 0))}
+	deck := paint("deck", drawing.optionAt("deck-colour", at))
+	parts := []placedElement{putAt("deck", Box{width, drawing.fixed("deck-thickness"),
+		length}, deck, -width/half, height-
+		drawing.fixed("deck-thickness"), 0)}
 	parts = append(parts, pierPiles(drawing, length, width, height)...)
 	parts = append(parts, pierShed(drawing, length, width, height)...)
 	if drawing.trouble != nil {
@@ -39,8 +38,7 @@ func Pier(seed Seed) (Design, error) {
 // every pitch along each.
 func pierPiles(drawing *drawer, length, width, height float64) []placedElement {
 	pile, depth := drawing.fixed("pile-width"), drawing.fixed("pile-depth")
-	look := paint("pile", drawing.pick("pile-colour",
-		drawing.options("pile-colour"), place{}))
+	look := paint("pile", drawing.optionAt("pile-colour", place{}))
 	rows := drawing.count("pile-rows", place{})
 	pitch := drawing.fixed("pile-pitch")
 	var piles []placedElement
@@ -50,9 +48,9 @@ func pierPiles(drawing *drawer, length, width, height float64) []placedElement {
 			across += float64(row) * (width - pile) / float64(rows-1)
 		}
 		for along := pitch / half; along < length; along += pitch {
-			piles = append(piles, put("pile", Box{pile, depth + height -
+			piles = append(piles, putAt("pile", Box{pile, depth + height -
 				drawing.fixed("deck-thickness"), pile}, look,
-				maths.V(across-pile/half, -depth, along-pile/half)))
+				across-pile/half, -depth, along-pile/half))
 		}
 	}
 	return piles
@@ -67,8 +65,8 @@ func pierShed(drawing *drawer, length, width, height float64) []placedElement {
 	run := length * drawing.number("shed-share", at)
 	start := length * drawing.number("shed-start", at)
 	shape := massShape{width: width - 2*apron, depth: run}
-	wall := wall(drawing.pick("palette", drawing.options("palette"), at),
-		drawing.pick("cladding", drawing.options("cladding"), at))
+	wall := wall(drawing.optionAt("palette", at),
+		drawing.optionAt("cladding", at))
 	body := drawing.number("shed-height", at)
 	roof, err := drawing.roof(at, shape, wall).parts()
 	drawing.fail(err)

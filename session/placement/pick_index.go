@@ -1,10 +1,6 @@
 package placement
 
-import (
-	"math"
-
-	"github.com/janearc/slayer/maths"
-)
+import "github.com/janearc/slayer/maths"
 
 // PlacementBlockSize groups consecutive instances behind a conservative box.
 const PlacementBlockSize = 256
@@ -36,19 +32,8 @@ func (scene *DisplayScene) IndexPicking() {
 		centre := low.Add(high).Scale(.5)
 		radius := high.Sub(low).Len() * .5
 		for start := 0; start < len(batch.Places); start += PlacementBlockSize {
-			minimum := maths.V(math.Inf(1), math.Inf(1), math.Inf(1))
-			maximum := maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))
-			for _, place := range batch.Places[start:min(start+PlacementBlockSize, len(batch.Places))] {
-				point := place.Out(centre)
-				scale := place.Scale
-				if scale == 0 {
-					scale = 1
-				}
-				reach := radius * scale
-				minimum = maths.V(min(minimum.X, point.X-reach), min(minimum.Y, point.Y-reach), min(minimum.Z, point.Z-reach))
-				maximum = maths.V(max(maximum.X, point.X+reach), max(maximum.Y, point.Y+reach), max(maximum.Z, point.Z+reach))
-			}
-			batch.pickBlocks = append(batch.pickBlocks, maths.Box{Min: minimum, Max: maximum})
+			places := batch.Places[start:min(start+PlacementBlockSize, len(batch.Places))]
+			batch.pickBlocks = append(batch.pickBlocks, placementSphereBounds(places, centre, radius))
 		}
 	}
 }

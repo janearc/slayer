@@ -36,6 +36,7 @@ func planShoot(style int, length float64, from seed) shootPlan {
 	return conifers.PlanShoot(style, length, from, defaultShootProfile(style), shootValue, shootNormal)
 }
 
+// needleSpacing reads the authored spacing in metres from the species profile.
 func needleSpacing(style int) float64 { return defaultShootProfile(style).Spacing }
 
 // recursiveFoliage keeps the existing seeded woody scaffold and replaces

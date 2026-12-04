@@ -77,6 +77,7 @@ type humanSkin struct {
 	furrows                relief.Furrows
 }
 
+// newHumanSkin prepares skin tone, regional pigment and optional paint for the reference body.
 func newHumanSkin(spec HumanSpec) humanSkin {
 	torso := spec.Torso
 	marks := torso.paint
@@ -106,6 +107,7 @@ func newHumanSkin(spec HumanSpec) humanSkin {
 	}
 }
 
+// At evaluates the rest-space skin at a point without filtering.
 func (paint humanSkin) At(rest maths.Vec) maths.Light {
 	return paint.Within(rest, 0)
 }
@@ -155,6 +157,7 @@ func (paint humanSkin) FinishAt(rest maths.Vec, footprint float64) (maths.Vec, f
 	return pores.Add(furrows), satin
 }
 
+// faceFeaturePigment computes the pigment masks of lips, lids and mouth seam.
 func faceFeaturePigment(rest maths.Vec) (lips, lids, seam float64) {
 	x, y, z := math.Abs(rest.X), rest.Y, rest.Z
 	if y <= 1.48 || z <= .035 {
@@ -168,6 +171,7 @@ func faceFeaturePigment(rest maths.Vec) (lips, lids, seam float64) {
 	return lips, lids, seam
 }
 
+// lidPigmentMask weights the skin near the authored eyelid aperture.
 func lidPigmentMask(x, y float64) float64 {
 	across := (x - eyeHalfSpacing) / lidHalfWidth
 	if math.Abs(across) > 1.10 {
@@ -179,6 +183,7 @@ func lidPigmentMask(x, y float64) float64 {
 	return math.Max(upper, lower) * (1 - maths.Smooth(.92, 1.10, math.Abs(across)))
 }
 
+// nailMask finds the nail coverage on the matching side of the body.
 func nailMask(point maths.Vec) float64 {
 	side := humanSides[0]
 	if point.X < 0 {

@@ -68,13 +68,14 @@ const (
 	mostLevels = 26
 )
 
-// How far a level's detail spreads: a node's draw is from minus one to
-// one less its siblings' mean, and blended over its rings it spreads by
-// blendSpread of its amplitude, where gradient noise's octave of the same
-// gain spreads by gradientSpread (both measured over 3000 places at
-// levels 2 to 12, 2026-11-26). valueScale makes a level as tall as the
-// octave of the noise ground before the tree, whose look the tree keeps;
-// at a half, by eye, every attribute stood at under half its height.
+// Each node draws a value from minus one to one, then subtracts its
+// siblings' mean. Blending across the surrounding rings spreads the
+// detail by blendSpread of its amplitude. A gradient-noise octave of
+// the same gain spreads by gradientSpread. Both were measured over
+// 3,000 places at levels 2 to 12.
+//
+// valueScale matches a level's height to an octave of the earlier
+// noise ground. A value of one half attenuated too much detail.
 const (
 	blendSpread    = 0.23
 	gradientSpread = 0.27
@@ -112,6 +113,7 @@ var shapes = [attributes]shape{
 // 700 km, shores of about 30 km and patches of about 8 km on a world of
 // Earth's size. biomeLevels is the deepest the biome's own noise goes,
 // about twenty metres there; chillLevels the cold's, about twenty km.
+//
 // ridgeLast is the deepest a range's ridges go, about eighty km. By eye
 // (2026-11-26): rock follows a range's spine; ridges a level finer drew
 // the spines as a close net, and ridges to biomeLevels speckled rock
@@ -125,14 +127,13 @@ const (
 	chillLevels = 6
 )
 
-// The tree's blend and boxes: a point takes the bump-weighted mean of a
-// level's detail over the tiles within treeReach of that level's spacing,
-// as Smoothed does the world's own, the nearest and two rings round it,
-// so a tile's shape never shows; and a node's box reaches capReach
-// spacings from its middle each way, which holds every tile under it
-// however the levels' tiles straddle their parents. A reach of one, one
-// ring, left the edges between tiles steeper than along them
-// (2026-11-26).
+// A point takes the bump-weighted mean of a level's detail over tiles
+// within treeReach spacings. Like Smoothed, it blends the nearest tile
+// and two rings to mask tile boundaries. Using only one ring left
+// steeper gradients across tile edges.
+//
+// A node's box covers capReach spacings from its centre in each
+// direction, enclosing descendants even when they straddle boundaries.
 const (
 	treeReach = blendReach
 	capReach  = 1.4

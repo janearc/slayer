@@ -69,11 +69,11 @@ var chosen = readShapeChoices()
 // choiceFile is choices.yaml, read once when the package starts. A package
 // variable cannot return an error, so a file or row the loader refuses stops
 // the program at start with words that name the file and the row.
-var choiceFile = readChoiceFile()
+var choiceFile = readChoiceFile(choicesRaw)
 
-// readChoiceFile reads the embedded file; every row it refuses is named.
-func readChoiceFile() numbers.Numbers {
-	read, err := numbers.Read("choices.yaml", choicesRaw)
+// readChoiceFile reads the authored choices and reports invalid rows.
+func readChoiceFile(raw []byte) numbers.Numbers {
+	read, err := numbers.Read("choices.yaml", raw)
 	if err != nil {
 		panic(fmt.Errorf("medium: choices.yaml refused, row by row: %w", err))
 	}

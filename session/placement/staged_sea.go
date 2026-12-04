@@ -18,8 +18,8 @@ type stagedSea struct {
 // stagedBounds conservatively surrounds the finite staged geometry. Spheres
 // around local mesh bounds avoid expanding their triangles or instances.
 func stagedBounds(batches []StagedBatch) (maths.Vec, maths.Vec, bool) {
-	low := maths.V(math.Inf(1), math.Inf(1), math.Inf(1))
-	high := maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))
+	box := maths.EmptyBounds()
+	low, high := box.Min, box.Max
 	for index := range batches {
 		batch := &batches[index]
 		minimum, maximum, ok := batch.Mesh.Bounds()
@@ -28,25 +28,33 @@ func stagedBounds(batches []StagedBatch) (maths.Vec, maths.Vec, bool) {
 		}
 		centre := minimum.Add(maximum).Scale(0.5)
 		radius := maximum.Sub(minimum).Len() * 0.5
-		batchLow := maths.V(math.Inf(1), math.Inf(1), math.Inf(1))
-		batchHigh := maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))
-		for _, place := range batch.Places {
-			point := place.Out(centre)
-			scale := place.Scale
-			if scale == 0 {
-				scale = 1
-			}
-			reach := radius * scale
-			batchLow = maths.V(min(batchLow.X, point.X-reach), min(batchLow.Y, point.Y-reach), min(batchLow.Z, point.Z-reach))
-			batchHigh = maths.V(max(batchHigh.X, point.X+reach), max(batchHigh.Y, point.Y+reach), max(batchHigh.Z, point.Z+reach))
-		}
+		bounds := placementSphereBounds(batch.Places, centre, radius)
+		batchLow, batchHigh := bounds.Min, bounds.Max
 		if !math.IsInf(batchLow.X, 0) && !math.IsInf(batchHigh.X, 0) {
-			batch.Bounds, batch.HasBounds = maths.Box{Min: batchLow, Max: batchHigh}, true
+			batch.Bounds, batch.HasBounds = bounds, true
 			low = maths.V(min(low.X, batchLow.X), min(low.Y, batchLow.Y), min(low.Z, batchLow.Z))
 			high = maths.V(max(high.X, batchHigh.X), max(high.Y, batchHigh.Y), max(high.Z, batchHigh.Z))
 		}
 	}
 	return low, high, !math.IsInf(low.X, 0) && !math.IsInf(high.X, 0)
+}
+
+// placementSphereBounds unions copies of a local bounding sphere in
+// parent space, using the staged scale convention for each placement.
+func placementSphereBounds(places []maths.Subspace, centre maths.Vec, radius float64) maths.Box {
+	bounds := maths.EmptyBounds()
+	for _, place := range places {
+		point := place.Out(centre)
+		scale := place.Scale
+		if scale == 0 {
+			scale = 1
+		}
+		reach := radius * scale
+		low, high := bounds.Min, bounds.Max
+		bounds.Min = maths.V(min(low.X, point.X-reach), min(low.Y, point.Y-reach), min(low.Z, point.Z-reach))
+		bounds.Max = maths.V(max(high.X, point.X+reach), max(high.Y, point.Y+reach), max(high.Z, point.Z+reach))
+	}
+	return bounds
 }
 
 // finiteSea places a clearly labeled mean-level plane over the finite scene.
@@ -78,6 +86,7 @@ func seaAroundEye(sea stagedSea, eye maths.Vec) (StagedBatch, error) {
 		"Sea shown as a finite mean-level proxy around the camera; waves and coastline are not shown")
 }
 
+// seaRectangle checks finite extents and builds a bounded working-view sea proxy.
 func seaRectangle(sea stagedSea, minX, maxX, minZ, maxZ float64, notice string) (StagedBatch, error) {
 	if !displayFinite(minX) || !displayFinite(maxX) || !displayFinite(minZ) || !displayFinite(maxZ) || minX >= maxX || minZ >= maxZ {
 		return StagedBatch{}, fmt.Errorf("finite sea proxy has invalid scene bounds")
@@ -90,6 +99,7 @@ func seaRectangle(sea stagedSea, minX, maxX, minZ, maxZ float64, notice string) 
 	return StagedBatch{Mesh: mesh, Places: []maths.Subspace{sea.At}, Author: sea.Author, Authored: sea.Authored}, nil
 }
 
+// flatProxyMesh builds the two triangles of a flat sea rectangle.
 func flatProxyMesh(minX, maxX, minZ, maxZ float64, colour maths.Light) (*DisplayMesh, error) {
 	a, b := maths.V(minX, 0, minZ), maths.V(maxX, 0, minZ)
 	c, d := maths.V(minX, 0, maxZ), maths.V(maxX, 0, maxZ)

@@ -20,6 +20,7 @@ func (work *Workspace) refuseCameraGesture() bool {
 	return err != nil
 }
 
+// cameraEditRefusal checks whether the current view permits direct edits to a camera.
 func (work *Workspace) cameraEditRefusal() error {
 	if work.working.plan != nil {
 		return fmt.Errorf("use Orbit or Travel to navigate the authored map")
@@ -36,6 +37,7 @@ func (work *Workspace) cameraEditRefusal() error {
 	return nil
 }
 
+// cameraEditingHint describes the camera controls available for the current document.
 func (work *Workspace) cameraEditingHint() string {
 	if work.state.document.Kind() == "catalogue" {
 		return "Edit the catalogue camera in YAML"

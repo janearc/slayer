@@ -13,10 +13,8 @@ type rooms struct{ Wall, Floor *thing.Material }
 func (drawing *drawer) rooms() rooms {
 	at := place{}
 	return rooms{
-		Wall: paint("room wall", drawing.pick("room-wall-colour",
-			drawing.options("room-wall-colour"), at)),
-		Floor: drawing.timbered(paint("room floor", drawing.pick(
-			"room-floor-colour", drawing.options("room-floor-colour"), at)))}
+		Wall:  paint("room wall", drawing.optionAt("room-wall-colour", at)),
+		Floor: drawing.timbered(paint("room floor", drawing.optionAt("room-floor-colour", at)))}
 }
 
 // glazing is clear glass at the demo level: it mirrors the sky and lets
@@ -40,8 +38,7 @@ func (drawing *drawer) furnish(opening *facadeOpening, at place) {
 	}
 	opening.Pane = drawing.glazing()
 	if drawing.chance("curtain", at) {
-		opening.Curtain = paint("curtain", drawing.pick("curtain-colour",
-			drawing.options("curtain-colour"), at))
+		opening.Curtain = paint("curtain", drawing.optionAt("curtain-colour", at))
 		opening.Cover = drawing.number("curtain-cover", at)
 	}
 }
@@ -62,9 +59,9 @@ func (facade facade) shell() float64 { return facade.Recess + facade.Cavity }
 // room, if the opening is a window that has one, else a plug of wall.
 func (facade facade) behind(opening facadeOpening) []placedElement {
 	if opening.Door || opening.Proud > 0 {
-		return []placedElement{put("wall", Box{opening.Width, opening.Height,
-			facade.Cavity}, facade.Wall, maths.V(opening.Left, opening.Sill,
-			-facade.shell()))}
+		return []placedElement{putAt("wall", Box{opening.Width, opening.Height,
+			facade.Cavity}, facade.Wall, opening.Left, opening.Sill,
+			-facade.shell())}
 	}
 	return facade.interior(opening)
 }
@@ -79,16 +76,16 @@ func (facade facade) interior(opening facadeOpening) []placedElement {
 	back := -facade.shell()
 	tall := opening.Height - 2*slab
 	parts := []placedElement{
-		put("floor", Box{opening.Width, slab, deep}, rooms.Floor,
-			maths.V(left, foot, back)),
-		put("ceiling", Box{opening.Width, slab, deep}, rooms.Wall,
-			maths.V(left, foot+opening.Height-slab, back)),
-		put("back wall", Box{opening.Width, tall, slab}, rooms.Wall,
-			maths.V(left, foot+slab, back)),
-		put("side wall", Box{slab, tall, deep - slab}, rooms.Wall,
-			maths.V(left, foot+slab, back+slab)),
-		put("side wall", Box{slab, tall, deep - slab}, rooms.Wall,
-			maths.V(left+opening.Width-slab, foot+slab, back+slab)),
+		putAt("floor", Box{opening.Width, slab, deep}, rooms.Floor,
+			left, foot, back),
+		putAt("ceiling", Box{opening.Width, slab, deep}, rooms.Wall,
+			left, foot+opening.Height-slab, back),
+		putAt("back wall", Box{opening.Width, tall, slab}, rooms.Wall,
+			left, foot+slab, back),
+		putAt("side wall", Box{slab, tall, deep - slab}, rooms.Wall,
+			left, foot+slab, back+slab),
+		putAt("side wall", Box{slab, tall, deep - slab}, rooms.Wall,
+			left+opening.Width-slab, foot+slab, back+slab),
 	}
 	return append(append(parts, facade.lamp(opening)...),
 		facade.curtain(opening)...)
@@ -123,9 +120,9 @@ func (facade facade) curtain(opening facadeOpening) []placedElement {
 	if int(opening.Left*curtainSideScale)%half == 1 {
 		left += inner - width
 	}
-	return []placedElement{put("curtain", Box{width, opening.Height - 2*bar,
-		fine.CurtainThickness}, opening.Curtain, maths.V(left,
-		opening.Sill+bar, -facade.Recess-fine.CurtainThickness))}
+	return []placedElement{putAt("curtain", Box{width, opening.Height - 2*bar,
+		fine.CurtainThickness}, opening.Curtain, left,
+		opening.Sill+bar, -facade.Recess-fine.CurtainThickness)}
 }
 
 // curtainSideScale turns a window's place along the face into a whole

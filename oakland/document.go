@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"strings"
+
 	"sort"
 
 	"github.com/janearc/slayer/maths"
@@ -95,6 +97,9 @@ type placedPrimitive struct {
 
 // Read loads one supported static glTF scene and its complete source closure.
 func Read(path string, policy Policy) (*Asset, error) {
+	if strings.EqualFold(filepath.Ext(path), ".nvdb") {
+		return readNanoVDB(path, policy)
+	}
 	if !validNumber(policy.TargetHeight) || policy.TargetHeight < 0 {
 		return nil, fmt.Errorf("oakland: target height must be finite and non-negative")
 	}
@@ -682,13 +687,15 @@ func readVec3Accessor(doc document, buffers [][]byte, index int, semantic string
 	}
 	if accessor.Min != nil && accessor.Max != nil {
 		for axis := range 3 {
-			if !validNumber(accessor.Min[axis]) || !validNumber(accessor.Max[axis]) || accessor.Min[axis] > accessor.Max[axis] {
+			// glTF accessor bounds use the same component type as their data.
+			lo, hi := float64(float32(accessor.Min[axis])), float64(float32(accessor.Max[axis]))
+			if !validNumber(lo) || !validNumber(hi) || accessor.Min[axis] > accessor.Max[axis] {
 				return nil, fmt.Errorf("oakland: %s bounds are invalid", semantic)
 			}
 			if semantic == "POSITION" {
 				for index, point := range points {
 					value := component(point, axis)
-					if value < accessor.Min[axis] || value > accessor.Max[axis] {
+					if value < lo || value > hi {
 						return nil, fmt.Errorf("oakland: POSITION %d is outside its declared bounds", index)
 					}
 				}

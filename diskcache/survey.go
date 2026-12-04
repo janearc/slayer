@@ -46,6 +46,11 @@ type held struct {
 	used time.Time
 }
 
+// listed reads the store's entries and parts from disk.
+func (store *Store) listed() ([]held, []held, error) {
+	return listed(store.folder, os.ReadDir)
+}
+
 // listed is every entry the store wrote, least recently used first, and
 // every .part file of one, each apart. An entry is a regular file at
 // folder/FAN/NAME, NAME a key's name and FAN its first fanDigits; a part is
@@ -54,9 +59,9 @@ type held struct {
 // Nothing else is listed: a file at the folder's root, a file of another
 // name, a key's name in another fan folder, a file below a fan folder and a
 // symbolic link are strangers, which the store never counts or removes.
-func (store *Store) listed() ([]held, []held, error) {
+func listed(folder string, readDir func(string) ([]fs.DirEntry, error)) ([]held, []held, error) {
 	var entries, parts []held
-	fans, err := os.ReadDir(store.folder)
+	fans, err := readDir(folder)
 	if err != nil {
 		return nil, nil, ignoreGone(err)
 	}
@@ -64,7 +69,7 @@ func (store *Store) listed() ([]held, []held, error) {
 		if !fan.IsDir() || len(fan.Name()) != fanDigits {
 			continue
 		}
-		more, extra, err := fanned(store.folder, fan.Name())
+		more, extra, err := fanned(folder, fan.Name(), readDir)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -79,9 +84,9 @@ func (store *Store) listed() ([]held, []held, error) {
 
 // fanned is the entries and the parts in one fan folder of a store's
 // folder, as listed says.
-func fanned(folder, fan string) ([]held, []held, error) {
+func fanned(folder, fan string, readDir func(string) ([]fs.DirEntry, error)) ([]held, []held, error) {
 	var entries, parts []held
-	files, err := os.ReadDir(filepath.Join(folder, fan))
+	files, err := readDir(filepath.Join(folder, fan))
 	if err != nil {
 		return nil, nil, ignoreGone(err)
 	}

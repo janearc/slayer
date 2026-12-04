@@ -57,8 +57,8 @@ func TestVehicleProfileDocumentsMeetTheirSchema(t *testing.T) {
 	if err != nil || len(paths) == 0 {
 		t.Fatalf("stock vehicle paths: %v, %v", paths, err)
 	}
-	paths = append(paths, movedSet(t, "vehicles/tern-utility-twin.yaml"))
-	for _, path := range paths {
+	validate := func(t *testing.T, path string) {
+		t.Helper()
 		raw, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -71,6 +71,14 @@ func TestVehicleProfileDocumentsMeetTheirSchema(t *testing.T) {
 			t.Errorf("%s: %v", path, err)
 		}
 	}
+	for _, path := range paths {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			validate(t, path)
+		})
+	}
+	t.Run("tern-utility-twin.yaml", func(t *testing.T) {
+		validate(t, movedSet(t, "vehicles/tern-utility-twin.yaml"))
+	})
 }
 
 // The power gallery in slayer-sets names this repository's manufacture

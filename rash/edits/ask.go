@@ -43,13 +43,13 @@ func (session *Session) newest(match func(*Turn) bool) *Turn {
 }
 
 // request cuts the scene in hand to a state and asks of it words.
-func (session *Session) request(words string) (*model.Request, error) {
-	state, err := session.agreement.Cut(session.document)
+func (session *Session) request(words string, agreement contract.Contract) (*model.Request, error) {
+	state, err := agreement.Cut(session.document)
 	if err != nil {
 		return nil, fmt.Errorf("rash/edits: the scene was not cut to a "+
 			"state, which was needed to ask against: %w", err)
 	}
-	request, err := model.NewRequest(session.agreement, state, words)
+	request, err := model.NewRequest(agreement, state, words)
 	if err != nil {
 		return nil, fmt.Errorf("rash/edits: the request was refused, and "+
 			"no turn was taken: %w", err)
@@ -62,8 +62,8 @@ func (session *Session) request(words string) (*model.Request, error) {
 // action that will not resolve are findings with a failed verdict; an
 // error is returned only when the judge cannot say.
 func (session *Session) weigh(reply *model.Reply,
-	state *contract.State) (*finding, error) {
-	action, err := session.agreement.Parse(reply.Raw(), state)
+	state *contract.State, agreement contract.Contract) (*finding, error) {
+	action, err := agreement.Parse(reply.Raw(), state)
 	if err != nil {
 		return &finding{
 			raw:    reply.Raw(),
@@ -78,14 +78,14 @@ func (session *Session) weigh(reply *model.Reply,
 		return found, nil
 	}
 	found.line = action.Line()
-	return session.resolve(action, found)
+	return session.resolve(action, found, agreement)
 }
 
 // resolve applies action to the scene in hand and has the judge check
 // the result.
 func (session *Session) resolve(action contract.Action,
-	found *finding) (*finding, error) {
-	after, allowed, err := session.agreement.Resolve(session.document, action)
+	found *finding, agreement contract.Contract) (*finding, error) {
+	after, allowed, err := agreement.Resolve(session.document, action)
 	if err != nil {
 		found.report = check.NewBoundsRefusal(err.Error())
 		return found, nil
@@ -112,8 +112,8 @@ func (session *Session) newTurn(request *model.Request, reply *model.Reply,
 		number:     len(session.turns) + 1,
 		at:         session.now().UTC(),
 		words:      request.Words(),
-		contract:   session.agreement.Name(),
-		version:    session.agreement.Version(),
+		contract:   request.Contract().Name(),
+		version:    request.Contract().Version(),
 		checkpoint: reply.Checkpoint(),
 		state:      request.State().Hash(),
 		before:     before,

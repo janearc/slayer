@@ -99,7 +99,7 @@ func TestWorkingRefusalDoesNotClaimRenderSuccess(t *testing.T) {
 
 func TestWorkingViewNamesJobLimitation(t *testing.T) {
 	work := playWorkspace(t)
-	path := filepath.Join("..", "..", "..", "..", "jobs", "voyager-1-hero.yaml")
+	path := checkingFile(t, savedJobSource)
 	if err := work.state.load(path); err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +118,7 @@ func TestWorkingViewNamesJobLimitation(t *testing.T) {
 
 func TestInvalidJobKeepsItsValidationError(t *testing.T) {
 	work := playWorkspace(t)
-	path := filepath.Join("..", "..", "..", "..", "jobs", "voyager-1-hero.yaml")
+	path := checkingFile(t, savedJobSource)
 	if err := work.state.load(path); err != nil {
 		t.Fatal(err)
 	}

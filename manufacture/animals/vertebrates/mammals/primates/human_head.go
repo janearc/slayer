@@ -32,6 +32,7 @@ var humanHead = [...]section{
 	{humanHeight, 0, .002, -.002},
 }
 
+// headStations creates the sampling heights and includes the authored feature transitions.
 func headStations() []float64 {
 	const rows = 145
 	step := (humanHeight - headBase) / rows
@@ -58,10 +59,12 @@ func headPosition(chart maths.Vec) maths.Vec {
 	return chart
 }
 
+// headVertex adds a head vertex with its skin chart and joint weights.
 func (model *humanMesh) headVertex(chart maths.Vec, weights jointWeights) int {
 	return model.add(humanVertex{point: headPosition(chart), chart: chart, weights: weights})
 }
 
+// head builds the head rings, facial openings and attachment to the neck.
 func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 	model.headVertices.first = len(model.vertices)
 	stations := headStations()
@@ -111,6 +114,7 @@ func (anatomy humanAnatomy) head(model *humanMesh, neck []int) {
 	}
 }
 
+// headRim maps an opening’s rim samples to generated head vertices.
 func (opening socket) headRim(grid [][]int) []int {
 	rim := opening.rim()
 	for i, index := range rim {
@@ -119,6 +123,7 @@ func (opening socket) headRim(grid [][]int) []int {
 	return rim
 }
 
+// headSection interpolates the reference head cross section by height.
 func headSection(y float64) section {
 	index := 0
 	for index < len(humanHead)-2 && y > humanHead[index+1].y {
@@ -150,6 +155,7 @@ func headSection(y float64) section {
 		value(before.back, start.back, end.back, after.back)}
 }
 
+// headPoint samples the reference head and applies the authored surface contours.
 func (anatomy humanAnatomy) headPoint(angle, y float64) maths.Vec {
 	ring := headSection(y)
 	sine, cosine := math.Sincos(angle)
@@ -181,6 +187,7 @@ func faceDepth(ring section, x, cosine float64) float64 {
 	return orbitalDepth(depth, x, y)
 }
 
+// pinnaRelief shapes the ear contour when the head surface supplies the pinna.
 func pinnaRelief(angle, y float64) float64 {
 	tilt := 1.644 - 2.8*(y-1.550)
 	arc := (angle - tilt) / .177

@@ -235,8 +235,9 @@ func (s Spot) Light(p, _ maths.Vec) (maths.Vec, float64, maths.Light) {
 		return maths.Vec{}, 0, maths.Light{}
 	}
 	toward := to.Scale(1 / dist)
-	off := math.Acos(math.Max(-1, math.Min(1,
-		toward.Neg().Dot(s.Aim.Unit()))))
+	cosine := toward.Neg().Dot(s.Aim.Unit())
+	clamped := math.Max(-1, math.Min(1, cosine))
+	off := math.Acos(clamped)
 	return toward, dist, s.Strength.Scale(s.edge(off) / (dist * dist))
 }
 

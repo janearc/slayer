@@ -5,6 +5,11 @@ scene:
   name: a summit in warm evening light
   seed: 11
   light: sun
+  film: {width: 8, height: 8, rays: 1}
+  cameras:
+    view:
+      location: {at: [0, 0, 2]}
+      orientation: {look_at: [0, 1, 2]}
   location:
     lat: 19.413
     lon: -155.25

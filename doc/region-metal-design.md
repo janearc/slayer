@@ -7,13 +7,11 @@ not change the camera or the dimensions used to prepare the scene.
 
 ## Coordinates and dispatch
 
-the host prepares the scene and camera header at full-frame sample
-dimensions. it passes the rectangle’s full-picture sample origin to
-Metal and dispatches compact bands. global coordinates select the ray
-and filter position. local coordinates address the output storage.
-finishing keeps down-then-across sample accumulation within each
-pixel. the separate `SLAYER_ONLY` diagnostic still returns a complete
-frame.
+the host prepares the scene and camera header at full-frame sample dimensions. it passes
+the rectangle’s full-picture sample origin to Metal and dispatches compact bands. global
+coordinates select the ray and filter position. local coordinates address the output
+storage. finishing keeps down-then-across sample accumulation within each pixel. the
+separate `SLAYER_ONLY` diagnostic still returns a complete frame.
 
 ## Current support
 

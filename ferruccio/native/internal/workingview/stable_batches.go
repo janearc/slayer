@@ -20,6 +20,7 @@ type stableBatch struct {
 	has    bool
 }
 
+// rememberBatches records scene and viewport batch counts for reuse during stable view updates.
 func rememberBatches(scene *placement.DisplayScene, width, height int, counts map[*placement.DisplayMesh]uint32) *stableBatches {
 	if len(scene.Objects) != 0 || len(scene.Batches) == 0 {
 		return nil

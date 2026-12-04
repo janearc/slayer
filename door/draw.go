@@ -18,10 +18,13 @@ const drawHelp = `# draw
 
 slayer draw JOB draws a job here and writes what it asks for. JOB is a
 job file (job-v1), a sequence plan (sequence-v1), or a set file, which is
-drawn as a still with the set's own defaults. A self-contained .yaz
-draws the complete embedded space set at its authored epoch.
-Give --camera with a Vaults view name. Vaults anchors, dependencies,
-pins and generators remain catalogue metadata for this draw.
+drawn as a still with the set's own defaults. A .yaz is a Vaults
+bundle, a zip archive of its yaz.yaml and the files it lists; slayer
+vaults pack makes one from a folder. Give --camera with a Vaults view
+name: the view picks the bundled scene and its set camera, and a view's
+when draws the scene at that date, clock time and UTC offset, as the
+scene keys of those names would. Vaults anchors, dependencies, pins and
+generators remain catalogue metadata for this draw.
 
 The flags stand over the job: --out, --width, --height, --region, --rays, --spp, --at,
 --camera, --renderer and --quality, and the job's flags and shortcuts,
@@ -102,7 +105,11 @@ func (drawer drawing) draw(call pzm.Call) error {
 	if !filepath.IsAbs(given) {
 		given = filepath.Join(drawer.env.directory, given)
 	}
-	run, err := drawer.planned(call, given, true)
+	original, err := frozenSource(call, drawer.env.directory)
+	if err != nil {
+		return err
+	}
+	run, err := drawer.plannedFrom(call, given, original, true)
 	if err == nil {
 		run, err = run.withPlaces(call, drawer.env.directory)
 	}
@@ -163,7 +170,7 @@ func declareDraw(made verbDeclarations, drawer drawing) {
 	draws := verb.NewFacts(writes, verb.Changes, verb.Outside,
 		verb.NoOne, verb.FullGPU)
 	flags := append(jobFlags(),
-		pzm.Value("source-path", verb.NoShort, "original document path for relative inputs in a frozen copy"),
+		pzm.Value(sourcePathFlag, verb.NoShort, "original document path for relative inputs in a frozen copy"),
 		pzm.List("region", verb.NoShort,
 			"a rectangle of the full picture, over the job's"),
 		pzm.Switch(replaceFlag, verb.NoShort,
@@ -189,7 +196,13 @@ func declareDraw(made verbDeclarations, drawer drawing) {
 // makes its refusals and draws nothing.
 func (drawer drawing) planned(call pzm.Call, given string, regionFlag bool) (runner,
 	error) {
-	wanted, err := drawer.job(call, given, regionFlag)
+	return drawer.plannedFrom(call, given, "", regionFlag)
+}
+
+// plannedFrom can interpret frozen inputs from their original directory.
+func (drawer drawing) plannedFrom(call pzm.Call, given, original string,
+	regionFlag bool) (runner, error) {
+	wanted, err := drawer.job(call, given, original, regionFlag)
 	if err != nil {
 		return runner{}, err
 	}
@@ -224,29 +237,23 @@ func refuseRegionOutput(wanted job.Job) error {
 // same folder, and to keep the working frames of a film that writes a
 // movie and no frames.
 const (
-	replaceFlag = "replace"
-	keepFlag    = "keep-frames"
+	replaceFlag    = "replace"
+	keepFlag       = "keep-frames"
+	sourcePathFlag = "source-path"
 )
 
 // job is the file's job with the call's flags laid over it.
-func (drawer drawing) job(call pzm.Call, given string, regionFlag bool) (job.Job,
+func (drawer drawing) job(call pzm.Call, given, original string, regionFlag bool) (job.Job,
 	error) {
 	var wanted job.Job
 	var err error
 	var camera string
 	if isVaultDocument(given) {
 		if !regionFlag {
-			return job.Job{}, errors.New("Vaults documents are supported by draw")
+			return job.Job{}, errors.New("use draw for Vaults documents")
 		}
 		wanted, camera, err = vaultStill(given, call)
-	} else if regionFlag && call.Given("source-path") {
-		original := call.Value("source-path")
-		if original == "" {
-			return job.Job{}, errors.New("--source-path needs the original document path")
-		}
-		if !filepath.IsAbs(original) {
-			original = filepath.Join(drawer.env.directory, original)
-		}
+	} else if original != "" {
 		wanted, err = jobOfSource(given, original)
 	} else {
 		wanted, err = jobOf(given)
@@ -267,6 +274,18 @@ func (drawer drawing) job(call pzm.Call, given string, regionFlag bool) (job.Job
 		return wanted, err
 	}
 	return wanted.With(laid...)
+}
+
+// frozenSource reads the optional flag only for verbs that declare it.
+func frozenSource(call pzm.Call, directory string) (string, error) {
+	if !call.Given(sourcePathFlag) {
+		return "", nil
+	}
+	original := call.Value(sourcePathFlag)
+	if original == "" {
+		return "", errors.New("--source-path needs the original document path")
+	}
+	return resolved(original, directory), nil
 }
 
 // refused is why a job cannot be drawn as its places say, by name: sound

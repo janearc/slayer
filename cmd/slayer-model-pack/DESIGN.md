@@ -1,0 +1,5 @@
+# Native MLX weight packaging
+
+Inspect a Safetensors file before recording its tensor count, types, packed matrices or finite coefficients. A standalone affine 4-bit package has an MLX quantization block, packed U32 matrix weights, BF16 group scales and biases, and the original unquantized non-matrix tensors. Use the native MLX endpoint-anchored affine algorithm and little-endian nibble order. Quantize BF16 matrices ending in ".weight" with 64-aligned input dimensions. Keep signed scales and round quantizer indices to nearest even. Export to a fresh model directory and carry only known local model metadata and the upstream notice.
+
+The file writer reads the existing complete BF16 standalone model in chunks. Header offsets describe adjacent, bounded slices. The native runtime must reopen the result and execute the same requests as its BF16 source before the package earns a retention result. This command produces an MLX text runtime artifact and does not define a Transformers or GGUF layout.

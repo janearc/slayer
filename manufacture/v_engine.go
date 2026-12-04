@@ -1,6 +1,7 @@
 package manufacture
 
 import (
+	"bytes"
 	_ "embed"
 	"fmt"
 	"math"
@@ -57,6 +58,9 @@ type VEngineThrowSpec struct {
 //go:embed wide-v12.yaml
 var wideV12Raw []byte
 
+// EmbeddedWideV12Profile returns a fresh copy of the packaged display profile.
+func EmbeddedWideV12Profile() []byte { return bytes.Clone(wideV12Raw) }
+
 //go:embed v-engine-display.schema.json
 var vEngineSchemaRaw []byte
 
@@ -82,6 +86,7 @@ func ReadVEngineDisplay(file string, raw []byte) (VEngineDisplaySpec, error) {
 	return spec, nil
 }
 
+// check validates the authored V-engine dimensions and display options.
 func (spec VEngineDisplaySpec) check() error {
 	bounded := func(x, low, high float64) bool { return x >= low && x <= high }
 	if spec.Cylinders < 4 || spec.Cylinders > 16 || spec.Cylinders%2 != 0 {
@@ -151,6 +156,7 @@ func VEngineDisplay(spec VEngineDisplaySpec) (Kind, error) {
 	}}, nil
 }
 
+// engineLayout converts the checked display specification into model-space dimensions.
 func engineLayout(spec VEngineDisplaySpec) vEngineLayout {
 	return vEngineLayout{spec: spec, bore: spec.BoreMM / 1000, stroke: spec.StrokeMM / 1000}
 }
@@ -164,12 +170,18 @@ type vEngineLayout struct {
 const assembledBankDatum = .535
 const engineHeadDeck = .935
 
-func (e vEngineLayout) pitch() float64  { return 1.28 * e.bore }
+// pitch returns the spacing between adjacent cylinder stations.
+func (e vEngineLayout) pitch() float64 { return 1.28 * e.bore }
+
+// length returns the nominal length of the cylinder bank.
 func (e vEngineLayout) length() float64 { return float64(e.spec.Cylinders/2) * e.pitch() }
+
+// station places a cylinder station relative to the middle of the bank.
 func (e vEngineLayout) station(i int) float64 {
 	return (float64(i) - float64(e.spec.Cylinders/2-1)/2) * e.pitch()
 }
 
+// bank returns the installed or exploded placement of the requested bank.
 func (e vEngineLayout) bank(side float64) maths.Subspace {
 	if e.assembled {
 		bank := vBankPose(side, e.spec.BankAngleDeg, maths.V(0, e.crankAxisY(), side*e.spec.RotatingThrow.BankStaggerMM/2000))
@@ -179,6 +191,7 @@ func (e vEngineLayout) bank(side float64) maths.Subspace {
 	return vBankPose(side, e.spec.BankAngleDeg, maths.V(side*.54*e.bore, 1.56*e.bore, 0))
 }
 
+// vBankPose sets a bank frame rotated about the engine axis.
 func vBankPose(side, angle float64, origin maths.Vec) maths.Subspace {
 	return maths.NewSubspace(origin, maths.Rotation(maths.ZAxis, -side*(angle/2)*maths.Degree), 1)
 }

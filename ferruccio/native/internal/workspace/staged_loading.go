@@ -84,6 +84,7 @@ func StageDetailSnapshot(ctx context.Context, path, source, kind string, camera 
 	return snapshot, nil
 }
 
+// workingSnapshot serializes the shared staging result with its camera and placement details.
 func workingSnapshot(shot session.SharedWorkingView, camera stagewire.Camera, detail string) (stagewire.Snapshot, error) {
 	seen := make(map[*placement.DisplayMesh]*placement.DisplayMesh)
 	mentioned := make(map[string]bool)
@@ -187,8 +188,8 @@ func workingSnapshot(shot session.SharedWorkingView, camera stagewire.Camera, de
 // sharedFocus uses conservative transformed bounding spheres for navigation;
 // the staged eye and lens themselves remain unchanged.
 func sharedFocus(batches []placement.StagedBatch, eye maths.Subspace) maths.Vec {
-	low := maths.V(math.Inf(1), math.Inf(1), math.Inf(1))
-	high := maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))
+	box := maths.EmptyBounds()
+	low, high := box.Min, box.Max
 	for _, batch := range batches {
 		if batch.HasBounds {
 			minimum, maximum := batch.Bounds.Min, batch.Bounds.Max
@@ -291,6 +292,7 @@ func stageWorking(ctx context.Context, path, source, kind string) (*stagedView, 
 	return &stagedView{scene: scene, notice: strings.Join(notices, " · "), owner: owner}, nil
 }
 
+// openSnapshotSession opens ordinary session staging or the requested detail mode.
 func openSnapshotSession(ctx context.Context, wanted job.Job, detail string) (*session.Session, error) {
 	if detail == "" {
 		return session.Open(ctx, wanted, session.Stamp{})
@@ -304,8 +306,8 @@ func openSnapshotSession(ctx context.Context, wanted job.Job, detail string) (*s
 
 // frameSceneDetail gives the selected geometry a local working camera.
 func frameSceneDetail(scene *placement.DisplayScene, id string) error {
-	low := maths.V(math.Inf(1), math.Inf(1), math.Inf(1))
-	high := maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))
+	box := maths.EmptyBounds()
+	low, high := box.Min, box.Max
 	for _, batch := range scene.Batches {
 		if !batch.Authored || batch.Author.Collection+"/"+batch.Author.Name != id || !batch.HasBounds {
 			continue

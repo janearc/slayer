@@ -78,9 +78,9 @@ func TestAKeeperDrawsAFilmAsDrawMeasuredDoes(t *testing.T) {
 	for index := range keptFilmFrames {
 		given.at = time.Duration(index) * keptFilmStep
 		got, profile, err := keep.picture(world, given, 0)
-		mustFilmDevice(t, err)
+		requireFilmDevice(t, err)
 		want, _, err := drawMeasured(world, given, 0)
-		mustFilmDevice(t, err)
+		requireFilmDevice(t, err)
 		if !sameFrameBits(want, got) {
 			t.Fatalf("frame %d is not drawMeasured's", index)
 		}
@@ -116,12 +116,11 @@ func TestAKeeperDrawsACPUFrameWithoutItsDrawer(t *testing.T) {
 	}
 }
 
-// mustFilmDevice fails, and does not skip, where there is no Metal
-// device: a check that cannot run fails.
-func mustFilmDevice(t *testing.T, err error) {
+// requireFilmDevice skips without a Metal device and reports other failures.
+func requireFilmDevice(t *testing.T, err error) {
 	t.Helper()
 	if errors.Is(err, metal.ErrNoDevice) {
-		t.Fatal("this check needs a Metal device and there is none:", err)
+		t.Skip("this check needs a Metal device:", err)
 	}
 	if err != nil {
 		t.Fatal(err)

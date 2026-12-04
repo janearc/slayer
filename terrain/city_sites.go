@@ -123,6 +123,7 @@ func FindCitySites(window Window, request CitySearch) (CitySiteReport, error) {
 	return report, nil
 }
 
+// checkCitySearch checks the raster window, candidate budget and requested site settings.
 func checkCitySearch(window Window, request CitySearch) error {
 	const maxCells, maxCandidates, maxSites = 16384, 4096, 128
 	const maxCoordinate = 1e13
@@ -201,19 +202,23 @@ func cityAxisRepresentable(origin, step float64, count int) bool {
 	return true
 }
 
+// validCityNumber requires a value inside the closed range, excluding NaN.
 func validCityNumber(value, low, high float64) bool {
 	return value >= low && value <= high
 }
 
+// cityPointOK bounds both coordinates of an authored city point.
 func cityPointOK(point CityPoint) bool {
 	const limit = 1e13
 	return validCityNumber(point.East, -limit, limit) && validCityNumber(point.North, -limit, limit)
 }
 
+// cityPoint converts a raster cell index to east and north coordinates.
 func (window Window) cityPoint(column, row int) CityPoint {
 	return CityPoint{window.west + window.step*float64(column), window.north - window.step*float64(row)}
 }
 
+// assignedCityWarnings reports suitability issues around an already assigned city position.
 func assignedCityWarnings(window Window, request CitySearch, index int) []string {
 	site := request.Assigned[index]
 	x := (site.East - window.west) / window.step
@@ -232,6 +237,7 @@ func assignedCityWarnings(window Window, request CitySearch, index int) []string
 	return warnings
 }
 
+// proposeCity scores one candidate from its footprint and preferred nearby features.
 func proposeCity(window Window, request CitySearch, shore []CityPoint, draw, column, row int) CityCandidate {
 	point := window.cityPoint(column, row)
 	low, slope, reasons := cityFootprint(window, request, column, row)
@@ -250,6 +256,7 @@ func proposeCity(window Window, request CitySearch, shore []CityPoint, draw, col
 	return site
 }
 
+// cityFootprint measures the lowest elevation and steepest grade over a candidate’s footprint.
 func cityFootprint(window Window, request CitySearch, column, row int) (low, steep *float64, reasons []string) {
 	radius := request.FootprintCells
 	west, east := column-radius, column+radius
@@ -281,6 +288,7 @@ func cityFootprint(window Window, request CitySearch, column, row int) (low, ste
 	return &lowest, &slope, reasons
 }
 
+// cityShore finds grid points next to the configured waterline.
 func (window Window) cityShore(level float64) []CityPoint {
 	var shore []CityPoint
 	for row := range window.down {
@@ -306,6 +314,7 @@ func (window Window) cityShore(level float64) []CityPoint {
 	return shore
 }
 
+// cityReward scores proximity to the nearest preferred feature.
 func cityReward(point CityPoint, features []CityPoint, preference CityPreference) (*float64, float64) {
 	if len(features) == 0 {
 		return nil, 0
@@ -322,11 +331,13 @@ func cityReward(point CityPoint, features []CityPoint, preference CityPreference
 	return &distance, preference.Weight / (1 + distance/preference.Reach)
 }
 
+// tooClose checks coincident points and the minimum spacing between sites.
 func tooClose(a, b CityPoint, separation float64) bool {
 	distance := math.Hypot(a.East-b.East, a.North-b.North)
 	return distance == 0 || distance < separation
 }
 
+// selectCities chooses ranked candidates until the requested count or usable candidates run out.
 func (report *CitySiteReport) selectCities(order []int) {
 	selected := make([]CityPoint, 0, report.Settings.Requested)
 	for _, index := range order {

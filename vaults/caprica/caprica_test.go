@@ -28,15 +28,11 @@ func document(t *testing.T) authoring.Document {
 
 func readDocument(t *testing.T, name string) authoring.Document {
 	t.Helper()
-	f, err := os.Open(filepath.Join(assetDir, name))
+	doc, file, err := authoring.OpenYAZ(filepath.Join(assetDir, name))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
-	doc, err := authoring.DecodeYAZ(f)
-	if err != nil {
-		t.Fatal(err)
-	}
+	t.Cleanup(func() { file.Close() })
 	return doc
 }
 
@@ -307,10 +303,10 @@ func TestInlineCatalogueReadsEmbeddedProfilesWithoutDiskFallback(t *testing.T) {
 		t.Fatal("inline catalogue lost the nested fish profile")
 	}
 	const fishProfile = "manufacture/animals/vertebrates/fishes/fish.yaml"
-	if _, ok := doc.Assets[fishProfile]; !ok {
+	if _, ok := doc.Files[fishProfile]; !ok {
 		t.Fatal("inline fixture does not contain the expected fish profile")
 	}
-	delete(doc.Assets, fishProfile)
+	delete(doc.Files, fishProfile)
 	// A compatible original profile exists in this backing directory. The
 	// inline-only path must still report the missing bundled reference.
 	_, err = caprica.Load(doc, "../..", store)

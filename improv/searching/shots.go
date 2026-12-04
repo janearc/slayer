@@ -60,6 +60,11 @@ func (edit *Edit) checkShots() error {
 			if err := shot.Stage.check(); err != nil {
 				return err
 			}
+			if shot.Stage.Reveal != nil {
+				if _, err := shot.Stage.revealFlow(); err != nil {
+					return fmt.Errorf("shot %q: %w", shot.Caption, err)
+				}
+			}
 		} else if shot.Scene != "slate" {
 			scene, err := named.Get(shot.Scene)
 			if err != nil {

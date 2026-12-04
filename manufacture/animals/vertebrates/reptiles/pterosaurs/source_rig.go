@@ -10,6 +10,7 @@ import (
 // and the lengths are authored.
 var hatzSourceBones = [4]float64{.85, 1.02, 1.11, 1.39}
 
+// hatzSourceJoints samples one pterosaur wing’s reference joint chain at the supplied phase.
 func hatzSourceJoints(phase, side float64) []maths.Vec {
 	root := maths.V(.15, .14, side*.21)
 	recovery := math.Max(0, math.Sin(phase))

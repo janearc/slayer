@@ -453,6 +453,11 @@ numbers:
     says: the share of a ring over which early wood turns to late, and back
     kind: picked
     by: soft enough that a ring's line is not a pixel's stair
+  - name: wood-spell
+    value: 5
+    says: about how many years a run of good or poor growing years lasts, the width of a streak along the grain, in rings
+    kind: picked
+    by: picked, no tree-ring record was read; five of oak's 4 mm rings make a 2 cm streak, which reads at a pixel of a hall's width
   - name: banded-grain
     value: 0.1
     says: the roil's feature size, as a share of the body, when none is given

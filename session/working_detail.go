@@ -54,10 +54,6 @@ func stagedDetail(read set.Set, given asked) (*thing.World, tally, asked, error)
 			return nil, tally{}, given, err
 		}
 	}
-	stage.detailAnchors = make(map[string]set.Thing, len(things))
-	for _, placed := range things {
-		stage.detailAnchors[placed.Name()] = placed
-	}
 	if err := stage.makeDetail(things, stands, thingIndex, standIndex); err != nil {
 		return nil, tally{}, given, err
 	}
@@ -84,6 +80,7 @@ func stagedDetail(read set.Set, given asked) (*thing.World, tally, asked, error)
 	return stage.world, stage.made, stage.given, nil
 }
 
+// makeDetail stages geometry for one selected thing or generated stand.
 func (stage *staging) makeDetail(things []set.Thing, stands []set.Stand, thingIndex, standIndex int) error {
 	if err := stage.given.steps.step("detail", 0, 1); err != nil {
 		return err

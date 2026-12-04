@@ -118,6 +118,7 @@ An individual site object can instead name a checked plant profile:
 Use either `kind` or `plant` for an object. Plant families are `seasonal`,
 `conifer`, `fern` and `cactus`. A seasonal plant may name a `season`; a
 conifer may select `representation: shoot` where its profile supports it.
+
 The book path is relative to the input scene. An optional `sha256` pins its
 exact bytes. Each book is at most 1 MiB; the scene retains at most 16 MiB of
 distinct model-book bytes. The checked source snapshot is shared by sequence
@@ -175,17 +176,18 @@ floor grid into a planetary weather approximation.
 Faceting, thin-foliage aliasing at four samples, the uniform background and
 local weather support are visible approximation limits.
 
-The output keeps `island.png`, `scene.yaml` and a `render.json` with source
-identities, executable hash and build info, image hash, origin, selected
-patches, target status and measured GPU costs. For ordinary kind-only scenes,
-`scene.yaml` retains the exact input bytes. A scene with plant profiles instead
-keeps a replay scene and exact model bytes under content-addressed `models/`
-paths. The replay scene pins each book's hash and refuses changed bytes. Its
-receipt records the replay settings hash, input settings hash and model source
-hashes. Terrain rasters are not copied into the output and their
-resolved paths still point to the original sources. A failed invocation
-may leave partial artifacts; only a successful run and inspected image are
-a render result. A dry run or a successful compile is not a rendered proof.
+The output keeps `island.png`, `scene.yaml` and a `render.json` with source identities,
+executable hash and build info, image hash, origin, selected patches, target status and
+measured GPU costs. For ordinary kind-only scenes, `scene.yaml` retains the exact input
+bytes. A scene with plant profiles instead keeps a replay scene and exact model bytes
+under content-addressed `models/` paths.
+
+The replay scene pins each book's hash and refuses changed bytes. Its receipt records
+the replay settings hash, input settings hash and model source hashes. Terrain rasters
+are not copied into the output and their resolved paths still point to the original
+sources. A failed invocation may leave partial artifacts; only a successful run and
+inspected image are a render result. A dry run or a successful compile is not a rendered
+proof.
 
 ## A continuous geographic ascent
 

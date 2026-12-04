@@ -34,7 +34,9 @@ const (
 // checkout by guard, and the commands that commands runs itself. Tab
 // completion offers them, with turtle's programs, as a line's first word.
 var slashCommands = []string{changeDirectory, whatCommand, modelCommand,
-	setCommand, slayerCommand, preflightCommand, incomingCommand, rashCommand}
+	setCommand, slayerCommand, preflightCommand, incomingCommand, rashCommand,
+	sketchCommand, renderCommand, refineCommand, finalCommand, assessCommand,
+	testCommand, renderStatusCommand, previewCommand, codeCommand, scriptCommand, "help"}
 
 // notBuilt is what slash says when the checkout has no bin/slayer.
 const notBuilt = "# bin/slayer is not built; game build slayer"
@@ -48,6 +50,12 @@ const notBuilt = "# bin/slayer is not built; game build slayer"
 func (inside *shell) guard(ctx context.Context, args []string) ([]string,
 	error) {
 	here := interp.HandlerCtx(ctx)
+	if len(args) >= 2 && args[0] == "help" && args[1] == "slash" {
+		return append([]string{slashHelpCommand}, args[2:]...), nil
+	}
+	if args[0] == testCommand && isGameTest(args[1:]) {
+		return append([]string{shellTestCommand}, args[1:]...), nil
+	}
 	if shown := inside.viewNamed(args[0]); shown != nil && len(args) == 1 {
 		return inside.enter(here, shown), nil
 	}
@@ -110,6 +118,9 @@ func (inside *shell) commands(next handlerFunc) handlerFunc {
 		here := interp.HandlerCtx(ctx)
 		here.Stderr = inside.refusalsTo(here.Stderr)
 		if shown := inside.viewNamed(args[0]); shown != nil && len(args) > 1 {
+			if taxa, isTaxa := shown.(*taxaView); isTaxa {
+				return inside.taxaOnce(here, taxa, args)
+			}
 			return inside.viewOnce(here, shown, args)
 		}
 		if shown, at, found := inside.viewAt(here.Dir); found {
@@ -121,6 +132,8 @@ func (inside *shell) commands(next handlerFunc) handlerFunc {
 			}
 		}
 		switch args[0] {
+		case slashHelpCommand:
+			return inside.slashHelp(here, args[1:])
 		case whatCommand:
 			return inside.what(here, args[1:])
 		case modelCommand:
@@ -135,6 +148,12 @@ func (inside *shell) commands(next handlerFunc) handlerFunc {
 			return inside.incomingReport(ctx, here, args[1:])
 		case rashCommand:
 			return inside.rash(ctx, here, args[1:])
+		case shellTestCommand:
+			args = append([]string{testCommand}, args[1:]...)
+			return inside.runWorkflow(ctx, here, args)
+		case sketchCommand, renderCommand, refineCommand, finalCommand,
+			assessCommand, renderStatusCommand, previewCommand, codeCommand, scriptCommand:
+			return inside.runWorkflow(ctx, here, args)
 		case refusedCommand:
 			return fail(here, "will not go above the checkout root, "+
 				inside.root)

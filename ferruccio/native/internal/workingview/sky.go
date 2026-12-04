@@ -46,6 +46,7 @@ func fillSky(picture *image.NRGBA, scene *placement.DisplayScene) {
 	}
 }
 
+// skyChannel converts a bounded linear colour component to the display’s eight-bit sky value.
 func skyChannel(linear float64) uint8 {
 	return uint8(math.Round(255 * math.Pow(max(0, min(1, linear)), 1.0/2.2)))
 }

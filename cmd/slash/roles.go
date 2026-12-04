@@ -122,8 +122,11 @@ func rolesOn(under ground) [roleCount]weighted {
 // and text is the one style a ground theme paints everything in. The zero
 // painter says everything as it is.
 type painter struct {
-	roles [roleCount]ansi.Style
-	text  ansi.Style
+	roles   [roleCount]ansi.Style
+	text    ansi.Style
+	theme   shellTheme
+	profile colorprofile.Profile
+	under   ground
 }
 
 // rolePainter is the painter of the roles theme at a colour profile on a
@@ -162,7 +165,10 @@ func (look painter) plain(text string) string {
 // line is a whole line in a role: the role's colour in the roles theme,
 // the one style in a ground theme.
 func (look painter) line(kind role, text string) string {
-	return look.plain(look.paint(kind, text))
+	if look.active() {
+		return look.paint(kind, text)
+	}
+	return look.plain(text)
 }
 
 // verdictPattern finds a check's name and its verdict in a report line:

@@ -84,7 +84,7 @@ func (elm americanElm) made(from seed) (good, error) {
 
 // Open-grown American elms carry several arching limbs above a short bole.
 func (elm americanElm) madeAt(from seed, detail string) (good, error) {
-	object := good{dressed: looks{
+	object := good{framing: &elmBox, dressed: looks{
 		0: plain("ridged gray elm bark", .174, .154, .124),
 		1: plain("spring elm leaves", .131, .301, .051),
 		2: plain("new elm leaves", .177, .356, .083),

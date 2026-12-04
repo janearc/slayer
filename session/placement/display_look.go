@@ -243,6 +243,7 @@ func (scene *DisplayScene) project(point maths.Vec) (float64, float64) {
 	return (across/half + 1) / 2, (1 - above*aspect/half) / 2
 }
 
+// projectionShape returns the half field of view and working viewport aspect ratio.
 func (scene *DisplayScene) projectionShape() (half, aspect float64) {
 	wide := scene.Lens.Wide
 	if !(wide > 0 && wide < math.Pi) {

@@ -263,6 +263,7 @@ const (
 // walrusBendJoints are the joints a yaw is shared over.
 var walrusBendJoints = walrusBendingJoints(defaultPinniped("walrus"))
 
+// walrusBendingJoints lists the lumbar bending joints and their associated support joint.
 func walrusBendingJoints(profile Profile) []string {
 	names := make([]string, 0, profile.Lumbar+1)
 	for i := 1; i <= profile.Lumbar; i++ {
@@ -325,6 +326,7 @@ func (rig *walrusRig) checkFieldGrid(outline *walrusOutline, pose walrusPose) er
 	return checkWalrusGrid(masses, field)
 }
 
+// checkVolumeGrid checks the lofted volume of the posed masses against its outline.
 func (rig *walrusRig) checkVolumeGrid(outline *walrusOutline) error {
 	masses, err := rig.walrusMasses(outline)
 	if err != nil {
@@ -333,6 +335,7 @@ func (rig *walrusRig) checkVolumeGrid(outline *walrusOutline) error {
 	return checkWalrusGrid(masses, walrusVolumeField(outline, masses))
 }
 
+// checkWalrusGrid compares the mass model and outline on a fixed grid of sample points.
 func checkWalrusGrid(masses []walrusMass, field func(maths.Vec) float64) error {
 	point := func(i, j, k int) maths.Vec {
 		return maths.V(-1.9+float64(i)*(3.8/walrusGridX)+.000137,

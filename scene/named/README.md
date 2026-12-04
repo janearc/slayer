@@ -53,7 +53,7 @@ run of three million seconds, a little over. The command asks for a pace
 of a second.
 
 At each moment it makes `spun-CLOCK`, `bands-CLOCK` and `aged-CLOCK`,
-CLOCK the weather's seconds, eight wide, as the command always named them.
+where `CLOCK` is the weather's seconds, eight wide, as the command always named them.
 It runs on the gpu, in float32, where there is a metal device and no
 renderer is said, and says so; `renderer: cpu` runs it in float64. Its
 moments are kept in the weather cache, `weather/` in the cache home
@@ -104,6 +104,7 @@ has a plain name of its own. The swarm scene, a beamed star ringed by
 orbits of panels, takes `band-width` and `distance`; the orbital takes
 `distance`, which its command gives as `-from`. The orbital's, the
 ring's and moonrise's other parameters keep their command's flag name.
+
 Flags that are film, time or output (`-w`, `-h`, `-n`, `-at`, `-out`,
 `-gpu`, the orbital's `-eye`, `-look`, `-up` and `-wide`, the ring's
 false-colour flags, moonrise's `-wide`, `-preview` and `-stops`) stay in

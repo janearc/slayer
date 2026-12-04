@@ -54,6 +54,7 @@ const (
 	jetExploded = "exploded"
 )
 
+// jetDisplayRows registers the embedded jet profiles as display constructors.
 func jetDisplayRows() map[string]maker {
 	rows := make(map[string]maker, len(jetProfiles))
 	for _, profile := range jetProfiles {
@@ -107,10 +108,12 @@ func JetDisplayEffect(name, view string, afterburner bool) (Kind, error) {
 	return Kind{}, fmt.Errorf("manufacture: unknown jet display %q", name)
 }
 
+// made builds the jet display at the default detail.
 func (row jetDisplay) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt builds the selected view of the jet and its optional exhaust.
 func (row jetDisplay) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -154,6 +157,7 @@ func (row jetDisplay) madeAt(from seed, detail string) (good, error) {
 	return display.object, nil
 }
 
+// hierarchy records installed references for sections from inlet to exhaust.
 func (p jetProfile) hierarchy(sections []jetSection) *assembly.Node {
 	// Local +Y runs inlet to exhaust. As displayed, the inlet is at +X.
 	frame := maths.NewSubspace(maths.V(p.length*.5, p.radius*1.34, 0),
@@ -175,6 +179,7 @@ func (p jetProfile) hierarchy(sections []jetSection) *assembly.Node {
 	return root
 }
 
+// sections orders the authored axial sections of the jet display.
 func (p jetProfile) sections() []jetSection {
 	var sections []jetSection
 	add := func(name string, start, end float64, draw func(j58Build, float64)) {
@@ -248,10 +253,12 @@ func jetDiskRows(b j58Build, start, end, root, frontTip, aftTip float64, rows, f
 	}
 }
 
+// jetShell turns an authored profile into a hollow exhaust or intake shell.
 func jetShell(b j58Build, metal slot, wall float64, profile ...[2]float64) {
 	b.turned(j58Shell(profile, wall), metal)
 }
 
+// casework builds the exterior cases and axial collars of the jet.
 func (p jetProfile) casework(b j58Build) {
 	r, l := p.radius, p.length
 	cold := max(p.fanEnd, .17)
@@ -319,6 +326,7 @@ func (p jetProfile) caseLattice(b j58Build) {
 	}
 }
 
+// nozzle constructs the visible nozzle for the requested section span.
 func (p jetProfile) nozzle(b j58Build, span float64) {
 	r := p.radius
 	if p.name == "f119" {

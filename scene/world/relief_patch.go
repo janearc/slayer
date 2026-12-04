@@ -86,6 +86,7 @@ func (p ReliefPatch) Corners() [4]ReliefVertex {
 		reliefVertex(p.face, width, p.x+1, p.y+1)}
 }
 
+// reliefVertex maps a face grid index to an integer direction shared across cube edges.
 func reliefVertex(face ReliefFace, width, x, y int) ReliefVertex {
 	u, v := 2*x-width, 2*y-width
 	var made ReliefVertex
@@ -107,6 +108,7 @@ func reliefVertex(face ReliefFace, width, x, y int) ReliefVertex {
 	return ReliefVertex{made.X / g, made.Y / g, made.Z / g}
 }
 
+// reliefGCD reduces integer direction components to their common divisor.
 func reliefGCD(a, b int) int {
 	if a < 0 {
 		a = -a

@@ -241,6 +241,7 @@ func validate(snapshot Snapshot) error {
 	return nil
 }
 
+// validateLights checks the snapshot version, light count and individual light data.
 func validateLights(version int, lights []placement.DisplayLight) error {
 	if len(lights) > placement.LightLimit || (version < 5 && len(lights) != 0) {
 		return fmt.Errorf("unexpected staged lights")

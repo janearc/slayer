@@ -37,6 +37,7 @@ import (
 type Options struct {
 	Tools                    preview.Tools
 	Examples, File           string
+	Sets                     string
 	Composition              string
 	Evidence                 string
 	Starter                  string
@@ -595,6 +596,7 @@ func (work *Workspace) openPath(path string) {
 	work.openPathWithCamera(path, "", 0, "", 0)
 }
 
+// openPathWithCamera opens a draft with the supplied camera override and still sample time.
 func (work *Workspace) openPathWithCamera(path, cameraName string, cameraWide float64, pathRecipe string, stillAt time.Duration) {
 	next := work.state
 	if err := next.load(path); err != nil {
@@ -662,6 +664,10 @@ func (work *Workspace) save(as bool) bool {
 
 // saveAt writes the draft to the chosen path and updates the workspace.
 func (work *Workspace) saveAt(path string) bool {
+	if work.exampleDraft && work.exampleFolder == "" && sameSceneFile(work.state.path, path) {
+		work.problem(fmt.Errorf("save the companion example to a new file"))
+		return false
+	}
 	var notice string
 	var err error
 	if work.study == larsonPlaygroundStudy.id || (work.study == "" && attributedVisitor(work.state.document)) {
@@ -692,6 +698,13 @@ func (work *Workspace) saveAt(path string) bool {
 	}
 	work.invalidate()
 	return true
+}
+
+// sameSceneFile recognizes the source even through a link to it.
+func sameSceneFile(source, destination string) bool {
+	original, originalErr := os.Stat(source)
+	target, targetErr := os.Stat(destination)
+	return originalErr == nil && targetErr == nil && os.SameFile(original, target)
 }
 
 // example copies a bundled example so app updates cannot overwrite user edits.
@@ -776,11 +789,16 @@ func (work *Workspace) chooseExample(name string) {
 
 // chooseCatalogueExample declares the identity of a bundled study explicitly.
 func (work *Workspace) chooseCatalogueExample(name, specimen string) {
+	work.chooseLibraryEntry(sceneEntry{name: name}, specimen)
+}
+
+// chooseLibraryEntry protects the current draft before switching scenes.
+func (work *Workspace) chooseLibraryEntry(entry sceneEntry, specimen string) {
 	if work.refuseWhileFull("choosing an example") {
 		return
 	}
 	work.protect(func() {
-		if err := work.example(name); err != nil {
+		if err := work.loadLibraryEntry(entry); err != nil {
 			work.problem(err)
 			return
 		}

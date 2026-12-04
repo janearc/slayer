@@ -1,13 +1,13 @@
 # improv/visualizer
 
 rg search terms: visualizer, tune instruments in time, notes lanes,
-playhead BAR.BEAT.SIXTEENTH, scrolling lanes, percussion lane, raw rgb24
-frames, ffmpeg rawvideo, NAME=SCORE#ROLE, place a part by ear
+playhead `BAR.BEAT.SIXTEENTH`, scrolling lanes, percussion lane, raw rgb24
+frames, ffmpeg rawvideo, `NAME=SCORE#ROLE`, place a part by ear
 
 **What it is.** A command. It draws a tune's instruments in time with its
 music, for placing a part by ear and by eye. It writes raw rgb24 frames to
 stdout for ffmpeg. At the top is the playhead's place as
-BAR.BEAT.SIXTEENTH; under it is a lane for each instrument, its notes
+`BAR.BEAT.SIXTEENTH`; under it is a lane for each instrument, its notes
 scrolling past a fixed line, glowing while they sound.
 `visualizer draw --fps 30 --width W --height H 'LEAD=lead.json#lead' ...`.
 

@@ -9,10 +9,12 @@ import (
 	"strings"
 
 	"github.com/janearc/slayer/ferruccio/internal/draft"
+	"github.com/janearc/slayer/ferruccio/internal/preview"
 	"github.com/janearc/slayer/oakland"
 	"github.com/janearc/slayer/set"
 )
 
+// saveDraft writes the scene draft and handles import resources when saving a copy.
 func (work *Workspace) saveDraft(path string) (string, error) {
 	absolute, err := filepath.Abs(path)
 	if err != nil {
@@ -23,16 +25,23 @@ func (work *Workspace) saveDraft(path string) (string, error) {
 	if !filepath.IsAbs(from) || filepath.Dir(from) == filepath.Dir(absolute) {
 		return "", document.Save(path)
 	}
+	var manifest []byte
+	if document.Kind() == "set" || document.Kind() == "legacy-set" {
+		manifest, err = preview.SourceManifest(from)
+		if err != nil {
+			return "", err
+		}
+	}
 	resources, err := checkedImportResources(document, from)
 	if err != nil {
 		notice := fmt.Sprintf("Draft saved as written. Its dependencies could not be checked or copied: %v", err)
-		return notice, document.Save(absolute)
+		return notice, saveSetCopy(document, from, absolute, nil, manifest)
 	}
 	original := document.Text()
 	if err := document.RebaseProfileBooks(from, absolute); err != nil {
 		return "", err
 	}
-	if err := saveSetCopy(document, from, absolute, resources); err != nil {
+	if err := saveSetCopy(document, from, absolute, resources, manifest); err != nil {
 		document.Replace(original)
 		return "", err
 	}
@@ -42,6 +51,7 @@ func (work *Workspace) saveDraft(path string) (string, error) {
 	return "", nil
 }
 
+// checkedImportResources resolves and verifies the draft’s external import dependencies.
 func checkedImportResources(document *draft.Document, path string) (map[string]oakland.Source, error) {
 	found, err := document.HasImportedGeometry()
 	if err != nil || !found {
@@ -54,15 +64,11 @@ func checkedImportResources(document *draft.Document, path string) (map[string]o
 	return importResources(checked), nil
 }
 
-func saveSetCopy(document *draft.Document, from, to string, originalResources map[string]oakland.Source) error {
-	if len(originalResources) == 0 {
+// saveSetCopy saves the relocated scene with the checked resources and source manifest.
+func saveSetCopy(document *draft.Document, from, to string, originalResources map[string]oakland.Source, manifest []byte) error {
+	if len(originalResources) == 0 && manifest == nil {
 		return document.Save(to)
 	}
-	source, err := os.OpenRoot(filepath.Dir(from))
-	if err != nil {
-		return err
-	}
-	defer source.Close()
 	destination, err := os.OpenRoot(filepath.Dir(to))
 	if err != nil {
 		return err
@@ -71,6 +77,27 @@ func saveSetCopy(document *draft.Document, from, to string, originalResources ma
 
 	copies := importCopies{root: destination}
 	defer copies.rollback()
+	if manifest != nil {
+		const manifestName = "sources.yaml"
+		if strings.EqualFold(filepath.Base(to), manifestName) {
+			return fmt.Errorf("save filename conflicts with %s", manifestName)
+		}
+		if err := copies.installBytes(manifestName, manifest); err != nil {
+			return fmt.Errorf("preserve source manifest: %w", err)
+		}
+	}
+	if len(originalResources) == 0 {
+		if err := document.Save(to); err != nil {
+			return err
+		}
+		copies.created = nil
+		return nil
+	}
+	source, err := os.OpenRoot(filepath.Dir(from))
+	if err != nil {
+		return err
+	}
+	defer source.Close()
 	for _, name := range slices.Sorted(maps.Keys(originalResources)) {
 		if strings.EqualFold(name, filepath.Base(to)) {
 			return fmt.Errorf("the save filename conflicts with imported file %q", name)
@@ -93,6 +120,7 @@ func saveSetCopy(document *draft.Document, from, to string, originalResources ma
 	return nil
 }
 
+// importResources collects the external resource files used by imported model assets.
 func importResources(imports set.Set) map[string]oakland.Source {
 	resources := make(map[string]oakland.Source)
 	world, _ := imports.World()

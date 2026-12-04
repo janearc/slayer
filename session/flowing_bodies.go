@@ -12,6 +12,7 @@ import (
 	"github.com/janearc/slayer/set"
 )
 
+// hasFlowingBody reports whether the set includes a generated flowing body.
 func hasFlowingBody(read set.Set) bool {
 	world, has := read.World()
 	if !has {

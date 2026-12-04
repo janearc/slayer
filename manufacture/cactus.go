@@ -16,6 +16,7 @@ type columnarCactus struct {
 	spinesCache *sync.Map
 }
 
+// value reads a construction value from the checked cactus recipe.
 func (plant columnarCactus) value(name string) float64 { return plant.recipe.Value(name) }
 
 type cactusColumn = cacti.Column
@@ -62,6 +63,7 @@ func (plant columnarCactus) body(columns []cactusColumn, detail string) good {
 // cactusStem carries a columnar cactus part through manufacture's mesh API.
 type cactusStem cacti.Stem
 
+// skin builds the selected cactus stem surface at the requested radial resolution.
 func (stem cactusStem) skin(fine cut) surface {
 	return cacti.Skin[face](cacti.Stem(stem), fine.around)
 }

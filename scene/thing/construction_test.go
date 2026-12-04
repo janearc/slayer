@@ -82,3 +82,37 @@ func TestASpectrumScattersByRange(t *testing.T) {
 			returns.Scatters(gamma))
 	}
 }
+
+// TestSheetAndOceanSourceRequireTheirExplicitOptIn covers the flags
+// renderers read when choosing a surface transport path.
+func TestSheetAndOceanSourceRequireTheirExplicitOptIn(t *testing.T) {
+	sheet := Material{Sheet: maths.RGB(0, .4, 0)}
+	alloy := Material{Sheet: sheet.Sheet, Metal: Copper()}
+	if !sheet.Sheeted() || alloy.Sheeted() || (&Material{}).Sheeted() || (*Material)(nil).Sheeted() {
+		t.Error("sheet transport did not follow the authored tint and metal exclusion")
+	}
+	if (*OceanSurface)(nil).MeanPlaneSource() || (&OceanSurface{}).MeanPlaneSource() ||
+		!(&OceanSurface{DirectSunMeanPlane: true}).MeanPlaneSource() ||
+		!(&OceanSurface{DirectMoonMeanPlane: true}).MeanPlaneSource() {
+		t.Error("mean-plane source did not follow the authored Sun and Moon flags")
+	}
+}
+
+// TestPixelFilterRamp distinguishes unspread rays from the spreading
+// filters, including a box whose edge has no ramp.
+func TestPixelFilterRamp(t *testing.T) {
+	for _, check := range []struct {
+		filter Filter
+		ramp   float64
+		spread bool
+	}{
+		{GridFilter, 0, false},
+		{BoxFilter, 0, true},
+		{TrapezoidFilter, .5, true},
+		{TentFilter, 1, true},
+	} {
+		if ramp, spread := check.filter.Ramp(); ramp != check.ramp || spread != check.spread {
+			t.Errorf("filter %d: ramp %g, spread %t, want %g, %t", check.filter, ramp, spread, check.ramp, check.spread)
+		}
+	}
+}

@@ -29,10 +29,7 @@ func (group *MeshGroup) HitCorners(ray maths.Ray, near,
 	if !hit {
 		return distance, [3]maths.Vec{}, false
 	}
-	scale := member.Space.Scale
-	if scale == 0 {
-		scale = 1
-	}
+	scale := scaleOf(member.Space)
 	local := member.Space.RayIn(ray)
 	corners, found := memberCorners(member.Mesh, local, near/scale,
 		far/scale)

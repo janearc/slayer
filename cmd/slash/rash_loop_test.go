@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/charmbracelet/colorprofile"
 	"github.com/janearc/slayer/rash/bench"
 	"github.com/janearc/slayer/rash/check"
 	"github.com/janearc/slayer/rash/edits"
@@ -76,11 +77,6 @@ func noSettings(t *testing.T) {
 	t.Setenv("SLAYER_CONFIG", filepath.Join(t.TempDir(), "none"))
 }
 
-// unstyled is the prompt style of a terminal with no colour.
-func unstyled(text string) string {
-	return text
-}
-
 // acceptingReader is a check.Reader that reads every scene. The tests
 // use it because slayer's own reader does not take the human recipe of
 // the real scene, and what these tests hold is the loop and not that
@@ -125,7 +121,7 @@ func newRigWith(t *testing.T, inputs *loopInputs) *loopRig {
 	folder := t.TempDir()
 	workbench := NewMockBench(gomock.NewController(t))
 	loop, err := newRashLoop(t.Context(), workbench, acceptingReader{},
-		inputs, folder, loopScreen{out: &out, styled: unstyled})
+		inputs, folder, loopScreen{out: &out})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -228,7 +224,11 @@ func TestParseLoopOptionsRefusesWordsThatBeginBeforeTheScene(t *testing.T) {
 
 func TestReadInputsReadsTheSceneAndTheReplay(t *testing.T) {
 	inputs := testInputs(t)
-	if inputs.document.Name() != sceneName ||
+	want, err := filepath.Abs(humanFixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if inputs.document.Name() != want ||
 		inputs.answerer.standing != standingReplay {
 		t.Errorf("got %+v", inputs)
 	}
@@ -258,8 +258,9 @@ func TestReadInputsRefusesAFileThatWillNotRead(t *testing.T) {
 	failWith(t, err, "the replay file will not read")
 }
 
-func TestReadInputsWithNoReplayAndNoCheckpointSaysWhatToDo(t *testing.T) {
-	_, err := readInputs(".", &loopOptions{scene: humanFixture},
+func TestReadInputsWithNoReplayAndNoCheckpointRefusesOneShot(t *testing.T) {
+	t.Setenv("SLAYER_CONFIG", filepath.Join(t.TempDir(), "missing-config"))
+	_, err := readInputs(".", &loopOptions{scene: humanFixture, words: shoulderWords},
 		plainSettings, realTools)
 	failWith(t, err, "no checkpoint is configured for body-ratio")
 	failWith(t, err, "`rash-checkpoint PATH` in slayer's config")
@@ -683,8 +684,10 @@ func TestThePromptNamesTheContractOnceATurnHasBeenTaken(t *testing.T) {
 
 func TestThePromptIsInTheShellsStyle(t *testing.T) {
 	rig := newRig(t)
-	rig.loop.styled = func(text string) string { return "<" + text + ">" }
-	if got := rig.loop.prompt(); got != "<rash> >" {
+	look := rolePainter(colorprofile.TrueColor, darkGround)
+	rig.loop.paint = look
+	want := look.paint(rolePlace, "rash") + look.paint(roleMarker, ">") + " "
+	if got := rig.loop.prompt(); got != want {
 		t.Errorf("prompt %q", got)
 	}
 }
@@ -832,8 +835,8 @@ func TestTheLoopTakesOneDeclinedTurnAndLeavesTheSceneAlone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantLines(t, strings.Split(strings.TrimSuffix(rig.out.String(), "\n"),
-		"\n"), "1  "+heading, "   declined", declinedReport,
+	output := strings.TrimSuffix(rig.out.String(), "\n")
+	wantLines(t, strings.Split(output, "\n"), "1  "+heading, "   declined", declinedReport,
 		"   no edit; the scene is unchanged")
 	after, err := os.ReadFile(filepath.Join(rig.dir, "human.set.yaml"))
 	if err != nil || !bytes.Equal(before, after) {
@@ -910,7 +913,7 @@ func TestTheLoopRefusesWhatCannotStart(t *testing.T) {
 			"--scene needs a file"},
 		{"scene that will not read", []string{"--scene", "none.yaml"}, nil,
 			"the scene file will not read"},
-		{"no replay", []string{"--scene", "human.set.yaml"}, nil,
+		{"one-shot with no specialist", []string{"--scene", "human.set.yaml", shoulderWords}, nil,
 			"no checkpoint is configured for body-ratio"},
 		{"replay that will not read", []string{"--scene", "human.set.yaml",
 			"--replay", "none.jsonl"}, nil, "the replay file will not read"},

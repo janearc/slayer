@@ -75,6 +75,7 @@ func builtinExampleProfiles(root, sourcePath string, source []byte) ([]byte, err
 	return output.Bytes(), nil
 }
 
+// exampleField finds a named key in an example’s YAML mapping.
 func exampleField(node *yaml.Node, name string) *yaml.Node {
 	if node == nil || node.Kind != yaml.MappingNode {
 		return nil

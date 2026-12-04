@@ -38,7 +38,7 @@ func LeaderMatches(leader Leader, boot string, sample Observation) bool {
 	if !sample.Complete || !ValidBootID(leader.BootID) || leader.BootID != boot || !validIdentity(leader.Identity, leader.Identity.PID, leader.Identity.PID) {
 		return false
 	}
-	for _, member := range sample.Members {
+	for _, member := range sample.members {
 		if member.Identity == leader.Identity {
 			return true
 		}

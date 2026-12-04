@@ -56,6 +56,7 @@ type sauropodKind struct{ profile sauropods.Profile }
 // owner is the package that builds the sauropods.
 func (sauropodKind) owner() string { return packagePath[sauropods.Profile]() }
 
+// made builds the seeded sauropod geometry from its checked profile.
 func (row sauropodKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -67,6 +68,7 @@ func (row sauropodKind) made(from seed) (good, error) {
 	return good{native: result.Parts, extent: &result.Bounds}, nil
 }
 
+// extent returns the profile’s bounds for the checked seed.
 func (row sauropodKind) extent(from seed) (maths.Box, error) {
 	if !from.made() {
 		return maths.Box{}, errGood

@@ -1,0 +1,3 @@
+shell-qol-check . :: go test -p 2 ./cmd/slash ./door ./interfaces/terminal ./render/live ./typography ./set ./manufacture ./session -run Example_preview|TestRefine|TestSlashHelp|TestSlashArtistHelp|TestTaxa|TestWatch|TestConsole|TestPreviewOrbit|TestVoxelText|TestVoxelEmoji|TestSystemEmoji|TestText|TestStatusLine|TestSketchCanAsk|TestNativeGadgetPlacement|TestOriginalEngineQuestion|TestTheFirstWordCompletes
+shell-qol-preview-check . :: go test -tags draw ./door -run TestConsolePreviewOrbitsARealVoxelTextScene -count=1
+shell-qol-schema-check . :: go test ./set -run TestEcosystemSubsetAndReaderKeySetsStayInStep/version_2|TestSchemasAcceptProfileSpeciesAndTheirCopiesAreLevel

@@ -15,17 +15,17 @@ the spout (`manufacture/cities/gargoyle-creatures.yaml`,
 `manufacture/gargoyle_studies.go`).
 
 Its length, proportions and coat are in the checked
-[`squid-profiles.yaml`](../../../../manufacture/animals/molluscs/squid/squid-profiles.yaml) book. In Go,
-`ReadSquidProfiles(path, bytes)` reads an independent book;
+[`squid-profiles.yaml`](../../../../manufacture/animals/molluscs/squid/squid-profiles.yaml)
+book. In Go, `ReadSquidProfiles(path, bytes)` reads an independent book;
 `book.NewHumboldtSquid(phase)` selects its named profile, and
-`book.NewSquid(species, phase)` selects another entry. Additional entries
-can change mantle length, mantle radius, head width, fin span, arm and
-tentacle lengths, and coat. They share an illustrative body construction and
-pulse; these controls do not establish the anatomy of another squid species.
-Each checked profile owns its rest mesh. A missing species or invalid book is
-refused.
-Lengths are bounded to 0.01–100 m for stable construction; that is a numerical
-limit, not a biological range.
+`book.NewSquid(species, phase)` selects another entry.
+
+Additional entries can change mantle length, mantle radius, head width, fin span, arm
+and tentacle lengths, and coat. They share an illustrative body construction and pulse;
+these controls do not establish the anatomy of another squid species. Each checked
+profile owns its rest mesh. A missing species or invalid book is refused. Lengths are
+bounded to 0.01–100 m for stable construction; that is a numerical limit, not a
+biological range.
 
 The shared squid builder passes its posed surface to `NewMollusc`. A set can
 use an `animal` recipe with `family: squid` and an optional phase in radians;

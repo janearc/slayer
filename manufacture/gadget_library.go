@@ -17,6 +17,7 @@ type gadgetLibrary struct {
 	Templates map[string][]mechanismNode `yaml:"templates"`
 }
 
+// readGadgetLibrary decodes and checks the embedded gadget catalogue records.
 func readGadgetLibrary(raw []byte) (gadgetLibrary, error) {
 	var book gadgetLibrary
 	if len(raw) > 1<<20 {

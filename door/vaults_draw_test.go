@@ -5,10 +5,13 @@ package door
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/janearc/slayer/vaults/authoring"
 )
@@ -34,10 +37,10 @@ scene:
 	doc := authoring.Document{
 		Version: 1, World: "test-world", Scene: "set.yaml",
 		Cameras: map[string]authoring.Camera{"alias": {Name: "native-eye"}},
-		Assets:  map[authoring.AssetPath]authoring.InlineAsset{"set.yaml": authoring.NewInlineAsset(scene)},
 	}
 	path := filepath.Join(directory, "scene.yaz")
-	writeVaultTestDocument(t, path, doc)
+	writeVaultTestDocument(t, path, doc, fstest.MapFS{
+		"set.yaml": {Data: []byte(scene)}})
 	// A conflicting file beside the archive is never the set source.
 	written(t, directory, "set.yaml", "scene: [")
 	env := envIn(t, context.Background(), directory)
@@ -67,10 +70,18 @@ scene:
 	}
 }
 
-func writeVaultTestDocument(t *testing.T, path string, doc authoring.Document) {
+// writeVaultTestDocument packs doc with every file in files listed, as
+// slayer vaults pack would, and writes the archive at path.
+func writeVaultTestDocument(t *testing.T, path string, doc authoring.Document, files fstest.MapFS) {
 	t.Helper()
+	doc.Files = make(map[authoring.AssetPath]authoring.BundledFile)
+	for name, file := range files {
+		sum := sha256.Sum256(file.Data)
+		doc.Files[authoring.AssetPath(name)] = authoring.BundledFile{
+			SHA256: hex.EncodeToString(sum[:])}
+	}
 	var encoded bytes.Buffer
-	if err := authoring.EncodeYAZ(&encoded, doc); err != nil {
+	if err := authoring.EncodeYAZ(&encoded, doc, files); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(path, encoded.Bytes(), 0600); err != nil {
@@ -104,25 +115,22 @@ func TestVaultDrawRefusesMissingEmbeddedProfile(t *testing.T) {
 		Version: 1, World: "test-world", Scene: scene,
 		Cameras: map[string]authoring.Camera{
 			"underwater": {Name: "native-eye"}},
-		Assets: map[authoring.AssetPath]authoring.InlineAsset{
-			scene:   authoring.NewInlineAsset(profileScene),
-			profile: authoring.NewInlineAsset("# the profile\n")},
 	}
-	missing := doc.Assets[profile]
-	delete(doc.Assets, profile)
 	directory := t.TempDir()
 	diskProfile := filepath.Join(directory, string(profile))
 	if err := os.MkdirAll(filepath.Dir(diskProfile), 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(diskProfile, []byte(missing.Text), 0600); err != nil {
+	if err := os.WriteFile(diskProfile, []byte("# the profile\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(directory, "scene.yaz")
-	writeVaultTestDocument(t, path, doc)
+	// The archive carries the scene and not the profile beside it on disk.
+	writeVaultTestDocument(t, path, doc, fstest.MapFS{
+		string(scene): {Data: []byte(profileScene)}})
 	env := envIn(t, context.Background(), directory)
 	got := running(Tool(env), "draw", path, "--camera", "underwater", "--dry-run")
-	if got.code == 0 || !strings.Contains(got.wrongSaid, `inline asset "scenes/profile.yaml"`) {
+	if got.code == 0 || !strings.Contains(got.wrongSaid, `bundled file "scenes/profile.yaml"`) {
 		t.Fatalf("expected missing embedded profile refusal, got %+v", got)
 	}
 }

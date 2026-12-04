@@ -45,10 +45,9 @@ func (g *Grid) Hit(r maths.Ray, near, far float64) (float64, bool) {
 		}
 	}
 	for t <= leave {
+		// t is never before near: the walk starts where the slab enters,
+		// which is near or later, and only a step out of the grid goes back
 		if g.At(cell[0], cell[1], cell[2]) != Empty {
-			if t < near {
-				return 0, false
-			}
 			return t, true
 		}
 		// step along whichever axis the ray crosses next

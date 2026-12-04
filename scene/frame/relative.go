@@ -12,7 +12,7 @@ type Relative struct{ origin maths.Vec }
 
 // NewRelative creates a translation without changing the scene's fixed anchor.
 func NewRelative(origin maths.Vec) (Relative, error) {
-	if !finitePoint(origin) {
+	if !origin.Finite() {
 		return Relative{}, fmt.Errorf("frame: non-finite render origin")
 	}
 	return Relative{origin: origin}, nil
@@ -24,11 +24,11 @@ func (relative Relative) Origin() maths.Vec { return relative.origin }
 // Point translates a world position while retaining float64 precision.
 // Directions, dimensions and relative displacements must not pass through it.
 func (relative Relative) Point(world maths.Vec) (maths.Vec, error) {
-	if !finitePoint(world) {
+	if !world.Finite() {
 		return maths.Vec{}, fmt.Errorf("frame: non-finite world position")
 	}
 	point := world.Sub(relative.origin)
-	if !finitePoint(point) {
+	if !point.Finite() {
 		return maths.Vec{}, fmt.Errorf("frame: render-relative position overflow")
 	}
 	return point, nil
@@ -36,11 +36,11 @@ func (relative Relative) Point(world maths.Vec) (maths.Vec, error) {
 
 // Restore puts a render-local point back in the same fixed world frame.
 func (relative Relative) Restore(local maths.Vec) (maths.Vec, error) {
-	if !finitePoint(local) {
+	if !local.Finite() {
 		return maths.Vec{}, fmt.Errorf("frame: non-finite render-local position")
 	}
 	point := local.Add(relative.origin)
-	if !finitePoint(point) {
+	if !point.Finite() {
 		return maths.Vec{}, fmt.Errorf("frame: restored world position overflow")
 	}
 	return point, nil

@@ -1,6 +1,8 @@
 package set
 
 import (
+	"crypto/sha256"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -225,5 +227,55 @@ func TestGateSetReadsItsExternalComposition(t *testing.T) {
 	}
 	if _, err := recipe.Construction(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestGateSnapshotRetainsCompositionBytes checks that a set's provenance
+// survives a sidecar edit and that isolated readers cannot open that sidecar.
+func TestGateSnapshotRetainsCompositionBytes(t *testing.T) {
+	fixture := filepath.Join("testdata", "gate-composition-set.yaml")
+	scene, err := os.ReadFile(fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	composition, err := os.ReadFile(filepath.Join("testdata", "gate-composition.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "gate.yaml")
+	asset := filepath.Join(dir, "gate-composition.yaml")
+	if err := os.WriteFile(asset, composition, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	held, found, err := ReadImported(path, scene)
+	if err != nil || !found {
+		t.Fatalf("composition declaration = %t, %v", found, err)
+	}
+
+	// A second document is sometimes produced by concatenating authoring files.
+	broken := string(composition) + "\n---\nname: accidental second document\n"
+	if err := os.WriteFile(asset, []byte(broken), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, found, err := ReadImported(path, scene); !found || err == nil ||
+		!strings.Contains(err.Error(), "must contain one document") {
+		t.Errorf("changed composition declaration = %t, %v", found, err)
+	}
+	want := map[string][32]byte{asset: sha256.Sum256(composition)}
+	if got, err := held.CompositionSources(); err != nil || !maps.Equal(got, want) {
+		t.Errorf("saved composition sources = %v, %v; want %v", got, err, want)
+	}
+
+	// Put a valid file back so this catches an accidental disk fallback.
+	if err := os.WriteFile(asset, composition, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, err = ReadWithProfileAssets(path, scene, func(name string) (string, []byte, error) {
+		t.Fatalf("composition tried to read through the profile loader: %s", name)
+		return "", nil, nil
+	})
+	if err == nil || !strings.Contains(err.Error(), "isolated set does not support composition files") {
+		t.Errorf("isolated sidecar refusal = %v", err)
 	}
 }

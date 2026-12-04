@@ -133,6 +133,21 @@ func (plan *Plan) placeStages(folder string) {
 	}
 }
 
+// FlowGeometryReferences lists the relative assets required to replay the
+// screenplay's authored flow and continuous-field layers.
+func (plan Plan) FlowGeometryReferences() []FlowGeometryReference {
+	var references []FlowGeometryReference
+	if plan.FlowStudy != nil && plan.FlowStudy.Geometry != nil {
+		references = append(references, *plan.FlowStudy.Geometry)
+	}
+	for _, shot := range plan.Shots {
+		if shot.Stage != nil && shot.Stage.Reveal != nil {
+			references = append(references, *shot.Stage.Reveal)
+		}
+	}
+	return references
+}
+
 // check keeps this first proof small and refuses non-finite authoring values.
 func (plan Plan) check() error {
 	if plan.Name == "" || plan.Music == "" || plan.Score == "" ||

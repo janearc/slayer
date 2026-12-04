@@ -25,16 +25,12 @@ func SpeciesOwners() map[string]string {
 		}
 	}
 	for _, family := range plantFamilies {
-		name, raw, err := manufacture.EmbeddedPlantBook(family)
+		source, err := stockPlantBooks[family]()
 		if err != nil {
 			continue
 		}
-		book, err := manufacture.ReadPlantBook(family, name, raw)
-		if err != nil {
-			continue
-		}
-		for _, species := range book.Species() {
-			row, err := book.New(manufacture.PlantOptions{Species: species})
+		for _, species := range source.book.Species() {
+			row, err := source.book.New(manufacture.PlantOptions{Species: species})
 			if err == nil {
 				addOwner(owners, species, row.Owner())
 			}

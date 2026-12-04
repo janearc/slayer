@@ -53,6 +53,7 @@ func (session *Session) RunDetail(ctx context.Context, helper, path, source, kin
 	return session.run(ctx, exec.CommandContext, helper, path, source, kind, cache, shelf, data, processors, camera, detail)
 }
 
+// run validates and serializes one staging request through the helper process.
 func (session *Session) run(ctx context.Context, makeCommand commandFactory, helper, path, source, kind, cache, shelf, data string, processors int, camera Camera, detail string) (Snapshot, error) {
 	if err := validateRequest(ctx, helper, path, source, kind, cache, shelf, data, processors); err != nil {
 		return Snapshot{}, err
@@ -116,6 +117,7 @@ func run(ctx context.Context, makeCommand commandFactory, helper, path, source, 
 	return runIn(ctx, makeCommand, helper, path, source, kind, scratch, shelf, dataPath, processors, Camera{}, "")
 }
 
+// validateRequest checks staging inputs and processor limits before launching a helper.
 func validateRequest(ctx context.Context, helper, path, source, kind, cache, shelf, dataPath string, processors int) error {
 	if !filepath.IsAbs(cache) {
 		return fmt.Errorf("staged working view needs a cache folder; choose one in Settings")
@@ -130,6 +132,7 @@ func validateRequest(ctx context.Context, helper, path, source, kind, cache, she
 	return nil
 }
 
+// runIn runs the helper in its request directory and reads the resulting snapshot.
 func runIn(ctx context.Context, makeCommand commandFactory, helper, path, source, kind, scratch, shelf, dataPath string, processors int, camera Camera, detail string) (result Snapshot, resultErr error) {
 	args := []string{"stage", "--path", path, "--kind", kind}
 	if camera.Frame != 0 {

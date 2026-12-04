@@ -9,6 +9,7 @@ package main
 import (
 	"fmt"
 
+	"github.com/janearc/libreadme/profile"
 	"github.com/janearc/puzzlemouth/pzm"
 )
 
@@ -22,6 +23,7 @@ it and a sample in that colour. On a terminal, slash asks the terminal
 whether its ground is dark or light and shows the keys for that ground;
 anywhere else, or with NO_COLOR set, the samples are plain and the keys are
 the dark ground's. It runs nothing and writes nothing.
+Use --profile to show libreadme's reference contrast targets.
 `
 
 // showColours is the colours verb: a sample line for each role, in the
@@ -33,6 +35,15 @@ func showColours(call pzm.Call) error {
 	theme, err := namedTheme(call.Value("theme"))
 	if err != nil {
 		return err
+	}
+	if call.On("profile") {
+		personal, err := profile.Current()
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(call.Out(), "%s  %.1f to %.1f prose, %.1f accents\n",
+			personal.Name, personal.Contrast.Low, personal.Contrast.High,
+			personal.Contrast.ChipMin)
 	}
 	look, under := painter{}, darkGround
 	if file, typed := terminalOf(call.In(), call.Out()); typed {

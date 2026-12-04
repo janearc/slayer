@@ -7,13 +7,15 @@ import (
 )
 
 // The head is drawn in its own frame, x forward from the occiput, y up,
-// z across, and then placed on the neck and pitched nose down. The skull
-// is a skin-covered rear and a bare horn beak over a long rostrum, with a
-// low crest. The lower jaw is a separate part that hinges: its angle is
-// the pose's gape. After the wide, robust skull and long toothless beak
-// of azhdarchids (Witton and Naish 2008; Naish and Witton 2017). The
-// holotype preserves only the posterior skull (Averianov 2014), so the
-// rostrum, the crest and the lower jaw are authored.
+// z across, and then placed on the neck and pitched nose down. The
+// skull is a skin-covered rear and a bare horn beak over a long
+// rostrum, with a low crest. The lower jaw is a separate part that
+// hinges: its angle is the pose's gape.
+//
+// After the wide, robust skull and long toothless beak of azhdarchids
+// (Witton and Naish 2008; Naish and Witton 2017). The holotype
+// preserves only the posterior skull (Averianov 2014), so the rostrum,
+// the crest and the lower jaw are authored.
 
 // The skull's stations, as shares of its length from the occiput, and its
 // half width and half height at each, in metres.

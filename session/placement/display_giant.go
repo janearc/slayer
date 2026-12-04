@@ -25,6 +25,7 @@ type DisplaySphereOutline struct {
 // DisplayGiantBoundary describes the zero-density outer boundary of a producer gas giant.
 type DisplayGiantBoundary = DisplaySphereOutline
 
+// Valid checks the finite centre and positive dimensions of a display sphere.
 func (giant DisplaySphereOutline) Valid() bool {
 	return displayFinite(giant.Centre.X) && displayFinite(giant.Centre.Y) &&
 		displayFinite(giant.Centre.Z) && displayFinite(giant.Radius) && giant.Radius > 0
@@ -73,6 +74,7 @@ func (scene *DisplayScene) ProjectDistantSphere(boundary DisplaySphereOutline) [
 	return scene.projectSphereOutline(boundary, DisplayFar)
 }
 
+// projectSphereOutline clips a giant’s projected sphere outline to the working-view bounds.
 func (scene *DisplayScene) projectSphereOutline(boundary DisplaySphereOutline, minFrontDepth float64) []VolumeEdge {
 	if !boundary.Valid() || !shape.ValidPlacement(scene.Eye) {
 		return nil
@@ -117,6 +119,7 @@ func (scene *DisplayScene) projectSphereOutline(boundary DisplaySphereOutline, m
 	return edges
 }
 
+// clipGiantEdge clips the outline segment to the viewport and depth limits.
 func clipGiantEdge(start, end [2]float64) (VolumeEdge, bool) {
 	room := func(point [2]float64) [6]float64 {
 		return [6]float64{point[0], 1 - point[0], point[1], 1 - point[1], 1, 1}

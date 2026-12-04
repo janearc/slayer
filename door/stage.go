@@ -36,6 +36,9 @@ func (made sessions) Stage(ctx context.Context, wanted job.Job) (
 // that is not a set, or a set that does not read, which the session has
 // already refused.
 func camerasOf(wanted job.Job) []string {
+	if read, frozen := wanted.ImportedSet(); frozen {
+		return read.Cameras()
+	}
 	path, isSet := wanted.Scene().Set()
 	if !isSet {
 		return nil
@@ -66,6 +69,20 @@ func (made staged) Frame(ctx context.Context, index int,
 		return nil, err
 	}
 	drawn, err := made.session.Frame(ctx, index, ask)
+	if err != nil {
+		return nil, err
+	}
+	return drawn, nil
+}
+
+// FrameOrbit draws from another angle without reopening the scene.
+func (made staged) FrameOrbit(ctx context.Context, index int, size live.Size,
+	yaw, pitch float64) (live.Drawn, error) {
+	ask, err := session.NewAsk(size.Width(), size.Height(), size.Rays(), nil)
+	if err != nil {
+		return nil, err
+	}
+	drawn, err := made.session.FrameOrbit(ctx, index, ask, yaw, pitch)
 	if err != nil {
 		return nil, err
 	}

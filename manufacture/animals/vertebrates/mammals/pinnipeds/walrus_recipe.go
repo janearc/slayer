@@ -71,6 +71,8 @@ func NewWalrus(profile Profile, pose, representation string) (*Walrus, error) {
 	}
 	return row, nil
 }
+
+// Build builds the walrus in its selected skin, skeleton or volume representation.
 func (row *Walrus) Build() ([]thing.Thing, error) {
 	switch row.representation {
 	case "bones":

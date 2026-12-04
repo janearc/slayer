@@ -11,8 +11,8 @@ no slash-separated string parsing is needed for names that contain slashes.
 The table is staging metadata and does not alter geometry or lighting. A
 missing entry means unknown provenance, not permission to edit that surface.
 
-The first supported sources are world boxes, spheres and imports. Every
-surface of one import has the same authored reference; two instances retain
+The first supported sources are world boxes, spheres, imports and voxel
+grids, one surface a grid. Every surface of one import has the same authored reference; two instances retain
 distinct references even when they share mesh data. The staging shift and
 motion stay unchanged. Terrain, water, lights and volumes are not covered by
 this slice and must remain unclaimed until their production paths supply

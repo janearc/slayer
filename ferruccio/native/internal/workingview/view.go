@@ -186,6 +186,7 @@ func (view *View) createPipelines() error {
 	return nil
 }
 
+// meshPipeline creates an active display-mode pipeline for the supplied vertex layout.
 func (view *View) meshPipeline(shader *wgpu.ShaderModule, vertex []gputypes.VertexBufferLayout, mode, prefix string) (*wgpu.RenderPipeline, error) {
 	topology := gputypes.PrimitiveTopologyTriangleList
 	entry, fragment := "solid_vertex", "solid_fragment"
@@ -221,6 +222,7 @@ func (view *View) upload(source *placement.DisplayMesh) (*mesh, error) {
 	return view.uploadMesh(source, false)
 }
 
+// uploadMesh reuses or uploads a source mesh in the position format needed by the view.
 func (view *View) uploadMesh(source *placement.DisplayMesh, wantSplit bool) (*mesh, error) {
 	ready := view.meshes[source]
 	if ready != nil && ready.splitRequested == wantSplit {
@@ -349,6 +351,7 @@ func (view *View) DiscardScene() error {
 	return err
 }
 
+// draw renders the working view into an offscreen image at the supplied dimensions.
 func (view *View) draw(scene *placement.DisplayScene, width, height int, stable bool) (*image.NRGBA, error) {
 	if view == nil || view.device == nil || scene == nil {
 		return nil, fmt.Errorf("working view is not initialized")
@@ -478,6 +481,7 @@ func (view *View) place(scene *placement.DisplayScene, width, height int) ([]dra
 	return view.placeScene(scene, width, height, false, &drawTiming{})
 }
 
+// placeScene prepares visible mesh draws and batches for the working camera.
 func (view *View) placeScene(scene *placement.DisplayScene, width, height int, stable bool, timing *drawTiming) (draws []drawObject, resultErr error) {
 	view.stats.ReusedInstances = 0
 	view.stats.SplitWorldFallback = false

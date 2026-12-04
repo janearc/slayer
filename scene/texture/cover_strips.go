@@ -21,10 +21,12 @@ type coverStrips struct {
 	wide  []GroundStrip
 }
 
+// coverCellOf maps a ground point to the spatial index’s XZ cell.
 func coverCellOf(x, z float64) coverCell {
 	return coverCell{int64(math.Floor(x / coverCellM)), int64(math.Floor(z / coverCellM))}
 }
 
+// indexCoverStrips indexes each ground strip in the cells its bounds overlap.
 func indexCoverStrips(strips []GroundStrip) coverStrips {
 	if len(strips) == 0 {
 		return coverStrips{}
@@ -48,8 +50,10 @@ func indexCoverStrips(strips []GroundStrip) coverStrips {
 	return index
 }
 
+// edge chooses a narrow transition based on strip width.
 func (strip GroundStrip) edge() float64 { return min(.20, strip.Width*.12) }
 
+// weight measures the ground point’s blend across this strip’s edge.
 func (strip GroundStrip) weight(point maths.Vec) float64 {
 	dx, dz := strip.To.X-strip.From.X, strip.To.Z-strip.From.Z
 	x, z := point.X-strip.From.X, point.Z-strip.From.Z
@@ -59,6 +63,7 @@ func (strip GroundStrip) weight(point maths.Vec) float64 {
 	return 1 - maths.Smooth(half-edge, half+edge, distance)
 }
 
+// weight combines the ground-strip weights available in the point’s cell.
 func (index coverStrips) weight(point maths.Vec) float64 {
 	if index.cells == nil {
 		return 1

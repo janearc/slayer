@@ -3,10 +3,13 @@ package door
 import (
 	"bytes"
 	"context"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/iotest"
 )
 
 // dispatchTool is the slayer tool with no settings file of its own, so
@@ -97,4 +100,13 @@ func Example_dispatchCheck() {
 	// middle   (no model) from 12: 1 cases wanted, scores 6 to 6
 	// large    bonsai/Ternary-Bonsai-27B-Abliterated-LowDeg-Q2_0.gguf from 24: 1 cases wanted, scores 9 to 9
 	// kind agrees with the expected edit: 2 of 2 cases that carry one
+}
+
+func TestDispatchSourceWithholdsPartialRead(t *testing.T) {
+	failure := errors.New("input interrupted")
+	input := io.MultiReader(strings.NewReader("partial case"), iotest.ErrReader(failure))
+	source, err := sourceOf("-", input)
+	if source != nil || !errors.Is(err, failure) {
+		t.Fatalf("source = %v, error = %v; want no source and %v", source, err, failure)
+	}
 }

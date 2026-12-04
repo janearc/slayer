@@ -1,19 +1,19 @@
-// The rash loop command: rash --scene FILE [--replay FILE] [WORDS...].
+// The rash loop command: rash --scene FILE [--replay FILE] [words...].
 //
 // It edits a set file by turns. A copy of the scene goes into a new
 // session folder under the renders home, and each turn asks the model
 // (a replay file, or else a configured checkpoint) for one small edit of
 // that copy, checks it, and draws the result.
 //
-// With WORDS it takes one turn and returns; without, it opens a prompt,
-// where keep, undo, redo, show and log are the session's own words and
-// anything else is a request. The first-cut rash, with no --scene, is in
-// rash.go and is not touched by this.
+// With words it takes one turn and returns. Otherwise it opens a prompt,
+// where help, keep, undo, redo, show and log are the session's own words.
+// The first-cut rash, with no --scene, is in rash.go.
 
 package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -24,6 +24,7 @@ import (
 
 	"github.com/janearc/slayer/rash/bench"
 	"github.com/janearc/slayer/rash/check"
+	"github.com/janearc/slayer/rash/contract"
 	"github.com/janearc/slayer/rash/edits"
 	"github.com/janearc/slayer/rash/setdoc"
 	"github.com/janearc/slayer/slayerconfig"
@@ -84,8 +85,10 @@ type loopOptions struct {
 
 // loopInputs is the scene, read and parsed, and what answers the turns.
 type loopInputs struct {
-	document *setdoc.Document
-	answerer *answerer
+	agreement contract.Contract
+	routes    *editRoutes
+	document  *setdoc.Document
+	answerer  *answerer
 }
 
 // benchAssessor is the check.Assessor that has slayer assess a scene: it
@@ -98,28 +101,39 @@ type benchAssessor struct {
 	folder    string
 }
 
-// loopScreen is where a loop prints: the writer, whether it is a
-// terminal and whether that is under tmux, the style of its prompt, and
-// the painter of a turn's verdicts, which paints nothing when the loop's
-// output is not the shell's own.
+// loopScreen tracks the output terminal, interactive input, tmux and
+// the style of prompts and verdicts.
 type loopScreen struct {
-	out      io.Writer
-	terminal bool
-	tmux     bool
-	styled   func(string) string
-	paint    painter
+	out         io.Writer
+	terminal    bool
+	interactive bool
+	tmux        bool
+	paint       painter
 }
 
 // rashLoop is one open loop: a session, the bench that draws for it, the
 // folder the session lives in and the screen it prints to.
 type rashLoop struct {
+	routes      *editRoutes
+	runFinal    func(context.Context, string) error
+	runPreview  func(context.Context, string, string, string) error
+	startSketch func(context.Context, string) (*rashLoop, error)
+	localSketch func() (rashSession, string, error)
+	localCamera func() (rashSession, string, error)
+	pending     *edits.Revision
 	loopScreen
-	session   *edits.Session
-	workbench Bench
-	folder    string
-	contract  string
-	standing  string
-	shows     int
+	session            *edits.Session
+	workbench          Bench
+	folder             string
+	contract           string
+	standing           string
+	shows              int
+	gadgetTarget       string
+	gadgetChoice       *gadgetPlacementChoice
+	chooseEngine       bool
+	awaitSketchSubject bool
+	completionChoices  []gadgetSpecimen
+	nativeSketch       bool
 }
 
 // hasScene says whether args ask for the loop, by naming a scene.
@@ -157,7 +171,7 @@ func parseLoopOptions(args []string) (*loopOptions, error) {
 	}
 	options.words = strings.Join(rest, " ")
 	if options.scene == "" {
-		return nil, fmt.Errorf(noScene)
+		return nil, errors.New(noScene)
 	}
 	return options, nil
 }
@@ -166,23 +180,38 @@ func parseLoopOptions(args []string) (*loopOptions, error) {
 // file when one is named, else a configured checkpoint, see
 // chooseAnswerer) and parses the scene. The settings are the ones the
 // start-up read once. A relative name is taken from dir, the shell's own
-// place. It refuses a file that will not read, no answerer, and text
-// that is not a scene or not a replay.
+// place. An interactive loop may open without a specialist. It refuses
+// invalid files and one-shot requests without a configured answerer.
 func readInputs(dir string, options *loopOptions,
 	settings slayerconfig.Settings, tools loopTools) (*loopInputs, error) {
 	scene, err := os.ReadFile(absolute(dir, options.scene))
 	if err != nil {
 		return nil, fmt.Errorf("rash: the scene file will not read: %w", err)
 	}
-	chosen, err := chooseAnswerer(dir, options.replay, settings, tools)
+	document, err := newWorkingDocument(absolute(dir, options.scene), scene)
 	if err != nil {
 		return nil, err
 	}
-	document, err := setdoc.NewDocument(sceneName, scene)
-	if err != nil {
+	if options.replay == "" {
+		settings, err = installedCheckpoints(settings)
+		if err != nil {
+			return nil, err
+		}
+	}
+	routes := &editRoutes{settings: settings, tools: tools, loaded: map[string]*answerer{}}
+	if options.replay != "" {
+		routes.replay, err = replayAnswerer(absolute(dir, options.replay))
+		if err != nil {
+			return nil, err
+		}
+	}
+	agreement, chosen, err := routes.initial(document, options.words)
+	if options.words == "" && options.replay == "" && errors.Is(err, errNoCheckpoint) {
+		chosen = &answerer{source: missingSpecialist{err: err}}
+	} else if err != nil {
 		return nil, err
 	}
-	return &loopInputs{document: document, answerer: chosen}, nil
+	return &loopInputs{document: document, answerer: chosen, agreement: agreement, routes: routes}, nil
 }
 
 // ownerName is the team as a part of a folder's name: lower case, with
@@ -199,7 +228,7 @@ func ownerName(team string) string {
 	}, strings.ToLower(team))
 }
 
-// folderPrefix is the start of a session folder's name: DATE-OWNER-rash-,
+// folderPrefix is the start of a session folder's name: date-owner-rash-,
 // or DATE-rash- when there is no team.
 func folderPrefix(date, team string) string {
 	if team == "" {
@@ -255,7 +284,13 @@ func newRashLoop(ctx context.Context, workbench Bench, reader check.Reader,
 	if err != nil {
 		return nil, err
 	}
-	agreement := loopContract()
+	agreement := inputs.agreement
+	if inputs.routes != nil && inputs.routes.replay != nil {
+		inputs.routes.replay = inputs.answerer
+	}
+	if agreement == nil {
+		agreement = loopContract()
+	}
 	session, err := edits.NewSession(store, inputs.document, agreement,
 		inputs.answerer.source, checker, time.Now)
 	if err != nil {
@@ -263,7 +298,7 @@ func newRashLoop(ctx context.Context, workbench Bench, reader check.Reader,
 	}
 	return &rashLoop{loopScreen: screen, session: session,
 		workbench: workbench, folder: folder, contract: agreement.Name(),
-		standing: inputs.answerer.standing}, nil
+		standing: inputs.answerer.standing, routes: inputs.routes}, nil
 }
 
 // atTerminal says whether out is a terminal.
@@ -275,16 +310,17 @@ func atTerminal(out io.Writer) bool {
 // rendersAndBench is the renders home and the slayer built in the
 // checkout at root. It refuses when SLAYER_RENDERS is not set and when
 // the checkout is not built.
-func rendersAndBench(root string) (string, *bench.Slayer, error) {
-	renders := os.Getenv("SLAYER_RENDERS")
-	if renders == "" {
-		return "", nil, fmt.Errorf(noRenders)
+func rendersAndBench(root string, settings slayerconfig.Settings) (string, Bench, error) {
+	renders := setting(renderHomeVariable, settings.Renders)
+	if !filepath.IsAbs(renders) {
+		return "", nil, errors.New(noRenders)
 	}
 	slayer, err := bench.NewSlayer(root, bench.NewExecRunner())
 	if err != nil {
 		return "", nil, fmt.Errorf("rash: %w", err)
 	}
-	return renders, slayer, nil
+	return renders, queuedBench{Slayer: slayer,
+		drawer: queueDrawer{root: root, settings: settings}}, nil
 }
 
 // openLoop makes the loop for the options: it reads the settings once,
@@ -292,6 +328,9 @@ func rendersAndBench(root string) (string, *bench.Slayer, error) {
 // makes the session folder. It prints to the command's standard output.
 func (inside *shell) openLoop(ctx context.Context,
 	here interp.HandlerContext, options *loopOptions) (*rashLoop, error) {
+	if err := engineeringQuestion(options.words); err != nil {
+		return nil, err
+	}
 	settings, _, err := slayerconfig.Read()
 	if err != nil {
 		return nil, err
@@ -300,19 +339,58 @@ func (inside *shell) openLoop(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
-	renders, slayer, err := rendersAndBench(inside.root)
+	renders, slayer, err := rendersAndBench(inside.root, settings)
 	if err != nil {
 		return nil, err
 	}
-	folder, err := newSessionFolder(renders, settings.Team, time.Now)
+	folder, err := newSessionFolder(renders, setting("SLAYER_TEAM", settings.Team), time.Now)
 	if err != nil {
 		return nil, err
 	}
+	if err := rememberSource(folder, inputs.document.Name()); err != nil {
+		return nil, err
+	}
+	_, interactive := terminalOf(here.Stdin, here.Stdout)
 	screen := loopScreen{out: here.Stdout, terminal: atTerminal(here.Stdout),
-		tmux: os.Getenv("TMUX") != "", styled: inside.paint.plain,
-		paint: inside.painterFor(here.Stdout)}
-	return newRashLoop(ctx, slayer, check.NewSetReader(), inputs, folder,
-		screen)
+		interactive: interactive, tmux: os.Getenv("TMUX") != "",
+		paint: inside.rashPainterFor(here.Stdin, here.Stdout)}
+	loop, err := newRashLoop(ctx, slayer, check.NewSetReader(), inputs, folder, screen)
+	if err != nil {
+		return nil, err
+	}
+	if interactive {
+		loop.runPreview = func(ctx context.Context, path, label, emoji string) error {
+			args := []string{previewCommand, path}
+			if label != "" {
+				args = append(args, "--label="+label)
+			}
+			if emoji != "" {
+				args = append(args, "--emoji="+emoji)
+			}
+			return inside.runWorkflow(ctx, here, args)
+		}
+	}
+	loop.runFinal = func(ctx context.Context, path string) error {
+		return inside.runWorkflow(ctx, here, []string{finalCommand, path})
+	}
+	if options.words == "" && options.replay == "" {
+		if loop.interactive {
+			native, nativeErr := slayerconfig.ReadNative(settings)
+			// A broken native companion is reported if the artist starts a
+			// new sketch. Existing scene edits and scripted readers still open.
+			loop.nativeSketch = nativeErr != nil || nativePlannerMode(native) != "off"
+		}
+		loop.localSketch = func() (rashSession, string, error) {
+			return inside.openRash(here, rashLocal)
+		}
+		loop.localCamera = func() (rashSession, string, error) {
+			return openAuthoredCameraSelector(here.Dir, settings, here.Stdout)
+		}
+		loop.startSketch = func(ctx context.Context, words string) (*rashLoop, error) {
+			return inside.newArtistSketch(ctx, here, words)
+		}
+	}
+	return loop, nil
 }
 
 // rashScene is the loop command. With words it takes one turn and
@@ -329,7 +407,8 @@ func (inside *shell) rashScene(ctx context.Context,
 		return fail(here, err.Error())
 	}
 	if options.words == "" {
-		loop.prompts(ctx, inside.read)
+		read := inside.rashReader(here.Stdin, here.Stdout, &rashCompleter{loop: loop})
+		loop.prompts(ctx, read)
 		return nil
 	}
 	turn, err := loop.turn(ctx, options.words)
@@ -342,11 +421,26 @@ func (inside *shell) rashScene(ctx context.Context,
 	return nil
 }
 
+// oneTurn runs a non-interactive edit and reports a refused turn.
+func (loop *rashLoop) oneTurn(ctx context.Context, words string) error {
+	turn, err := loop.turn(ctx, words)
+	if err != nil {
+		return err
+	}
+	if !turn.Declined() && !turn.Applied() {
+		return errors.New("the edit was refused")
+	}
+	return nil
+}
+
 // turn takes one turn on words and prints it. A scene file a person
 // edited is taken first, and said. It gives the turn, or the refusal of
 // a turn that could not be taken.
 func (loop *rashLoop) turn(ctx context.Context,
 	words string) (*edits.Turn, error) {
+	if err := engineeringQuestion(words); err != nil {
+		return nil, err
+	}
 	edited, err := loop.session.Refresh()
 	if err != nil {
 		return nil, err
@@ -354,7 +448,27 @@ func (loop *rashLoop) turn(ctx context.Context,
 	if edited {
 		fmt.Fprintln(loop.out, handEdited)
 	}
-	turn, err := loop.session.Ask(ctx, words)
+	var turn *edits.Turn
+	agreement, routeErr := requestContract(words)
+	switch {
+	case loop.routes == nil:
+		turn, err = loop.session.Ask(ctx, words)
+	case routeErr != nil:
+		// Preserve the recorded body-only replay's out-of-domain control.
+		if loop.routes.replay == nil || !errors.Is(routeErr, errUnknownEdit) {
+			return nil, routeErr
+		}
+		turn, err = loop.session.Ask(ctx, words)
+	default:
+		var source *answerer
+		agreement, source, err = loop.routes.forTurn(agreement, words)
+		if err == nil {
+			turn, err = loop.session.AskUnder(ctx, words, agreement, source.source)
+			if err == nil {
+				loop.contract, loop.standing = agreement.Name(), source.standing
+			}
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -367,9 +481,9 @@ func (loop *rashLoop) turn(ctx context.Context,
 // contract, the checkpoint that answered, its standing and the seconds
 // it took, then what the turn did and what the checks said.
 func (loop *rashLoop) heading(turn *edits.Turn) {
-	fmt.Fprintf(loop.out, headingLine+"\n", turn.Number(), loop.contract,
-		turn.Checkpoint(), loop.standing, turn.Elapsed().Seconds())
-	fmt.Fprintln(loop.out, indent+turn.Line())
+	loop.rashMessage(rolePlace, fmt.Sprintf(headingLine, turn.Number(), loop.contract,
+		turn.Checkpoint(), loop.standing, turn.Elapsed().Seconds()))
+	loop.rashMessage(roleCount, indent+turn.Line())
 	fmt.Fprintln(loop.out, loop.paint.verdicts(indent+turn.Report().Line()))
 }
 
@@ -379,7 +493,7 @@ func (loop *rashLoop) heading(turn *edits.Turn) {
 func (loop *rashLoop) outcome(ctx context.Context, turn *edits.Turn) {
 	switch {
 	case turn.Declined():
-		fmt.Fprintln(loop.out, notEdited)
+		loop.rashMessage(roleStatus, notEdited)
 	case turn.Applied():
 		loop.draw(ctx, fmt.Sprintf(turnPicture, turn.Number()))
 	}
@@ -395,8 +509,13 @@ func (loop *rashLoop) draw(ctx context.Context, name string) {
 	if err == nil {
 		err = present(loop.out, picture, loop.terminal, loop.tmux)
 	}
+	var queued queuedPreview
+	if errors.As(err, &queued) {
+		loop.rashLines(roleStatus, queued.Error())
+		return
+	}
 	if err != nil {
-		fmt.Fprintln(loop.out, err)
+		loop.rashLines(roleError, err.Error())
 	}
 }
 
@@ -424,10 +543,10 @@ func (loop *rashLoop) moved(act func() error) (int, error) {
 // number. It says whether there was no refusal.
 func (loop *rashLoop) told(err error, format string, number int) bool {
 	if err != nil {
-		fmt.Fprintln(loop.out, err)
+		loop.rashLines(roleError, err.Error())
 		return false
 	}
-	fmt.Fprintf(loop.out, format+"\n", number)
+	loop.rashMessage(roleStatus, fmt.Sprintf(format, number))
 	return true
 }
 
@@ -472,15 +591,98 @@ func (loop *rashLoop) history() {
 // ask takes a turn on a line typed at the prompt, and prints the refusal
 // of one that could not be taken.
 func (loop *rashLoop) ask(ctx context.Context, line string) {
-	if _, err := loop.turn(ctx, line); err != nil {
-		fmt.Fprintln(loop.out, err)
+	_, err := loop.turn(ctx, line)
+	if loop.localSketch != nil && errors.Is(err, errUnknownEdit) {
+		if vagueVisualRequest(line) {
+			fmt.Fprintln(loop.out, visualExample)
+			return
+		}
+		if loop.pending != nil {
+			loop.pending = nil
+			fmt.Fprintln(loop.out, "Set aside the earlier sketch proposal.")
+		}
+		err = loop.proposeCreative(ctx, line)
+	}
+	if err != nil {
+		loop.rashMessage(roleError, err.Error())
 	}
 }
 
 // command does what one line typed at the prompt says: a word of the
 // session's own, or else words for a turn.
 func (loop *rashLoop) command(ctx context.Context, line string) {
+	if reportToolCommand(ctx, loop.out, loop.paint, line) {
+		return
+	}
+	if strings.EqualFold(strings.TrimSpace(line), "status") {
+		loop.sessionStatus()
+		return
+	}
+	if line == previewCommand || line == showWord && loop.runPreview != nil {
+		loop.consolePreview(ctx, "")
+		return
+	}
+	if strings.HasPrefix(line, "preview ") {
+		loop.consolePreview(ctx, strings.TrimSpace(strings.TrimPrefix(line, "preview ")))
+		return
+	}
+	if loop.awaitSketchSubject {
+		loop.awaitSketchSubject = false
+		if strings.EqualFold(strings.TrimSpace(line), "cancel") {
+			loop.rashMessage(roleStatus, "Continuing with the current scene.")
+			return
+		}
+		if _, explicit := newSketchSubject(line); !explicit && !wantsRefineHelp(line) {
+			line = "new sketch " + line
+		}
+	}
+	loop.completionChoices = nil
+	choice := loop.gadgetChoice
+	loop.gadgetChoice = nil
+	if loop.engineConversation(ctx, line) {
+		return
+	}
+	if wantsRefineHelp(line) {
+		loop.refineHelp()
+		return
+	}
+	switch strings.TrimRight(strings.ToLower(strings.TrimSpace(line)), "?!.") {
+	case "prompt", "show prompt", "show me the prompt", "what was the prompt", "what was the original prompt":
+		loop.showArtistPrompt()
+		return
+	}
+	if loop.startNewSketch(ctx, line) {
+		return
+	}
+	if loop.nativeDetailCommand(ctx, line) {
+		return
+	}
+	if loop.subjectFrameCommand(ctx, line) || loop.cameraSlideCommand(ctx, line) {
+		return
+	}
+	if loop.authoredCameraCommand(ctx, line) {
+		return
+	}
+	if loop.gadgetCatalogueCommand(ctx, line) {
+		return
+	}
+	inline := wantsInlineSchemaAuthoring(line)
+	startsScene := inline && startsInlineSchemaScene(line) ||
+		!inline && ((loop.nativeSketch && nativeNewBrief(line)) || startsSceneryStudy(line))
+	if (startsScene || wantsWorkshopStudy(line)) && loop.startNewSketch(ctx, "new sketch "+line) {
+		return
+	}
+	if loop.gadgetCommand(ctx, line) || loop.voxelCommand(ctx, line) {
+		return
+	}
+	if loop.artistCommand(ctx, line) {
+		return
+	}
 	switch line {
+	case acceptWord:
+		loop.acceptCreative()
+	case discardWord:
+		loop.discardCreative()
 	case keepWord:
 		loop.keep()
 	case undoWord:
@@ -489,29 +691,46 @@ func (loop *rashLoop) command(ctx context.Context, line string) {
 		loop.redo(ctx)
 	case showWord:
 		loop.show(ctx)
+	case "queue preview":
+		loop.show(ctx)
 	case logWord:
 		loop.history()
 	default:
-		loop.ask(ctx, line)
+		if !loop.answerGadgetPlacement(ctx, line, choice) {
+			loop.ask(ctx, line)
+		}
 	}
 }
 
-// prompt is "rash> " until a turn has been taken and "rash (CONTRACT)> "
+// prompt is "rash> " until a turn has been taken and "rash (contract)> "
 // after it, in the shell's style.
 func (loop *rashLoop) prompt() string {
 	if len(loop.session.Turns()) == nothing {
-		return loop.styled("rash> ")
+		return loop.paint.rashPrompt("")
 	}
-	return loop.styled("rash (" + loop.contract + ")> ")
+	return loop.paint.rashPrompt(loop.contract)
 }
 
 // prompts reads lines under the prompt and does what each says, until an
 // empty line, exit or the end of the input.
 func (loop *rashLoop) prompts(ctx context.Context, read reader) {
+	if loop.interactive {
+		loop.rashMessage(roleStatus, "Theme "+loop.paint.rashThemeName())
+		loop.refineExamples()
+		look := loop.paint
+		fmt.Fprintln(loop.out, look.rashSpan(roleCount, "Type ")+look.rashSpan(roleMarker, "help")+
+			look.rashSpan(roleCount, " for commands or ")+look.rashSpan(roleMarker, "exit")+look.rashSpan(roleCount, " to leave."))
+	}
 	for {
 		line, err := read(loop.prompt())
 		line = strings.TrimSpace(line)
-		if err != nil || line == "" || line == exitWord {
+		if err != nil || line == exitWord {
+			return
+		}
+		if line == "" {
+			if loop.interactive {
+				continue
+			}
 			return
 		}
 		loop.command(ctx, line)

@@ -2,15 +2,15 @@
 
 rg search terms: city, building design, masses, elements, culture, district, tower, village, yurt, condominium, superblock, lashings, signs, gargoyle, facade, windows, culture cache, era
 
-**What it is.** Makes buildings, singly or a whole city, from a design:
-what a building is, said as separable elements (masses, windows,
-cornices, doors, roof plant), not as geometry. A design comes from a
-set file, by hand, or is drawn from a district's distributions by a
-seed. Each element yields a mesh, its placement and its material, and
-elements that share a mesh return the same one. It holds no palette,
-family list or choice as a bare number; those come from named YAML
-data (`levels.yaml`, `slope.yaml`, `scavenged.yaml`, `winnebago.yaml`
-and others, with `cultures/`).
+**What it is.** Makes buildings, singly or a whole city, from a design: what a building
+is, said as separable elements (masses, windows, cornices, doors, roof plant), not as
+geometry. A design comes from a set file, by hand, or is drawn from a district's
+distributions by a seed.
+
+Each element yields a mesh, its placement and its material, and elements that share a
+mesh return the same one. It holds no palette, family list or choice as a bare number;
+those come from named YAML data (`levels.yaml`, `slope.yaml`, `scavenged.yaml`,
+`winnebago.yaml` and others, with `cultures/`).
 
 **Where it sits.** Imported by `manufacture`, `set`, `session` and
 `cmd/caprica-place`. It leans on `maths`, `maths/noise`,

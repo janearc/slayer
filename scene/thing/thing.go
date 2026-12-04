@@ -101,6 +101,11 @@ type Material struct {
 	// the glass default; see Dense. Reflection increases toward grazing
 	// incidence.
 	Gloss, Index float64
+	// Bumps is the root-mean-square height, in metres, of bumps too small
+	// for the mesh to carry on a surface that is no metal. A bumpy
+	// surface's mirror fades by Davies's factor, so it mirrors at a
+	// glancing look and hardly face on; nought is smooth. See Mirrors.
+	Bumps float64
 	// Rank says which of two clear things a point inside both is made
 	// of: the one of the higher rank, and between equals the one the
 	// light entered last.
@@ -127,6 +132,29 @@ type Material struct {
 	// explicit trace.WithInitialMedia entry points can seed a camera's
 	// clear-medium state when the caller supplies it.
 	Through float64
+	// Pane says the surface is a thin sheet with parallel faces, as a
+	// window's glass is: a lamp's light goes straight through it, by
+	// what Fresnel does not mirror at each face, Through, and its
+	// ClearMedium over the way light bends inside.
+	//
+	// Without it a surface that lets light through still shadows a lamp
+	// as a wall does: a ball of glass or a body of water focuses the
+	// light it passes, and a straight shadow ray cannot say where.
+	Pane bool
+	// Sheet is the share of each colour a thin translucent sheet, as
+	// paper is, lets through diffusely, each from nought to one: a lamp
+	// on one side lights the other side's face by it, spread as a matte
+	// surface spreads light, and a lamp's shadow ray passes it by it.
+	//
+	// The eye does not see through a sheet: it is opaque to a look, and
+	// Colour is what it reflects. Nought in every colour is no sheet.
+	// The CPU tracer alone draws it.
+	Sheet maths.Light
+	// Exposed says Glow is given in the kit's light, a watt a steradian
+	// a square metre, as a lamp's watts a steradian are, and not in the
+	// picture's: where the thing is staged it is scaled by the picture's
+	// exposure, so a flame keeps to the light it gives at any exposure.
+	Exposed bool
 	// ClearMedium names this boundary's homogeneous interior for the CPU
 	// tracer's unscattered Beer-Lambert transport. Nil leaves a clear
 	// surface unattenuated.
@@ -269,23 +297,32 @@ func (material *Material) Dense() float64 {
 	return material.Index
 }
 
+// Sheeted is whether the surface is a thin translucent sheet that lets
+// some light through diffusely, in some colour, and is no metal.
+func (material *Material) Sheeted() bool {
+	return material != nil && material.Metal == nil &&
+		material.Sheet != (maths.Light{})
+}
+
 // Mirrors returns Schlick Fresnel reflectance at incidence cosine cos, scaled
-// by Gloss. Nonpositive gloss returns zero; values above one are clamped so
-// reflected light cannot exceed incident light.
+// by Gloss and by what Bumps leave of the mirror. Nonpositive gloss
+// returns zero; values above one are clamped so reflected light cannot
+// exceed incident light.
 func (material *Material) Mirrors(cos float64) float64 {
 	if material.Gloss <= thingNought {
 		return thingNought
 	}
 	if material.Gloss > thingUnity {
-		clamped := &Material{Gloss: thingUnity, Index: material.Index}
+		clamped := &Material{Gloss: thingUnity, Index: material.Index,
+			Bumps: material.Bumps}
 		return clamped.Mirrors(cos)
 	}
 	index := material.Dense()
 	normal := (index - thingUnity) / (index + thingUnity)
 	normal *= normal
-	inside := math.Min(thingUnity, cos)
-	away := thingUnity - math.Max(thingNought, inside)
-	return material.Gloss *
+	inside := math.Max(thingNought, math.Min(thingUnity, cos))
+	away := thingUnity - inside
+	return material.Gloss * material.smoothShare(inside) *
 		(normal + (thingUnity-normal)*away*away*away*away*away)
 }
 
@@ -665,6 +702,10 @@ type World struct {
 	// value, GridFilter, starts each ray at the middle of its own square of
 	// the pixel.
 	Filter Filter
+	// Bounces is how many times light off one surface lights another in
+	// the cpu's picture. The zero value lights each surface by the lamps
+	// and the sky alone, as the tracer always did; the gpu draws none.
+	Bounces int
 }
 
 // Filter is where in a pixel its rays start, by film.Place. A pixel is

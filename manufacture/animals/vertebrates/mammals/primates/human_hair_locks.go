@@ -17,6 +17,7 @@ type mediumLock struct {
 	width, lift        float64
 }
 
+// mediumLock shapes local guide targets using a reproducible lock anchor.
 func (spec ScalpHair) mediumLock(anchor hair.GuideAnchor, shape mediumReach, index int) mediumLock {
 	targets := spec.mediumTargets(anchor.Point, anchor.Normal, shape)
 	outward := maths.V(shape.side*(1-shape.behind), 0, -shape.behind).Unit()
@@ -41,6 +42,7 @@ func (spec ScalpHair) mediumLock(anchor hair.GuideAnchor, shape mediumReach, ind
 	}
 }
 
+// shape blends a nearby root’s targets toward the shaped lock guide.
 func (lock mediumLock) shape(root maths.Vec, guide mediumTargets, weight float64) mediumTargets {
 	if weight == 0 {
 		return guide

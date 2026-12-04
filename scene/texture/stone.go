@@ -18,14 +18,17 @@ type DimensionStone struct {
 	Seed        uint64
 }
 
+// At samples the stone at a point without a filtering footprint.
 func (stone DimensionStone) At(point maths.Vec) maths.Light {
 	return stone.Within(point, 0)
 }
 
+// Within samples with an upward-facing normal when no orientation is supplied.
 func (stone DimensionStone) Within(point maths.Vec, footprint float64) maths.Light {
 	return stone.FacingWithin(point, point, maths.YAxis, footprint)
 }
 
+// Facing samples the oriented stone without a filtering footprint.
 func (stone DimensionStone) Facing(local, world, normal maths.Vec) maths.Light {
 	return stone.FacingWithin(local, world, normal, 0)
 }
@@ -53,6 +56,7 @@ func (stone DimensionStone) FacingWithin(local, world, normal maths.Vec, footpri
 	return stone.Pale.Scale(1 - share).Add(stone.Dark.Scale(share))
 }
 
+// joints computes the filtered panel and course joints for the surface normal.
 func (stone DimensionStone) joints(point, normal maths.Vec, footprint float64) (float64, float64) {
 	width, course := stone.Panel[0], stone.Panel[1]
 	if width <= 0 || course <= 0 || stone.Joint <= 0 {

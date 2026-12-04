@@ -25,6 +25,10 @@ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/janearc/celestial v0.0.10 h1:l3JsSFz2uVQ9r+k8xMEexZWZkKgwkdHGi8ByDhhLcec=
 github.com/janearc/celestial v0.0.10/go.mod h1:FBME0QIVEaTSQFhA40a1oNDwHSxf6bDYoq1EpvN8cE0=
+github.com/janearc/celestial v0.0.11 h1:0Zg36cZ5o0AO5vgRlX96QUH0weQ6wv6HixMXtB/1bbc=
+github.com/janearc/celestial v0.0.11/go.mod h1:FBME0QIVEaTSQFhA40a1oNDwHSxf6bDYoq1EpvN8cE0=
+github.com/janearc/gophernology v0.0.2 h1:7LMW0/U1cySJJT90xkklCCv4/atLBQaZVehxCa6E6kY=
+github.com/janearc/gophernology v0.0.2/go.mod h1:r/Ta2zcV4aPI7RBrl5WcBWThrZ3mGOfO+OY6z5jAKhc=
 github.com/janearc/libtheme-css v0.4.6 h1:GMAbFlTWD3nwt7Kiho+TgVH6eZHr/cWqQLimqg08M7c=
 github.com/janearc/libtheme-css v0.4.6/go.mod h1:SuCNBt7UJIAWf2ieOfm/tYrIv5OpGZZM9nhrsHrPIuk=
 github.com/janearc/puzzlemouth v0.1.4 h1:TuWI6dYW2/b11wkAYydxNLNARGjMv5RkVDiFtxR2bUI=

@@ -41,7 +41,7 @@ moment. It rejects a time that is not finite.
   are. The paper's abstract says Early Jurassic; its introduction and the
   Smithsonian record say the Late Jurassic Morrison Formation, which is
   what is meant here.
-- Locomotion: an analysis of Allosaurus locomotion (J-STAGE, Biomechanisms
+- Locomotion: an analysis of Allosaurus locomotion (JST’s publication archive, Biomechanisms
   10, KJ00004275222) estimates a horizontal trunk with a counterbalancing
   tail. It is an analytical reconstruction, not a recorded gait.
 - Comparison image: the Smithsonian photograph of the USNM 4734 mount. It

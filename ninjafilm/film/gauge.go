@@ -40,8 +40,6 @@ type Gauge struct {
 
 // NewGauge is a gauge of a name and a size in millimetres. Its grain is
 // a share of its width. It says why not when it cannot be.
-//
-//ninja:vow practice slayer's lens makes its gauges here
 func NewGauge(name string, width, height, grain float64) (made Gauge,
 	err error) {
 	if name == "" || !number.Positive(width) || !number.Positive(height) ||
@@ -52,21 +50,15 @@ func NewGauge(name string, width, height, grain float64) (made Gauge,
 }
 
 // Name is what the gauge is called.
-//
-//ninja:vow practice slayer's lens names its gauge here
 func (gauge Gauge) Name() string { return gauge.name }
 
 // Width is how wide the frame is, in millimetres.
 func (gauge Gauge) Width() float64 { return gauge.width }
 
 // Height is how tall the frame is, in millimetres.
-//
-//ninja:vow practice slayer's lens reads the height here
 func (gauge Gauge) Height() float64 { return gauge.height }
 
 // Grain is how coarse the grain is, as a share of the frame's width.
-//
-//ninja:vow practice slayer's film looks read the grain here
 func (gauge Gauge) Grain() float64 { return gauge.grains }
 
 // Grainless is the gauge with its grain taken off. Rolls make their
@@ -155,6 +147,4 @@ func gaugeOf(row data.Row, name string) (made Gauge, err error) {
 }
 
 // Shipped is the table of gauges that ships with ninjafilm.
-//
-//ninja:vow practice slayer reads the gauges here; tests so far
 func Shipped() Table { return From(data.GaugesTable()) }

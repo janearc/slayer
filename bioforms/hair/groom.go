@@ -204,6 +204,7 @@ func (made *Groom) At(points []maths.Vec) ([]thing.Thing, error) {
 	return parts, nil
 }
 
+// checkSurface checks that the scalp mesh has valid vertices and triangle indices.
 func checkSurface(points []maths.Vec, faces [][3]int) error {
 	if len(faces) == 0 {
 		return fmt.Errorf("hair: skin has no faces")
@@ -227,6 +228,7 @@ func checkSurface(points []maths.Vec, faces [][3]int) error {
 	return nil
 }
 
+// checkLayer checks the strand profile, material and sampling limits of a groom layer.
 func checkLayer(layer Layer) error {
 	if layer.Profile == nil || layer.Material == nil {
 		return fmt.Errorf("profile and material are required")
@@ -246,6 +248,7 @@ func checkLayer(layer Layer) error {
 	return nil
 }
 
+// checkStrand validates dimensions, shape controls and optional skin pins.
 func checkStrand(strand Strand, faces [][3]int) error {
 	if !finite(strand.Length) || !finite(strand.Radius) ||
 		!(strand.Length > 0 && strand.Radius > 0 && strand.Radius < strand.Length/2) {
@@ -277,8 +280,10 @@ func checkStrand(strand Strand, faces [][3]int) error {
 	return nil
 }
 
+// finite checks whether a groom parameter can be used in finite arithmetic.
 func finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
+// fraction checks a normalized share, including both endpoints.
 func fraction(value float64) bool { return value >= 0 && value <= 1 }
 
 // weights reflects a square sample back into the unit triangle. This is
@@ -292,6 +297,7 @@ func weights(seed uint64, face, sample int) [3]float64 {
 	return [3]float64{1 - u - v, u, v}
 }
 
+// locate interpolates a follicle position and normal within its host triangle.
 func locate(points, normals []maths.Vec, index int, face [3]int,
 	w [3]float64, basis triangle,
 ) Site {
@@ -300,6 +306,7 @@ func locate(points, normals []maths.Vec, index int, face [3]int,
 	return Site{Point: point, Normal: normal, Chart: point, ChartNormal: normal, Face: index, Weights: w}
 }
 
+// normal interpolates authored normals and falls back to the face normal when needed.
 func (basis triangle) normal(normals []maths.Vec, face [3]int, w [3]float64) maths.Vec {
 	normal := normals[face[0]].Scale(w[0]).Add(normals[face[1]].Scale(w[1])).
 		Add(normals[face[2]].Scale(w[2])).Unit()
@@ -312,11 +319,13 @@ func (basis triangle) normal(normals []maths.Vec, face [3]int, w [3]float64) mat
 
 type triangle struct{ first, second maths.Vec }
 
+// edges returns both triangle edges from their shared first corner.
 func edges(points []maths.Vec, face [3]int) triangle {
 	base := points[face[0]]
 	return triangle{points[face[1]].Sub(base), points[face[2]].Sub(base)}
 }
 
+// area returns the oriented cross product of the triangle’s basis edges.
 func (basis triangle) area() maths.Vec { return basis.first.Cross(basis.second) }
 
 // coordinates writes the in-plane part of a flow vector in the triangle's
@@ -334,6 +343,7 @@ func (basis triangle) coordinates(flow maths.Vec) [2]float64 {
 	return result
 }
 
+// flow converts the two chart coefficients into a surface tangent.
 func (basis triangle) flow(coords [2]float64) maths.Vec {
 	return basis.first.Scale(coords[0]).Add(basis.second.Scale(coords[1]))
 }

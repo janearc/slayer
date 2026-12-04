@@ -101,7 +101,7 @@ var (
 	judgeTakes  = []string{judgeFlag, "out", "at", "camera", kFlag, samplesFlag}
 	smokesTakes = []string{smokesFlag, "out", kFlag, smallFlag, freshFlag}
 	checkTakes  = append([]string{"out", "width", "height", "rays", "at",
-		"camera", "renderer", "quality", censusFlag, placesFlag},
+		"camera", "renderer", "quality", sourcePathFlag, censusFlag, placesFlag},
 		switchNames()...)
 	terrainTakes = []string{checkTerrainFlag}
 )
@@ -156,6 +156,9 @@ func (held assessing) assess(call pzm.Call) error {
 		return held.refusals(call, given)
 	}
 	if call.On(checkTerrainFlag) {
+		if call.Given(sourcePathFlag) {
+			return fmt.Errorf("--%s does nothing with --%s", sourcePathFlag, checkTerrainFlag)
+		}
 		return held.terrain(call, given)
 	}
 	if err := strays(call, checkTakes, "assess FILE"); err != nil {
@@ -182,7 +185,11 @@ func strays(call pzm.Call, takes []string, way string) error {
 func (held assessing) check(call pzm.Call, given string) error {
 	drawer := drawing(held)
 	name := filepath.Base(given)
-	run, err := drawer.planned(call, given, false)
+	original, err := frozenSource(call, held.env.directory)
+	if err != nil {
+		return err
+	}
+	run, err := drawer.plannedFrom(call, given, original, false)
 	if err == nil {
 		run, err = run.withPlaces(call, held.env.directory)
 	}
@@ -240,13 +247,13 @@ func opens(run runner) error {
 // drew; for a film, its sound, movie settings and frames folder; then
 // the source, developer and titles opened, the source left open for the
 // caller to close.
-func opening(run runner) (kit, error) {
+func opening(run runner) (*kit, error) {
 	refusal := run.unclaimed
 	if !run.wanted.Clock().Still() {
 		refusal = run.looked
 	}
 	if err := refusal(); err != nil {
-		return kit{}, err
+		return nil, err
 	}
 	return run.tools()
 }
@@ -388,6 +395,7 @@ func declareAssess(made verbDeclarations, env Env, shop workshop) {
 		verb.NoOne, verb.FullCPU)
 	held := assessing{env: env, shop: shop}
 	flags := append(jobFlags(),
+		pzm.Value(sourcePathFlag, verb.NoShort, "original document path for relative inputs in a frozen copy"),
 		pzm.Switch(judgeFlag, verb.NoShort, "draw a set both ways and "+
 			"judge it"),
 		pzm.Switch(smokesFlag, verb.NoShort, "judge the smokes named, "+

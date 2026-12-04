@@ -28,6 +28,7 @@ type VellusRegions struct {
 	Cheeks, Forehead, Torso, Arms, Legs, Fingers, Toes float64
 }
 
+// layer builds a filtered vellus layer for the selected surface regions.
 func (spec VellusHair) layer(digits []digitHairPatch) (*hair.Layer, error) {
 	regions := spec.Regions
 	if spec.Density == 0 || regions == (VellusRegions{}) {
@@ -57,6 +58,7 @@ func (spec VellusHair) layer(digits []digitHairPatch) (*hair.Layer, error) {
 	}, nil
 }
 
+// overlaps checks whether the face’s height range intersects a vellus sampling region.
 func (regions VellusRegions) overlaps(corners [3]maths.Vec) bool {
 	low := min(corners[0].Y, corners[1].Y, corners[2].Y)
 	high := max(corners[0].Y, corners[1].Y, corners[2].Y)
@@ -76,6 +78,7 @@ type vellusSite struct {
 	heading          maths.Vec
 }
 
+// strand samples vellus direction and dimensions from the selected skin or digit region.
 func (spec VellusHair) strand(site hair.Site, digits []digitHairPatch) hair.Strand {
 	region := spec.Regions
 	local := region.skin(site.Chart)
@@ -105,6 +108,7 @@ func (spec VellusHair) strand(site hair.Site, digits []digitHairPatch) hair.Stra
 	}
 }
 
+// skin evaluates vellus coverage and direction at one skin chart location.
 func (regions VellusRegions) skin(point maths.Vec) vellusSite {
 	x, y, z := math.Abs(point.X), point.Y, point.Z
 	side := math.Copysign(1, point.X)
@@ -132,6 +136,7 @@ func (regions VellusRegions) skin(point maths.Vec) vellusSite {
 	return strongest
 }
 
+// digit resolves a root’s local hair parameters from its digit surface patch.
 func (regions VellusRegions) digit(site hair.Site, digits []digitHairPatch) vellusSite {
 	for _, patch := range digits {
 		if site.Face < patch.first {

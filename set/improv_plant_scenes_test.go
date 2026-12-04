@@ -9,12 +9,19 @@ import (
 )
 
 func TestImprovSummitScenesReadConiferProfiles(t *testing.T) {
-	for _, name := range []string{
-		"../improv/cloudsea/cloudsea.yaml",
-		"../improv/searching/studies/summit-interior.yaml",
-		"../improv/searching/studies/summit-reference.yaml",
+	for _, fixture := range []struct {
+		name     string
+		external bool
+	}{
+		{"../improv/cloudsea/cloudsea.yaml", false},
+		{"searching/studies/summit-interior.yaml", true},
+		{"searching/studies/summit-reference.yaml", true},
 	} {
-		t.Run(filepath.Base(filepath.Dir(name))+"/"+filepath.Base(name), func(t *testing.T) {
+		t.Run(filepath.Base(filepath.Dir(fixture.name))+"/"+filepath.Base(fixture.name), func(t *testing.T) {
+			name := fixture.name
+			if fixture.external {
+				name = movedSet(t, name)
+			}
 			raw, err := os.ReadFile(name)
 			if err != nil {
 				t.Fatal(err)
@@ -33,7 +40,16 @@ func TestImprovSummitScenesReadConiferProfiles(t *testing.T) {
 				}
 			}
 			sources, err := scene.ProfileSources()
-			if err != nil || len(sources) != 1 {
+			wantExternal := 1
+			if fixture.external {
+				wantExternal = 0
+				if _, ok := scene.BuiltinProfileSources()["plant:conifer"]; !ok {
+					t.Fatal("the companion set did not pin the built-in conifer book")
+				}
+				requireScenePins(t, filepath.Join(filepath.Dir(name), "..", "sources.yaml"),
+					"usgs-kilauea-2019-dem", "svs-moon-kit-color")
+			}
+			if err != nil || len(sources) != wantExternal {
 				t.Fatalf("shared conifer book: %v, %v", sources, err)
 			}
 		})

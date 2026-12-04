@@ -105,6 +105,7 @@ type ViewIntent struct {
 	Tick         vaults.SceneTick `yaml:"tick"`
 }
 
+// valid checks the syntax and component count of an authored entity path.
 func (p EntityPath) valid() bool {
 	parts := strings.Split(string(p), "/")
 	if len(parts) > 64 {
@@ -157,6 +158,7 @@ func (d Construction) RecipeSeed(name string) (uint64, bool) {
 	return vaults.GeneratorSeed(scope, name, recipe.Version), true
 }
 
+// declares reports whether the construction defines the entity at this path.
 func (d Construction) declares(path EntityPath) bool {
 	_, ok := d.Entities[path]
 	return ok
@@ -240,6 +242,7 @@ func (d Construction) Validate() error {
 	return nil
 }
 
+// validateRelation checks endpoint identities and the kind-specific constraints of a relation.
 func (d Construction) validateRelation(name string, relation Relation) error {
 	if !identifier.MatchString(name) || !d.declares(relation.From) || !d.declares(relation.To) || relation.From == relation.To {
 		return fmt.Errorf("relation %q needs a valid identifier and two distinct declared endpoints", name)
@@ -261,6 +264,7 @@ func (d Construction) validateRelation(name string, relation Relation) error {
 	return nil
 }
 
+// validateRecipe checks a generator recipe’s identity, scope and declared inputs.
 func (d Construction) validateRecipe(name string, recipe Recipe) error {
 	if !identifier.MatchString(name) || !identifier.MatchString(recipe.Kind) || !versionIdentifier.MatchString(recipe.Version) {
 		return fmt.Errorf("recipe %q needs valid key, kind and version identifiers", name)

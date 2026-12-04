@@ -75,7 +75,7 @@ https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer
 - [NPS Alcatraz map](https://www.nps.gov/goga/planyourvisit/upload/Alcatraz-map-Access-508.pdf)
   names and locates the landmark structures. Footprints and façade
   dimensions are approximations for the Aquatic Park sightline.
-- The Cellhouse's flat stepped roof, concrete cornices, repeated dark
+- The Cellhouse's flat stepped roof, cast aggregate cornices, repeated dark
   window openings, and raised terrace are based on the south elevation
   in the [NPS Alcatraz Cultural Landscapes Inventory](https://irma.nps.gov/DataStore/FileSource/Get/2186800?filename=GOGA_Alcatraz_Island_CLI.pdf)
   and [HABS Cellhouse survey](https://www.loc.gov/item/ca1498/).

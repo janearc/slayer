@@ -7,6 +7,7 @@ type Vec3 struct {
 	X, Y, Z float64
 }
 
+// Valid requires every component to be finite.
 func (v Vec3) Valid() bool { return finite(v.X) && finite(v.Y) && finite(v.Z) }
 
 // Bounds3 is a closed axis-aligned box in the containing frame.
@@ -14,6 +15,7 @@ type Bounds3 struct {
 	Min, Max Vec3
 }
 
+// Valid requires ordered finite endpoints and permits a flat or point box.
 func (b Bounds3) Valid() bool {
 	return b.Min.Valid() && b.Max.Valid() &&
 		b.Min.X <= b.Max.X && b.Min.Y <= b.Max.Y && b.Min.Z <= b.Max.Z
@@ -65,6 +67,7 @@ func (f Frustum) MayIntersect(b Bounds3) bool {
 	return true
 }
 
+// excludes proves that even the box’s furthest point lies outside the plane.
 func (p Plane) excludes(b Bounds3) bool {
 	if !p.Normal.Valid() || p.Normal == (Vec3{}) || !finite(p.Dist) {
 		return false
@@ -80,6 +83,7 @@ func (p Plane) excludes(b Bounds3) bool {
 		math.Nextafter(upper, math.Inf(1)) < p.Dist
 }
 
+// upperProduct rounds the largest possible signed product outward.
 func upperProduct(normal, min, max float64) float64 {
 	if normal == 0 {
 		return 0
@@ -94,4 +98,5 @@ func upperProduct(normal, min, max float64) float64 {
 	return math.Nextafter(product, math.Inf(1))
 }
 
+// finite excludes both infinities and NaN from observation coordinates.
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }

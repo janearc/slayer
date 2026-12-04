@@ -5,6 +5,7 @@ its old polygonal lava texture with smooth multi-scale light and dark fields and
 sparse bright flecks. Those are artistic choices: they are not a model or proof
 of convection, degenerate-matter decompression, impact flashes, plate motion,
 water chemistry, magnetic fields, or aerosol transport. The pattern is static.
+
 The original globe's normalized mean radiance is retained by the existing
 texture construction; its detailed spectrum and local temperatures are not
 physically measured. The world source still says the body is at 3000 K even

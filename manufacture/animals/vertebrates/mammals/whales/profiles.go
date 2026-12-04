@@ -110,6 +110,7 @@ func (p Profile) Bones(at maths.Subspace) ([]thing.Thing, error) { return p.mode
 
 var canonicalOrca *orcaModel
 
+// defaultOrcaModel returns the checked reference orca model.
 func defaultOrcaModel() *orcaModel { return canonicalOrca }
 
 var defaultBook = func() *Book {

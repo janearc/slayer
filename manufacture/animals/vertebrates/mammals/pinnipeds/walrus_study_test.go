@@ -31,7 +31,7 @@ func testWalrusStudy(t *testing.T, yaw, phase float64) []thing.Thing {
 	t.Helper()
 	parts, err := WalrusStudy(yaw, phase)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("walrus at yaw %g phase %g: %v", yaw, phase, err)
 	}
 	return parts
 }
@@ -71,19 +71,49 @@ func testWalrusConnected(points []maths.Vec, faces [][3]int) (int, int) {
 	return reached, named
 }
 
-func TestWalrusStudyConstruction(t *testing.T) {
-	for _, p := range []struct{ yaw, phase float64 }{{0, 0}, {.8, 0}, {.28, math.Pi / 2}} {
-		parts := testWalrusStudy(t, p.yaw, p.phase)
-		if len(parts) != walrusPartIndex(1, walrusHeadPartCount) {
-			t.Fatalf("%d parts", len(parts))
+func TestWalrusStudy(t *testing.T) {
+	type pose struct{ yaw, phase float64 }
+	rest := pose{}
+	turned := pose{yaw: .8}
+	stroke := pose{yaw: .28, phase: math.Pi / 2}
+	loop := pose{phase: 2 * math.Pi}
+
+	// Each subtest only reads the poses it requests. A selected subtest
+	// builds its own inputs, and a full run makes each pose just once.
+	poses := make(map[pose][]thing.Thing)
+	at := func(t *testing.T, p pose) []thing.Thing {
+		t.Helper()
+		parts, ok := poses[p]
+		if !ok {
+			parts = testWalrusStudy(t, p.yaw, p.phase)
+			poses[p] = parts
 		}
+		return parts
 	}
+
+	t.Run("Construction", func(t *testing.T) {
+		for _, p := range []pose{rest, turned, stroke} {
+			if got := len(at(t, p)); got != walrusPartIndex(1, walrusHeadPartCount) {
+				t.Errorf("yaw %g phase %g: %d parts", p.yaw, p.phase, got)
+			}
+		}
+	})
+	t.Run("ConnectedAndMotion", func(t *testing.T) {
+		checkWalrusMotion(t, at(t, rest), at(t, stroke), at(t, loop))
+	})
+	t.Run("EyesAndNostrilsAreOnTheHide", func(t *testing.T) {
+		for _, p := range []pose{rest, turned} {
+			checkWalrusLandmarks(t, p.yaw, at(t, p))
+		}
+	})
+	t.Run("TuskIsItsLength", func(t *testing.T) {
+		checkWalrusTuskLength(t, at(t, turned))
+	})
 }
 
-func TestWalrusStudyConnectedAndMotion(t *testing.T) {
-	rest := testWalrusStudy(t, 0, 0)
-	swim := testWalrusStudy(t, .28, math.Pi/2)
-	loop := testWalrusStudy(t, 0, 2*math.Pi)
+// checkWalrusMotion checks closedness, connectedness and the stroke loop.
+func checkWalrusMotion(t *testing.T, rest, swim, loop []thing.Thing) {
+	t.Helper()
 	a, faces, closed := testWalrusMesh(t, rest[walrusHidePart])
 	c, _, swimClosed := testWalrusMesh(t, swim[walrusHidePart])
 	d, _, _ := testWalrusMesh(t, loop[walrusHidePart])
@@ -103,21 +133,20 @@ func TestWalrusStudyConnectedAndMotion(t *testing.T) {
 	}
 }
 
-func TestWalrusStudyEyesAndNostrilsAreOnTheHide(t *testing.T) {
-	for _, yaw := range []float64{0, .8} {
-		parts := testWalrusStudy(t, yaw, 0)
-		hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
-		for side := 0; side < 2; side++ {
-			for _, part := range []int{walrusEyePart, walrusNostrilPart} {
-				at := parts[walrusPartIndex(side, part)].Motion.At(0).Origin
-				nearest := math.Inf(1)
-				for _, v := range hide {
-					nearest = math.Min(nearest, v.Sub(at).Len())
-				}
-				if !(nearest <= .05) {
-					t.Fatalf("yaw %g side %d part %d is %.3f m off the hide",
-						yaw, side, part, nearest)
-				}
+// checkWalrusLandmarks checks that both eyes and nostrils reach the hide.
+func checkWalrusLandmarks(t *testing.T, yaw float64, parts []thing.Thing) {
+	t.Helper()
+	hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
+	for side := 0; side < 2; side++ {
+		for _, part := range []int{walrusEyePart, walrusNostrilPart} {
+			at := parts[walrusPartIndex(side, part)].Motion.At(0).Origin
+			nearest := math.Inf(1)
+			for _, v := range hide {
+				nearest = math.Min(nearest, v.Sub(at).Len())
+			}
+			if !(nearest <= .05) {
+				t.Fatalf("yaw %g side %d part %d is %.3f m off the hide",
+					yaw, side, part, nearest)
 			}
 		}
 	}
@@ -137,8 +166,9 @@ func TestWalrusLandmarkOffTheHideIsRefused(t *testing.T) {
 	}
 }
 
-func TestWalrusStudyTuskIsItsLength(t *testing.T) {
-	parts := testWalrusStudy(t, .8, 0)
+// checkWalrusTuskLength follows the centres of the posed tusk's rings.
+func checkWalrusTuskLength(t *testing.T, parts []thing.Thing) {
+	t.Helper()
 	points, _, _ := testWalrusMesh(t, parts[walrusPartIndex(0, walrusTuskPart)])
 	length := 0.
 	var previous maths.Vec

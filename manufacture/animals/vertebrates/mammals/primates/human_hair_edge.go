@@ -36,6 +36,7 @@ func (line Hairline) edge(point maths.Vec, seed uint64) scalpEdge {
 		ear: maths.Smooth(.80, 1.20, pinna)}
 }
 
+// coverage weights a root population according to its depth inside the scalp edge.
 func (edge scalpEdge) coverage(population scalpPopulation) float64 {
 	d := edge.depth
 	delay := .0048 + .0044*edge.stagger
@@ -51,6 +52,7 @@ func (edge scalpEdge) coverage(population scalpPopulation) float64 {
 	}
 }
 
+// strand builds a shaft profile using the root, population and seeded lock.
 func (spec ScalpHair) strand(site hair.Site, population scalpPopulation, clumps hair.Clumps) hair.Strand {
 	point := site.Chart
 	grain := noise.Gradient(spec.Seed, 391*point.X, 391*point.Y, 391*point.Z)
@@ -105,6 +107,7 @@ func (spec ScalpHair) strand(site hair.Site, population scalpPopulation, clumps 
 	}
 }
 
+// shaftGuide derives the shaft handles from pull, volume and local variation.
 func (spec ScalpHair) shaftGuide(volume, grain, lock, pull float64, population scalpPopulation) hair.Guide {
 	lift := .061 + .22*volume + .025*grain
 	wave := (.033 + .10*spec.Curl) * grain
@@ -136,6 +139,7 @@ func (spec ScalpHair) shaftGuide(volume, grain, lock, pull float64, population s
 	}
 }
 
+// guideWave converts the chosen curl and strand length to a local wave.
 func (spec ScalpHair) guideWave(length, volume, grain, lock float64) hair.GuideWave {
 	width := .11 * spec.Curl * (.25 + .75*volume)
 	return hair.GuideWave{

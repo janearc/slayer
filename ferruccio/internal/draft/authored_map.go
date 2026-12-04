@@ -129,6 +129,7 @@ func terrainMapNumber(node *yaml.Node, least, most float64) (float64, bool) {
 	return amount, amount >= least && amount <= most
 }
 
+// mapRectangle accepts only finite, ordered east and north extents.
 func mapRectangle(west, south, east, north float64) *MapRectangle {
 	if !(west < east && south < north) || math.IsInf(west, 0) ||
 		math.IsInf(south, 0) || math.IsInf(east, 0) || math.IsInf(north, 0) {
@@ -137,6 +138,7 @@ func mapRectangle(west, south, east, north float64) *MapRectangle {
 	return &MapRectangle{West: west, South: south, East: east, North: north}
 }
 
+// appendStandMarks adds authored stand anchors and extents to the placement map.
 func appendStandMarks(marks []MapMark, stands *yaml.Node, anchors map[string]MapMark, origin *MapMark) []MapMark {
 	if stands == nil || stands.Kind != yaml.MappingNode {
 		return marks

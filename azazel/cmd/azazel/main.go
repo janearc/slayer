@@ -13,6 +13,7 @@ import (
 	"github.com/janearc/puzzlemouth/pzm"
 	"github.com/janearc/slayer/azazel/engine"
 	"github.com/janearc/slayer/session"
+	"github.com/janearc/slayer/slayerconfig"
 )
 
 // build, built, who and sessions are set by the linker; they say which build
@@ -40,6 +41,12 @@ const exitUsage = 2 // defined: hillside's number for what it could not take
 // which build this is.
 func main() {
 	if len(os.Args) > verbAt && queueEntry(os.Args[verbAt]) {
+		// slayer's config fills SLAYER_* variables the environment does
+		// not set: the queue, and the cache render children inherit.
+		if _, err := slayerconfig.Export(); err != nil {
+			fmt.Fprintln(os.Stderr, "azazel: slayer's config:", err)
+			os.Exit(exitUsage)
+		}
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
 		os.Exit(runQueue(ctx, os.Args[verbAt:], os.Stdout, os.Stderr))

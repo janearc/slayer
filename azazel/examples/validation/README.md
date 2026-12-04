@@ -9,6 +9,4 @@ Submit `slayer draw JOB --fresh` through [Azazel](../../../doc/azazel.md).
   pads the frame to 64 × 48.
 
 The required `$schema` identifies each as a Slayer job. Keep the command,
-revision and settings beside the outputs. See the
-[original validation](../../VALIDATION.md#native-jobs-through-azazel-and-game)
-for observed results.
+revision and settings beside the outputs so the run can be reproduced.

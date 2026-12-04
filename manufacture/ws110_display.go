@@ -21,6 +21,7 @@ func (row ws110Display) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt builds the selected aircraft display at the requested detail.
 func (row ws110Display) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -59,6 +60,7 @@ func (row ws110Display) madeAt(from seed, detail string) (good, error) {
 	return display.object, nil
 }
 
+// flightBody lofts the aircraft body from authored cross-section stations.
 func flightBody(x float64, sections []flightSection) alfaLoft {
 	var rings [][]maths.Vec
 	for _, section := range sections {
@@ -94,6 +96,7 @@ func flightWing(side float64, sections ...wingSection) alfaLoft {
 
 type tailSection struct{ x, y, front, back, width float64 }
 
+// flightTail lofts the aircraft tail from its authored section profiles.
 func flightTail(sections ...tailSection) alfaLoft {
 	var rings [][]maths.Vec
 	for _, a := range sections {
@@ -109,6 +112,7 @@ func flightTail(sections ...tailSection) alfaLoft {
 	return alfaLoft{rings: rings}
 }
 
+// wings places the airframe’s paired wings and associated geometry.
 func (ws110Display) wings(display *gadgetAssembly) {
 	for _, side := range []float64{-1, 1} {
 		display.add(flightWing(side,
@@ -154,6 +158,7 @@ func (ws110Display) wings(display *gadgetAssembly) {
 	}
 }
 
+// rear assembles the aircraft rear housing and exhaust fittings.
 func (row ws110Display) rear(display *gadgetAssembly) {
 	display.casing(gadgetAt(0, -1.30, 8.6), gadgetHardware, 9.45, 1.60, 16.9, .45)
 	display.casing(gadgetAt(0, -.95, 17.15), gadgetBlack, 8.6, 1.82, .45, .13)

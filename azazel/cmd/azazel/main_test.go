@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -41,6 +42,13 @@ func TestMain(suite *testing.M) {
 	// the cache home both commands keep what they work out in, removed
 	// with the rest, so nothing is kept in a real cache.
 	os.Setenv("SLAYER_CACHE", filepath.Join(directory, "cache"))
+	// no personal settings: slayer's config is a file that is not there,
+	// and no queue comes from the environment.
+	os.Setenv("SLAYER_CONFIG", filepath.Join(directory, "no-config"))
+	os.Unsetenv("SLAYER_QUEUE")
+	// no test starts a worker: a test that submits gives its own mock,
+	// and one that forgets fails on the missing starter.
+	wake = waker{notices: io.Discard}
 	azazel = filepath.Join(directory, "azazel")
 	slayer = filepath.Join(directory, "slayer")
 	err = commandtest.Build(".", ".", azazel, testing.CoverMode())

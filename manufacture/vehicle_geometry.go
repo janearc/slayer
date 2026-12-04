@@ -22,6 +22,7 @@ const (
 	showcaseTrimSeam
 )
 
+// vehicleFinishes maps material slots to finishes shared by the vehicle’s components.
 func vehicleFinishes(paint, trim maths.Light) looks {
 	return looks{
 		showcaseBody:      {Name: "vehicle body", Colour: paint, Gloss: .38},
@@ -41,6 +42,7 @@ type showcaseBuild struct{ gadgetAssembly }
 
 type bodyStation struct{ z, halfWidth, lower, upper float64 }
 
+// body lofts circular samples scaled to the authored width and height of each body station.
 func (b *showcaseBuild) body(role slot, around int, panels *vehiclePanels, profile ...bodyStation) {
 	var rings [][]maths.Vec
 	if around == 0 {
@@ -57,11 +59,13 @@ func (b *showcaseBuild) body(role slot, around int, panels *vehiclePanels, profi
 	b.panelLoft(role, rings, panels)
 }
 
+// cuboid places a box using its geometric centre instead of its base.
 func (b *showcaseBuild) cuboid(role slot, centre, size maths.Vec) {
 	b.add(boxShape(size.X, size.Y, size.Z),
 		engineFrameAt(centre.Sub(maths.V(0, size.Y/2, 0))), role)
 }
 
+// cylindrical chooses a solid cylinder or open ring according to the requested bore.
 func (b *showcaseBuild) cylindrical(role slot, pose maths.Subspace, radius, bore, length, sweep float64) {
 	kind := "ring"
 	if bore == 0 {
@@ -70,6 +74,7 @@ func (b *showcaseBuild) cylindrical(role slot, pose maths.Subspace, radius, bore
 	b.add(mechanismSolid{Kind: kind, Radius: radius, Bore: bore, Length: length, SweepDeg: sweep}, pose, role)
 }
 
+// moving places a component under a local spin sampled at absolute scene time.
 func (b *showcaseBuild) moving(at maths.Subspace, rate float64, draw func(*showcaseBuild)) {
 	parts := &showcaseBuild{gadgetAssembly{instrumentAssembly{
 		fine: b.fine, object: good{dressed: b.object.dressed},
@@ -110,6 +115,7 @@ func (b *showcaseBuild) foil(role slot, hand float64, panels *vehiclePanels, row
 	b.panelLoft(role, rings, panels)
 }
 
+// wheel builds the tyre, rim, spokes and hub as one rotating assembly.
 func (b *showcaseBuild) wheel(at maths.Vec, radius, width, rate float64, spokes int, period bool) {
 	frame := maths.NewSubspace(at, maths.Rotation(maths.YAxis, math.Pi/2), 1)
 	b.moving(frame, rate, func(rotor *showcaseBuild) {
@@ -147,12 +153,14 @@ func (b *showcaseBuild) wheel(at maths.Vec, radius, width, rate float64, spokes 
 	})
 }
 
+// beam joins successive authored points with rods of the same radius.
 func (b *showcaseBuild) beam(role slot, radius float64, points ...maths.Vec) {
 	for i := 1; i < len(points); i++ {
 		b.rod(points[i-1], points[i], radius, role)
 	}
 }
 
+// draw adds the selected shape using the part’s resolved geometry and finish.
 func (item vehiclePart) draw(b *showcaseBuild) {
 	spec := item.spec
 	x, y, z := spec.Size[0], spec.Size[1], spec.Size[2]
@@ -194,6 +202,7 @@ func (item vehiclePart) draw(b *showcaseBuild) {
 	}
 }
 
+// rate returns the authored spin rate when present, including explicit zero.
 func (item vehiclePart) rate(defaultRate float64) float64 {
 	if item.spec.Rate != nil {
 		return *item.spec.Rate
@@ -241,6 +250,7 @@ func (b *showcaseBuild) duct(role slot, radius, bore, length float64, blades int
 // quadrilateral cap panels close the wall thickness without sealing the cockpit.
 type vehicleTub struct{ sections [][]float64 }
 
+// skin lofts the cockpit walls and closes their ends while keeping the top open.
 func (tub vehicleTub) skin(cut) surface {
 	ring := func(s []float64) [8]maths.Vec {
 		z, outer, low, top, inner, floor := s[0], s[1], s[2], s[3], s[4], s[5]

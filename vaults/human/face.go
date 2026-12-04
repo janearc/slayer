@@ -98,6 +98,7 @@ type faceGenerator struct {
 	tick  vaults.SceneTick
 }
 
+// Generate supplies the native face recipe at the declared frame and time.
 func (g faceGenerator) Generate(ctx context.Context, _ vaults.Scope, _ string) ([]vaults.Entry, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err

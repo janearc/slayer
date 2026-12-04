@@ -1135,9 +1135,10 @@ func seventeenGiant() bodies.Body {
 		bigger := sure(bodies.NewBody(body.Name(), body.Kind(),
 			bodies.Kilometres(body.Radius()*6),
 			measure.Kilograms(body.Mass()), parts...))
-		grown = with(grown, sure(bodies.NewMoon(bigger,
-			bodies.Kilometres(moon.Orbit()/2.4),
-			measure.Radians(moon.Phase()))))
+		orbit := bodies.Kilometres(moon.Orbit() / 2.4)
+		phase := measure.Radians(moon.Phase())
+		newMoon := sure(bodies.NewMoon(bigger, orbit, phase))
+		grown = with(grown, newMoon)
 	}
 	return grown
 }
@@ -1194,9 +1195,11 @@ func eighteen() (*thing.World, maths.Subspace) {
 	j = j.WithoutMoons()
 	for i, phase := range []float64{270 * maths.Degree, 80 * maths.Degree,
 		85 * maths.Degree, 92 * maths.Degree} {
-		j = with(j, sure(bodies.NewMoon(moons[i].Body(),
-			bodies.Kilometres(moons[i].Orbit()),
-			measure.Radians(phase))))
+		moon := moons[i]
+		orbit := bodies.Kilometres(moon.Orbit())
+		angle := measure.Radians(phase)
+		rephased := sure(bodies.NewMoon(moon.Body(), orbit, angle))
+		j = with(j, rephased)
 	}
 	scale := 1 / j.Radius()
 	away := eighteenAway * eighteenAU * scale
@@ -1459,9 +1462,10 @@ func twentyFourAt(t time.Duration) (*thing.World, maths.Subspace) {
 	io = with(io, ground, sure(bodies.NewPlume(twentyFourPlume,
 		bodies.Kilometres(60), bodies.Kilometres(200),
 		bodies.PerKilometre(0.03), maths.RGB(0.82, 0.78, 0.7))))
-	j = with(j.WithoutMoons(), sure(bodies.NewMoon(io,
-		bodies.Kilometres(first.Orbit()),
-		measure.Radians(first.Phase()))))
+	moonOrbit := bodies.Kilometres(first.Orbit())
+	phase := measure.Radians(first.Phase())
+	placedIo := sure(bodies.NewMoon(io, moonOrbit, phase))
+	j = with(j.WithoutMoons(), placedIo)
 	scale := 1 / io.Radius()
 	placed(j.Place(w, maths.Vec{}, scale, 10))
 	// the detail is the shot's: a tile is six pixels of a picture three

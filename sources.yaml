@@ -1532,6 +1532,15 @@ sources:
     sha256: 8fdd9ba5a8531a18ead33093ab6dadb361f1c017621cb0a7a7742d771fd357f7
     bytes: 35799772
     fetched: 2026-11-20
+  - key: copernicus-glo30-n62-w008
+    title: "Copernicus DEM GLO-30, 1 arc-second surface heights, tile N62 W008 (Vágar and Streymoy, the Faroe Islands)"
+    by: "European Space Agency and Airbus Defence and Space, under the Copernicus programme"
+    year: 2021
+    from: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N62_00_W008_00_DEM/Copernicus_DSM_COG_10_N62_00_W008_00_DEM.tif
+    licence: "open access under the Copernicus DEM licence, with attribution: (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. the wording is recalled, not read from the licence page"
+    sha256: 850c114ba84f0c6dacccf4dce5d54425cb13980145f8d18000b7bcdfdac265e5
+    bytes: 1949524
+    fetched: 2026-12-02
   - key: usgs-3dep-13-n38w123-20240826
     title: "USGS 3DEP 1/3 arc-second elevation, n38w123, 2024-08-26"
     by: "US Geological Survey, The National Map"

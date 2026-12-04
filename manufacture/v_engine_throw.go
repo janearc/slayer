@@ -66,15 +66,18 @@ func NewVEngineThrow(spec VEngineDisplaySpec) (VEngineThrow, error) {
 	return one, nil
 }
 
+// centre sets the crank axis above the base with room for the throw.
 func (one VEngineThrow) centre() maths.Vec { return maths.V(0, one.radius+.5*one.bore, 0) }
 
 type throwFrames [throwPartCount]maths.Subspace
 
+// frames places one crank and its two connected piston trains at the sampled time.
 func (one VEngineThrow) frames(at time.Duration) throwFrames {
 	crank := maths.NewSubspace(one.centre(), maths.Rotation(maths.ZAxis, throwAngle(at)), 1)
 	return one.framesUnder(crank, [2]maths.Subspace{})
 }
 
+// throwAngle converts the drive’s one-second repeating phase into a signed angle.
 func throwAngle(at time.Duration) float64 {
 	// Reduce time before conversion to floating point, including for backwards
 	// samples and long scenes. The display drive repeats exactly every second.
@@ -85,6 +88,7 @@ func throwAngle(at time.Duration) float64 {
 	return fullTurn*float64(phase)/float64(time.Second) + .22
 }
 
+// framesUnder solves the two piston positions from their crank-pin frames.
 func (one VEngineThrow) framesUnder(crank maths.Subspace, pins [2]maths.Subspace) throwFrames {
 	frames := throwFrames{throwCrank: crank}
 	for bank, side := range []float64{-1, 1} {
@@ -109,6 +113,7 @@ func (one VEngineThrow) framesUnder(crank maths.Subspace, pins [2]maths.Subspace
 
 const engineFitPos, engineFitAngle = 1e-5, 1e-4
 
+// engineFitTolerance returns the positional and angular limits used by the engine joints.
 func engineFitTolerance() assembly.FrameTolerance {
 	return assembly.FrameTolerance{MaxPosErrM: engineFitPos, MaxAngleRad: engineFitAngle}
 }
@@ -117,6 +122,7 @@ type throwLinkage struct {
 	rod, piston *assembly.Node
 }
 
+// addLinkage attaches both banks’ connecting rods and pistons to the crank assembly.
 func (one VEngineThrow) addLinkage(train, crank *assembly.Node, frames throwFrames, pins [2]maths.Subspace, namePrefix string) [2]throwLinkage {
 	tol := engineFitTolerance()
 	var linkages [2]throwLinkage
@@ -142,6 +148,7 @@ func (one VEngineThrow) addLinkage(train, crank *assembly.Node, frames throwFram
 	return linkages
 }
 
+// fit checks the rod and piston attachments in the solved frames.
 func (one VEngineThrow) fit(frames throwFrames) assembly.FitReport {
 	tol := engineFitTolerance()
 	crank := &assembly.Node{Name: "crank", Frame: frames[throwCrank], Attachments: map[string]assembly.Attachment{}}
@@ -162,6 +169,7 @@ func (one VEngineThrow) fit(frames throwFrames) assembly.FitReport {
 	return assembly.CheckReference(root)
 }
 
+// pistonNode gives a piston its wrist-pin seat and cylinder interface.
 func (one VEngineThrow) pistonNode(bank string, frame maths.Subspace, tol assembly.FrameTolerance) *assembly.Node {
 	pin := &assembly.Node{Name: "pin", Attachments: map[string]assembly.Attachment{
 		"rod-seat": cylinderAttachment(maths.Vec{}, assembly.Pin, throwWristRadius*one.bore, throwSmallHalf*one.bore),
@@ -185,6 +193,7 @@ func (one VEngineThrow) pistonNode(bank string, frame maths.Subspace, tol assemb
 	return piston
 }
 
+// cylinderAttachment centres a cylinder pin or seat on its frame’s longitudinal axis.
 func cylinderAttachment(at maths.Vec, role assembly.CylinderRole, radius, half float64) assembly.Attachment {
 	return assembly.Attachment{Frame: engineFrameAt(at),
 		Cylinder: &assembly.Cylinder{Role: role, RadiusM: radius, SpanM: [2]float64{-half, half}}}
@@ -225,13 +234,16 @@ func (one VEngineThrow) MountsAndBounds(t0, t1 time.Duration) (assembly.MountAnd
 	}, nil
 }
 
+// extent uses the rotating throw’s conservative assembly envelope.
 func (one VEngineThrow) extent(_ seed) (maths.Box, error) {
 	b, err := one.MountsAndBounds(0, 0)
 	return b.Bounds, err
 }
 
+// made builds the standalone throw at the default detail.
 func (one VEngineThrow) made(from seed) (good, error) { return one.madeAt(from, "quick") }
 
+// madeAt builds the rotating crank, rods and pistons with shared sampled motion.
 func (one VEngineThrow) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -284,6 +296,7 @@ type throwMotion struct {
 	part  int
 }
 
+// At takes the part frame from the throw’s cached sample at the requested time.
 func (m throwMotion) At(at time.Duration) maths.Subspace {
 	sample := m.clock.last.Load()
 	if sample == nil || sample.at != at {

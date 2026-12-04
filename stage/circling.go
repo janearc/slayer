@@ -70,6 +70,7 @@ func EpochBodyOrientation(said set.World, authored set.Body, model scenebodies.B
 	return orbit.At(0).Orientation, nil
 }
 
+// bodyFacing converts the body’s axial tilt to its scene orientation.
 func bodyFacing(body scenebodies.Body) maths.Orientation {
 	return maths.Rotation(maths.XAxis, body.Tilt())
 }

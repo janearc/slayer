@@ -93,14 +93,16 @@ const (
 // frame's half width, and halfway along the high camera's way back.
 var skyReaches = [...]float64{1, highRise * highBack / 2}
 
-// FindCoast works out a planet's ground and clouds, walks a great circle
-// over it from a direction, and gives the coast cameras where land first
-// meets sea under a clear sky, or under the least cloud of any shore on
-// the circle: Low at height metres over it, High sixteen times that. The
-// circle goes through the planet's north and the start, so a start at a
-// pole walks along the x axis' meridian. detail is how finely the ground
-// is tiled, as the set says it. A planet with no ground, or whose circle
-// meets no coast, is refused: ErrNoCoast for the circle.
+// FindCoast works out a planet's ground and clouds, walks a great
+// circle over it from a direction, and gives the coast cameras where
+// land first meets sea under a clear sky, or under the least cloud of
+// any shore on the circle: Low at height metres over it, High sixteen
+// times that.
+//
+// The circle goes through the planet's north and the start, so a start
+// at a pole walks along the x axis' meridian. detail is how finely the
+// ground is tiled, as the set says it. A planet with no ground, or
+// whose circle meets no coast, is refused: ErrNoCoast for the circle.
 func FindCoast(planet Planet, detail int, from maths.Vec,
 	height float64) (Cameras, error) {
 	derived, err := Derive(planet)

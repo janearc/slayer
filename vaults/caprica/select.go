@@ -61,10 +61,11 @@ func (cat *Catalog) SelectOrbitalPreview(ctx context.Context, name string, at ti
 	return cat.selectAt(ctx, name, at, true)
 }
 
+// selectAt resolves a named view and selects its visible entities and dependencies at the sample time.
 func (cat *Catalog) selectAt(ctx context.Context, name string, at time.Duration, preview bool) (Result, error) {
 	view, exists := cat.cameras[name]
 	if !exists {
-		return Result{}, fmt.Errorf("Caprica has no view %q", name)
+		return Result{}, fmt.Errorf("caprica: no view %q", name)
 	}
 	source := viewSource{catalog: cat, preview: preview, local: len(view.Anchor) > 0,
 		known: make(map[string]Selected), handles: make(map[vaults.ID]*vaults.Vault), verifiedOrbit: make(map[string]bool)}
@@ -80,7 +81,7 @@ func (cat *Catalog) selectAt(ctx context.Context, name string, at time.Duration,
 	}
 	if framed && (preview || at != 0) && cat.scene.CameraUsesOrbitingBody(view.Name) {
 		if !preview {
-			return Result{}, fmt.Errorf("Caprica view %q uses the authored fixed-epoch attachment", name)
+			return Result{}, fmt.Errorf("caprica: view %q uses the authored fixed-epoch attachment", name)
 		}
 		body := cat.scene.CameraBody(view.Name)
 		if err := source.verifyNativeOrbit(ctx, body); err != nil {
@@ -88,7 +89,7 @@ func (cat *Catalog) selectAt(ctx context.Context, name string, at time.Duration,
 		}
 		delta, known := cat.attachmentDelta(body, 0, at)
 		if !known {
-			return Result{}, fmt.Errorf("Caprica view %q has no supported orbital frame", name)
+			return Result{}, fmt.Errorf("caprica: view %q has no supported orbital frame", name)
 		}
 		shift = shift.Sub(delta)
 	}
@@ -115,7 +116,7 @@ func (cat *Catalog) selectAt(ctx context.Context, name string, at time.Duration,
 				return Result{}, err
 			}
 			if !visible {
-				return Result{}, fmt.Errorf("Caprica view %q has a hidden anchor entry %q", name, key)
+				return Result{}, fmt.Errorf("caprica: view %q has a hidden anchor entry %q", name, key)
 			}
 			last = child
 			if depth < len(view.Anchor)-1 {
@@ -179,6 +180,7 @@ func (cat *Catalog) selectAt(ctx context.Context, name string, at time.Duration,
 	return result, nil
 }
 
+// viewFootprint builds a sphere projection for a known film and a pinhole view.
 func (cat *Catalog) viewFootprint(shot set.Shot, shift maths.Vec) func(query.Sphere) query.Footprint {
 	film, ok := cat.scene.Film()
 	_, optics := shot.Optics()
@@ -212,6 +214,7 @@ type viewSource struct {
 	deferred      []vaults.ID
 }
 
+// Open opens one parent’s Vaults overlay and returns its children as query nodes.
 func (source *viewSource) Open(ctx context.Context, id string) ([]query.Node, error) {
 	parent := vaults.ID(id)
 	handle, err := source.handle(ctx, parent)
@@ -238,16 +241,17 @@ func (source *viewSource) Open(ctx context.Context, id string) ([]query.Node, er
 	return nodes, nil
 }
 
+// node decodes a child’s payload and converts its selection metadata to a query node.
 func (source *viewSource) node(child vaults.Child, parent vaults.ID) (query.Node, error) {
 	var payload Payload
 	if err := json.Unmarshal(child.State.Value, &payload); err != nil {
 		return query.Node{}, fmt.Errorf("decode Caprica payload %q: %w", child.Key, err)
 	}
 	if payload.Kind == "" {
-		return query.Node{}, fmt.Errorf("Caprica payload %q needs a kind", child.Key)
+		return query.Node{}, fmt.Errorf("caprica: payload %q needs a kind", child.Key)
 	}
 	if !payload.Roles.Valid() {
-		return query.Node{}, fmt.Errorf("Caprica payload %q has unknown roles", child.Key)
+		return query.Node{}, fmt.Errorf("caprica: payload %q has unknown roles", child.Key)
 	}
 	id := child.ID
 	source.known[string(id)] = Selected{
@@ -320,6 +324,7 @@ func (source *viewSource) position(entry Selected, at time.Duration) *maths.Vec 
 	return entry.Payload.positionAt(int64(entry.StateTick), at)
 }
 
+// dependency walks the authored ancestor path and resolves a required visible entry.
 func (source *viewSource) dependency(ctx context.Context, key string) (query.Node, error) {
 	var path []string
 	for ancestor := key; ancestor != ""; ancestor = source.catalog.authored[ancestor].Parent {
@@ -340,7 +345,7 @@ func (source *viewSource) dependency(ctx context.Context, key string) (query.Nod
 			return query.Node{}, err
 		}
 		if !visible {
-			return query.Node{}, fmt.Errorf("Caprica view dependency %q has a hidden path entry %q", key, part)
+			return query.Node{}, fmt.Errorf("caprica: view dependency %q has a hidden path entry %q", key, part)
 		}
 	}
 	node, err := source.node(child, parent)
@@ -348,6 +353,7 @@ func (source *viewSource) dependency(ctx context.Context, key string) (query.Nod
 	return node, err
 }
 
+// handle reuses or opens the overlay for the requested parent.
 func (source *viewSource) handle(ctx context.Context, parent vaults.ID) (*vaults.Vault, error) {
 	if handle := source.handles[parent]; handle != nil {
 		return handle, nil
@@ -378,6 +384,7 @@ func includeDependencies(selected []query.Selection, dependencies []query.Node) 
 	return selected
 }
 
+// translates identifies fixed body-local placements to shift in the orbital preview.
 func (source *viewSource) translates(entry Selected) bool {
 	return source.preview && entry.StateFrame == "" && entry.Payload.Orbit == nil &&
 		entry.Payload.Position != nil && source.catalog.orbitingBody(entry.Payload.AttachmentBody)
@@ -396,13 +403,13 @@ func (source *viewSource) verifyNativeOrbit(ctx context.Context, body string) er
 			continue
 		}
 		if key != "" {
-			return fmt.Errorf("Caprica orbital preview has multiple authored anchors for body %q", body)
+			return fmt.Errorf("caprica: orbital preview has multiple authored anchors for body %q", body)
 		}
 		key = candidate
 		definition = scopedEntity{key: candidate, entity: entity}
 	}
 	if key == "" {
-		return fmt.Errorf("Caprica orbital preview has no authored anchor for body %q", body)
+		return fmt.Errorf("caprica: orbital preview has no authored anchor for body %q", body)
 	}
 	baseline, err := source.catalog.payload(definition)
 	if err != nil {
@@ -410,13 +417,13 @@ func (source *viewSource) verifyNativeOrbit(ctx context.Context, body string) er
 	}
 	node, err := source.dependency(ctx, key)
 	if err != nil {
-		return fmt.Errorf("Caprica orbital preview cannot use anchor %q: %w", key, err)
+		return fmt.Errorf("caprica: orbital preview cannot use anchor %q: %w", key, err)
 	}
 	effective := source.known[node.ID]
 	if effective.Payload.Kind != baseline.Kind || baseline.Orbit == nil || effective.Payload.Orbit == nil ||
 		*baseline.Orbit != *effective.Payload.Orbit || effective.StateFrame != "" || effective.StateTick != 0 ||
 		baseline.Position == nil || effective.Payload.Position == nil || *baseline.Position != *effective.Payload.Position {
-		return fmt.Errorf("Caprica orbital preview cannot use changed orbit for anchor %q", key)
+		return fmt.Errorf("caprica: orbital preview cannot use changed orbit for anchor %q", key)
 	}
 	source.verifiedOrbit[body] = true
 	return nil

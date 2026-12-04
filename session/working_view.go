@@ -45,6 +45,15 @@ func (session *Session) WorkingInstances(index int) (placement.StagedInstances, 
 	return placement.WorkingInstances(world, session.times[index])
 }
 
+// ExportInstances keeps the finite geometry of the selected staged frame.
+func (session *Session) ExportInstances(index int, object string) (placement.StagedInstances, error) {
+	world, err := session.inspected(index)
+	if err != nil {
+		return placement.StagedInstances{}, err
+	}
+	return placement.ExportInstances(world, session.times[index], object)
+}
+
 // WorkingViewShared keeps the inspected frame's shared geometry and camera.
 func (session *Session) WorkingViewShared(index int) (SharedWorkingView, error) {
 	world, err := session.inspected(index)

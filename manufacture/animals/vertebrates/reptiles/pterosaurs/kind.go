@@ -9,14 +9,15 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-// Lofted is a pterosaur in the manner of Hatzegopteryx: an
-// azhdarchid with a long toothless beak, a heavy neck and long, narrow
-// wings. It is an original model made of parts, a skull and a hinged jaw,
-// a lofted trunk and neck, bones and joints along the cage studies' wing
-// chain, hind limbs, and two panels of membrane per wing that pleat
-// and fold with the skeleton. Its proportions are authored hypotheses
-// and are marked in proportions.go; it is not an approved
-// reconstruction.
+// Lofted is a pterosaur in the manner of Hatzegopteryx: an azhdarchid
+// with a long toothless beak, a heavy neck and long, narrow wings. It
+// is an original model made of parts, a skull and a hinged jaw, a
+// lofted trunk and neck, bones and joints along the cage studies' wing
+// chain, hind limbs, and two panels of membrane per wing that pleat and
+// fold with the skeleton.
+//
+// Its proportions are authored hypotheses and are marked in
+// proportions.go; it is not an approved reconstruction.
 //
 // A standing animal is on all fours with its wings folded; a gape opens
 // the jaw.

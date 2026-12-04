@@ -76,6 +76,9 @@ func (s Store) supervisionTick(ctx context.Context, j Job, monitor Monitor, grou
 	if err := s.observe(ctx, j, vitals); err != nil {
 		return Result{}, false, err
 	}
+	if vitals.Stop && memoryHold(vitals.Cause) {
+		return requeued(vitals.Reason), true, nil
+	}
 	if vitals.Stop {
 		return Result{State: Failed, ExitCode: -1, Stop: true, Reason: vitals.Reason}, true, nil
 	}

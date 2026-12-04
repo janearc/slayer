@@ -41,13 +41,12 @@ cascade experiment lives in `improv/cascades`.
   only moves the camera (`gpu.Frames`) draws from the store already on
   the device and bakes nothing.
 
-the store lives on the device. in the cloud-sea control, its grids
-and beam tables used 16.6 MB. the 12.5 m cells softened gaps and
-shadow edges on that scale. thin occluders can cast faint shadows
-or vanish from the store. the separate surface and gas paths keep
-their own lighting queries, and so do a giant and a body's air and
-clouds: each is a shell far thinner than a cell over its box, and lit
-from the store a giant's disc showed the cells as fine ripples.
+the store lives on the device. in the cloud-sea control, its grids and beam
+tables used 16.6 MB. the 12.5 m cells softened gaps and shadow edges on that
+scale. thin occluders can cast faint shadows or vanish from the store. the
+separate surface and gas paths keep their own lighting queries, and so do a
+giant and a body's air and clouds: each is a shell far thinner than a cell over
+its box, and lit from the store a giant's disc showed the cells as fine ripples.
 
 ## The sky's sixteen looks
 

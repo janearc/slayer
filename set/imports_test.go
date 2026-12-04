@@ -1,7 +1,9 @@
 package set_test
 
 import (
+	"crypto/sha256"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -122,5 +124,45 @@ func TestImportedGeometryIsInBothPublishedSetSchemas(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+// TestBundledImportUsesTheLoaderForTheWholeClosure checks that native
+// geometry and its buffer are supplied by one isolated scene bundle.
+func TestBundledImportUsesTheLoaderForTheWholeClosure(t *testing.T) {
+	const scene = "archive/set.yaml"
+	files := make(map[string][]byte)
+	want := make(map[string][32]byte)
+	for _, name := range []string{"two-metre-human.gltf", "two-metre-human.bin"} {
+		data, err := os.ReadFile(filepath.Join("..", "oakland", "testdata", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[name] = data
+		want[filepath.Join("archive", name)] = sha256.Sum256(data)
+	}
+	load := func(name string) (string, []byte, error) {
+		data, ok := files[name]
+		if !ok {
+			return "", nil, fmt.Errorf("archive has no %s", name)
+		}
+		return filepath.Join("archive", name), data, nil
+	}
+	source := []byte(importedSet)
+	read, err := set.ReadWithBundleAssets(scene, source, load)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := read.ImportSources(); !maps.Equal(got, want) {
+		t.Errorf("asset closure = %v, want %v", got, want)
+	}
+	_, err = set.ReadWithProfileAssets(scene, source, load)
+	if err == nil || !strings.Contains(err.Error(), "isolated set does not support mesh imports") {
+		t.Errorf("profile-only loader accepted a geometry import: %v", err)
+	}
+	delete(files, "two-metre-human.bin")
+	_, err = set.ReadWithBundleAssets(scene, source, load)
+	if err == nil || !strings.Contains(err.Error(), "archive has no two-metre-human.bin") {
+		t.Errorf("accepted geometry without its bundled buffer: %v", err)
 	}
 }

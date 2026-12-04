@@ -63,6 +63,7 @@ func worldFitsOrigin(parts []*thing.Thing, origin maths.Vec) bool {
 	return true
 }
 
+// worldCoordinateMagnitude returns the largest absolute coordinate for the precision check.
 func worldCoordinateMagnitude(point maths.Vec) float64 {
 	return max(math.Abs(point.X), math.Abs(point.Y), math.Abs(point.Z))
 }

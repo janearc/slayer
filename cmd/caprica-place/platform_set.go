@@ -120,6 +120,7 @@ func platformSet(source []byte, report cityPlanReport) ([]byte, error) {
 	return buffer.Bytes(), encoder.Close()
 }
 
+// appendPlatform adds the platform’s placed geometry and inspection cameras to the set tree.
 func appendPlatform(things, boxes, cameras *yaml.Node, plan cityPlan, platform cityPlatform, source string) error {
 	at := platform.CityOrigin
 	actor := platformActorYAML{Body: plan.Body, Kind: plan.Kind, Seed: platform.ObjectSeed,
@@ -147,6 +148,7 @@ func appendPlatform(things, boxes, cameras *yaml.Node, plan cityPlan, platform c
 	})
 }
 
+// mappingValue looks up a scalar key in a YAML mapping.
 func mappingValue(made *yaml.Node, key string) *yaml.Node {
 	for index := 0; index+1 < len(made.Content); index += 2 {
 		if made.Content[index].Value == key {
@@ -156,6 +158,7 @@ func mappingValue(made *yaml.Node, key string) *yaml.Node {
 	return nil
 }
 
+// ensureMapping returns or creates the named nested mapping.
 func ensureMapping(parent *yaml.Node, key string) *yaml.Node {
 	if found := mappingValue(parent, key); found != nil {
 		return found
@@ -165,6 +168,7 @@ func ensureMapping(parent *yaml.Node, key string) *yaml.Node {
 	return child
 }
 
+// appendYAML encodes a value as a new named entry in the target mapping.
 func appendYAML(parent *yaml.Node, name string, value any) error {
 	if parent.Kind != yaml.MappingNode {
 		return fmt.Errorf("platform trial: %s needs a source mapping", name)

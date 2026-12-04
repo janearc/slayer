@@ -65,6 +65,7 @@ func refused(given asked, err error) drawing {
 
 // stagedWorld is a set drawn from its world half alone, staged as stage.World
 // stages it: the set's own lamps and sky, and no light of hillside's.
+//
 // The job selects a named camera or the first camera; a body-local
 // camera may set the origin and its own lens. A film that
 // says a print is developed by it, with the film's exposure; the lens is
@@ -91,12 +92,41 @@ func stagedWorld(read set.Set, given asked) drawing {
 			return refused(given, fmt.Errorf("%s: camera %s: %w", given.set, camera, err))
 		}
 	}
-	if err := stage.AddEpochCPUWorld(world, said, shift); err != nil {
+	opts := stage.WorldOptions{EpochCPU: true}
+	levelled := said.HasVoxelDetail()
+	if levelled {
+		if !framed {
+			shot, err = worldOnlyShot(read, camera, voxelWorldWhere(read, said, shift))
+			if err != nil {
+				return refused(given, fmt.Errorf("%s: %w", given.set, err))
+			}
+		}
+		forDetail := given
+		if _, optics := shot.Optics(); !framed && !given.said.wide && !optics {
+			film, _ := read.Film()
+			forDetail.wide = film.Wide()
+			forDetail.said.wide = true
+		}
+		eye, err := detailEye(forDetail, shot)
+		if err != nil {
+			return refused(given, fmt.Errorf("%s: %w", given.set, err))
+		}
+		opts.VoxelEye = &eye
+	}
+	if err := stage.AddWithOptions(world, said, shift, opts); err != nil {
 		return refused(given, fmt.Errorf("%s: %w", given.set, err))
 	}
 	world.VolumeIllumination = read.VolumeIllumination()
 	making := &staging{given: given, world: world,
 		places: map[string]maths.Vec{}, worldShift: shift}
+	if len(read.Texts()) > 0 {
+		if !read.InSpace() {
+			return refused(given, fmt.Errorf("%s: text needs terrain or setting: space for a flat baseline", given.set))
+		}
+		if err := making.flatLetters(read, said.Unit()); err != nil {
+			return refused(given, err)
+		}
+	}
 	if err := making.attachBodyActors(read, said, framed); err != nil {
 		return refused(given, fmt.Errorf("%s: %w", given.set, err))
 	}
@@ -116,8 +146,8 @@ func stagedWorld(read set.Set, given asked) drawing {
 		ocean.SunRoute, ocean.SunLampIndex, ocean.FillLampIndex =
 			tag.route, tag.sun, tag.fill
 	}
-	if !framed {
-		shot, err = worldOnlyShot(read, given.camera)
+	if !framed && !levelled {
+		shot, err = worldOnlyShot(read, given.camera, making.where)
 		if err != nil {
 			return refused(given, fmt.Errorf("%s: %w", given.set, err))
 		}
@@ -180,12 +210,12 @@ func worldExposure(given asked, film set.Film) (float64, bool) {
 
 // worldOnlyShot preserves the world-half camera rule: a named camera is
 // selected directly; otherwise only the first authored camera is made.
-func worldOnlyShot(read set.Set, name string) (set.Shot, error) {
+func worldOnlyShot(read set.Set, name string, where set.Where) (set.Shot, error) {
 	if name != "" {
-		return namedShot(read, name, nowhere)
+		return namedShot(read, name, where, nil)
 	}
 	for _, each := range read.Cameras() {
-		return read.Shot(each, nowhere)
+		return read.Shot(each, where)
 	}
 	return set.Shot{}, errors.New("no camera")
 }

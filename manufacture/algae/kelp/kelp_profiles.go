@@ -35,6 +35,7 @@ func Read(file string, raw []byte, factory SeedFactory) (*Profiles, error) {
 	return makeKelpProfiles(book, factory), nil
 }
 
+// makeKelpProfiles packages the checked species data with its seed factory.
 func makeKelpProfiles(book kelpBook, factory SeedFactory) *Profiles {
 	return &Profiles{book: book, kit: sync.OnceValues(func() (*kelpKit, error) {
 		return newKelpKit(book, factory)

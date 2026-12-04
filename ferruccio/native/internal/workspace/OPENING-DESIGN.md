@@ -41,6 +41,7 @@ write leaves the current source, destination and history as they were.
 A set's imported geometry must stay inside its scene folder. When saving
 a set to a new folder, copy the producer-verified entry files and buffers
 at their existing relative paths. Keep the import declarations as written.
+
 Accept existing identical resources and refuse conflicts before writing
 the YAML. Remove new resources if the save fails. Recheck the destination
 with Slayer's set reader before saving. A source link that cannot resolve

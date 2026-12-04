@@ -140,10 +140,7 @@ func (store *Store) keyed(key Key) error {
 // written is bytes written to a .part file of a name no other writer
 // has, beside path, and renamed onto it.
 func written(path string, entry []byte) error {
-	part, err := partName(path)
-	if err != nil {
-		return err
-	}
+	part := partName(path)
 	if err := os.WriteFile(part, entry, fileMode); err != nil {
 		_ = os.Remove(part)
 		return err
@@ -157,11 +154,9 @@ func written(path string, entry []byte) error {
 
 // partName is a .part name beside a path that no other writer picks:
 // the process and sixteen random bytes.
-func partName(path string) (string, error) {
+func partName(path string) string {
 	var unique [uniqueBytes]byte
-	if _, err := rand.Read(unique[:]); err != nil {
-		return "", err
-	}
+	rand.Read(unique[:])
 	return fmt.Sprintf("%s.%d-%s%s", path, os.Getpid(),
-		hex.EncodeToString(unique[:]), partSuffix), nil
+		hex.EncodeToString(unique[:]), partSuffix)
 }

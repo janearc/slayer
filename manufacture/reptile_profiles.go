@@ -45,12 +45,17 @@ func (book *ReptileProfiles) NewReptile(species, study string) (Kind, error) {
 	return Kind{name: species, how: reptileStudy{profile: p, study: study}}, nil
 }
 
+// NewPliosaur constructs the selected Pliosaur study from this book.
 func (book *ReptileProfiles) NewPliosaur(study string) (Kind, error) {
 	return book.NewReptile("pliosaur", study)
 }
+
+// NewPurussaurus constructs the reference Purussaurus recipe from this book.
 func (book *ReptileProfiles) NewPurussaurus() (Kind, error) {
 	return book.NewReptile("purussaurus", "")
 }
+
+// NewHatzegopteryx constructs the named Hatzegopteryx study from this book.
 func (book *ReptileProfiles) NewHatzegopteryx(study string) (Kind, error) {
 	return book.NewReptile("hatzegopteryx", study)
 }
@@ -73,6 +78,7 @@ func (row reptileStudy) owner() string {
 	}
 }
 
+// made builds the selected reptile study for the checked seed.
 func (row reptileStudy) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

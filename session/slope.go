@@ -104,21 +104,17 @@ func (stage *staging) villagey(each set.Thing) bool {
 		kind == manufacture.VillageHouseKind
 }
 
-// groundedThing stands a thing on terrain whose kind stands each of its
-// houses on the ground under its own plot, a village, made for the ground
-// under the place, and says whether it did. Any other thing is left to be
-// stood as it always was.
+// groundedThing stands a thing made for the ground under its place, as
+// madeForGround says, and says whether it did. Any other thing is left to
+// be stood as it always was.
 func (stage *staging) groundedThing(each set.Thing, index uint64,
 	place maths.Vec) (bool, error) {
-	if !stage.villagey(each) {
-		return false, nil
-	}
-	row, err := stage.construction(each.Kind(), each.Recipe())
-	if err != nil || !manufacture.StandsOnTerrain(*row) {
+	row, made := stage.madeForGround(each)
+	if !made {
 		return false, nil
 	}
 	turn := stage.placementTurn(each.Kind(), each.Name(), each.Seed(), index)
-	grounded, err := manufacture.Grounded(*row,
+	grounded, err := manufacture.Grounded(row,
 		stage.groundUnder(place, turn))
 	if err != nil {
 		return true, err
@@ -131,6 +127,36 @@ func (stage *staging) groundedThing(each set.Thing, index uint64,
 	}
 	stage.radii[each.Name()] = horizontalRadius(one.bounds)
 	return true, stage.add(one, each.Kind(), at, each.Seed(), each.Alight())
+}
+
+// madeForGround is the row of a thing made for the ground under its place,
+// and whether it is one: on terrain, a village or a house of one, each
+// house on the ground under its own plot; or a plant whose roots or
+// hanging shoots reach the ground, founded on the ground where it stands.
+func (stage *staging) madeForGround(each set.Thing) (manufacture.Kind,
+	bool) {
+	village, plant := stage.villagey(each), stage.foundedHere(each)
+	if !village && !plant {
+		return manufacture.Kind{}, false
+	}
+	row, err := stage.construction(each.Kind(), each.Recipe())
+	if err != nil {
+		return manufacture.Kind{}, false
+	}
+	if village {
+		return *row, manufacture.StandsOnTerrain(*row)
+	}
+	return *row, manufacture.ReachesGround(*row)
+}
+
+// foundedHere is whether a thing stands on the drawn terrain at its own
+// place: the stage has terrain, and the thing is founded where it stands,
+// neither placed absolutely nor raised nor scaled.
+func (stage *staging) foundedHere(each set.Thing) bool {
+	_, _, step := stage.ground.Size()
+	_, absolute := each.Position()
+	_, scaled := each.Scale()
+	return step > 0 && !absolute && !scaled && each.Height() == 0
 }
 
 // turfOrientation sets a stock grass patch on the tangent of the drawn

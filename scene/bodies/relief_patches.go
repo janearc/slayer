@@ -13,6 +13,7 @@ import (
 // reliefEdgeID is independent of which side names an edge or its direction.
 type reliefEdgeID struct{ a, b world.ReliefVertex }
 
+// reliefLess orders relief vertices lexicographically for stable edge keys.
 func reliefLess(a, b world.ReliefVertex) bool {
 	if a.X != b.X {
 		return a.X < b.X
@@ -23,6 +24,7 @@ func reliefLess(a, b world.ReliefVertex) bool {
 	return a.Z < b.Z
 }
 
+// reliefID gives a shared edge the same key in either direction.
 func reliefID(a, b world.ReliefVertex) reliefEdgeID {
 	if reliefLess(b, a) {
 		a, b = b, a
@@ -38,13 +40,15 @@ type reliefEdgeUse struct {
 	paired, split bool
 }
 
-// ReliefPatches makes a closed, stitched cube-sphere mesh from a caller's
-// selected leaf patches. Every face of the cube must be covered exactly
-// once, and neighbouring leaves may differ by at most one level. The
-// function rejects overlap, gaps, unsupported depth and an insufficient
-// face budget. It does not choose leaves, prove a screen-space error, or
-// animate transitions. The returned displacement is the largest movement
-// of a stitched vertex from its field sample, in metres before scale.
+// ReliefPatches makes a closed, stitched cube-sphere mesh from a
+// caller's selected leaf patches. Every face of the cube must be
+// covered exactly once, and neighbouring leaves may differ by at most
+// one level. The function rejects overlap, gaps, unsupported depth and
+// an insufficient face budget. It does not choose leaves, prove a
+// screen-space error, or animate transitions.
+//
+// The returned displacement is the largest movement of a stitched
+// vertex from its field sample, in metres before scale.
 //
 // Vertices and the field use metres; scale converts to the scene's units.
 // sea clamps negative heights to sea level, not to a separate ocean.
@@ -144,6 +148,7 @@ func ReliefPatches(field *world.Relief, patches []world.ReliefPatch,
 	return reliefPatchMesh(patches, uses, constraints, maxFaces, scale, moved)
 }
 
+// reliefPatchMesh builds the constrained patch mesh and returns the recorded displacement with the result.
 func reliefPatchMesh(patches []world.ReliefPatch,
 	uses []reliefEdgeUse, constraints *world.ReliefConstraints,
 	maxFaces int, scale, moved float64) (*shape.Mesh, float64, error) {

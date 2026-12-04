@@ -63,6 +63,7 @@ type FitReport struct {
 	Issues []FitIssue
 }
 
+// HasViolation reports whether the fit includes a failed comparison.
 func (r FitReport) HasViolation() bool {
 	return r.FirstViolation() != ""
 }
@@ -77,6 +78,7 @@ func (r FitReport) FirstViolation() string {
 	return ""
 }
 
+// compare records one measured fit quantity and its allowed limit.
 func (i *FitIssue) compare(quantity, unit string, measured, limit float64, minimum bool) {
 	i.Comparisons = append(i.Comparisons, FitComparison{quantity, unit, measured, limit, minimum})
 	if (minimum && measured < limit) || (!minimum && measured > limit) {
@@ -87,6 +89,7 @@ func (i *FitIssue) compare(quantity, unit string, measured, limit float64, minim
 	}
 }
 
+// valid checks the attachment frame and optional cylinder geometry.
 func (a Attachment) valid() bool {
 	c := a.Cylinder
 	return Rigid(a.Frame) && (c == nil ||
@@ -94,6 +97,7 @@ func (a Attachment) valid() bool {
 			c.RadiusM > 0 && c.SpanM[1] > c.SpanM[0]))
 }
 
+// valid requires finite nonnegative positional and angular tolerances.
 func (t FrameTolerance) valid() bool {
 	return finite(t.MaxPosErrM, t.MaxAngleRad) && t.MaxPosErrM >= 0 &&
 		t.MaxAngleRad >= 0 && t.MaxAngleRad < math.Pi/2
@@ -115,6 +119,7 @@ func Rigid(f maths.Subspace) bool {
 		x.Cross(y).Sub(z).Len() < epsilon
 }
 
+// finite reports whether all supplied fit quantities are finite.
 func finite(values ...float64) bool {
 	for _, v := range values {
 		if math.IsNaN(v) || math.IsInf(v, 0) {
@@ -124,10 +129,12 @@ func finite(values ...float64) bool {
 	return true
 }
 
+// axisAngle computes the angle between attachment axes using cross and dot products.
 func axisAngle(a, b maths.Vec) float64 {
 	return math.Atan2(a.Cross(b).Len(), a.Dot(b))
 }
 
+// rotationAngle measures the relative rotation between two frames.
 func rotationAngle(a, b maths.Orientation) float64 {
 	x := a.In(b.Out(maths.XAxis))
 	y := a.In(b.Out(maths.YAxis))
@@ -137,6 +144,7 @@ func rotationAngle(a, b maths.Orientation) float64 {
 	return math.Atan2(sin, cos)
 }
 
+// cylinderFit checks radial clearance, axial alignment and engagement for a pin and bore.
 func cylinderFit(i *FitIssue, pin, bore Attachment, t FrameTolerance, engagement float64) {
 	pinAxis, boreAxis := pin.Frame.Orientation.Out(maths.ZAxis), bore.Frame.Orientation.Out(maths.ZAxis)
 	i.compare("axis-angle", "rad", axisAngle(pinAxis, boreAxis), t.MaxAngleRad, false)

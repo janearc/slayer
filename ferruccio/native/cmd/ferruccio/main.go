@@ -244,6 +244,7 @@ func proofUsesWorkingView(composition, gesture string) bool {
 	return workingGesture(gesture) || (composition == "play" && gesture != "")
 }
 
+// workingGesture recognizes gesture names that need an active working view.
 func workingGesture(gesture string) bool {
 	return gesture == "working-move" || gesture == "working-look" || gesture == "trackball" || gesture == "travel"
 }
@@ -540,10 +541,15 @@ func run(call pzm.Call, file string, proof bool) error {
 		GameHome: call.Value("game-home"), Shelf: sourceShelf(),
 		Cache: cache,
 	}
+	sets, err := companionSets()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "ferruccio scene library:", err)
+	}
 	options := workspace.Options{
 		Starter: starter, SuppressAutomaticPreview: proof,
 		PreferQueueClient: isBundledClient(client, executable),
 		Evidence:          evidence, File: file, Examples: resolved.Value(settings.Examples),
+		Sets:     sets,
 		Settings: source, Composition: composition, Tools: tools,
 	}
 	if queue.private {

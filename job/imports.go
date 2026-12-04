@@ -97,5 +97,16 @@ func freezeSet(read set.Set, raw []byte, inputs *digested, bundled bool) (*impor
 		}
 		inputs.fixed[name] = hex.EncodeToString(digest[:])
 	}
+	voxelSources, err := read.VoxelSources()
+	if err != nil {
+		return nil, fmt.Errorf("voxel set: %w", err)
+	}
+	for source, digest := range voxelSources {
+		name := "voxel:" + filepath.ToSlash(source)
+		if !bundled {
+			inputs.paths[name] = source
+		}
+		inputs.fixed[name] = hex.EncodeToString(digest[:])
+	}
 	return &importSnapshot{set: read}, nil
 }

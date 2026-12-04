@@ -21,6 +21,7 @@ type stagedFace struct {
 	skin *thing.Thing
 }
 
+// captureFace records the selected bioform pose for camera fitting.
 func (stage *staging) captureFace(each set.Thing, made kept, start int) {
 	fit, selected := stage.recipes.FaceCamera(stage.given.camera)
 	_, spins := each.PartSpin()
@@ -31,6 +32,7 @@ func (stage *staging) captureFace(each set.Thing, made kept, start int) {
 	stage.faceSubject = &stagedFace{pose: made.humanPose, skin: stage.world.Things[start]}
 }
 
+// faceEye fits the requested camera to the captured face subject.
 func (stage *staging) faceEye(intent set.FaceCamera) (maths.Subspace, error) {
 	subject := stage.faceSubject
 	if subject == nil {
@@ -99,10 +101,12 @@ func (stage *staging) faceEye(intent set.FaceCamera) (maths.Subspace, error) {
 // database. Explicitly managed overlays use vaults/human.Open with a real store.
 type authoredFaceStore struct{}
 
+// Load provides an empty overlay for an authored face camera.
 func (authoredFaceStore) Load(ctx context.Context, _ vaults.Scope) (vaults.Snapshot, error) {
 	return vaults.Snapshot{}, ctx.Err()
 }
 
+// Commit refuses edits to the face camera’s read-only staging store.
 func (authoredFaceStore) Commit(context.Context, vaults.Scope, string, map[string]vaults.Record) (string, error) {
 	return "", errors.New("authored face camera store is read-only")
 }

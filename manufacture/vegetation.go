@@ -13,12 +13,17 @@ import (
 
 // seasonalPlant carries a picked architecture and an explicit foliage season.
 // A staged plant also keeps the look of its leaf stage; one with none is
-// drawn at its season, as it always was.
+// drawn at its season, as it always was. A plant told the ground under it
+// keeps that, and one told none stands on flat ground.
 type seasonalPlant struct {
 	profile plantProfile
 	season  string
 	look    *stageLook
+	ground  seasonal.Ground
 }
+
+// owner reports the taxon that builds the seeded woody scaffold.
+func (seasonalPlant) owner() string { return packagePath[seasonal.Profile]() }
 
 // seasonsReused is the season a seasonal plant is drawn at for each leaf
 // stage a season already draws: those stages are the seasons, unchanged.
@@ -51,8 +56,9 @@ func (plant seasonalPlant) at(stage TreeStage) (maker, error) {
 
 // staged is the profile a staged plant draws: its leaves grown to the
 // stage's share of their length, its leaf pairs and rosette leaves to its
-// share of their number but never none, and in bud its green the bud
-// colour. An unstaged plant draws its profile as it is.
+// share of their number but never none, its hanging shoots' leaves as
+// much further apart, and in bud its green the bud colour. An unstaged
+// plant draws its profile as it is.
 func (plant seasonalPlant) staged() plantProfile {
 	profile := plant.profile
 	if plant.look == nil {
@@ -66,6 +72,11 @@ func (plant seasonalPlant) staged() plantProfile {
 	profile.LeafWidth *= plant.look.size
 	profile.LeafPairs = share(profile.LeafPairs)
 	profile.RosetteLeaves = share(profile.RosetteLeaves)
+	if profile.Weeping != nil && plant.look.density > spaceZero {
+		weeping := *profile.Weeping
+		weeping.Spacing /= plant.look.density
+		profile.Weeping = &weeping
+	}
 	if plant.look.budding() {
 		profile.Green = profileBud
 	}
@@ -133,14 +144,15 @@ func (plant seasonalPlant) made(from seed) (good, error) {
 }
 
 // madeAt uses one seeded scaffold and fixed physical leaf cells at every
-// detail. A staged plant draws its staged profile.
+// detail. A staged plant draws its staged profile, on the ground it was
+// told.
 func (plant seasonalPlant) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, errGood
 	}
 	plant.profile = plant.staged()
-	plan, err := plant.profile.Plan(from)
+	plan, err := plant.profile.PlanOn(from, plant.ground)
 	if err != nil {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
@@ -159,6 +171,12 @@ func (plant seasonalPlant) madeAt(from seed, detail string) (good, error) {
 		//ninja:vow feint maker needs a value; Things refuses this one
 		return good{}, err
 	}
+	shoots, err := plant.profile.Shoots(plan, level)
+	if err != nil {
+		//ninja:vow feint maker needs a value; Things refuses this one
+		return good{}, err
+	}
+	cells = append(cells, shoots...)
 	bounds := plan.Bounds()
 	for _, cell := range cells {
 		bounds = enclosing(bounds, transformed(cell.Bounds, cell.Pose))
@@ -170,12 +188,17 @@ func (plant seasonalPlant) madeAt(from seed, detail string) (good, error) {
 // plantDryLeaf follows the two ordinary bark/foliage material slots.
 const plantDryLeaf slot = leaf + spaceOne
 
-// looks keeps the autumn palette distinct from winter leaf removal.
+// looks keeps the autumn palette distinct from winter leaf removal. Leaves
+// just opening take the profile's spring colour where it says one.
 func (plant seasonalPlant) looks() looks {
 	profile := plant.profile
 	green := profile.Green
 	if profile.Deciduous && plant.season == "autumn" {
 		green = profile.Autumn
+	}
+	if profile.Spring != nil && plant.look != nil &&
+		plant.look.palette == paletteLeafOut {
+		green = *profile.Spring
 	}
 	return looks{body: plain("bark", profile.Bark.R, profile.Bark.G, profile.Bark.B),
 		leaf:         plain("broad foliage", green.R, green.G, green.B),

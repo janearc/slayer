@@ -84,6 +84,7 @@ type cityPlanReport struct {
 	reliefDocument    []byte
 }
 
+// addFindplaceVerb registers the city site planning command and its output options.
 func addFindplaceVerb(made *pzm.Tool, facts verb.Facts) {
 	made.Verb("findplace", verb.NoShort, "report candidate city sites on a generated planet",
 		"findplace PLAN.json [--format json|platform-set|relief-set]\n\nPlan city sites from a spherical terrain window. Opt in to export a derived set with artificial platforms or sampled relief.",
@@ -91,6 +92,7 @@ func addFindplaceVerb(made *pzm.Tool, facts verb.Facts) {
 		pzm.Value("format", verb.NoShort, "output JSON, an artificial platform set, or a sampled relief set"))
 }
 
+// findplace reads a city plan and writes its evaluated candidates and optional scene.
 func findplace(call pzm.Call) error {
 	args := call.Args()
 	if len(args) != 1 {
@@ -137,12 +139,13 @@ func findplace(call pzm.Call) error {
 	}
 }
 
-func planCitySites(plan cityPlan, base string) (cityPlanReport, error) {
+// planCitySites checks the requested plan and applies the selected terrain and site methods.
+func planCitySites(plan cityPlan, base string) (*cityPlanReport, error) {
 	if plan.Platforms != nil && plan.Relief != nil {
-		return cityPlanReport{}, fmt.Errorf("choose either a platform trial or a relief trial")
+		return nil, fmt.Errorf("choose either a platform trial or a relief trial")
 	}
 	if strings.TrimSpace(plan.Set) == "" || strings.TrimSpace(plan.Body) == "" {
-		return cityPlanReport{}, fmt.Errorf("city plan requires set_file and body")
+		return nil, fmt.Errorf("city plan requires set_file and body")
 	}
 	path := plan.Set
 	if !filepath.IsAbs(path) {
@@ -150,67 +153,68 @@ func planCitySites(plan cityPlan, base string) (cityPlanReport, error) {
 	}
 	bytes, err := os.ReadFile(path)
 	if err != nil {
-		return cityPlanReport{}, err
+		return nil, err
 	}
 	read, err := set.Read(path, bytes)
 	if err != nil {
-		return cityPlanReport{}, err
+		return nil, err
 	}
 	placed, has := read.World()
 	if !has {
-		return cityPlanReport{}, fmt.Errorf("city plan names a set without a world")
+		return nil, fmt.Errorf("city plan names a set without a world")
 	}
 	if (plan.Platforms != nil || plan.Relief != nil) && !read.HasSeed() {
-		return cityPlanReport{}, fmt.Errorf("placement trials require the source set's explicit scene seed")
+		return nil, fmt.Errorf("placement trials require the source set's explicit scene seed")
 	}
 	for _, body := range placed.Bodies() {
 		if body.Name() == plan.Body {
 			report, err := sampleCityTerrain(placed, body, plan, read.Seed())
 			if err != nil {
-				return cityPlanReport{}, err
+				return nil, err
 			}
 			report.SourceDigest = fmt.Sprintf("%x", sha256.Sum256(bytes))
 			if plan.Platforms != nil {
-				report.platformDocument, err = platformSet(bytes, report)
+				report.platformDocument, err = platformSet(bytes, *report)
 				if err != nil {
-					return cityPlanReport{}, err
+					return nil, err
 				}
 				report.PlatformSetDigest = fmt.Sprintf("%x", sha256.Sum256(report.platformDocument))
 				if _, err := set.Read(path, report.platformDocument); err != nil {
-					return cityPlanReport{}, fmt.Errorf("generated platform set: %w", err)
+					return nil, fmt.Errorf("generated platform set: %w", err)
 				}
 			}
 			if plan.Relief != nil {
-				report.reliefDocument, err = reliefSet(bytes, report)
+				report.reliefDocument, err = reliefSet(bytes, *report)
 				if err != nil {
-					return cityPlanReport{}, err
+					return nil, err
 				}
 				report.ReliefSetDigest = fmt.Sprintf("%x", sha256.Sum256(report.reliefDocument))
 				if _, err := set.Read(path, report.reliefDocument); err != nil {
-					return cityPlanReport{}, fmt.Errorf("generated relief set: %w", err)
+					return nil, fmt.Errorf("generated relief set: %w", err)
 				}
 			}
 			return report, nil
 		}
 	}
-	return cityPlanReport{}, fmt.Errorf("world has no body %q", plan.Body)
+	return nil, fmt.Errorf("world has no body %q", plan.Body)
 }
 
-func sampleCityTerrain(placed set.World, authored set.Body, plan cityPlan, sceneSeed uint64) (cityPlanReport, error) {
+// sampleCityTerrain samples the authored body’s terrain for site evaluation.
+func sampleCityTerrain(placed set.World, authored set.Body, plan cityPlan, sceneSeed uint64) (*cityPlanReport, error) {
 	planet, generated := authored.Generated()
 	if !generated {
-		return cityPlanReport{}, fmt.Errorf("city planning requires a generated rocky body")
+		return nil, fmt.Errorf("city planning requires a generated rocky body")
 	}
 	if authored.Circles() != "" {
 		resolved, _, err := placed.DropOrbit(authored, maths.Vec{})
 		if err != nil {
-			return cityPlanReport{}, err
+			return nil, err
 		}
 		planet = resolved
 	}
 	body, err := generate.Make(planet)
 	if err != nil {
-		return cityPlanReport{}, err
+		return nil, err
 	}
 	radius := body.Radius() * 1000
 	if native, sized := authored.Radius(); sized {
@@ -218,19 +222,19 @@ func sampleCityTerrain(placed set.World, authored set.Body, plan cityPlan, scene
 	}
 	patch := plan.Patch
 	if err := patch.check(radius); err != nil {
-		return cityPlanReport{}, err
+		return nil, err
 	}
 	search, footprint, err := cityFootprintFor(plan)
 	if err != nil {
-		return cityPlanReport{}, err
+		return nil, err
 	}
 	ground, err := body.World(authored.Detail())
 	if err != nil {
-		return cityPlanReport{}, err
+		return nil, err
 	}
 	field, err := world.NewRelief(ground, radius, patch.Amplitude, patch.Step/radius)
 	if err != nil {
-		return cityPlanReport{}, err
+		return nil, err
 	}
 	halfX := float64(patch.Across-1) * patch.Step / 2
 	halfY := float64(patch.Down-1) * patch.Step / 2
@@ -239,11 +243,11 @@ func sampleCityTerrain(placed set.World, authored set.Body, plan cityPlan, scene
 			return field.Height(patch.direction(radius, float64(column)*patch.Step-halfX, halfY-float64(row)*patch.Step))
 		})
 	if err != nil {
-		return cityPlanReport{}, err
+		return nil, err
 	}
 	report, err := terrain.FindCitySites(grid, search)
 	if err != nil {
-		return cityPlanReport{}, err
+		return nil, err
 	}
 	made := cityPlanReport{Plan: plan, BodyRadius: radius, TerrainSeed: ground.Seed, SourceSceneSeed: sceneSeed,
 		Executable: cityBuild(), Grid: cityWindow(grid, -halfX, halfY),
@@ -263,25 +267,25 @@ func sampleCityTerrain(placed set.World, authored set.Body, plan cityPlan, scene
 	if plan.Platforms != nil {
 		orientation, err := stage.EpochBodyOrientation(placed, authored, body)
 		if err != nil {
-			return cityPlanReport{}, err
+			return nil, err
 		}
 		centre, err := placed.AttachmentBodyCentre(authored.Name())
 		if err != nil {
-			return cityPlanReport{}, err
+			return nil, err
 		}
 		made.PlatformTrial, err = trialPlatforms(made, orientation, centre, placed.Unit(), sceneSeed)
 		if err != nil {
-			return cityPlanReport{}, err
+			return nil, err
 		}
 	}
 	if plan.Relief != nil {
 		orientation, err := stage.EpochBodyOrientation(placed, authored, body)
 		if err != nil {
-			return cityPlanReport{}, err
+			return nil, err
 		}
 		centre, err := placed.AttachmentBodyCentre(authored.Name())
 		if err != nil {
-			return cityPlanReport{}, err
+			return nil, err
 		}
 		made.Attachment = "sampled relief staged at fixed scene time zero"
 		if plan.Relief.GradeCity {
@@ -289,12 +293,13 @@ func sampleCityTerrain(placed set.World, authored set.Body, plan cityPlan, scene
 		}
 		made.ReliefTrial, err = planReliefTrial(made, orientation, centre, placed.Unit())
 		if err != nil {
-			return cityPlanReport{}, err
+			return nil, err
 		}
 	}
-	return made, nil
+	return &made, nil
 }
 
+// cityBuild records the executable build and module revision with the plan.
 func cityBuild() cityExecutable {
 	made := cityExecutable{Build: build}
 	if info, ok := debug.ReadBuildInfo(); ok {
@@ -311,6 +316,7 @@ func cityBuild() cityExecutable {
 	return made
 }
 
+// cityWindow records the sampled terrain window and its coordinate origin.
 func cityWindow(window terrain.Window, west, north float64) cityGridReceipt {
 	across, down, step := window.Size()
 	made := cityGridReceipt{West: west, North: north, Step: step, Heights: make([][]float64, down)}
@@ -346,6 +352,7 @@ func cityFootprintFor(plan cityPlan) (terrain.CitySearch, float64, error) {
 	return search, radius, nil
 }
 
+// check bounds relief patch dimensions against the reference sphere.
 func (patch cityPatch) check(radius float64) error {
 	if patch.Across < 2 || patch.Down < 2 || patch.Across > 128 || patch.Down > 128 ||
 		!(patch.Step >= 1 && patch.Step <= radius/100) || !(patch.Amplitude > 0 && patch.Amplitude <= radius/100) ||

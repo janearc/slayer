@@ -14,10 +14,12 @@ type statusLine struct {
 	*primitives.TextWidget
 }
 
+// statusLine creates a one-line live status widget.
 func (work *Workspace) statusLine(text func() string) *statusLine {
 	return &statusLine{work.live(text).MaxLines(1)}
 }
 
+// Draw draws the current status within its visible bounds.
 func (line *statusLine) Draw(_ widget.Context, canvas widget.Canvas) {
 	bounds := line.Bounds()
 	if !line.IsVisible() || bounds.IsEmpty() {
@@ -35,6 +37,7 @@ func (line *statusLine) Draw(_ widget.Context, canvas widget.Canvas) {
 	canvas.DrawText(text, bounds, size, appearance.Ink, false, widget.TextAlignLeft)
 }
 
+// fitStatusLine truncates the status at a character boundary when it exceeds the available width.
 func fitStatusLine(text string, width float32, measure func(string) float32) string {
 	const ellipsis = "…"
 	if measure(text) <= width {

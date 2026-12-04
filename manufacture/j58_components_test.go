@@ -41,3 +41,26 @@ func TestJ58ComponentsRegisterWithTheCompleteDisplay(t *testing.T) {
 		t.Fatalf("%d of %d installed parts were not assigned to a component", len(remaining), len(full))
 	}
 }
+
+func TestLitJ58NozzleUsesTheStockOutlet(t *testing.T) {
+	spec := J58BypassSpec{DiameterM: .13, EnvelopeM: 1.58}
+	component, err := J58Component("lit-nozzle", spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	row := component.how.(j58Component)
+	built, err := row.made(Sow(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := gadgetAt(0, row.size.Length, 0).Within(row.size.lying())
+	volumes := built.LocalVolumes()
+	if len(volumes) != 2 {
+		t.Fatalf("lit nozzle produced %d volumes, want halo and core", len(volumes))
+	}
+	for _, volume := range volumes {
+		if at := volume.At(0); at != want {
+			t.Fatalf("plume frame: got %v want %v", at, want)
+		}
+	}
+}

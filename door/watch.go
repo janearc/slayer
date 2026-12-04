@@ -37,6 +37,12 @@ help; q or control-c quits. Control-right-bracket is never bound.
 Beside the job, in .NAME.watch/, it keeps frame.png, screen.png and
 status.json, each written whole, for a graphical front end.
 
+--console displays the frames without writing status files or saving
+keyboard changes. W A S D orbit a static still camera around its
+authored aim point; r resets it. --label adds a terminal-font caption.
+--emoji adds one color emoji from the system emoji font. Give its
+hexadecimal code point, for example 1F30A.
+
 It needs a terminal; with output that is not one, use slayer draw.
 --dry-run prints the job as it would be watched and the status folder.
 `
@@ -60,7 +66,15 @@ func (watcher watching) watch(call pzm.Call) error {
 		return errors.New("watch takes one file: slayer watch JOB")
 	}
 	given := absolute(call.Args()[nothing], watcher.env.directory)
-	read, err := readerOf(call, watcher.env.directory)
+	console := call.On("console")
+	if !console && (call.Given(sourcePathFlag) || call.Given("label") || call.Given("emoji")) {
+		return errors.New("--source-path, --label and --emoji require --console")
+	}
+	original, err := frozenSource(call, watcher.env.directory)
+	if err != nil {
+		return err
+	}
+	read, err := readerOf(call, watcher.env.directory, original)
 	if err != nil {
 		return err
 	}
@@ -71,18 +85,36 @@ func (watcher watching) watch(call pzm.Call) error {
 	if call.DryRun() {
 		return watchDry(call, given, read)
 	}
-	return watcher.live(call, given, read)
+	return watcher.live(call, given, read, watchConsole{
+		enabled: console,
+		caption: call.Value("label"),
+		emoji:   call.Value("emoji"),
+	})
+}
+
+// watchConsole holds the options exclusive to the watch verb.
+type watchConsole struct {
+	enabled        bool
+	caption, emoji string
 }
 
 // live takes the call's terminal and runs the view on it until it is
 // done, and gives the terminal back.
 func (watcher watching) live(call pzm.Call, given string,
-	read func(string) (job.Job, error)) error {
+	read func(string) (job.Job, error), console watchConsole) error {
 	in, isIn := call.In().(*os.File)
 	out, isOut := call.Out().(*os.File)
 	if !isIn || !isOut || terminal.Check(in, out) != nil {
 		return errors.New("watch draws in a terminal, and this is not " +
 			"one; slayer draw JOB draws the job to files")
+	}
+	emoji, err := watchEmoji(console.emoji)
+	if err != nil {
+		return err
+	}
+	folder := ""
+	if !console.enabled {
+		folder = statusFolder(given)
 	}
 	screen, err := terminal.OpenLive(in, out)
 	if err != nil {
@@ -92,7 +124,8 @@ func (watcher watching) live(call pzm.Call, given string,
 	defer ticker.Stop()
 	view, err := live.New(live.Given{Path: given, Read: read,
 		Stager: watcher.stager, Screen: screen, Now: watcher.env.now,
-		Ticks: ticker.C, Folder: statusFolder(given)})
+		Ticks: ticker.C, Folder: folder, Console: console.enabled,
+		Caption: console.caption, Emoji: emoji})
 	if err != nil {
 		return errors.Join(err, screen.Close())
 	}
@@ -109,13 +142,18 @@ func (watcher watching) live(call pzm.Call, given string,
 
 // readerOf is how watch reads the job file each time it changes, with
 // the call's flags laid over it.
-func readerOf(call pzm.Call, directory string) (func(string) (job.Job,
+func readerOf(call pzm.Call, directory, original string) (func(string) (job.Job,
 	error), error) {
 	laid, err := overridesOf(call, directory, "")
 	if err != nil {
 		return nil, err
 	}
-	return reading(laid, call.Given("quality")), nil
+	qualitySaid := call.Given("quality")
+	if original == "" {
+		return reading(laid, qualitySaid), nil
+	}
+	read := func(path string) (job.Job, error) { return jobOfSource(path, original) }
+	return readingFrom(read, laid, qualitySaid), nil
 }
 
 // reading reads a job file as draw takes it in, the overrides laid over
@@ -123,8 +161,14 @@ func readerOf(call pzm.Call, directory string) (func(string) (job.Job,
 // says one.
 func reading(laid []job.Override, qualitySaid bool) func(string) (
 	job.Job, error) {
+	return readingFrom(jobOf, laid, qualitySaid)
+}
+
+// readingFrom applies watch overrides and supplies preview quality by default.
+func readingFrom(read func(string) (job.Job, error), laid []job.Override,
+	qualitySaid bool) func(string) (job.Job, error) {
 	return func(path string) (job.Job, error) {
-		wanted, err := jobOf(path)
+		wanted, err := read(path)
 		if err == nil && len(laid) > nothing {
 			wanted, err = wanted.With(laid...)
 		}
@@ -176,6 +220,10 @@ func watchDry(call pzm.Call, given string,
 			"quality\n", given, quality)
 	}
 	if err != nil {
+		return err
+	}
+	if call.On("console") {
+		_, err = fmt.Fprintln(call.Out(), "Console preview only. Press q to exit.")
 		return err
 	}
 	_, err = fmt.Fprintf(call.Out(), "would write %s\n",

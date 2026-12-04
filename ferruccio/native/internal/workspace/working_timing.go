@@ -19,6 +19,7 @@ func workingClock() time.Time {
 	return time.Time{}
 }
 
+// moved records the elapsed working-view gesture update when timing is active.
 func (timing *workingTiming) moved(start time.Time) {
 	if start.IsZero() {
 		return

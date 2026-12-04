@@ -90,6 +90,7 @@ func harborSealBones() (*sealBones, error) {
 	return newSealBones(defaultPinniped("harbor-seal"))
 }
 
+// newSealBones constructs and checks the reference skeleton from a pinniped profile.
 func newSealBones(profile pinnipedProfile) (*sealBones, error) {
 	made := &sealBones{profile: profile, bones: skeleton.New(),
 		forms: map[string]skeleton.BoneForm{}}

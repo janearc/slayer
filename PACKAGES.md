@@ -36,6 +36,12 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
 - **scene/shape:** local geometry: spheres, planes, meshes, and ring tubes.
 - **scene/voxel:** shapes made of cubes: a grid in a box, each cube empty or
   painted from a palette, with exact ray stepping and cube-face normals.
+  A set places one with `world.voxels`; the processor renderer draws it.
+- **scene/voxel/vox:** MagicaVoxel's .vox file both ways, versions 150 and
+  200 read, its z-up axes turned to slayer's in one place.
+- **scene/voxel/carve:** a .vox model carved from a spec of boxes,
+  ellipsoids, capsules and tubes, roughened by noise and banded by height;
+  `slayer voxels carve` runs it.
 - **scene/texture:** spatial appearance, including checkers, hexes, planetary
   bands, storms, aurorae, city lights, image maps, wireframes, and the rings
   of sawn wood. Procedural
@@ -75,6 +81,12 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
   and detail made along the surface's normal from the map's own fall line,
   drainage, slope and roughness. It imports `mesh` and `maths`, and is
   imported by scenes and by `session` for a set's made ground.
+- **titan/terrace:** a flight of terraces on a map's ground: level treads
+  between contours a rise apart, each where its cut and fill balance, the
+  drawn ground cut for them, dry-stone walls along the risers as a strew
+  stacks them, and rows along the contours for a crop. It imports
+  `titan/over`, `mesh`, `maths` and `manufacture/strew`, and is imported by
+  `set` and `session`.
 
 ## Light sources
 
@@ -109,6 +121,7 @@ scenes. Import paths below are relative to `github.com/janearc/slayer/`.
   the seed chooses reproducible values. Kinds include conifers, ferns,
   stones, logs, cans, fires, lamps, and a cliff house. Their dimensions and
   colours are fictional design choices unless explicitly identified otherwise.
+
   `MaturityReport` counts what each kind is made of and which of its numbers
   are measured or picked; `slayer catalogue maturity` prints it
   (`game run maturity`).

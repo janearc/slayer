@@ -5,6 +5,7 @@ Moment, beat grid, measured beats, bar and beat, chant, cue fold, strobes
 floods searchlights, score.yaml, cues.yaml
 
 **What it is.** Moonlake's reading of its music and its cue sheet.
+
 `ReadScore` reads `score.yaml`: the measured beat grid, which beats were
 measured and which were carried through a break, and the transcribed
 tracks (bass, lead, chant). `ReadSheet` reads `cues.yaml` against a score,

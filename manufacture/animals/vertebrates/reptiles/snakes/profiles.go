@@ -118,6 +118,7 @@ func (book *Book) Profile(name string) (Profile, error) {
 	return p, nil
 }
 
+// within requires a finite profile value in the given closed interval.
 func within(value, low, high float64) bool {
 	return !math.IsNaN(value) && !math.IsInf(value, 0) && value >= low && value <= high
 }

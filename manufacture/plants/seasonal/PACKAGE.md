@@ -5,10 +5,18 @@ rg search terms: seasonal plants, broadleaf, deciduous, twig, rosette, valley oa
 **What it is.** Profile-driven woody and broadleaf plants. The embedded
 `profiles.yaml` has rows such as `valley-oak`, `alder`, `poplar`,
 `manzanita`, `chaparral-brush`, `joshua-tree` and the mangroves
-`kandelia-obovata` and `aegiceras-corniculatum`. A `Plan` separates the
-permanent woody scaffold from the leaf representation; `Roots`,
-`Attachment` and the broad-leaf code build the parts. A profile's form
-is `twig` or `rosette`.
+`kandelia-obovata` and `aegiceras-corniculatum`.
+It also holds the broadleaf [tree allometry
+profiles](../../../doc/model/vegetation/tree-allometry.md).
+
+A `Plan` separates the permanent woody scaffold from the leaf
+representation; `Roots`, `Attachment` and the broad-leaf code build the
+parts. A profile's form is `twig` or `rosette`.
+
+A row may also say a `bole` (its trunk's lean and burls, `bole.go`),
+`weeping` (shoots drawn once a length and hung from every tip of the
+crown, `weeping.go`) and a `spring` colour for leaves just opening;
+`salix-sepulcralis`, the weeping willow, says all three.
 
 **Where it sits.** Imported by `manufacture` only. It leans on
 `manufacture/branching`, `geometry`, `profilecheck`, `maths` and

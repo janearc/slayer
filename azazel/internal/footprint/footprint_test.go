@@ -55,7 +55,7 @@ func cleanFixture() *fixture {
 
 func TestSampleSeparatesCurrentGroupSumFromMemberLifetimePeaks(t *testing.T) {
 	got := Sample(7, cleanFixture())
-	if !got.Complete || got.GroupCurrentBytes != 30 || !got.LifetimePeakSumKnown || got.MemberLifetimePeakSumBytes != 130 || len(got.Members) != 2 || got.Members[0].Identity.PID != 1 {
+	if !got.Complete || got.GroupCurrentBytes != 30 || !got.LifetimePeakSumKnown || got.MemberLifetimePeakSumBytes != 130 || len(got.members) != 2 || got.members[0].Identity.PID != 1 {
 		t.Fatal(got)
 	}
 	f := cleanFixture()
@@ -67,7 +67,7 @@ func TestSampleSeparatesCurrentGroupSumFromMemberLifetimePeaks(t *testing.T) {
 	f = cleanFixture()
 	f.values[1] = Reading{Current: 10, LifetimePeak: 5, PeakKnown: true}
 	got = Sample(7, f)
-	if !got.Complete || got.LifetimePeakSumKnown || got.Members[0].Reading.PeakKnown || got.Members[0].Reading.LifetimePeak != 0 {
+	if !got.Complete || got.LifetimePeakSumKnown || got.members[0].Reading.PeakKnown || got.members[0].Reading.LifetimePeak != 0 {
 		t.Fatal(got)
 	}
 }
@@ -85,7 +85,7 @@ func TestIncompleteNeverPublishesPartialGroupSum(t *testing.T) {
 			case "empty":
 				f.groups = [][]int{{}}
 			case "unbounded":
-				f.groups = [][]int{make([]int, MaximumMembers)}
+				f.groups = [][]int{make([]int, maximumMembers)}
 			case "duplicate":
 				f.groups = [][]int{{1, 1}}
 			case "churn":
@@ -101,7 +101,7 @@ func TestIncompleteNeverPublishesPartialGroupSum(t *testing.T) {
 				f.values[1] = Reading{}
 			}
 			got := Sample(group, f)
-			if got.Complete || got.GroupCurrentBytes != 0 || len(got.Members) != 0 || got.Reason == "" {
+			if got.Complete || got.GroupCurrentBytes != 0 || len(got.members) != 0 || got.Reason == "" {
 				t.Fatal(got)
 			}
 		})
@@ -112,12 +112,12 @@ func TestWindowMarksGapsAndChurnAndTracksSampledPeak(t *testing.T) {
 	a := Sample(7, cleanFixture())
 	b := Sample(7, cleanFixture())
 	b.GroupCurrentBytes = 40
-	b.Members[0].Identity.StartSeconds++
-	var window Window
-	window.Observe(a)
-	window.Observe(Observation{Reason: "read failed"})
-	window.Observe(b)
-	if window.Samples != 3 || window.CompleteSamples != 2 || window.Gaps != 1 || !window.MembershipChanged || window.PeakObservedGroupBytes != 40 {
+	b.members[0].Identity.StartSeconds++
+	var window window
+	window.observe(a)
+	window.observe(Observation{Reason: "read failed"})
+	window.observe(b)
+	if window.Samples != 3 || window.CompleteSamples != 2 || window.Gaps != 1 || !window.membershipChanged || window.PeakObservedGroupBytes != 40 {
 		t.Fatal(window)
 	}
 }

@@ -80,6 +80,14 @@ func (vec Vec) Dot(other Vec) float64 {
 	return vec.X*other.X + vec.Y*other.Y + vec.Z*other.Z
 }
 
+// Finite reports whether all three coordinates are finite. It does not
+// measure the vector, so even very large finite coordinates can pass.
+func (vec Vec) Finite() bool {
+	infinity := math.Inf(unity)
+	return math.Abs(vec.X) < infinity && math.Abs(vec.Y) < infinity &&
+		math.Abs(vec.Z) < infinity
+}
+
 // Len is how long the vector is. Any vector with a part past about 1e154
 // is measured as infinitely long, because its squares pass what a float
 // holds.
@@ -196,6 +204,13 @@ type Box struct {
 // NewBox is the box with the corners low and high, in that order. It keeps
 // them as given; it does not put the lesser corner first.
 func NewBox(low, high Vec) Box { return Box{Min: low, Max: high} }
+
+// EmptyBounds starts a bounding-box accumulation. The first finite point
+// sets both corners when the caller expands them by minimum and maximum.
+func EmptyBounds() Box {
+	inf := math.Inf(unity)
+	return Box{Min: Vec{inf, inf, inf}, Max: Vec{-inf, -inf, -inf}}
+}
 
 // Everywhere is the box of a shape with no edge.
 func Everywhere() Box {

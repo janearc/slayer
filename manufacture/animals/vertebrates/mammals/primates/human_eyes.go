@@ -36,10 +36,12 @@ type eyeOrbit struct {
 	side   humanSide
 }
 
+// orbit places the eye centre on the selected side of the reference head.
 func (side humanSide) orbit() eyeOrbit {
 	return eyeOrbit{side: side, centre: side.at(eyeHalfSpacing, eyeHeight, eyeDepth)}
 }
 
+// faceEyeSockets maps both eyelid openings to the relevant head rings.
 func faceEyeSockets(stations []float64) [2]socket {
 	row := func(height float64) int {
 		i, _ := slices.BinarySearch(stations, height)
@@ -57,6 +59,7 @@ func faceEyeSockets(stations []float64) [2]socket {
 
 type lidAperture struct{ upper, lower float64 }
 
+// lidContour computes the upper and lower aperture at a lateral coordinate.
 func lidContour(across float64) lidAperture {
 	span := math.Max(0, 1-across*across)
 	line := eyeHeight + lidSlant*across
@@ -68,6 +71,7 @@ func lidContour(across float64) lidAperture {
 	}
 }
 
+// lidPosition samples the eyelid margin around one reference eye.
 func (orbit eyeOrbit) lidPosition(angle float64) maths.Vec {
 	sine, cosine := math.Sincos(angle)
 	across := orbit.side.sign * cosine
@@ -83,6 +87,7 @@ func (orbit eyeOrbit) lidPosition(angle float64) maths.Vec {
 	return maths.V(orbit.centre.X+orbit.side.sign*offset, y, lidMarginDepth(radius, offset))
 }
 
+// eyelidSkin samples the surrounding head surface for the eyelid transition.
 func eyelidSkin(x, y float64) maths.Vec {
 	ring := headSection(y)
 	position := x / ring.w
@@ -116,6 +121,7 @@ func orbitalDepth(wall, x, y float64) float64 {
 	return mix(wall, depth, 1-maths.Smooth(.016, .029, radius))
 }
 
+// lidMarginDepth accounts for the corneal protrusion when positioning the lid edge.
 func lidMarginDepth(radius, across float64) float64 {
 	// The cornea can turn into the margin near the pupil. Toward the
 	// corners the swept cap falls away, leaving the ordinary scleral arc.
@@ -133,10 +139,12 @@ func lidMarginDepth(radius, across float64) float64 {
 // lidMargin names the outer skin strip immediately beside the lid rim.
 type lidMargin struct{ first, end int }
 
+// contains reports whether a face belongs to the eyelid margin.
 func (margin lidMargin) contains(face int) bool {
 	return face >= margin.first && face < margin.end
 }
 
+// lids lofts the eyelid surface from the face opening to the globe margin.
 func (orbit eyeOrbit) lids(model *humanMesh, rim []int) lidMargin {
 	const rows = 20
 	edges := make([]maths.Vec, len(rim))
@@ -172,6 +180,7 @@ func (orbit eyeOrbit) lids(model *humanMesh, rim []int) lidMargin {
 	return margin
 }
 
+// lining builds the inward roll between the visible lid and its contact with the globe.
 func (orbit eyeOrbit) lining(model *humanMesh, rim []int, edges []maths.Vec) {
 	rolled := make([]int, len(rim))
 	contact := make([]int, len(rim))
@@ -200,6 +209,7 @@ func (orbit eyeOrbit) lining(model *humanMesh, rim []int, edges []maths.Vec) {
 		maths.ZAxis.Scale(-.014)), fixedWeight("head")))
 }
 
+// radialGlobe adds the corneal dome to the eye’s radial profile.
 func radialGlobe(front float64) float64 {
 	approach := math.Max(0, (front-domeStart)/(1-domeStart))
 	return globeRadius + cornealBulge*approach*approach
@@ -210,6 +220,7 @@ func radialGlobe(front float64) float64 {
 var gazeConeCosine = math.Cos(eyeYawLimit) * math.Cos(eyePitchLimit)
 var gazeConeSine = math.Sqrt(1 - gazeConeCosine*gazeConeCosine)
 
+// sweptRadialGlobe bounds the globe profile over the supported gaze range.
 func sweptRadialGlobe(front float64) float64 {
 	if front >= gazeConeCosine {
 		return radialGlobe(1)
@@ -248,6 +259,7 @@ type EyeAim struct {
 // Gaze gives independent turns for the anatomical left and right eyes.
 type Gaze struct{ Left, Right EyeAim }
 
+// check requires finite gaze angles within the authored travel limits.
 func (aim EyeAim) check() error {
 	if !between(aim.Yaw, -eyeYawLimit, eyeYawLimit) ||
 		!between(aim.Pitch, -eyePitchLimit, eyePitchLimit) {
@@ -288,6 +300,7 @@ type eyeGlobe struct {
 	aim  EyeAim
 }
 
+// globe constructs the globe mesh in the selected orbit and gaze.
 func (orbit eyeOrbit) globe(globe eyeGlobe) (thing.Thing, error) {
 	const around, bands = 96, 64
 	var model humanMesh
@@ -341,6 +354,7 @@ func (orbit eyeOrbit) globe(globe eyeGlobe) (thing.Thing, error) {
 	return model.ocularSurface(appearance)
 }
 
+// ocularSurface builds an optical surface with its geometry and rest-space chart.
 func (model *humanMesh) ocularSurface(appearance *ocular.Surface) (thing.Thing, error) {
 	points, chart := make([]maths.Vec, len(model.vertices)), make([]maths.Vec, len(model.vertices))
 	for i, vertex := range model.vertices {

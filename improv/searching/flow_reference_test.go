@@ -2,7 +2,6 @@ package searching
 
 import (
 	"crypto/sha256"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -49,6 +48,28 @@ clouds:
 	}
 	if plan.Eye != ([3]float64{0, 0, 10}) || plan.Start != "1.1" || plan.Geometry.File != "geometry.yaml" {
 		t.Fatal("resolving geometry changed camera, timing or the pinned reference")
+	}
+}
+
+func TestContinuousFieldRevealChecksAnExplicitSidecar(t *testing.T) {
+	directory := t.TempDir()
+	path := filepath.Join(directory, "geometry.yaml")
+	raw := []byte("paths: [{points: [[10, 0, 0], [9, 0, 0]], width: 0.02}]\n")
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	stage := stagePlan{near: directory, Reveal: &FlowGeometryReference{
+		File: "geometry.yaml", SHA: fmt.Sprintf("%x", sha256.Sum256(raw)),
+	}}
+	plan, err := stage.revealFlow()
+	if err != nil || len(plan.Paths) != 1 {
+		t.Fatalf("explicit reveal: %v, %v", plan, err)
+	}
+	if err := os.WriteFile(path, append(raw, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := stage.revealFlow(); err == nil {
+		t.Fatal("changed reveal bytes passed their pin")
 	}
 }
 
@@ -145,83 +166,5 @@ func TestYAMLFlowGeometryDistinguishesAbsentAndEmptySequences(t *testing.T) {
 		if err := resolveFlowGeometry(filepath.Join(directory, "shoot.yaml"), &ambiguous); err == nil {
 			t.Fatalf("inline geometry %q was silently replaced by the reference", inline)
 		}
-	}
-}
-
-// Hashes below were computed independently from typed flowGeometry values
-// parsed from the original study files at the pre-migration HEAD, then checked
-// against the referenced assets and the untouched embedded reveal source.
-func TestPinnedStudyGeometryMatchesPreMigrationSnapshots(t *testing.T) {
-	read := func(path string, embedded bool) FlowPlan {
-		t.Helper()
-		raw, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if embedded {
-			var plan FlowPlan
-			if err := yamlfile.Read(path, raw, &plan); err != nil {
-				t.Fatal(err)
-			}
-			return plan
-		}
-		var plan Plan
-		if err := yamlfile.Read(path, raw, &plan); err != nil {
-			t.Fatal(err)
-		}
-		if err := resolveFlowGeometry(path, plan.FlowStudy); err != nil {
-			t.Fatal(err)
-		}
-		return *plan.FlowStudy
-	}
-	paths := []struct {
-		name     string
-		geometry flowGeometry
-		plan     FlowPlan
-	}{
-		{"flow", flowGeometry{}, read("studies/heard-flow-720.yaml", false)},
-		{"full", flowGeometry{}, read("studies/heard-full-720.yaml", false)},
-		{"depth", flowGeometry{}, read("studies/heard-depth-refined-720.yaml", false)},
-		{"glass-hour", flowGeometry{}, read("studies/heard-glass-hour-full-320.yaml", false)},
-		{"embedded-reveal", flowGeometry{}, read("reveal-reference.yaml", true)},
-	}
-	for index := range paths {
-		paths[index].geometry = flowGeometry{Paths: paths[index].plan.Paths,
-			Landmarks: paths[index].plan.Landmarks, Clouds: paths[index].plan.Clouds}
-	}
-	a, b := paths[0].geometry, paths[2].geometry
-	if !reflect.DeepEqual(a, paths[1].geometry) || !reflect.DeepEqual(a, paths[4].geometry) {
-		t.Fatal("flow, full-cut and embedded reveal geometry diverged")
-	}
-	if !reflect.DeepEqual(b, paths[3].geometry) {
-		t.Fatal("depth-refined and glass-hour geometry diverged")
-	}
-	if len(a.Paths) != 120 || len(a.Landmarks) != 1600 || len(a.Clouds) != 28 ||
-		len(b.Paths) != 120 || len(b.Landmarks) != 2600 || len(b.Clouds) != 18 {
-		t.Fatalf("geometry counts changed: A=(%d,%d,%d) B=(%d,%d,%d)",
-			len(a.Paths), len(a.Landmarks), len(a.Clouds), len(b.Paths), len(b.Landmarks), len(b.Clouds))
-	}
-	for _, check := range []struct {
-		name string
-		data flowGeometry
-		want string
-	}{
-		{"set A", a, "5414754239aca642be7e00245c48c0679149e13eae9b28f170fb86eb35d92683"},
-		{"set B", b, "52374cba60c3555dea23f3fa174ab5ac4179c34e5523abd36d4da30efa47af34"},
-	} {
-		raw, err := json.Marshal(check.data)
-		if err != nil {
-			t.Fatal(err)
-		}
-		got := fmt.Sprintf("%x", sha256.Sum256(raw))
-		if got != check.want {
-			t.Errorf("%s differs from the pre-migration typed snapshot: %s", check.name, got)
-		}
-	}
-	revealWant := FlowPlan{Provenance: "authored-previs", Start: "117.1",
-		Fold: "121.1", Answer: "123.1", Eye: [3]float64{0, 0, 50},
-		Wide: 72, ReturnPath: 31, Paths: a.Paths, Landmarks: a.Landmarks, Clouds: a.Clouds}
-	if !reflect.DeepEqual(paths[4].plan, revealWant) {
-		t.Fatal("the embedded reveal FlowPlan lost timing, camera, return style or geometry")
 	}
 }

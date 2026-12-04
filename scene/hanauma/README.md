@@ -2,7 +2,7 @@
 
 The overview uses a single continuous terrain surface across the shoreline.
 It is a resampled subsection of NOAA's
-[Hawaiʻi CUDEM topography and bathymetry](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem%3A299919).
+[Hawaiʻi coastal elevation model topography and bathymetry](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem%3A299919).
 
 The source is the [1/9 arc-second NOAA tile](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NCEI_ninth_Topobathy_Hawaii_9428/tiles/ncei19_n21x50_w157x75_2021v1.tif),
 SHA-256 `bc5912b3009f0edb71ee283a373af32b520295977820ec8e878b0e031d3d42ef`.
@@ -46,5 +46,5 @@ outside this pass.
 The original NOAA/USACE 2013 lidar products covering the inner bay were
 also fetched via `celestial-data`'s fixed-product downloader. The point
 cloud and 1 m DEM use tile `4QFJ3552`, datasets 5034 and 9365 respectively.
-The overview uses the wider CUDEM mosaic at 5 m. The 1 m file is a
+The overview uses the wider coastal elevation model mosaic at 5 m. The 1 m file is a
 separate source for closer studies.

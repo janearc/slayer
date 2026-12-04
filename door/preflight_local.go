@@ -9,6 +9,7 @@ import (
 
 type localProbe struct{}
 
+// StatDir requires the path to identify an existing directory.
 func (localProbe) StatDir(path string) error {
 	info, err := os.Stat(path)
 	if err != nil {
@@ -20,6 +21,7 @@ func (localProbe) StatDir(path string) error {
 	return nil
 }
 
+// CheckReadable checks that the directory can be opened and read.
 func (localProbe) CheckReadable(path string) error {
 	dir, err := os.Open(path)
 	if err != nil {
@@ -32,6 +34,7 @@ func (localProbe) CheckReadable(path string) error {
 	return errors.Join(err, dir.Close())
 }
 
+// CheckWritable probes creation and removal of a temporary file in the directory.
 func (localProbe) CheckWritable(path string) error {
 	file, err := os.CreateTemp(path, ".slayer-pre-flight-")
 	if err != nil {
@@ -40,6 +43,7 @@ func (localProbe) CheckWritable(path string) error {
 	return errors.Join(file.Close(), os.Remove(file.Name()))
 }
 
+// preflightSettings gathers the effective paths and selection sources used by preflight.
 func (env Env) preflightSettings() PreflightSettings {
 	given := PreflightSettings{
 		Shelf:   env.resolved("SLAYER_SHELF"),
@@ -56,6 +60,7 @@ func (env Env) preflightSettings() PreflightSettings {
 	return given
 }
 
+// resolved returns an effective environment value with its origin.
 func (env Env) resolved(name string) ResolvedSetting {
 	value, present := env.environment(name)
 	source := SourceUnset
@@ -68,6 +73,7 @@ func (env Env) resolved(name string) ResolvedSetting {
 	return ResolvedSetting{Name: name, Value: value, Source: source}
 }
 
+// defaultRenderRoot uses the shared render root when the configured cache identifies one.
 func defaultRenderRoot(directory, cache string) string {
 	if root, ok := sharedRenderRoot(cache); ok {
 		return root
@@ -75,6 +81,7 @@ func defaultRenderRoot(directory, cache string) string {
 	return filepath.Join(directory, outFolder)
 }
 
+// sharedRenderRoot recognizes the render root above a configured cache directory.
 func sharedRenderRoot(cache string) (string, bool) {
 	if filepath.IsAbs(cache) && filepath.Base(cache) == "cache" {
 		parent := filepath.Dir(cache)

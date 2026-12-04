@@ -30,6 +30,7 @@ func NewScatter(spec Scatter) (Mask, error) {
 	return scatterMask(spec), nil
 }
 
+// Coverage samples seeded marks in nearby cells and filters them by the pixel footprint.
 func (field scatterMask) Coverage(rest maths.Vec, footprint float64) float64 {
 	pixel := max(0, footprint) / field.Radius
 	visibility := 1 - maths.Smooth(.65, 2.5, pixel)

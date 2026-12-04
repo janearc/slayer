@@ -26,7 +26,7 @@ func locations(options Options) (Options, error) {
 		}
 		*program = absolute
 	}
-	for _, path := range []*string{&options.Evidence, &options.Starter, &options.Tools.Queue, &options.Tools.GameHome, &options.Tools.Shelf, &options.Tools.Cache, &options.Examples} {
+	for _, path := range []*string{&options.Evidence, &options.Starter, &options.Tools.Queue, &options.Tools.GameHome, &options.Tools.Shelf, &options.Tools.Cache, &options.Examples, &options.Sets} {
 		if *path == "" {
 			continue
 		}

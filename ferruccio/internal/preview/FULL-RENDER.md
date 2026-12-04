@@ -3,6 +3,7 @@
 Profile.Full resolves the authored film dimensions and sampling from the
 job or set, including a legacy set. For each dimension, an explicit
 job value takes precedence over its preset and then its referenced set.
+
 The estimate uses a byte-checked copy of Slayer's preset table. Slayer
 receives `--quality exact` and uses the dimensions in the frozen YAML by
 default. The setup sheet can supply explicit width and height overrides
@@ -27,6 +28,7 @@ and still time for the working view, Preview and Full Render. The scene
 file has no copy of the path. Choose an explicit scene camera to use its
 authored lens and pose at the same still time. Keep the authored aspect ratio to render with
 the borrowed path. The editor requires the set's own optics and sources.
+
 Render the original job to retain movie paths, physical rigs, job-specific
 sources, film or development overrides, titles, renderer or quality choices,
 rendering shortcuts, or render limits.
@@ -34,6 +36,7 @@ rendering shortcuts, or render limits.
 Frozen YAML retains the other film settings. Native StartFullRender shares
 the existing generation, cancellation, observation and verified-result
 pipeline. The sheet offers CPU, software GPU and native GPU mesh traversal.
+
 Azazel submits both GPU choices to the GPU lane. Native GPU requires a
 supported Metal ray-tracing device and macOS 14 or later. Authored regions
 require CPU or software GPU. The default remains CPU for the Azazel
@@ -60,6 +63,7 @@ remain running overnight until completion or user cancellation.
 The completed full-render caption shows the frozen output dimensions and
 samples per pixel. Receipts measure PNG dimensions and record the same
 sampling count as `samples_per_pixel`. An explicit count is kept as given.
+
 For authored rays, the spatial count is the square of the rays per axis
 and the receipt also retains `rays_per_axis`. For a physical rig the spatial
 count applies to each shutter glimpse. The receipt records the request's
@@ -70,10 +74,12 @@ Sampling and quality describe the producer invocation. PNG acceptance
 requires successful producer completion and matching authored dimensions.
 The producer logs the completed sample count for exact GPU draws. Native
 mesh queries and their outcome appear in the same log when used.
+
 For a still with an authored region, the size selection controls the full
 frame. The estimate counts samples in the crop, PNG acceptance checks
 the crop dimensions, and the receipt records its position and full-frame
 dimensions.
+
 The setup refuses authored regions with a non-set source, wire mode, a
 job aperture or stock development. Slayer still checks the resolved
 scene, renderer and development before writing the PNG.

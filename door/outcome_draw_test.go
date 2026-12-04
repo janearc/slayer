@@ -51,6 +51,9 @@ func drawnFutian(t *testing.T, camera, cache string) (string,
 	if refusal := shelfRefusal(err); refusal != "" {
 		t.Skip(refusal)
 	}
+	if _, available := (localGPU{}).DeviceName(); !available {
+		t.Skip("Futian requires a Metal device for its preview draw")
+	}
 	t.Setenv(scrooge.Variable, scroogeOn)
 	t.Setenv("SLAYER_CACHE", cache)
 	directory := t.TempDir()

@@ -14,9 +14,7 @@ type bucket [bucketAxes]int
 // the numbers of a grove, true by definition: a bucket has an index on two
 // axes, and the signs of the infinities a box starts from.
 const (
-	bucketAxes = 2  // defined: x and z
-	signPlus   = 1  // defined: the sign of positive infinity
-	signMinus  = -1 // defined: the sign of negative infinity
+	bucketAxes = 2 // defined: x and z
 )
 
 // groveFadeFrom is where, as a share of a canopy's radius, a faded grove's
@@ -78,11 +76,7 @@ func NewGrove(weather GroveWeather, trees []Canopy,
 		return nil, fmt.Errorf("medium: invalid grove weather or empty canopy")
 	}
 	grove := &Grove{weather: weather, ground: ground,
-		canopies: map[bucket][]Canopy{}, box: maths.Box{
-			Min: maths.V(math.Inf(signPlus), math.Inf(signPlus),
-				math.Inf(signPlus)),
-			Max: maths.V(math.Inf(signMinus), math.Inf(signMinus),
-				math.Inf(signMinus))}}
+		canopies: map[bucket][]Canopy{}, box: maths.EmptyBounds()}
 	for _, tree := range trees {
 		if !weatherFinite(tree.At.Len()) || !weatherFinite(tree.Radius) ||
 			tree.Radius <= weatherZero || !weatherFinite(tree.Height) ||

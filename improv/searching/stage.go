@@ -15,26 +15,27 @@ import (
 // stagePlan describes one v3 proof shot. Positions use local metres for
 // ground scenes and explicitly authored display units for respondents.
 type stagePlan struct {
-	Identity   int                 `yaml:"identity,omitempty" json:"identity,omitempty"`
-	Kind       string              `yaml:"kind"`
-	Eye        [3]float64          `yaml:"eye"`
-	EndEye     [3]float64          `yaml:"end-eye"`
-	Look       [3]float64          `yaml:"look"`
-	Wide       float64             `yaml:"wide"`
-	Exposure   float64             `yaml:"exposure"`
-	Aim        [2]float64          `yaml:"aim"`
-	Elevation  [2]float64          `yaml:"elevation"`
-	Sun        [2]float64          `yaml:"sun"`
-	SkyHours   [2]float64          `yaml:"sky-hours"`
-	Interior   bool                `yaml:"interior"`
-	Terrain    *sourceCitation     `yaml:"terrain,omitempty"`
-	Craft      string              `yaml:"craft,omitempty"`
-	Starlight  bool                `yaml:"starlight,omitempty"`
-	Catalogue  *CataloguePlan      `yaml:"catalogue,omitempty"`
-	Burst      bool                `yaml:"burst,omitempty"`
-	Plunge     bool                `yaml:"plunge,omitempty"`
-	Anatomy    *anatomyPlan        `yaml:"anatomy,omitempty" json:"anatomy,omitempty"`
-	Population []authoredBeingPlan `yaml:"population,omitempty" json:"population,omitempty"`
+	Identity   int                    `yaml:"identity,omitempty" json:"identity,omitempty"`
+	Kind       string                 `yaml:"kind"`
+	Eye        [3]float64             `yaml:"eye"`
+	EndEye     [3]float64             `yaml:"end-eye"`
+	Look       [3]float64             `yaml:"look"`
+	Wide       float64                `yaml:"wide"`
+	Exposure   float64                `yaml:"exposure"`
+	Aim        [2]float64             `yaml:"aim"`
+	Elevation  [2]float64             `yaml:"elevation"`
+	Sun        [2]float64             `yaml:"sun"`
+	SkyHours   [2]float64             `yaml:"sky-hours"`
+	Interior   bool                   `yaml:"interior"`
+	Terrain    *sourceCitation        `yaml:"terrain,omitempty"`
+	Craft      string                 `yaml:"craft,omitempty"`
+	Starlight  bool                   `yaml:"starlight,omitempty"`
+	Catalogue  *CataloguePlan         `yaml:"catalogue,omitempty"`
+	Reveal     *FlowGeometryReference `yaml:"reveal-geometry,omitempty"`
+	Burst      bool                   `yaml:"burst,omitempty"`
+	Plunge     bool                   `yaml:"plunge,omitempty"`
+	Anatomy    *anatomyPlan           `yaml:"anatomy,omitempty" json:"anatomy,omitempty"`
+	Population []authoredBeingPlan    `yaml:"population,omitempty" json:"population,omitempty"`
 	// ShareAnatomyPrototypes defaults to true for authored individual and
 	// multitude stages. False builds separate but identical octahedron and
 	// sail meshes; materials, placements and motion remain per component.
@@ -60,6 +61,14 @@ func (p *stagePlan) check() error {
 	}
 	if p.Kind == "continuous-field" && p.Catalogue == nil {
 		return fmt.Errorf("continuous field needs pinned nearby catalogue")
+	}
+	if p.Reveal != nil {
+		if p.Kind != "continuous-field" {
+			return fmt.Errorf("reveal geometry belongs to a continuous field")
+		}
+		if err := checkFlowGeometryReference(p.Reveal); err != nil {
+			return err
+		}
 	}
 	if p.ShareAnatomyPrototypes != nil {
 		if p.Kind != "authored-multitude" && !(p.Kind == "individual" && p.Anatomy != nil) {

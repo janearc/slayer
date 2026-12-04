@@ -26,6 +26,7 @@ func (view *imageView) imageBounds() geometry.Rect {
 	return fitImageBounds(view.Bounds(), aspect)
 }
 
+// fitImageBounds fits an image of the supplied aspect ratio inside the available view.
 func fitImageBounds(bounds geometry.Rect, aspect float64) geometry.Rect {
 	if bounds.IsEmpty() || aspect <= 0 || math.IsNaN(aspect) || math.IsInf(aspect, 0) {
 		return geometry.Rect{}

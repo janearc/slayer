@@ -560,7 +560,7 @@ func hang(world *thing.World, said set.World,
 	clouds := hung.Clouds()
 	if world.Sky != nil {
 		gradient, flat := world.Sky.(sky.Gradient)
-		if len(clouds) == 0 || !flat || gradient == (sky.Gradient{}) {
+		if (len(clouds) == 0 && hung.ZenithAltitude() == 0) || !flat || gradient == (sky.Gradient{}) {
 			return nil
 		}
 	}
@@ -575,7 +575,8 @@ func hang(world *thing.World, said set.World,
 		return nil
 	}
 	horizon, zenith, ground := hung.Light()
-	gradient := sky.Gradient{Horizon: light(horizon), Zenith: light(zenith), Ground: light(ground)}
+	gradient := sky.Gradient{Horizon: light(horizon), Zenith: light(zenith), Ground: light(ground),
+		ZenithAltitude: hung.ZenithAltitude() * maths.Degree}
 	var puffs []sky.Puff
 	for _, puff := range clouds {
 		puffs = append(puffs, sky.NewPuff(puff.Azimuth*maths.Degree, puff.Elevation*maths.Degree, puff.Radius*maths.Degree, puff.Seed))

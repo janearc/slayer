@@ -130,3 +130,60 @@ func attrsMotionStill(t *testing.T) {
 		t.Errorf("a still field is at %v", got)
 	}
 }
+
+// placedMotionFunc supplies a time-varying test placement.
+type placedMotionFunc func(time.Duration) maths.Subspace
+
+// At delegates to the test's authored motion.
+func (motion placedMotionFunc) At(at time.Duration) maths.Subspace { return motion(at) }
+
+// TestMovingFramesComposeAtTheSameElapsedTime uses a translated local
+// frame inside a translated, quarter-turned parent with independent scales.
+func TestMovingFramesComposeAtTheSameElapsedTime(t *testing.T) {
+	quarterTurn := maths.Orientation{
+		X: maths.YAxis, Y: maths.XAxis.Neg(), Z: maths.ZAxis,
+	}
+	local := placedMotionFunc(func(at time.Duration) maths.Subspace {
+		return maths.NewSubspace(maths.V(at.Seconds(), 0, 0), maths.Identity, 2)
+	})
+	parent := placedMotionFunc(func(at time.Duration) maths.Subspace {
+		return maths.NewSubspace(maths.V(0, at.Seconds(), 0), quarterTurn, 3)
+	})
+	motion := WithinMotion(local, parent)
+	for _, example := range []struct {
+		at    time.Duration
+		world maths.Vec
+	}{
+		{time.Second, maths.V(-6, 10, 6)},
+		{2 * time.Second, maths.V(-6, 14, 6)},
+	} {
+		if got := motion.At(example.at).Out(maths.V(1, 1, 1)); got != example.world {
+			t.Errorf("moving frame at %v places the point at %v, want %v", example.at, got, example.world)
+		}
+	}
+	if _, fixed := FixedFrame(motion); fixed {
+		t.Error("moving child and parent were reported as fixed")
+	}
+}
+
+// TestFixedAndAbsentFramesPreserveTheirPlacement checks the absent-motion
+// identity and keeps composition of two still frames inspectable as fixed.
+func TestFixedAndAbsentFramesPreserveTheirPlacement(t *testing.T) {
+	world := maths.NewSubspace(maths.V(0, 3, 0), maths.Identity, 2)
+	child := maths.NewSubspace(maths.XAxis, maths.Identity, 3)
+	checks := []struct {
+		motion Motion
+		want   maths.Subspace
+	}{
+		{nil, maths.Local()},
+		{WithinMotion(Still(child), nil), child},
+		{PlaceMotion(nil, world), world},
+		{PlaceMotion(Still(child), world), maths.NewSubspace(maths.V(2, 3, 0), maths.Identity, 6)},
+	}
+	for _, check := range checks {
+		got, fixed := FixedFrame(check.motion)
+		if !fixed || got != check.want {
+			t.Errorf("fixed frame of %T = %v, %t, want %v", check.motion, got, fixed, check.want)
+		}
+	}
+}

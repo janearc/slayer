@@ -12,7 +12,7 @@ since its newest strike. `slate cue.env seconds fps frame.png`; the PNG is
 drawn over in place.
 
 **Where it sits.** Imports `hud` only. Nothing imports it. `cue.env` is
-what `cueshow` writes, and `render.sh` calls it when SLATE is set.
+what `cueshow` writes, and `render.sh` calls it when `SLATE` is set.
 
 **Start reading at.** `main.go`.
 

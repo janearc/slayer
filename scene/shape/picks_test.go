@@ -2,6 +2,7 @@ package shape
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -39,5 +40,21 @@ func TestABookWithoutTheNameRefuses(t *testing.T) {
 func TestTheTestBookIsRead(t *testing.T) {
 	if got := picked(t, "fixtures-probe"); got != 1e8 {
 		t.Errorf("probe %v, want the number in the book", got)
+	}
+}
+
+// TestShapeStopsForAnUnreadablePick checks the production lookups that
+// fail at initialization, with messages naming the bad input.
+func TestShapeStopsForAnUnreadablePick(t *testing.T) {
+	for _, check := range []struct {
+		ask  func()
+		want string
+	}{
+		{func() { readPicks([]byte("[")) }, "book of chosen numbers is broken"},
+		{func() { pick("no-such-number") }, "no-such-number"},
+	} {
+		if got := refusal(check.ask); !strings.Contains(got, check.want) {
+			t.Errorf("refusal %q, want it to name %q", got, check.want)
+		}
 	}
 }

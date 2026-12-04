@@ -105,12 +105,14 @@ func (lit Lit) along(out maths.Vec) float64 {
 
 // EdgeShare is how thick the soft edge of Beyond is, as a share of
 // Beyond: the light fades to nothing over the last EdgeShare of it
-// inside, and is whole from Beyond out. The edge was a step, and a point
-// within a float32's rounding of a step is lit or not by which side the
-// float32 puts it; a march that samples where it likes, as the draw's
-// does since 2026-11-26, lands one there once in some tens of thousands
-// of rays, and the Metal draw and the CPU's then differ by a whole
-// sample's light. Over this thickness a rounding is a hundredth of one.
+// inside, and is whole from Beyond out.
+//
+// The edge was a step, and a point within a float32's rounding of a
+// step is lit or not by which side the float32 puts it; a march that
+// samples where it likes, as the draw's does since 2026-11-26, lands
+// one there once in some tens of thousands of rays, and the Metal draw
+// and the CPU's then differ by a whole sample's light. Over this
+// thickness a rounding is a hundredth of one.
 const EdgeShare = 1e-4
 
 // edge is how much of the light reaches a point a distance from the

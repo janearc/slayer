@@ -7,7 +7,6 @@ import (
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
-	"math"
 )
 
 // Build makes the checked bird in its stance, from its seed and place.
@@ -55,8 +54,7 @@ var birdDrawnRegions = append(append([]string{}, birdRegions...),
 func (body *birdBody) things(pieces []birdPiece, frames []skeleton.Frame,
 	at maths.Subspace) ([]thing.Thing, maths.Box, error) {
 	parts := []thing.Thing{}
-	box := maths.Box{Min: maths.V(math.Inf(1), math.Inf(1), math.Inf(1)),
-		Max: maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))}
+	box := maths.EmptyBounds()
 	for _, region := range birdDrawnRegions {
 		corners, faces := []maths.Vec{}, [][3]int{}
 		for _, piece := range pieces {

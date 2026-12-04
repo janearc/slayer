@@ -36,6 +36,7 @@ not a characterization of this project's purpose.
   pre-release PlayStation hands-on praised its customization; a later
   Tom's Guide review criticized it as shallow. Reception was not uniform,
   and neither establishes anatomical fidelity.
+
   [ESRB](https://www.esrb.org/ratings/36949/cyberpunk-2077/),
   [PlayStation](https://blog.playstation.com/2020/06/25/cyberpunk-2077-hands-on-night-city-is-a-playground-of-customization-and-player-choice/),
   [Tom's Guide](https://www.tomsguide.com/reviews/cyberpunk-2077)
@@ -63,6 +64,7 @@ renders, not a claim inferred from either game's reception.
 Inspect adult figures in front, side, back and three-quarter views, with
 consistent scale and neutral, raking and back lighting. Examine anatomical
 landmarks, surface continuity and silhouettes separately from material.
+
 Include variations in adult proportions and skin tones, plus raised arms,
 twists and bending. Show deforming surfaces and attachments through motion,
 including planted feet where applicable. Inspect hair roots, hairline,
@@ -76,7 +78,7 @@ The project's renders belong in the shared gallery when produced.
 
 ## Measurement and transport references
 
-The [NHANES 2015–2018 anthropometry report](https://stacks.cdc.gov/view/cdc/100478)
+The [2015–2018 national health survey anthropometry report](https://stacks.cdc.gov/view/cdc/100478)
 provides distributions of measured body lengths and circumferences in a US
 sample. It is useful for broad variation, not a dense map of the human
 surface or a global population model. Marginal percentiles should not be
@@ -84,10 +86,11 @@ combined as if they described a measured individual; correlated measurements
 need appropriate subject-level data.
 
 [Jensen et al.](https://graphics.stanford.edu/~srm/publications/SG01-subsurf-abstract.html)
-describe single scattering and a diffusion approximation for multiple
-scattering, including comparison to measured materials. A colour tint alone
-is not that transport. [Physically Based Rendering's hair chapter](https://www.pbr-book.org/4ed/Reflection_Models/Scattering_from_Hair)
-describes a pigmented fiber core and anisotropic scattering; geometry with
-ordinary surface shading does not implement that model. Different species
-need their own anatomical and material reference data, even where they share
-interfaces and algorithms.
+describe single scattering and a diffusion approximation for multiple scattering,
+including comparison to measured materials.
+
+A colour tint alone is not that transport.
+[Physically Based Rendering's hair chapter](https://www.pbr-book.org/4ed/Reflection_Models/Scattering_from_Hair)
+describes a pigmented fiber core and anisotropic scattering; geometry with ordinary
+surface shading does not implement that model. Different species need their own
+anatomical and material reference data, even where they share interfaces and algorithms.

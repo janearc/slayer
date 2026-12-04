@@ -126,3 +126,9 @@ func (object Object) mentioned(tokens, articles []string) bool {
 	}
 	return len(name) > nothing && has(tokens, strings.Join(name, " "))
 }
+
+// Mentions reports whether a request contains any whole phrase, using the
+// same punctuation and case rules as the dispatcher's action vocabulary.
+func Mentions(request string, phrases ...string) bool {
+	return anyPhrase(tokenize(request), phrases)
+}

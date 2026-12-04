@@ -34,7 +34,7 @@ looked at and not used as assets. What was read, and for what:
 
 - Size and mass: Animal Diversity Web says a bull "can be as long as 320
   cm", "weighing up to 1200 to 1500 kg". The Handbook of the Mammals of the
-  World, on Plazi, says "about 315 cm" and "about 1500 kg". The COSEWIC
+  World, on Plazi, says "about 315 cm" and "about 1500 kg". The Canadian endangered wildlife committee’s
   Atlantic walrus report quotes Garlich-Miller and Stewart (1998) for an
   asymptotic standard length of 315.2 cm in bulls. Fay (1985) gives 2.2 to
   3.5 m.
@@ -52,7 +52,7 @@ looked at and not used as assets. What was read, and for what:
   virtual zooarchaeology page: scapula 255.882, humerus 253.959, ulna
   265.384, radius 210.408, read as millimetres and scaled by 1.15 (chosen)
   for a bull.
-- Flippers and hide: the OBIS-SEAMAP species profile, for fore digits
+- Flippers and hide: the OBIS marine megafauna species profile, for fore digits
   "shorter after the first", longer first and fifth hind digits, a hide
   "thick, rough, and heavily marked with creases and folds", yellowish brown
   that turns pink to red out of the water, and many lumps on the neck and

@@ -4,10 +4,42 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"slices"
+	"sync"
 
 	"github.com/janearc/slayer/manufacture"
 	yaml "gopkg.in/yaml.v3"
 )
+
+type plantBookSource struct {
+	book   *manufacture.PlantBook
+	path   string
+	digest [sha256.Size]byte
+}
+
+// stockPlantBooks shares each checked embedded book across taxa lookups and
+// recipes. External books are still read from their declared source.
+var stockPlantBooks = func() map[string]func() (plantBookSource, error) {
+	books := make(map[string]func() (plantBookSource, error), len(plantFamilies))
+	for _, family := range plantFamilies {
+		books[family] = sync.OnceValues(func() (plantBookSource, error) {
+			path, raw, err := manufacture.EmbeddedPlantBook(family)
+			if err != nil {
+				return plantBookSource{}, err
+			}
+			return checkedPlantBook(family, path, raw)
+		})
+	}
+	return books
+}()
+
+// checkedPlantBook decodes the source with the selected family reader and retains its identity.
+func checkedPlantBook(family, path string, raw []byte) (plantBookSource, error) {
+	book, err := manufacture.ReadPlantBook(family, path, raw)
+	if err != nil {
+		return plantBookSource{}, fmt.Errorf("%s: %w", path, err)
+	}
+	return plantBookSource{book: book, path: path, digest: sha256.Sum256(raw)}, nil
+}
 
 // plantSaid is what a plant recipe says: its plant block's family, file,
 // species and representation, and beside it the season and the bloom.
@@ -69,35 +101,41 @@ func (reading reader) bookRecipe(name, block *yaml.Node, said plantSaid) error {
 	if family == "" {
 		family = "seasonal"
 	}
-	var path, builtin string
-	var raw []byte
-	var err error
-	if said.file == BuiltinProfileBook {
-		builtin = "plant:" + family
-		path, raw, err = manufacture.EmbeddedPlantBook(family)
-	} else {
-		path, raw, err = reading.profileFile(said.file)
-	}
+	source, err := reading.plantBook(family, said.file)
 	if err != nil {
 		return err
 	}
-	book, err := manufacture.ReadPlantBook(family, path, raw)
+	row, dated, err := plantFromBook(source.book, block, said)
 	if err != nil {
-		return fmt.Errorf("%s: %w", path, err)
+		return fmt.Errorf("%s: %w", source.path, err)
 	}
-	row, dated, err := plantFromBook(book, block, said)
-	if err != nil {
-		return fmt.Errorf("%s: %w", path, err)
-	}
-	profilePath := path
-	if builtin != "" {
+	profilePath, builtin := source.path, ""
+	if said.file == BuiltinProfileBook {
+		builtin = "plant:" + family
 		profilePath = ""
 	}
 	reading.set.recipes[name.Value] = Recipe{kind: "plant-profile", profileFamily: family,
-		profileSpecies: said.species, profileKind: &row, profileDigest: sha256.Sum256(raw), profilePath: profilePath, profileBuiltin: builtin,
+		profileSpecies: said.species, profileKind: &row, profileDigest: source.digest,
+		profilePath: profilePath, profileBuiltin: builtin,
 		byDate: dated}
 
 	return nil
+}
+
+// plantBook resolves the built-in or an external species book for the selected family.
+func (reading reader) plantBook(family, file string) (plantBookSource, error) {
+	if file == BuiltinProfileBook {
+		load, known := stockPlantBooks[family]
+		if !known {
+			return plantBookSource{}, fmt.Errorf("manufacture: unknown plant family %q", family)
+		}
+		return load()
+	}
+	path, raw, err := reading.profileFile(file)
+	if err != nil {
+		return plantBookSource{}, err
+	}
+	return checkedPlantBook(family, path, raw)
 }
 
 // plantFromBook is the species a recipe names from its book, at the

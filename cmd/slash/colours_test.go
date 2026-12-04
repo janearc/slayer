@@ -47,6 +47,16 @@ func TestColoursNamesTheThemeInForce(t *testing.T) {
 	}
 }
 
+func TestColoursCanNameTheCurrentLibreadmeProfile(t *testing.T) {
+	var out, errs bytes.Buffer
+	status := tool().RunWith([]string{"colours", "--profile"}, nil, &out, &errs)
+	if status != 0 || errs.Len() != 0 {
+		t.Fatalf("status %d: %s", status, &errs)
+	}
+	wants(t, out.String(), "reference-dark-2026-09-03", "10.0 to 12.5 prose",
+		"4.5 accents", "Malibu")
+}
+
 // TestColoursRefusesWhatItWasNotAsked: an argument, and a theme that is
 // not one, are refused, and nothing is printed.
 func TestColoursRefusesWhatItWasNotAsked(t *testing.T) {

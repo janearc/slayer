@@ -7,7 +7,7 @@ authored.
 
 ## Evidence and what it does not give
 
-The target is DORCM G.13,675, the only known specimen of the species, a skull
+The target is `DORCM G.13,675`, the only known specimen of the species, a skull
 with no associated postcranium.
 
 - Benson and others (2013), PLoS ONE, doi.org/10.1371/journal.pone.0065989,

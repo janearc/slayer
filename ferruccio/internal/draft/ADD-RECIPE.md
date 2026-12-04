@@ -21,6 +21,7 @@ The same transaction can write a named constructor kind. A caller must choose
 from Slayer's live constructor registry, rather than inventing kind names;
 the checked document still validates the whole resulting set before commit.
 Kinds and named recipes are distinct choices even when their names collide.
+
 The constructed saved result must be checked before describing the edit as
 working. Profile-based fish and plants use the separate
 [profile transaction](ADD-PROFILES.md).

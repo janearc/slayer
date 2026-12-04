@@ -5,7 +5,7 @@ each. The body, bus, instruments and thermal surfaces remain simplified.
 
 The [mission description](https://www.spitzer.caltech.edu/mission/the-solar-panel-assembly)
 specifies the cell count and 5.5 by 6.5 cm cell dimensions. Section 2.1 of
-[Werner et al. (2022)](https://doi.org/10.1117/1.JATIS.8.1.014002)
+[Werner et al. (2022)](https://doi.org/10.1117/1.jatis.8.1.014002)
 specifies 330 by 72 cm active panels and an approximately 160 cm upper
 extension. Both sources are pinned in `sources.yaml`; their measured
 numbers live in `research/research-derived-data.yml`.

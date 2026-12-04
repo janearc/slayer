@@ -14,13 +14,12 @@ frame. the CLI setting overrides `film.region` in the job.
 
 ## Supported draws
 
-`slayer draw` supports regions of set stills on the CPU and software
-Metal, through a pinhole with per-side rays. use plain development
-without bloom. stocks, titles, HUD overlays, thin lenses, native
-traversal, lighting shortcuts, initial media and exact-total sampling
-are outside the region path. `slayer assess`, `watch` and `develop` refuse
-authored regions. a dry run resolves the job and paths without staging,
-so it can succeed before a renderer or development refusal.
+`slayer draw` supports regions of set stills on the CPU and software Metal, through a
+pinhole with per-side rays. use plain development without bloom. stocks, titles, HUD
+overlays, thin lenses, native traversal, lighting shortcuts, initial media and
+exact-total sampling are outside the region path. `slayer assess`, `watch` and `develop`
+refuse authored regions. a dry run resolves the job and paths without staging, so it can
+succeed before a renderer or development refusal.
 
 staging can still pay for the full scene. on a shared machine use
 [Azazel](azazel.md#submit-work) for the draw. the

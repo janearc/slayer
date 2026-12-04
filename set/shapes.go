@@ -58,16 +58,30 @@ type LocalCloudDeck struct {
 	coverage, extinction, scale, seed, feather float64
 }
 
-func (made LocalCloudDeck) Name() string     { return made.name }
-func (made LocalCloudDeck) Body() string     { return made.body }
-func (made LocalCloudDeck) Base() maths.Vec  { return fromMap(made.base) }
+// Name returns the authored cloud deck identifier.
+func (made LocalCloudDeck) Name() string { return made.name }
+
+// Body names the body carrying the deck when one is specified.
+func (made LocalCloudDeck) Body() string { return made.body }
+
+// Base converts the authored cloud base into render coordinates.
+func (made LocalCloudDeck) Base() maths.Vec { return fromMap(made.base) }
+
+// Size returns the authored lengths of the deck volume.
 func (made LocalCloudDeck) Size() [3]float64 { return made.size }
-func (made LocalCloudDeck) Colour() Colour   { return made.colour }
+
+// Colour returns the deck’s scattering colour.
+func (made LocalCloudDeck) Colour() Colour { return made.colour }
+
+// Feather returns the width over which the deck fades at its edges.
 func (made LocalCloudDeck) Feather() float64 { return made.feather }
+
+// Weather returns coverage, extinction, noise scale and seed in that order.
 func (made LocalCloudDeck) Weather() (float64, float64, float64, uint64) {
 	return made.coverage, made.extinction, made.scale, uint64(made.seed)
 }
 
+// localCloudDecks reads the named local cloud volumes and their weather settings.
 func (reading reader) localCloudDecks(_, value *yaml.Node) error {
 	return reading.each(value, func(name, block *yaml.Node) error {
 		made := LocalCloudDeck{name: name.Value}

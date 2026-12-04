@@ -19,6 +19,7 @@ const (
 	poseMostScale   = 100
 )
 
+// poseRecipe reads a bioform kind and its authored pose clip into a set recipe.
 func (reading reader) poseRecipe(name, block *yaml.Node) error {
 	var kind string
 	var spec manufacture.BioformClipSpec
@@ -43,6 +44,7 @@ func (reading reader) poseRecipe(name, block *yaml.Node) error {
 	return nil
 }
 
+// poseClip reads clip timing, authored keys and attached props.
 func (reading reader) poseClip(spec *manufacture.BioformClipSpec) step {
 	return func(_, block *yaml.Node) error {
 		var timing string
@@ -74,6 +76,7 @@ func (reading reader) poseClip(spec *manufacture.BioformClipSpec) step {
 
 var poseAxes = [...]maths.Vec{maths.XAxis, maths.YAxis, maths.ZAxis}
 
+// poseKey reads one timed pose key and its named bone rotations.
 func (reading reader) poseKey(block *yaml.Node) (skeleton.PoseKey, error) {
 	var spec skeleton.PoseKey
 	var seconds float64
@@ -104,6 +107,7 @@ func (reading reader) poseKey(block *yaml.Node) (skeleton.PoseKey, error) {
 	return spec, reading.all(block, "a pose key", "at")
 }
 
+// turnBone applies an authored bone rotation and retains explicit identity keys.
 func turnBone(pose skeleton.Pose, name string, degrees [3]float64) skeleton.Pose {
 	if degrees == [3]float64{} {
 		return pose.With(name, skeleton.Turn{})
@@ -116,6 +120,7 @@ func turnBone(pose skeleton.Pose, name string, degrees [3]float64) skeleton.Pose
 	return pose
 }
 
+// poseOrientation composes authored axis rotations after converting degrees to radians.
 func poseOrientation(degrees [3]float64) maths.Orientation {
 	var rotation maths.Orientation
 	for i, angle := range degrees {
@@ -126,6 +131,7 @@ func poseOrientation(degrees [3]float64) maths.Orientation {
 	return rotation
 }
 
+// poseProps checks and records props attached to named parts of the clipped figure.
 func (reading reader) poseProps(value *yaml.Node, spec *manufacture.BioformClipSpec) error {
 	if len(value.Content)/2 > poseMostProps {
 		return reading.refuse(value, "a clip takes at most %d attachments", poseMostProps)

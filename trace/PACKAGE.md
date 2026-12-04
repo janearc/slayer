@@ -6,6 +6,7 @@ subsurface, skylight in tracer, exact mean, regions
 
 **What it is.** The CPU ray tracer. `Render` traces one ray per pixel,
 `Sampled` averages a grid of rays, and `RenderIn` records a spectral band.
+
 Rays go from the camera to the nearest surface, collecting emission, direct
 light, sky illumination and one mirror bounce. Material `Through` above zero
 bends the ray by Snell's law and reflects by the Fresnel share. It also

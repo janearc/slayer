@@ -12,6 +12,7 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
+// swimming poses the orca at a swimming phase before placing and shading it.
 func (model *orcaModel) swimming(phase float64, at maths.Subspace, palette Palette, satin float64) ([]thing.Thing, error) {
 	bones, err := model.orcaSkeleton()
 	if err != nil {
@@ -20,6 +21,7 @@ func (model *orcaModel) swimming(phase float64, at maths.Subspace, palette Palet
 	return model.orcaPosed(bones, orcaSwimPose(bones, phase), at, palette, satin)
 }
 
+// spyHop builds the orca in the authored vertical spy-hop pose.
 func (model *orcaModel) spyHop(at maths.Subspace, palette Palette, satin float64) ([]thing.Thing, error) {
 	bones, err := model.orcaSkeleton()
 	if err != nil {
@@ -50,6 +52,7 @@ func (model *orcaModel) orcaPosed(bones *skeleton.Skeleton, pose skeleton.Pose,
 	return model.orcaCarried(placed, at, palette, satin)
 }
 
+// orcaCarried places the posed orca mesh in the requested frame with its palette.
 func (model *orcaModel) orcaCarried(placed *skeleton.SkinPose, at maths.Subspace,
 	palette Palette, satin float64,
 ) ([]thing.Thing, error) {

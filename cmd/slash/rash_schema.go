@@ -37,11 +37,20 @@ var keptKeys = []string{"type", "enum", "const", "required", "minimum",
 // own set schema: an object of the set and the list of what it could not
 // express. The full schema is far too large for a model to be held to.
 func loadSchema(root string) ([]byte, error) {
+	raw, err := readSchemaSource(root)
+	if err != nil {
+		return nil, err
+	}
+	return compactSchema(raw)
+}
+
+// readSchemaSource reads the checked scene schema used by the authoring command.
+func readSchemaSource(root string) ([]byte, error) {
 	raw, err := os.ReadFile(filepath.Join(root, setSchemaFile))
 	if err != nil {
 		return nil, fmt.Errorf("rash: no set schema: %w", err)
 	}
-	return compactSchema(raw)
+	return raw, nil
 }
 
 // compactSchema shrinks a set schema, resolving its references to a
@@ -52,6 +61,10 @@ func compactSchema(raw []byte) ([]byte, error) {
 		return nil, fmt.Errorf("rash: set schema is not JSON: %w", err)
 	}
 	definitions, _ := full["$defs"].(map[string]any)
+	if properties, ok := full["properties"].(map[string]any); ok {
+		delete(properties, "edit")
+		delete(properties, "timeline")
+	}
 	small := shrinker{definitions: definitions}.shrink(full, shrinkDepth, "")
 	return json.Marshal(map[string]any{
 		"type": "object",
@@ -124,7 +137,13 @@ func (cut shrinker) below(kept, table map[string]any, depth int,
 // none by that name.
 func (cut shrinker) definition(reference string) map[string]any {
 	name := strings.TrimPrefix(reference, definitionPrefix)
-	found, _ := cut.definitions[name].(map[string]any)
+	found := cut.definitions
+	for key := range strings.SplitSeq(name, "/") {
+		if strings.Contains(key, "~") {
+			key = strings.ReplaceAll(strings.ReplaceAll(key, "~1", "/"), "~0", "~")
+		}
+		found, _ = found[key].(map[string]any)
+	}
 	return found
 }
 

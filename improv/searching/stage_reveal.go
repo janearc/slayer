@@ -1,19 +1,12 @@
 package searching
 
 import (
-	_ "embed"
-	"github.com/janearc/puzzlemouth/yamlfile"
 	"github.com/janearc/slayer/maths"
 	"github.com/janearc/slayer/scene/sky"
 	"github.com/janearc/slayer/scene/thing"
 	"math"
+	"path/filepath"
 )
-
-// The exact authored geometry from the selected 84-frame reference.
-// Only its score timing and placement in the continuous retreat change.
-//
-//go:embed reveal-reference.yaml
-var revealReference []byte
 
 // makeContinuousField builds the continuous cosmos field from the plan's
 // catalogue.
@@ -41,22 +34,24 @@ func (s *heardStage) makeContinuousField(p *stagePlan) error {
 	for _, part := range s.world.Things[first:] {
 		c.members = append(c.members, fieldMember{part: part, pose: part.At(0), glow: part.Material.Glow, layer: 1})
 	}
-	c.plan = &FlowPlan{}
-	if err := yamlfile.Read("reveal-reference.yaml", revealReference, c.plan); err != nil {
-		return err
+	if p.Reveal != nil {
+		c.plan, err = p.revealFlow()
+		if err != nil {
+			return err
+		}
+		c.reference, err = newFlow(c.plan)
+		if err != nil {
+			return err
+		}
+		for _, part := range c.reference.world.Things {
+			c.fixed[part] = part.At(0)
+		}
+		for _, v := range c.reference.world.Volumes {
+			c.volumePoses = append(c.volumePoses, v.At(0))
+		}
+		s.world.Things = append(s.world.Things, c.reference.world.Things...)
+		s.world.Volumes = append(s.world.Volumes, c.reference.world.Volumes...)
 	}
-	c.reference, err = newFlow(c.plan)
-	if err != nil {
-		return err
-	}
-	for _, part := range c.reference.world.Things {
-		c.fixed[part] = part.At(0)
-	}
-	for _, v := range c.reference.world.Volumes {
-		c.volumePoses = append(c.volumePoses, v.At(0))
-	}
-	s.world.Things = append(s.world.Things, c.reference.world.Things...)
-	s.world.Volumes = append(s.world.Volumes, c.reference.world.Volumes...)
 	// Stars lie in front of the black silhouette after recognition. The
 	// same aperture and coordinates are retained during the later entry.
 	for i := 0; i < 1200; i++ {
@@ -93,6 +88,19 @@ func (s *heardStage) makeContinuousField(p *stagePlan) error {
 	return nil
 }
 
+// revealFlow reads only the explicitly pinned sidecar of this stage.
+func (p *stagePlan) revealFlow() (*FlowPlan, error) {
+	plan := &FlowPlan{Geometry: p.Reveal, Provenance: "authored-previs",
+		Eye: [3]float64{0, 0, 50}, Wide: 72}
+	if err := resolveFlowGeometry(filepath.Join(p.near, "shoot.yaml"), plan); err != nil {
+		return nil, err
+	}
+	if err := checkFlowGeometry(plan); err != nil {
+		return nil, err
+	}
+	return plan, nil
+}
+
 // updateContinuousField returns the cosmos pose at time at. The plunge flag
 // selects the plunge pose.
 func (s *heardStage) updateContinuousField(at float64, plunge bool) maths.Subspace {
@@ -105,23 +113,8 @@ func (s *heardStage) updateContinuousField(at float64, plunge bool) maths.Subspa
 	target := c.centre.Scale(factor)
 	eye = eye.Scale(1 - reveal).Add(target.Add(maths.V(0, 0, 50e6*factor)).Scale(reveal))
 	look = target.Scale(reveal)
-	c.reference.updateClock(c.plan, at, 203.636363636, 216, 240)
-	changed := map[*thing.Thing]bool{c.reference.opening: true}
-	for _, segment := range c.reference.segments {
-		changed[segment.object] = true
-	}
-	root := maths.NewSubspace(target, maths.Identity, 1e6*factor)
-	for _, part := range c.reference.world.Things {
-		pose := c.fixed[part]
-		if changed[part] {
-			pose = part.At(0)
-		}
-		part.Motion = thing.Still(pose.Within(root))
-		part.Attrs.Hidden = at < 203 || factor*1e6 > 10000
-	}
-	for i, v := range c.reference.world.Volumes {
-		v.Motion = thing.Still(c.volumePoses[i].Within(root))
-		v.Attrs.Hidden = at < 203 || factor*1e6 > 10000
+	if c.reference != nil {
+		c.updateReveal(target, factor, at)
 	}
 	for _, m := range c.members {
 		pose := m.pose
@@ -154,4 +147,27 @@ func (s *heardStage) updateContinuousField(at float64, plunge bool) maths.Subspa
 		look = target.Add(maths.V(0, 0, 7e6*factor))
 	}
 	return maths.NewSubspace(eye, maths.LookAt(eye, look), 1)
+}
+
+// updateReveal places the optional authored layer in the continuous field.
+func (c *continuousField) updateReveal(target maths.Vec, factor, at float64) {
+	c.reference.updateClock(c.plan, at, 203.636363636, 216, 240)
+	changed := map[*thing.Thing]bool{c.reference.opening: true}
+	for _, segment := range c.reference.segments {
+		changed[segment.object] = true
+	}
+	root := maths.NewSubspace(target, maths.Identity, 1e6*factor)
+	hidden := at < 203 || factor*1e6 > 10000
+	for _, part := range c.reference.world.Things {
+		pose := c.fixed[part]
+		if changed[part] {
+			pose = part.At(0)
+		}
+		part.Motion = thing.Still(pose.Within(root))
+		part.Attrs.Hidden = hidden
+	}
+	for i, v := range c.reference.world.Volumes {
+		v.Motion = thing.Still(c.volumePoses[i].Within(root))
+		v.Attrs.Hidden = hidden
+	}
 }

@@ -15,6 +15,7 @@ type engineRingPlate struct {
 	thickness       float64
 }
 
+// skin builds the faces of an engine plate from its inner and outer outlines.
 func (plate engineRingPlate) skin(cut) surface {
 	var skin surface
 	back := maths.ZAxis.Scale(plate.thickness)
@@ -34,12 +35,14 @@ func (plate engineRingPlate) skin(cut) surface {
 	return skin
 }
 
+// normals keeps the sharp profile edges of the plate visible.
 func (plate engineRingPlate) normals(skin surface) [][3]maths.Vec {
 	return geometry.Creased(skin)
 }
 
 const engineOutlinePoints = 72
 
+// engineOutline samples an engine contour at uniformly spaced directions.
 func engineOutline(at func(angle float64) maths.Vec) []maths.Vec {
 	points := make([]maths.Vec, engineOutlinePoints)
 	for i := range points {
@@ -48,12 +51,14 @@ func engineOutline(at func(angle float64) maths.Vec) []maths.Vec {
 	return points
 }
 
+// engineCircle returns a circular contour at the requested radius.
 func engineCircle(radius float64) []maths.Vec {
 	return engineOutline(func(angle float64) maths.Vec {
 		return maths.V(radius*math.Cos(angle), radius*math.Sin(angle), 0)
 	})
 }
 
+// engineRoundedCase samples the rounded rectangular casing profile.
 func engineRoundedCase(x, y float64) []maths.Vec {
 	return engineOutline(func(angle float64) maths.Vec {
 		sin, cos := math.Sincos(angle)
@@ -62,10 +67,12 @@ func engineRoundedCase(x, y float64) []maths.Vec {
 	})
 }
 
+// engineAxial orients a component frame along the engine display axis.
 func engineAxial(at maths.Vec) maths.Subspace {
 	return maths.NewSubspace(at, maths.Rotation(maths.XAxis, math.Pi/2), 1)
 }
 
+// roadStand builds the support frame used beneath a road engine display.
 func (a *engineModuleBuild) roadStand(width, height, depth float64) {
 	a.feet(width, height, depth)
 	for _, station := range []float64{-.26 * depth, .26 * depth} {
@@ -110,14 +117,17 @@ type roadInline struct {
 	cover, block      maths.Light
 }
 
+// buildRB26 lays out the six-cylinder RB26 display.
 func buildRB26(a *engineModuleBuild) {
 	roadInline{6, 2, .123, maths.RGB(.59, .057, .043), maths.RGB(.22, .235, .255)}.build(a)
 }
 
+// buildSR20 lays out the four-cylinder SR20 display.
 func buildSR20(a *engineModuleBuild) {
 	roadInline{4, 1, .119, maths.RGB(.085, .106, .119), maths.RGB(.36, .385, .403)}.build(a)
 }
 
+// build assembles the configured inline engine and its external fittings.
 func (spec roadInline) build(a *engineModuleBuild) {
 	span := spec.pitch * float64(spec.cylinders)
 	front, rear := -.5*span, .5*span

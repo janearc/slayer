@@ -34,8 +34,10 @@ type alfaLoft struct{ rings [][]maths.Vec }
 // first and last rings with fans from their middles.
 func (shape alfaLoft) skin(cut) surface { return surface(geometry.Loft[face](shape.rings)) }
 
+// normals keeps sharp edges between the sail loft’s distinct surfaces.
 func (shape alfaLoft) normals(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
+// creased returns geometric normals while retaining creases.
 func creased(skin surface) [][3]maths.Vec { return geometry.Creased(skin) }
 
 // held is the signed volume a closed skin holds.

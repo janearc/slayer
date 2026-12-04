@@ -24,10 +24,12 @@ const (
 	monumentApron
 )
 
+// made builds the selected memorial at the default detail.
 func (row tidalMemorial) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt builds the selected Tidal Basin memorial and its finishes at the requested detail.
 func (row tidalMemorial) madeAt(from seed, detail string) (good, error) {
 	around := 48
 	if detail == "demo" {
@@ -66,8 +68,10 @@ type basinStoneTexture struct {
 	variance float64
 }
 
+// At samples the stone without a filtering footprint.
 func (stone basinStoneTexture) At(point maths.Vec) maths.Light { return stone.Within(point, 0) }
 
+// Within filters the stone’s mineral and grain patterns by the supplied footprint.
 func (stone basinStoneTexture) Within(point maths.Vec, footprint float64) maths.Light {
 	mineral := noise.Gradient(45, point.X*5, point.Y*7, point.Z*5)
 	grain := noise.Gradient(51, point.X*73, point.Y*73, point.Z*73)
@@ -75,15 +79,18 @@ func (stone basinStoneTexture) Within(point maths.Vec, footprint float64) maths.
 	return stone.base.Scale(tone)
 }
 
+// monumentRound turns a radial profile about the upright axis at the requested point.
 func monumentRound(b *gadgetAssembly, at maths.Vec, role slot, profile ...[2]float64) {
 	b.turned(maths.NewSubspace(at, maths.Identity, 1), role, profile...)
 }
 
+// monumentDisc adds a solid radial plinth at the supplied radius and height.
 func monumentDisc(b *gadgetAssembly, y, r, h float64, role slot) {
 	monumentRound(b, maths.V(0, y, 0), role, [2]float64{0, 0}, [2]float64{r, 0},
 		[2]float64{r, h}, [2]float64{0, h})
 }
 
+// jeffersonBronze places the bronze figure and its pedestal on the chamber floor.
 func jeffersonBronze(b *gadgetAssembly, floor float64) {
 	b.box(2.47, 1.36, 2.18, maths.V(-1.235, floor, -1.09), monumentPedestal)
 	stand := floor + 1.36
@@ -99,6 +106,7 @@ func jeffersonBronze(b *gadgetAssembly, floor float64) {
 		[2]float64{.27, 0}, [2]float64{.344, .22}, [2]float64{.40, .47}, [2]float64{.32, .74}, [2]float64{0, .88})
 }
 
+// kingMemorial builds the memorial’s plaza, inscribed walls and two rock masses.
 func kingMemorial(b *gadgetAssembly, from seed) {
 	// Continue the plaza below its paving grade. The shore around the
 	// terrace falls away in the terrain model, exposing its foundation.
@@ -127,6 +135,7 @@ func kingMemorial(b *gadgetAssembly, from seed) {
 
 type graniteBlock [][4]float64
 
+// skin lofts the irregular perimeter rings into the block’s surface.
 func (rings graniteBlock) skin(cut) surface {
 	var points [][]maths.Vec
 	for _, ring := range rings {
@@ -141,6 +150,7 @@ func (rings graniteBlock) skin(cut) surface {
 	return geometry.Loft[face](points)
 }
 
+// graniteBlockOf constructs a seeded set of cross sections for a weathered granite block.
 func graniteBlockOf(from seed, side, w, h, d float64) graniteBlock {
 	var rock graniteBlock
 	for i, level := range []float64{0, .16, .49, .79, 1} {
@@ -152,10 +162,12 @@ func graniteBlockOf(from seed, side, w, h, d float64) graniteBlock {
 
 type carvedStone struct{}
 
+// normals keeps facets distinct on the carved granite.
 func (carvedStone) normals(skin surface) [][3]maths.Vec {
 	return geometry.Creased(skin)
 }
 
+// skin samples the carved stone relief on a regular grid.
 func (carvedStone) skin(cut) surface {
 	const across, up = 106, 152
 	p := func(i, j int) maths.Vec {

@@ -1,10 +1,10 @@
 # scene/hanauma
 
-rg search terms: Hanauma Bay, Oahu, NOAA CUDEM, cove, wet, terrain window,
+rg search terms: Hanauma Bay, Oahu, NOAA coastal elevation model, cove, wet, terrain window,
 reef bay, New, hawaii topobathy
 
 **What it is.** The Hanauma Bay terrain and its scene materials, as an
-`arid.Cove` from `New(wet)`. A resampled subsection of NOAA's Hawaii CUDEM
+`arid.Cove` from `New(wet)`. A resampled subsection of NOAA's Hawaii coastal elevation model
 topography and bathymetry, held as gzipped binary files beside the code.
 
 **Where it sits.** Used by `scene/named` only. Leans on `arid`, `terrain`,

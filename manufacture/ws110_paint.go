@@ -13,6 +13,7 @@ type ws110WingPaint struct {
 	star [10][2]float64
 }
 
+// wingPaint prepares the wing’s base finish and marked surface regions.
 func wingPaint(base maths.Light) ws110WingPaint {
 	paint := ws110WingPaint{base: base}
 	for i := range paint.star {
@@ -26,6 +27,7 @@ func wingPaint(base maths.Light) ws110WingPaint {
 	return paint
 }
 
+// At samples the painted wing according to its local span and chord.
 func (paint ws110WingPaint) At(point maths.Vec) maths.Light {
 	span := math.Abs(point.X)
 	if point.Y > .41 && span > 8 && span < 18 {

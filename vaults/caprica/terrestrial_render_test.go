@@ -15,7 +15,7 @@ func TestTidalBasinBundleSelectsTheNativeViews(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	doc, err := authoring.DecodeYAZ(file)
+	doc, err := decodeOpen(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestTidalBasinJeffersonSeasonsSelectEveningScenes(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	doc, err := authoring.DecodeYAZ(file)
+	doc, err := decodeOpen(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestTidalBasinGoldenHourRetainsTheViewsAndLowSun(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	doc, err := authoring.DecodeYAZ(file)
+	doc, err := decodeOpen(file)
 	if err != nil {
 		t.Fatal(err)
 	}

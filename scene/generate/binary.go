@@ -20,7 +20,7 @@ type Star struct {
 }
 
 // Remnant is a white dwarf given by its own numbers. Celestial has no
-// model of one yet, so these three are GIVEN, not derived: whoever makes
+// model of one yet, so the caller supplies all three: whoever makes
 // the Remnant says them, and nothing here checks them against a cooling
 // track or a mass and radius relation.
 type Remnant struct {
@@ -47,9 +47,11 @@ type Shine struct {
 // other: a main-sequence primary, a companion given by its own numbers,
 // and their orbit. The orbit's Distance is the semi-major axis of one
 // star's orbit about the other, their separation; the Year follows from
-// Kepler's third law and is not given. Eccentricity and Inclination are
-// the orbit's; the periapsis lies along the world's x, and the orbit
-// along x and z when the inclination is nought.
+// Kepler's third law and is not given.
+//
+// Eccentricity and Inclination are the orbit's; the periapsis lies
+// along the world's x, and the orbit along x and z when the inclination
+// is nought.
 type Binary struct {
 	Name      string
 	Primary   Star

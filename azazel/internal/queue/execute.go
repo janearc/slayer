@@ -38,16 +38,13 @@ func environment(r Request) []string {
 	env := slices.DeleteFunc(os.Environ(), func(item string) bool {
 		return strings.HasPrefix(item, "SLAYER_METRICS_ADDR=") || strings.HasPrefix(item, "SLAYER_PPROF_ADDR=") ||
 			strings.HasPrefix(item, "AZAZEL_FRAME_FD=") || strings.HasPrefix(item, "AZAZEL_FRAME_NONCE=") ||
-			strings.HasPrefix(item, "AZAZEL_FRAME_SEQUENCE=") || strings.HasPrefix(item, "AZAZEL_FRAME_ATTEMPT=")
+			strings.HasPrefix(item, "AZAZEL_FRAME_SEQUENCE=") || strings.HasPrefix(item, "AZAZEL_FRAME_ATTEMPT=") ||
+			strings.HasPrefix(item, laneReceiptVariable+"=")
 	})
 	for key, value := range r.Environment {
 		env = setEnvironment(env, key, value)
 	}
-	workers := r.Environment["SLAYER_CPU_WORKERS"]
-	if workers == "" {
-		workers = "8"
-	}
-	env = setEnvironment(env, "GOMAXPROCS", workers)
+	env = setEnvironment(env, "GOMAXPROCS", strconv.Itoa(renderWorkers(r)))
 	env = slices.DeleteFunc(env, func(item string) bool { return strings.HasPrefix(item, "GOMEMLIMIT=") })
 	env = setEnvironment(env, "SLAYER_TEAM", r.Agent)
 	return env
@@ -95,7 +92,8 @@ func (s Store) prepare(ctx context.Context, j Job, monitor Monitor) (Result, boo
 		return fail(err)
 	}
 	if vitals.Stop || !vitals.Ready {
-		return Result{Deferred: true, Stop: vitals.Stop, Reason: vitals.Reason}, false
+		stop := vitals.Stop && !memoryHold(vitals.Cause)
+		return Result{Deferred: true, Stop: stop, Reason: vitals.Reason}, false
 	}
 	return Result{}, true
 }
@@ -394,7 +392,16 @@ func (s Store) Execute(ctx context.Context, seq uint64, owner string, out io.Wri
 
 // ExecuteOwned supervises a render claimed by Azazel's own scheduler.
 func (s Store) ExecuteOwned(ctx context.Context, seq uint64, owner string, out io.Writer) error {
-	return s.executeSelectedMode(ctx, seq, owner, out, nativeMonitor{}, false)
+	return s.executeOwned(ctx, seq, owner, out, nativeMonitor{})
+}
+
+// executeOwned is ExecuteOwned with a supplied monitor. It first writes
+// the lane receipt its parent asked for, before anything that can fail.
+func (s Store) executeOwned(ctx context.Context, seq uint64, owner string, out io.Writer, monitor Monitor) error {
+	if err := s.markLaneReceipt(seq); err != nil {
+		return err
+	}
+	return s.executeSelectedMode(ctx, seq, owner, out, monitor, false)
 }
 
 // executeSelected retains the same ownership checks with a supplied monitor.
@@ -442,6 +449,14 @@ func (s Store) executeSelectedMode(ctx context.Context, seq uint64, owner string
 		return err
 	}
 	result := s.executeUnderLock(ctx, job, out, monitor, lease)
+	// A stop that could not confirm the group gone stays fenced, even when
+	// it was a requeue.
+	if result.Uncertain {
+		return fmt.Errorf("%w: %s", ErrActive, result.Reason)
+	}
+	if result.Requeue && job.PressureStops+1 >= maximumPressureStops {
+		result = pressureCapped(result)
+	}
 	if result.Deferred {
 		if result.Stop {
 			if err = s.Pause(ctx, result.Reason); err != nil {
@@ -459,11 +474,12 @@ func (s Store) executeSelectedMode(ctx context.Context, seq uint64, owner string
 				return ErrOwner
 			}
 			current.Executing = false
+			current.Held = result.Reason
+			if result.Requeue {
+				current.PressureStops++
+			}
 			return nil
 		})
-	}
-	if result.Uncertain {
-		return fmt.Errorf("%w: %s", ErrActive, result.Reason)
 	}
 	receipt, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -489,15 +505,19 @@ type jobExecutor struct {
 	direct     bool
 }
 
-// RenderExecutor starts independent supervisors without a Game lane.
+// RenderExecutor starts a supervisor for each job Azazel's scheduler
+// claims. A CPU job's supervisor runs inside game's lane for its kind, so
+// it starts only when both measured room and the lane say yes.
 type RenderExecutor struct {
 	Store      Store
 	Executable string
+	// monitor is the host reading before each start; nil reads the host.
+	monitor Monitor
 }
 
 // Run runs job through the direct executor, without the Game handoff.
 func (r RenderExecutor) Run(ctx context.Context, job Job, out io.Writer) Result {
-	return (jobExecutor{Store: r.Store, Executable: r.Executable, direct: true}).Run(ctx, job, out)
+	return (jobExecutor{Store: r.Store, Executable: r.Executable, monitor: r.monitor, direct: true}).Run(ctx, job, out)
 }
 
 // Run starts the supervisor inside a Game lane, for library callers.
@@ -523,7 +543,7 @@ func (g jobExecutor) Run(ctx context.Context, j Job, out io.Writer) Result {
 		if ready {
 			result = g.runAdmitted(ctx, j, out)
 		}
-		if !result.Deferred || result.Stop || ctx.Err() != nil {
+		if !result.Deferred || result.Stop || result.Requeue || ctx.Err() != nil {
 			return result
 		}
 		select {
@@ -535,62 +555,115 @@ func (g jobExecutor) Run(ctx context.Context, j Job, out io.Writer) Result {
 
 // runAdmitted starts a supervisor after the host currently permits work.
 func (g jobExecutor) runAdmitted(ctx context.Context, j Job, out io.Writer) Result {
-	uncertain := func(err error) Result { return Result{Uncertain: true, Reason: err.Error()} }
-
-	var command *exec.Cmd
-	if g.direct {
-		command = exec.Command(g.Executable, "execute-owned", "--queue", g.Store.root, "--worker", j.Worker, strconv.FormatUint(j.Sequence, 10))
-	} else {
-		command = exec.Command(j.Files[1].Path, "lane", j.Request.Lane, "--", g.Executable, "execute",
-			"--queue", g.Store.root, "--worker", j.Worker, strconv.FormatUint(j.Sequence, 10))
-	}
-	command.Dir = j.Request.Directory
-	command.Env = slices.DeleteFunc(os.Environ(), func(s string) bool { return strings.HasPrefix(s, "GAME_LANES=") })
-	if !g.direct && j.Request.Lane == "gpu" && heldLane("gpu") == nil {
-		command = exec.Command(g.Executable, "execute", "--queue", g.Store.root, "--worker", j.Worker, strconv.FormatUint(j.Sequence, 10))
-		command.Dir, command.Env = j.Request.Directory, os.Environ()
-	}
+	command, laned := g.supervisorCommand(j)
 	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	command.Stdout, command.Stderr = out, out
+	receipt := g.Store.laneReceipt(j.Sequence)
+	if laned {
+		if err := os.Remove(receipt); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return Result{Deferred: true, Reason: "lane receipt: " + err.Error()}
+		}
+		command.Env = append(command.Env, laneReceiptVariable+"="+receipt)
+	}
 	if err := command.Start(); err != nil {
 		return Result{State: Failed, ExitCode: -1, Reason: err.Error()}
 	}
 	done := make(chan error, 1)
 	go func() { done <- command.Wait() }()
+	if laned {
+		if err := g.Store.recordLane(ctx, j, command.Process.Pid); err != nil {
+			fmt.Fprintf(out, "lane process record: %v\n", err)
+		}
+	}
+	var exited error
 	select {
 	case <-ctx.Done():
-		receipt, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		st, err := g.Store.Status(receipt)
-		if err != nil {
-			return uncertain(err)
-		}
-		current, err := st.job(j.Sequence)
-		if err != nil {
-			return uncertain(err)
-		}
-		if current.State != Running {
-			return current.Result
-		}
-		if !current.Executing {
-			return Result{Deferred: true, Reason: "worker stopped before execution"}
-		}
-		return uncertain(fmt.Errorf("worker stopped; supervisor retains attempt"))
-	case <-done:
+		return g.stopWaiting(j, command.Process.Pid, done)
+	case exited = <-done:
 	}
-	st, err := g.Store.Status(context.Background())
+	return g.Store.settle(j, exited, laned && receiptWritten(receipt))
+}
+
+// supervisorCommand is the process that supervises j, and whether it is
+// a game lane around execute-owned.
+func (g jobExecutor) supervisorCommand(j Job) (*exec.Cmd, bool) {
+	sequence := strconv.FormatUint(j.Sequence, 10)
+	environment := slices.DeleteFunc(os.Environ(), func(s string) bool { return strings.HasPrefix(s, "GAME_LANES=") })
+	var command *exec.Cmd
+	laned := false
+	switch {
+	case g.direct:
+		command, laned = g.ownedCommand(j)
+	case j.Request.Lane == "gpu" && heldLane("gpu") == nil:
+		command = exec.Command(g.Executable, "execute", "--queue", g.Store.root, "--worker", j.Worker, sequence)
+		environment = os.Environ()
+	default:
+		command = exec.Command(j.Files[1].Path, "lane", j.Request.Lane, "--", g.Executable, "execute",
+			"--queue", g.Store.root, "--worker", j.Worker, sequence)
+	}
+	command.Dir, command.Env = j.Request.Directory, environment
+	return command, laned
+}
+
+// stopWaiting answers a worker stop. A supervisor that has not started
+// the render is stopped with its group, a waiting game lane among them,
+// and the attempt is deferred; one that runs a render keeps it.
+func (g jobExecutor) stopWaiting(j Job, group int, done <-chan error) Result {
+	current, err := g.Store.current(j.Sequence)
+	if err != nil || current.State != Running || current.Executing {
+		return stoppedWorker(current, err)
+	}
+	stopped := stopGroup(group, done, Result{Deferred: true, Reason: "worker stopped before execution"})
+	if stopped.Uncertain {
+		return stopped
+	}
+	current, err = g.Store.current(j.Sequence)
+	if err != nil || current.State != Running || current.Executing {
+		return stoppedWorker(current, err)
+	}
+	return stopped
+}
+
+// stoppedWorker is a worker stop's result for an attempt that is no
+// longer waiting: its own result when finished, else fenced.
+func stoppedWorker(current Job, err error) Result {
+	switch {
+	case err != nil:
+		return Result{Uncertain: true, Reason: err.Error()}
+	case current.State != Running:
+		return current.Result
+	}
+	return Result{Uncertain: true, Reason: "worker stopped; supervisor retains attempt"}
+}
+
+// current reads the job at sequence, waiting at most five seconds.
+func (s Store) current(sequence uint64) (Job, error) {
+	receipt, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	st, err := s.Status(receipt)
 	if err != nil {
-		return uncertain(err)
+		return Job{}, err
+	}
+	job, err := st.job(sequence)
+	if err != nil {
+		return Job{}, err
+	}
+	return *job, nil
+}
+
+// settle reads the ledger after a supervisor exits: the job's result when
+// it finished, else what handback makes of what the supervisor left.
+func (s Store) settle(j Job, exited error, started bool) Result {
+	st, err := s.Status(context.Background())
+	if err != nil {
+		return Result{Uncertain: true, Reason: err.Error()}
 	}
 	finished, err := st.job(j.Sequence)
 	if err != nil {
-		return uncertain(err)
+		return Result{Uncertain: true, Reason: err.Error()}
 	}
 	if finished.State == Running {
-		if !finished.Executing && finished.Held != "" {
-			return Result{Deferred: true, Stop: st.Paused != "", Reason: finished.Held}
-		}
-		return uncertain(ErrActive)
+		return handback(st.Paused, *finished, exited, started)
 	}
 	return finished.Result
 }
@@ -604,6 +677,10 @@ func (s Store) hold(ctx context.Context, j Job, reason string) error {
 		}
 		if current.Worker != j.Worker || current.State != Running {
 			return ErrOwner
+		}
+		// Nothing to hold on means a laned attempt waits for its lane.
+		if reason == "" && !current.Executing && lanedJob(*current) {
+			reason = laneWait
 		}
 		current.Held = reason
 		return nil

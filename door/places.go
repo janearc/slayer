@@ -272,6 +272,7 @@ func (from placing) saidFilm(folder string, hasHome bool) places {
 	return made
 }
 
+// animationPath returns the movie output path when set and the GIF path otherwise.
 func (made places) animationPath() string {
 	if made.movie != "" {
 		return made.movie
@@ -279,6 +280,7 @@ func (made places) animationPath() string {
 	return made.gif
 }
 
+// animationLabel labels the selected animation output for user messages.
 func (made places) animationLabel() string {
 	if made.movie != "" {
 		return "movie"

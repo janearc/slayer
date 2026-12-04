@@ -172,6 +172,7 @@ func (event Event) Evaluate(light Light) (Paths, error) {
 	return Paths{density[0], density[1], density[2], density[3]}, nil
 }
 
+// pathEnergy computes per-path fibre weights from reflectance and absorbed transmission.
 func pathEnergy(reflectance, chord float64, absorption maths.Light) [4]maths.Light {
 	f := reflectance
 	a := 1 - f
@@ -194,6 +195,8 @@ func tail(trt, repeat float64) float64 {
 	return trt * repeat / (1 - repeat)
 }
 
+// between checks a closed interval for a scalar scattering parameter.
 func between(value, low, high float64) bool { return value >= low && value <= high }
 
+// complement returns the nonnegative cosine magnitude associated with a sine.
 func complement(sine float64) float64 { return math.Sqrt(max(0, 1-sine*sine)) }

@@ -434,6 +434,19 @@ func (stage *staging) gases() (map[string]planet.Gas, error) {
 // shelved is where a source is on the reader's shelf, once it is found
 // there as pinned.
 func (stage *staging) shelved(key string) (string, error) {
+	if read := stage.given.preparedSet; read != nil {
+		if ground, ok := read.Ground(); ok {
+			if catalogue := ground.Catalogue(); len(catalogue) != 0 {
+				asset, err := pinnedBundledAsset(key, "", "", catalogue)
+				if err != nil {
+					return "", err
+				}
+				if asset != nil {
+					return asset.path, nil
+				}
+			}
+		}
+	}
 	asset, err := pinnedAssetAt(key, "", filepath.Dir(stage.given.set), "")
 	if err != nil {
 		return "", err

@@ -71,3 +71,24 @@ func TestRebaseProfileBookKeepsTheSameFile(t *testing.T) {
 		t.Fatalf("rebased path %q: %v", got, err)
 	}
 }
+
+func TestRebaseCompanionProfilesRetainsLocalAndPackagedSources(t *testing.T) {
+	source := strings.Replace(addRecipeSource, "  recipes:\n", `  recipes:
+    vehicle: {vehicle: {file: vehicle.yaml}}
+    engine: {gadget-assembly: {file: '@builtin/propulsion/ge-lm2500.yaml'}}
+`, 1)
+	document := poseDraft(t, source)
+	root := t.TempDir()
+	from, to := filepath.Join(root, "library", "scene.yaml"), filepath.Join(root, "draft", "scene.yaml")
+	if err := document.RebaseProfileBooks(from, to); err != nil {
+		t.Fatal(err)
+	}
+	local, err := document.Value("scene", "recipes", "vehicle", "vehicle", "file")
+	if err != nil || filepath.Join(filepath.Dir(to), local) != filepath.Join(filepath.Dir(from), "vehicle.yaml") {
+		t.Fatalf("local profile %q: %v", local, err)
+	}
+	packaged, err := document.Value("scene", "recipes", "engine", "gadget-assembly", "file")
+	if err != nil || packaged != "@builtin/propulsion/ge-lm2500.yaml" {
+		t.Fatalf("packaged profile %q: %v", packaged, err)
+	}
+}

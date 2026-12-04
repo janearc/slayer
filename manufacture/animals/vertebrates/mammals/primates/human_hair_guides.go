@@ -21,6 +21,7 @@ type mediumGuides struct {
 	main, margin []mediumLock
 }
 
+// mediumGuideField builds the scalp guide field from the authored part and surface charts.
 func (spec ScalpHair) mediumGuideField(surface hair.Surface) (mediumGuides, error) {
 	field, err := hair.NewSurfaceGuides(hair.GuideFieldSpec{
 		Surface: surface,
@@ -120,6 +121,7 @@ func (spec ScalpHair) mediumHairlinePin(pins *hair.PinSurface, site hair.Site, e
 	return near
 }
 
+// mediumShape evaluates the guide reach and lift for one scalp position.
 func (spec ScalpHair) mediumShape(point, normal maths.Vec, inside, grain float64) mediumReach {
 	part := spec.mediumPart(point)
 	extent := mediumPartExtent(point)
@@ -138,10 +140,12 @@ func (spec ScalpHair) mediumShape(point, normal maths.Vec, inside, grain float64
 	}
 }
 
+// mediumPartExtent weights the front section of the part in the scalp chart.
 func mediumPartExtent(point maths.Vec) float64 {
 	return maths.Smooth(-.029, -.004, point.Z) * maths.Smooth(1.600, 1.646, point.Y)
 }
 
+// mediumSide maps the signed part distance to a scalp-side index.
 func mediumSide(part float64) int {
 	if part < 0 {
 		return 0

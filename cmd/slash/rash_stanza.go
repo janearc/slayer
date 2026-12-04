@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/janearc/slayer/rash/setdoc"
 	yaml "gopkg.in/yaml.v3"
 )
 
@@ -14,19 +15,23 @@ import (
 const splitHint = "rash: that looks like a stanza broken into words; " +
 	"quote it (rash \"$(taxa ...)\") or pipe it (taxa ... | rash WORDS)"
 
-// request is what a person asked: words, and a stanza the scene is to be
-// built around and that must come back unchanged.
+// request is what a person asked, with an optional source set and a
+// constructor stanza that must come back unchanged.
 type request struct {
-	words string
-	given map[string]any
+	words  string
+	given  map[string]any
+	source *setdoc.Document
 }
 
-// parseRequest reads the arguments and what was piped in. A piped text
+// parseRequest redirects engineering questions before interpreting scene input. Piped text
 // must be a stanza. Arguments are words, unless they are one stanza,
 // which is a quoted argument. Anything that looks like a stanza and does
 // not parse as one is refused with the hint.
 func parseRequest(args []string, piped string) (request, error) {
 	words := strings.TrimSpace(strings.Join(args, " "))
+	if err := engineeringQuestion(words); err != nil {
+		return request{}, err
+	}
 	piped = strings.TrimSpace(piped)
 	if piped != "" {
 		given, ok := asStanza(piped)

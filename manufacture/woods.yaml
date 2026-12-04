@@ -1,0 +1,93 @@
+# The wooden finishes an assembly's solid may name, as numbers. Each
+# gives its wood's colour as a colorimeter reads it, CIE 1976 L*a*b*
+# under D65, and how far one board strays from that, one standard
+# deviation of each of the three; the late wood of its rings against its
+# early wood; and how it gives back light: either gloss, slayer's share
+# of Schlick's mirror, or gloss-60, what a 60 degree gloss meter read on
+# it (ISO 2813 units), which makes a rough surface that reads the same.
+#
+# late is picked for every wood: the ratio the old Oak and OakLate
+# swatches had, (0.36, 0.23, 0.12) over (0.62, 0.45, 0.27), which drew
+# the rings well. Index 1.5 is picked, glass's: no oil's or wood's own
+# was read. Satin is picked.
+woods:
+  - name: oak
+    says: unfinished oak, planed and sanded, the wood as it is sawn
+    lab: [63.3, 8.03, 23.42]
+    spread: [1.16, 0.23, 0.6]
+    late: [0.581, 0.511, 0.444]
+    gloss: 0.08
+    kind: measured
+    source: >-
+      colour and spread: European oak (Quercus sp.), untreated control O0,
+      n = 10, X-Rite SP64, in A. Rozanska, W. Korycinski, K. Kalinowski,
+      I. Burawska and P. Borysiuk, Surface performance of oak wood treated
+      with selected oil-based finishing systems, Materials 19(22), 4781
+      (2026), doi 10.3390/ma19224781, table 2; gloss picked, the old oak's,
+      a share of Schlick's mirror the graphics processor draws too
+  - name: oiled-oak
+    says: oak oiled with linseed oil, warmer and deeper than unfinished, a satin sheen at a glancing look
+    lab: [50.56, 12.2, 25.97]
+    spread: [1.66, 0.3, 0.92]
+    late: [0.581, 0.511, 0.444]
+    gloss-60: 2.85
+    index: 1.5
+    satin: 0.35
+    kind: measured
+    source: >-
+      colour, spread and 60 degree gloss: European oak (Quercus sp.) with
+      linseed oil, O1, n = 10, X-Rite SP64 and an Erichsen Picogloss 503 to
+      ISO 2813, in A. Rozanska, W. Korycinski, K. Kalinowski, I. Burawska
+      and P. Borysiuk, Surface performance of oak wood treated with
+      selected oil-based finishing systems, Materials 19(22), 4781 (2026),
+      doi 10.3390/ma19224781, table 2; index and satin picked
+  - name: steamed-oak
+    says: oak darkened by saturated steam, a brown grey, for beams and trusses
+    lab: [47.5, 9.4, 17.1]
+    spread: [2.1, 0.5, 1.1]
+    late: [0.581, 0.511, 0.444]
+    gloss-60: 3.44
+    index: 1.5
+    kind: measured
+    source: >-
+      colour and spread: Quercus robur steamed at 137.5 C for 7.5 h, mode
+      III, Konica Minolta CR-10 under D65, in L. Dzurenda, The shades of
+      color of Quercus robur L. wood obtained through the processes of
+      thermal treatment with saturated water vapor, BioResources 13(1),
+      1525-1533 (2018); gloss picked, Rozanska et al.'s untreated oak's
+      (Materials 19(22), 4781, 2026), as steamed oak's was not measured
+  - name: weathered-oak
+    says: the silver grey that oak left out of doors goes
+    lab: [54.8, 0, 3]
+    spread: [0, 0, 0]
+    late: [0.46, 0.46, 0.46]
+    gloss: 0.02
+    kind: picked
+    source: >-
+      picked by eye, not measured: the old weathered oak's early and late
+      wood, (0.26, 0.25, 0.23) and (0.12, 0.115, 0.105), written as the
+      Lab of their mean
+  - name: cask-oak
+    says: seasoned white oak, dark at the growth rings and varied from cask to cask
+    lab: [54, 11, 23]
+    spread: [4.5, 1.1, 2.1]
+    late: [0.55, 0.48, 0.42]
+    gloss: 0.045
+    kind: picked
+    source: by eye for the distillery casks, using the unfinished and oiled oak entries as colour references
+  - name: cask-head-oak
+    says: paler oak head boards with a dry finish
+    lab: [61, 9, 22]
+    spread: [3.5, 0.9, 1.7]
+    late: [0.62, 0.56, 0.52]
+    gloss: 0.035
+    kind: picked
+    source: by eye for the distillery cask heads and handling marks
+  - name: scuffed-floor-oak
+    says: oak worn to a low sheen along the stillhouse working aisle
+    lab: [57, 9, 18]
+    spread: [3, 0.7, 1.8]
+    late: [0.64, 0.59, 0.54]
+    gloss: 0.035
+    kind: picked
+    source: by eye between the unfinished and oiled oak entries, with lighter grain contrast in the traffic lane

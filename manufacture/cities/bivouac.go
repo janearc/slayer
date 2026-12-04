@@ -288,10 +288,10 @@ func (dress bivouacDress) kit() []placedElement {
 	for _, side := range []float64{kerbSide, offSide} {
 		across := -kit.bootOffset + side*(kit.gap/half+kit.bootWidth/half)
 		foot := maths.V(across-kit.bootWidth/half, 0, kit.bootAt)
-		parts = append(parts, part("sole", sole, clothes.of(roleBoot),
-			standingAt(foot)),
-			part("upper", upper, clothes.of(roleBoot),
-				standingAt(foot.Add(maths.V(0, kit.sole, 0)))))
+		upperOrigin := foot.Add(maths.V(0, kit.sole, 0))
+		solePart := part("sole", sole, clothes.of(roleBoot), standingAt(foot))
+		upperPart := part("upper", upper, clothes.of(roleBoot), standingAt(upperOrigin))
+		parts = append(parts, solePart, upperPart)
 	}
 	return parts
 }

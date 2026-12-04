@@ -138,7 +138,8 @@ func TestSkinMarksNeedNothingBeyondASeed(t *testing.T) {
 			t.Errorf("scarRake %v: %v", scarRake, err)
 		}
 	}
-	if freckledFace(maths.V(5, 5, 5), 0) != 0 || blemishedFace(maths.V(5, 5, 5), 0) != 0 {
+	outside := maths.V(5, 5, 5)
+	if (freckleRegion{}).Coverage(outside, 0) != 0 || (blemishRegion{}).Coverage(outside, 0) != 0 {
 		t.Fatal("marks lie away from the body")
 	}
 }

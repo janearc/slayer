@@ -162,6 +162,7 @@ func (work *Workspace) setupPlay() {
 	work.viewer.playKey = work.playKey
 }
 
+// selectWorkingObject updates the selection and synchronizes its object controls.
 func (work *Workspace) selectWorkingObject(id string) {
 	work.fullCancellationNote = ""
 	work.play.selected = id
@@ -499,6 +500,7 @@ func (work *Workspace) playLayout() widget.Widget {
 	return primitives.VBox(children...).Gap(8).Background(appearance.Ground)
 }
 
+// showWorkingDetails opens the staging details for the current working view.
 func (work *Workspace) showWorkingDetails() {
 	detail, notice := work.diagnostic, work.workingNotice()
 	if detail == work.working.notice {
@@ -583,6 +585,7 @@ func (work *Workspace) placementChoices() (labels, ids []string) {
 	return labels, ids
 }
 
+// placementPicker builds the selector with the current placement highlighted.
 func (work *Workspace) placementPicker(labels, ids []string) widget.Widget {
 	selected := slices.Index(ids, work.play.selected)
 	choice := dropdown.New(dropdown.Items(labels...), dropdown.Selected(selected), dropdown.PainterOpt(appearance.DropdownPainter{Theme: work.theme, Size: work.size}), dropdown.OnChange(func(index int, _ string) {

@@ -80,6 +80,7 @@ procedural assemblies. its [dimensions](../../../../manufacture/voyager-numbers.
 record their provenance, and its [finishes](../../../../manufacture/voyager-looks.csv)
 record appearance choices. the Cassini and New Horizons kinds use adapted
 NASA meshes. their source records describe the inputs and material choices.
+
 [Cassini source record](../../../../manufacture/cassini-huygens/SOURCES.md),
 [New Horizons source record](../../../../manufacture/new-horizons/SOURCES.md)
 

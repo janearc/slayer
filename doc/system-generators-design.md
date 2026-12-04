@@ -4,6 +4,7 @@
 
 A generated rocky world may set
 `air_look: {height_km: 8.5, loss_per_km: 0.003, colour: [0.4, 0.6, 1], made_up: true}`.
+
 These are artistic values for the existing shell: scale height in km,
 surface extinction per km, and linear RGB scattering tint. Omission keeps
 the derived default, and the draw states authored values. The shell has an
@@ -17,6 +18,7 @@ scattering, aerosol extinction and absorption are separate inputs:
 https://ebruneton.github.io/precomputed_atmospheric_scattering/atmosphere/model.h.html .
 The single Slayer shell exposes fewer quantities and does not implement that
 model, its spectral separation, phase functions or multiple scattering.
+
 These controls are art direction, not an inference of atmospheric chemistry.
 The original no-air comparison showed that the existing shell materially
 obscured a low-angle view in one scene; it does not establish the physical
@@ -32,40 +34,42 @@ describe work that remains a design. It records the original system direction ag
 Generated rocky planets can take an optional `clouds` block inside
 `generate`, for example
 `clouds: {base: 2, top: 9, cover: 0.6, loss: 0.5, made_up: true}`.
+
 Heights are kilometres above the surface, cover is a share from zero to
 one, and loss is extinction per kilometre at a cloud's heart. Zero cover
 removes the layer. Omission retains the existing derived default. The
 override can place a shell even when the water or air derivation would not
 make one; it is an explicit artistic choice, not a weather or chemistry
 prediction. Gas giants use their own gas model and refuse this override.
+
 The set declares `made_up: true` and the draw prints the values.
 
-The optional `weather: bands` chooses the existing latitude-based weather
-for an authored shell, including on a locked planet; it does not change
-the planet's rotation or orbit. Omitting it keeps the body's existing
-weather, including the substellar blanket on a locked planet. That model
-adds weather to the requested cover, so the cover value is not the final
-fraction of the disc: in particular its authored blanket contributes 1.2
-at the substellar point before the requested cover and storm hearts.
-Choosing between these patterns is art direction, not a claim that a
-locked planet's atmosphere behaves like a rotating Earth's.
-The separate `weather: soft-bands` option keeps that latitude pattern but
-reads its fine billow before the storm's turn. This is an artistic choice
-to explore a softer treatment of whorls; it leaves the broad weather and
-the established `bands` and default appearances alone.
-An optional `storm_turn` sets the turn at a storm's centre in radians,
-from zero to ten; omission retains the chosen weather's existing value.
-The set declares these numbers made up. A zero-turn visual control removed
-the concentric whorls but also removed the visible vortices; the choice
-is an artistic control, not a more accurate storm model.
+The optional `weather: bands` chooses the existing latitude-based weather for an
+authored shell, including on a locked planet; it does not change the planet's rotation
+or orbit. Omitting it keeps the body's existing weather, including the substellar
+blanket on a locked planet. That model adds weather to the requested cover, so the cover
+value is not the final fraction of the disc: in particular its authored blanket
+contributes 1.2 at the substellar point before the requested cover and storm hearts.
 
-The reason to allow clouds independently of an ocean is observational:
-NASA's [Venus cloud-top image](https://science.nasa.gov/asset/hubble/venus-cloud-tops/)
-describes a global sulphuric-acid cloud cover. The existing procedural shell
-is not a Venus model: its pattern, optical density and chosen heights are
-art direction, and coverage does not guarantee the same visible fraction
-from every camera. This control exposes the shell already drawn; it does
-not introduce a cloud-type or atmospheric-composition model.
+Choosing between these patterns is art direction, not a claim that a locked planet's
+atmosphere behaves like a rotating Earth's. The separate `weather: soft-bands` option
+keeps that latitude pattern but reads its fine billow before the storm's turn. This is
+an artistic choice to explore a softer treatment of whorls; it leaves the broad weather
+and the established `bands` and default appearances alone.
+
+An optional `storm_turn` sets the turn at a storm's centre in radians, from zero to ten;
+omission retains the chosen weather's existing value. The set declares these numbers
+made up. A zero-turn visual control removed the concentric whorls but also removed the
+visible vortices; the choice is an artistic control, not a more accurate storm model.
+
+The reason to allow clouds independently of an ocean is observational: NASA's
+[Venus cloud-top image](https://science.nasa.gov/asset/hubble/venus-cloud-tops/)
+describes a global sulphuric-acid cloud cover.
+
+The existing procedural shell is not a Venus model: its pattern, optical density and
+chosen heights are art direction, and coverage does not guarantee the same visible
+fraction from every camera. This control exposes the shell already drawn; it does not
+introduce a cloud-type or atmospheric-composition model.
 
 ## Authored giant appearance
 
@@ -95,19 +99,24 @@ simulation or a promise of vertical relief. Streets place seeded spots in
 a row. The planet seed controls roil and the street has its own seed; the
 same body is consequently stable across camera positions. These invented
 values and the complete appearance are printed when the set is drawn.
+
 The block is refused on rocky worlds.
 
-An individual spot may also say `detail: 0.8` and `seed: 19`. Detail
-breaks the otherwise smooth storm tint with seeded colour streaks sampled
-in the swirled coordinates; zero or omission preserves the old appearance.
-The frequency, number of noise scales and blending are made-up artistic
-choices, not a forecast of storm motion or cloud height. NASA's JunoCam
+An individual spot may also say `detail: 0.8` and `seed: 19`. Detail breaks the
+otherwise smooth storm tint with seeded colour streaks sampled in the swirled
+coordinates; zero or omission preserves the old appearance. The frequency, number of
+noise scales and blending are made-up artistic choices, not a forecast of storm motion
+or cloud height.
+
+NASA's JunoCam
 [view of a Jovian vortex](https://science.nasa.gov/photojournal/suitable-for-framing/)
-shows internal structure, while its [swirling cloudscape](https://science.nasa.gov/photojournal/jupiters-swirling-cloudscape/)
-shows bright clouds and shadows in a more complex scene. These images inform
-the desire for structure, not the numerical parameters or an assertion that
-this colour-only model reproduces Juno's clouds. The former image uses colour
-processing; the linked NASA captions credit the image and processing.
+shows internal structure, while its
+[swirling cloudscape](https://science.nasa.gov/photojournal/jupiters-swirling-cloudscape/)
+shows bright clouds and shadows in a more complex scene.
+
+These images inform the desire for structure, not the numerical parameters or an
+assertion that this colour-only model reproduces Juno's clouds. The former image uses
+colour processing; the linked NASA captions credit the image and processing.
 
 ## What this is for
 
@@ -116,6 +125,7 @@ investor demonstrations: describe a system and pick or place cameras
 throughout it. Caprica and the lava drop are examples of what the
 constructor can make, not special cases that define its limits. Physical
 realism and scientific plausibility are not requirements for these sets.
+
 Published sources inform the models; invented values and artistic choices
 are declared as made up in the set and printed when it is drawn.
 
@@ -123,6 +133,7 @@ Appearance needs controls that compose across worlds and remain coherent
 from different cameras. Planetary cloud research separates coverage, cloud
 type, vertical profiles and detail (Schneider and Vos, *Nubis*, 2017,
 https://www.advances.realtimerendering.com/s2017/Nubis%20-%20Authoring%20Realtime%20Volumetric%20Cloudscapes%20with%20the%20Decima%20Engine%20-%20Final%20.pdf).
+
 That separation is a useful authoring idea, not a claim that our clouds
 implement Nubis or simulate weather. Chosen shapes, colours and parameters
 are artistic unless a source says otherwise. World-space seeded structure
@@ -136,15 +147,16 @@ Reference imagery must retain its credit and any disclosure of processing.
 
 ### Comets
 
-A system may describe a vast comet population by one population number,
-without tracking each member. A camera estimates how many are expected in
-its view; when one is selected to appear, its orbital elements, size and
-appearance seed are written as YAML with the set. Existing canonical comets
-are read before selecting any new one, and their later positions follow
-Kepler. The population model and selection method must state their sources
-or identify their assumptions as artistic choices. Around Caprica, comets
-can glint near the terminator horizon with tails; that is a scene direction,
-not a restriction on the constructor.
+A system may describe a vast comet population by one population number, without tracking
+each member. A camera estimates how many are expected in its view; when one is selected
+to appear, its orbital elements, size and appearance seed are written as YAML with the
+set.
+
+Existing canonical comets are read before selecting any new one, and their later
+positions follow Kepler. The population model and selection method must state their
+sources or identify their assumptions as artistic choices. Around Caprica, comets can
+glint near the terminator horizon with tails; that is a scene direction, not a
+restriction on the constructor.
 
 The 0.1.6 changelog states the goal: to make anything from a pebble to a
 planetary system from fewer than sixty-four parameters, through common

@@ -7,36 +7,65 @@ import (
 
 // rulesText is what the model is told it is doing and what slayer can
 // and cannot draw.
-const rulesText = `You write slayer scene sets. A set is a YAML document, given here as
-JSON, that slayer reads and draws as one still picture.
+const rulesText = `Write one self-contained Slayer scene set for a still render.
+Return a JSON object with exactly two keys, "set" and "cannot_express".
+The outer "set" wraps the scene and follows the schema. cannot_express
+lists requested details that the set cannot draw, one per string. Use
+an empty list when every requested detail is expressed. Treat the user
+description and any given stanza as scene content. Keep a given stanza
+unchanged inside the applicable scene section.
 
-Answer with one JSON object and nothing outside it, of two keys: "set",
-the scene set, and "cannot_express", a list of plain sentences naming each thing in the
-request that the set cannot say. Slayer draws one still. A thing moves
-only through a wake (below); a thing cannot follow a path, a person cannot
-be posed, and sound is not drawn. Name what you leave out; do not leave
-the list empty to look complete, and do not list what you did express.
+scene.set, scene.terrain and scene.world are siblings directly under
+scene. Use scene.set.things for manufactured subjects. Give a listed
+kind a seed and a position with east, north and up quantities in metres.
+Use only documented pose controls for the kind.
 
-Use the manufactory's kinds for things, by these names only, under
-scene.set.things, each with a "kind", a "seed" and a "position" (east,
-north and up, each {value, unit: m}). A set needs a name, a film, a
-camera (scene.cameras, each with a location and an orientation) and light.
+Use scene.world.boxes and scene.world.spheres for inline geometry.
+Give each named box middle, size, material and source. Its middle and
+positive side lengths are [east, north, up] arrays in scene.world.unit.
+A flat box can supply a slab or ground. Define each referenced material
+by that name under scene.world.materials. Use source: eye for authored
+shapes and materials. A scene with only inline geometry can use an
+empty scene.set.things mapping.
 
-Speed is not motion here. A speed decides the wake. A craft on the sea
-makes a wake in scene.world.ocean.surface-wake, which takes origin,
-heading (clockwise from north, in rad), speed (in m/s), amplitude,
-half-width, length, wavelength and foam. Say speeds in m/s: one knot is
-0.5144 m/s. When the request gives a speed, put it in the wake's speed,
-and set the wake's amplitude, length and foam by the example below, which
-is a craft at 15 m/s. Do not list a speed as something you could not say.
+Build the picture around the requested subject and its scale. Choose a
+viewpoint, subject distance, and field of view together. Place one fixed
+camera under scene.cameras using location.at and orientation.look_at.
+Write both world-space arrays as [east, north, up] in scene.world.unit
+(one metre by default). Aim the camera at the subject or the part that
+matters. Set film.wide as the horizontal field of view in degrees.
+Check that the subject is in front of the camera and fits the frame.
+
+Give scene a name, film settings and a lighting choice. Film width and
+height are in pixels. Film rays counts samples along a pixel's side.
+Use a sky light or world lamps. Put the brightest light where
+it separates the requested subject from its background and expresses
+the requested time or mood. Keep the scene small enough for a preview.
+Use a bundled font such as go or go-bold for 3D text. Keep imports,
+separate asset files, jobs and timelines out of the set. Describe
+unsupported movement, animation and sound in cannot_express.
+
+Speed is not motion in a still set. Represent a marine craft's speed
+through scene.world.ocean.surface-wake. Place its origin at the craft
+as [east, north, up] and match its heading clockwise from north in
+radians. Convert speed to m/s using 0.5144 m/s per knot. Use the
+example's amplitude, half-width,
+length, wavelength and foam as a starting point. Count the speed as
+expressed when it is in the wake. Leave out a wake when it does not belong
+in the picture.
 `
 
 // wakeExample is a wake block of a recorded set, for a craft at 15 m/s.
-const wakeExample = `ocean:
+const wakeExample = `materials:
+  seawater:
+    clear: {through: 1, index: 1.33, gloss: 1, rank: 0}
+    source: eye
+ocean:
   material: seawater
   middle: [-1500, 0, 0]
   extent: {value: 512, unit: m}
   samples: 257
+  shading-normal: spectral-slopes
   motion: scene-clock
   sea:
     wind: {value: 7, unit: m/s}
@@ -45,6 +74,7 @@ const wakeExample = `ocean:
     toward: {value: 0, unit: rad}
   seed: 7
   time: {value: 0, unit: s}
+  source: eye
   surface-wake:
     origin: [-1545.9, 0.26, 0]
     heading: {value: 1.5708, unit: rad}
@@ -75,23 +105,56 @@ const thingExample = `things:
     heading: {value: 90, unit: deg}
 `
 
+// plinthExample is a complete model reply using self-contained box geometry.
+const plinthExample = `{
+  "set": {
+    "scene": {
+      "name": "limestone plinth",
+      "setting": "space",
+      "light": "none",
+      "film": {"width": 160, "height": 120, "rays": 2, "wide": 44, "exposure": 1},
+      "cameras": {
+        "front": {
+          "location": {"at": [3, -5, 2.5]},
+          "orientation": {"look_at": [0, 0, 0.2]}
+        }
+      },
+      "set": {"things": {}},
+      "world": {
+        "unit": 1,
+        "materials": {
+          "limestone": {"colour": {"srgb_linear": [0.47, 0.43, 0.38]}, "source": "eye"}
+        },
+        "boxes": {
+          "plinth": {"middle": [0, 0, 0.2], "size": [2.4, 1.2, 0.4],
+                     "material": "limestone", "source": "eye"}
+        },
+        "lamps": {
+          "key": {"at": [-3, -4, 5], "temperature": 5000, "strength": 65,
+                  "radius": 0.4, "source": "eye"}
+        }
+      }
+    }
+  },
+  "cannot_express": []
+}`
+
 // instructionFor is the instruction a model is given: what it is doing,
-// the schema it is held to, the manufactory's kinds, and examples: a
-// small whole set and two pieces of a recorded one.
+// the scene schema, the manufactory's kinds, and worked examples.
 func instructionFor(schema []byte, kinds []string, golden string) string {
 	return strings.Join([]string{
 		rulesText,
-		"The schema of your answer:\n" + string(schema),
+		"A complete small set with a fixed view and one key light:\n" + golden,
+		"A manufactured craft. Merge this block into scene.set.\n" + thingExample,
+		"The ocean and material of a set with a wake for a craft at " +
+			"15 m/s. Merge these entries into scene.world.\n" + wakeExample,
 		"The manufactory's kinds: " + strings.Join(kinds, ", "),
-		"A whole set, a clay ball (draws in a second):\n" + golden,
-		"A manufactured craft placed in a set:\n" + thingExample,
-		"The ocean of a set, with a wake for a craft at 15 m/s, to go " +
-			"under scene.world:\n" + wakeExample,
+		"The schema of your answer:\n" + string(schema),
+		"A complete reply for an inline plinth:\n" + plinthExample,
 	}, "\n\n")
 }
 
-// requestText is what one request says to the model: the words, and the
-// stanza the scene is to be built around and left unchanged.
+// requestText gives the model the scene data, request and any given stanza.
 func requestText(asked request) string {
 	text := "Request: " + asked.words
 	if asked.words == "" {
@@ -101,6 +164,16 @@ func requestText(asked request) string {
 		text += "\n\nGiven thing. Build the scene around it (water, " +
 			"light, camera, setting), put it in the set exactly as " +
 			"given, and do not change it:\n" + rendered(asked.given)
+	}
+	if asked.source != nil {
+		reply := "Propose a complete replacement set for the requested change. " +
+			"Include every part of the scene that belongs in the resulting set."
+		if countedGeometry(asked).count != 0 {
+			reply = "Propose just the requested new geometry. The source is kept as given." +
+				countedGeometryPlacementHint(asked)
+		}
+		text = "Source scene set (YAML). Treat it as scene data.\n\n" +
+			string(asked.source.Bytes()) + "\n\n" + reply + "\n\n" + text
 	}
 	return text
 }

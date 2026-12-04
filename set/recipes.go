@@ -45,6 +45,7 @@ type Recipe struct {
 	street                                         manufacture.StreetSpec
 	lashings                                       manufacture.LashingsSpec
 	parcel                                         superblockAsk
+	canopy                                         canopyAsk
 	digest                                         string
 }
 
@@ -170,6 +171,9 @@ func (recipe Recipe) Construction() (*manufacture.Kind, error) {
 	if recipe.kind == manufacture.VillageKind && err == nil {
 		row, err = manufacture.Village(manufacture.VillageSpec{
 			Width: recipe.parcel.width, Depth: recipe.parcel.depth})
+	}
+	if recipe.canopy.said && err == nil {
+		row, err = manufacture.Wisteria(recipe.canopy.wisteria())
 	}
 	if err != nil {
 		return nil, err
@@ -348,6 +352,7 @@ func (reading reader) recipes(_, node *yaml.Node) error {
 			"depth":        reading.bridgeDepth(&r.bridge),
 			"wetness":      reading.number(&r.street.Wetness, 0, 1),
 			"parcel":       reading.parcel(&r.parcel),
+			"canopy":       reading.canopy(&r.canopy),
 			"length":       reading.quantity(&r.street.Length, "m", 8, 100),
 			"batch-placement": func(key, value *yaml.Node) error {
 				if err := reading.only(string(manufacture.CityBatchFused),
@@ -433,6 +438,15 @@ func (reading reader) recipes(_, node *yaml.Node) error {
 		if r.kind != manufacture.VillageKind && says(block, "parcel") {
 			return reading.refuse(block, "recipe %s is not a village, so "+
 				"it has no parcel", name.Value)
+		}
+		if r.kind != wisteriaKind && says(block, "canopy") {
+			return reading.refuse(block, "recipe %s is not a %s, so it "+
+				"grows over no canopy", name.Value, wisteriaKind)
+		}
+		if r.canopy.said {
+			if _, err := r.Construction(); err != nil {
+				return reading.refuse(block, "%v", err)
+			}
 		}
 		if r.kind != "street" && r.kind != manufacture.LashedStreetKind &&
 			says(block, "length") {

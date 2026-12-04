@@ -255,8 +255,7 @@ func (drawing *drawer) facade(at place, shape massShape,
 	if drawing.level == demoLevel {
 		finish, rooms = drawing.finish(), drawing.rooms()
 		fixtures = drawing.fixtures(at)
-		iron = paint("iron", drawing.pick("iron-colour",
-			drawing.options("iron-colour"), at))
+		iron = paint("iron", drawing.optionAt("iron-colour", at))
 	}
 	return facade{Width: shape.width, Height: height, Level: drawing.level,
 		Finish: finish, Rooms: rooms, Fixtures: fixtures, Iron: iron,

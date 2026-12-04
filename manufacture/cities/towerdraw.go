@@ -127,8 +127,8 @@ func (tower *Tower) core(index int, looks towerLooks, base float64) []placedElem
 	if !(rise > 0) {
 		return nil
 	}
-	return []placedElement{put("core", Box{side, rise, side}, looks.plant,
-		maths.V(shaft.Centre.X-side/2, base, shaft.Centre.Z-side/2))}
+	return []placedElement{putAt("core", Box{side, rise, side}, looks.plant,
+		shaft.Centre.X-side/2, base, shaft.Centre.Z-side/2)}
 }
 
 // baseHeight is the height of the podium the shafts stand on: for a single
@@ -166,9 +166,9 @@ func (tower *Tower) podium(looks towerLooks, height float64) []placedElement {
 	}
 	left := first.Centre.X - radius - margin
 	right := last.Centre.X + last.radius() + margin
-	return []placedElement{put("podium", Box{right - left, height,
+	return []placedElement{putAt("podium", Box{right - left, height,
 		2 * (deep + margin)}, looks.podium,
-		maths.V(left, 0, -deep-margin))}
+		left, 0, -deep-margin)}
 }
 
 // shaftParts is a shaft's spine, if it is nested, and a node for each of
@@ -256,9 +256,9 @@ func (tower *Tower) spine(index int, looks towerLooks,
 	}
 	var parts []placedElement
 	for _, corners := range plan {
-		parts = append(parts, put("spine", prism{Bottom: polygon{corners},
+		parts = append(parts, putAt("spine", prism{Bottom: polygon{corners},
 			Top: polygon{corners}, Height: float64(storeys) *
-				tower.storeyHeight()}, looks.podium, maths.V(0, base, 0)))
+				tower.storeyHeight()}, looks.podium, 0, base, 0))
 	}
 	return parts, nil
 }
@@ -295,9 +295,9 @@ func (tower *Tower) body(bottom, top [][]outlineCorner, base, height float64,
 		if err != nil {
 			return nil, err
 		}
-		parts = append(parts, put(name, prism{Bottom: polygon{low},
+		parts = append(parts, putAt(name, prism{Bottom: polygon{low},
 			Top: polygon{high}, Height: height}, looks.body,
-			maths.V(0, base, 0)))
+			0, base, 0))
 	}
 	return parts, nil
 }
@@ -378,12 +378,12 @@ func (tower *Tower) bridges(looks towerLooks, base float64) []placedElement {
 		to, _, _ := tower.Shafts[index+1].extent(at, base, storey)
 		left, long := from-lap, to-from+2*lap
 		parts = append(parts,
-			put("bridge", Box{long, height, deep}, looks.glass,
-				maths.V(left, at, -deep/2)),
-			put("bridge plate", Box{long, plate, deep}, looks.grid,
-				maths.V(left, at+height, -deep/2)),
-			put("bridge plate", Box{long, plate, deep}, looks.grid,
-				maths.V(left, at-plate, -deep/2)))
+			putAt("bridge", Box{long, height, deep}, looks.glass,
+				left, at, -deep/2),
+			putAt("bridge plate", Box{long, plate, deep}, looks.grid,
+				left, at+height, -deep/2),
+			putAt("bridge plate", Box{long, plate, deep}, looks.grid,
+				left, at-plate, -deep/2))
 	}
 	return parts
 }
@@ -403,8 +403,8 @@ func (tower *Tower) deck(looks towerLooks, base float64) []placedElement {
 	overhang := drawing.fixed("deck-overhang")
 	thick := drawing.fixed("deck-thickness")
 	left, right = left-overhang, right+overhang
-	parts := []placedElement{put("deck", Box{right - left, thick, 2 * deep},
-		looks.grid, maths.V(left, top, -deep))}
+	parts := []placedElement{putAt("deck", Box{right - left, thick, 2 * deep},
+		looks.grid, left, top, -deep)}
 	return append(parts, tower.beacons(looks, top+thick, []maths.Vec{
 		maths.V(left, 0, -deep), maths.V(right, 0, deep)})...)
 }
@@ -421,8 +421,8 @@ func (tower *Tower) beacons(looks towerLooks, height float64,
 	size := drawing.fixed("beacon-size")
 	var lamps []placedElement
 	for _, place := range at {
-		lamps = append(lamps, put("beacon", Box{size, size, size},
-			looks.beacon, maths.V(place.X-size/2, height, place.Z-size/2)))
+		lamps = append(lamps, putAt("beacon", Box{size, size, size},
+			looks.beacon, place.X-size/2, height, place.Z-size/2))
 	}
 	return lamps
 }

@@ -35,6 +35,8 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/charmbracelet/x/ansi"
+
 	"golang.org/x/sys/unix"
 	"golang.org/x/term"
 )
@@ -424,17 +426,13 @@ func footLines(lines []string, cols, rows int) string {
 func statusLine(text string, cols, rows int) string {
 	var line strings.Builder
 	fmt.Fprintf(&line, "%s\x1b[%d;1H%s", wrapOff, rows, resetSGR)
-	written := 0
-	for _, char := range text {
-		if written == cols {
-			break
+	plain := strings.Map(func(char rune) rune {
+		if unicode.IsPrint(char) || char == '\u200d' {
+			return char
 		}
-		if !unicode.IsPrint(char) {
-			continue
-		}
-		line.WriteRune(char)
-		written++
-	}
+		return -1
+	}, text)
+	line.WriteString(ansi.Truncate(plain, cols, ""))
 	line.WriteString(eraseRest + wrapOn)
 	return line.String()
 }

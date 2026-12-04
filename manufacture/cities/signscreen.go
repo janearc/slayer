@@ -53,8 +53,7 @@ func (job signJob) screenRows(mount signMount) []textLine {
 		at := job.at
 		at.Storey = row
 		lines = append(lines, textLine{words: job.word("screen-line", at),
-			neon: drawing.pick("sign-neon", drawing.options("sign-neon"),
-				at)})
+			neon: drawing.optionAt("sign-neon", at)})
 	}
 	for row := range lines {
 		span, err := setter.width(lines[row].words)
@@ -81,8 +80,8 @@ func (job signJob) ledFace(plan facePlan) ([]placedElement, error) {
 	glass := job.shining("screen", tint.Name, colourOf(tint),
 		"sign-screen-glow")
 	parts := []placedElement{job.slab(plan, job.steel),
-		put("screen face", Box{plan.wide - 2*bezel, plan.high - 2*bezel, skin},
-			glass, maths.V(bezel, bezel, 0))}
+		putAt("screen face", Box{plan.wide - 2*bezel, plan.high - 2*bezel, skin},
+			glass, bezel, bezel, 0)}
 	parts = append(parts, job.trims(plan, bezel,
 		drawing.fixed("sign-box-lip"), job.frame)...)
 	parts = append(parts, job.tiles(plan, bezel, skin)...)
@@ -117,24 +116,23 @@ func (job signJob) tiles(plan facePlan, bezel, skin float64) []placedElement {
 	up := max(1, int(math.Round(high/drawing.fixed("sign-tile-high"))))
 	var parts []placedElement
 	for index := 1; index < across; index++ {
-		parts = append(parts, put("sign seam", Box{seam, high, out},
-			job.steel, maths.V(bezel+wide*float64(index)/float64(across)-
-				seam/half, bezel, skin)))
+		parts = append(parts, putAt("sign seam", Box{seam, high, out},
+			job.steel, bezel+wide*float64(index)/float64(across)-
+				seam/half, bezel, skin))
 	}
 	for index := 1; index < up; index++ {
-		parts = append(parts, put("sign seam", Box{wide, seam, out},
-			job.steel, maths.V(bezel, bezel+high*float64(index)/
-				float64(up)-seam/half, skin)))
+		parts = append(parts, putAt("sign seam", Box{wide, seam, out},
+			job.steel, bezel, bezel+high*float64(index)/
+				float64(up)-seam/half, skin))
 	}
 	dead := plan.darkOne(wearPanel, across*up)
 	if dead < 0 {
 		return parts
 	}
 	tileWide, tileHigh := wide/float64(across), high/float64(up)
-	return append(parts, put("sign dead tile", Box{tileWide - seam,
-		tileHigh - seam, out}, job.unlit("tile"), maths.V(
-		bezel+tileWide*float64(dead%across)+seam/half,
-		bezel+tileHigh*float64(dead/across)+seam/half, skin)))
+	return append(parts, putAt("sign dead tile", Box{tileWide - seam,
+		tileHigh - seam, out}, job.unlit("tile"), bezel+tileWide*float64(dead%across)+seam/half,
+		bezel+tileHigh*float64(dead/across)+seam/half, skin))
 }
 
 // screenRig is what holds a screen to its wall: posts that stand its
@@ -155,8 +153,8 @@ func (job signJob) screenRig(mount signMount, stand, depth float64) []placedElem
 		x := -mount.Wide/half + side + (mount.Wide-2*side)*float64(index)/
 			float64(count-1)
 		for _, y := range []float64{side, mount.High - 2*side} {
-			parts = append(parts, put("sign post", Box{side, side, stand},
-				job.frame, maths.V(x-side/half, y, 0)))
+			parts = append(parts, putAt("sign post", Box{side, side, stand},
+				job.frame, x-side/half, y, 0))
 			parts = append(parts, job.plated(maths.V(x, y+side/half, 0),
 				maths.ZAxis, maths.Up, plate, plate)...)
 		}
@@ -176,16 +174,16 @@ func (job signJob) screenFeed(mount signMount, stand, depth float64) []placedEle
 	run := drawing.fixed("sign-feed-run")
 	into := stand + depth/half
 	return []placedElement{
-		put("sign junction", Box{junction, junction, junction}, job.steel,
-			maths.V(x-junction/half, y-junction/half, 0)),
+		putAt("sign junction", Box{junction, junction, junction}, job.steel,
+			x-junction/half, y-junction/half, 0),
 		strut("sign conduit", maths.V(x, y, junction),
 			maths.V(x, y, into), pipe, job.frame),
 		strut("sign conduit", maths.V(x, y, into),
 			maths.V(mount.Wide/half, y, into), pipe, job.frame),
 		strut("sign conduit", maths.V(x, y+junction/half, pipe/half),
 			maths.V(x, y+run, pipe/half), pipe, job.frame),
-		put("sign clip", Box{pipe * half, pipe * half, pipe}, job.frame,
-			maths.V(x-pipe, y+junction, 0)),
-		put("sign clip", Box{pipe * half, pipe * half, pipe}, job.frame,
-			maths.V(x-pipe, y+run-pipe, 0))}
+		putAt("sign clip", Box{pipe * half, pipe * half, pipe}, job.frame,
+			x-pipe, y+junction, 0),
+		putAt("sign clip", Box{pipe * half, pipe * half, pipe}, job.frame,
+			x-pipe, y+run-pipe, 0)}
 }

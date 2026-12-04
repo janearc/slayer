@@ -90,3 +90,19 @@ func TestADirectionIsAsItWasWorkedBefore(test *testing.T) {
 		}
 	}
 }
+
+// TestVectorFinitenessChecksEveryAxis covers coordinates whose precise
+// length is unmeasurable as well as nonfinite coordinates.
+func TestVectorFinitenessChecksEveryAxis(test *testing.T) {
+	large := maths.V(math.MaxFloat64, -math.MaxFloat64, 0)
+	if !large.Finite() || !(maths.Vec{}).Finite() {
+		test.Fatal("finite coordinates were rejected")
+	}
+	for _, bad := range []float64{math.NaN(), math.Inf(unity), math.Inf(-unity)} {
+		for _, vector := range []maths.Vec{maths.V(bad, 0, 0), maths.V(0, bad, 0), maths.V(0, 0, bad)} {
+			if vector.Finite() {
+				test.Errorf("accepted nonfinite vector %v", vector)
+			}
+		}
+	}
+}

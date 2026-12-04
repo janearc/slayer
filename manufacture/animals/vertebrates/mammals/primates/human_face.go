@@ -6,6 +6,7 @@ import (
 	"github.com/janearc/slayer/maths"
 )
 
+// orbitalRelief shapes the eye socket, orbital ridge and adjacent cheek in the face chart.
 func orbitalRelief(x, y float64) float64 {
 	width := (x - eyeHalfSpacing) / .024
 	socket := -.0022 * bell(width) * bell((y-eyeHeight)/.014)
@@ -15,6 +16,7 @@ func orbitalRelief(x, y float64) float64 {
 	return socket + brow + lower
 }
 
+// mandibularShape adjusts the lower face around the jaw at the sampled height.
 func mandibularShape(point maths.Vec, sine, cosine float64) maths.Vec {
 	y := point.Y
 	if y >= 1.537 {
@@ -37,6 +39,7 @@ type lipContour struct {
 	line, upper, lower, span float64
 }
 
+// lipsAt returns the reference lip contours at a horizontal position.
 func lipsAt(x float64) lipContour {
 	across := x / mouthHalfWidth
 	span := math.Max(0, 1-across*across)
@@ -46,6 +49,7 @@ func lipsAt(x float64) lipContour {
 	return lipContour{line: line, upper: upper, lower: lower, span: span}
 }
 
+// mouthRelief evaluates the lip and mouth-seam relief in the face chart.
 func mouthRelief(x, y float64) float64 {
 	lips := lipsAt(x)
 	offset := y - lips.line
@@ -59,6 +63,7 @@ func mouthRelief(x, y float64) float64 {
 	return lips.span*(upper+lower-seam) + alveolar + chin + philtrum - groove
 }
 
+// pigment weights pigment from the local upper and lower lip boundaries.
 func (lips lipContour) pigment(y float64) float64 {
 	offset := y - lips.line
 	upper := 1 - maths.Smooth(lips.upper-.0008, lips.upper+.0008, offset)

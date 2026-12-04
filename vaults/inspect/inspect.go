@@ -8,7 +8,6 @@ import (
 	"context"
 	"encoding/json"
 	"io"
-	"os"
 	"path/filepath"
 	"time"
 
@@ -41,15 +40,17 @@ type Request struct {
 // Run answers the request, writing the catalogue's result to out as
 // indented JSON. The database is opened, and made if it is not there.
 func Run(request Request, out io.Writer) error {
-	doc, err := decode(request.Document)
+	doc, archive, err := authoring.OpenYAZ(request.Document)
 	if err != nil {
 		return err
 	}
+	// The document's files are read from the archive as the catalogue loads.
+	defer archive.Close()
 	store, err := boltstore.New(request.Store, openTimeout)
 	if err != nil {
 		return err
 	}
-	catalogue, err := caprica.Load(*doc, filepath.Dir(request.Document),
+	catalogue, err := caprica.Load(doc, filepath.Dir(request.Document),
 		store)
 	if err != nil {
 		return err
@@ -67,21 +68,4 @@ func Run(request Request, out io.Writer) error {
 	encoder := json.NewEncoder(out)
 	encoder.SetIndent("", "  ")
 	return encoder.Encode(result)
-}
-
-// decode is the document at path, read and closed.
-func decode(path string) (*authoring.Document, error) {
-	input, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	doc, readErr := authoring.DecodeYAZ(input)
-	closeErr := input.Close()
-	if readErr != nil {
-		return nil, readErr
-	}
-	if closeErr != nil {
-		return nil, closeErr
-	}
-	return &doc, nil
 }

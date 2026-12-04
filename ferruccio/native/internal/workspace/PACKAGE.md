@@ -4,13 +4,12 @@ rg search terms: workspace, native interface, drafts and previews,
 StageSnapshot, ReadDocument, CheckWorking, ProofPreviewsEqual, export,
 full render, add recipe, camera, catalogue, authored map, GoGPU window
 
-**What it is.** Connects the GoGPU interface to real drafts and
-previews. It is the app's main body: it opens and edits a document
-(`document.go`, `draft` changes), stages snapshots through the helper
-(`StageSnapshot`, `StageDetailSnapshot`), shows the working view, sends
-a preview or full render, exports, and compares previews
-(`ProofPreviewsEqual`). About 24,000 lines of Go with tests, ten times
-any other native internal package (measured with `wc`).
+**What it is.** Connects the GoGPU interface to real drafts and previews. It is the
+app's main body: it opens and edits a document (`document.go`, `draft` changes), stages
+snapshots through the helper (`StageSnapshot`, `StageDetailSnapshot`), shows the working
+view, sends a preview or full render, exports, and compares previews
+(`ProofPreviewsEqual`). About 24,000 lines of Go with tests, ten times any other native
+internal package (measured with `wc`).
 
 **Where it sits.** Used by `cmd/ferruccio` and `cmd/ferruccio-stage`. It
 leans on `internal/draft`, `internal/preview`, `internal/assets`, the

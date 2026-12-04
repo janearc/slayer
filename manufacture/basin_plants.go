@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/janearc/slayer/manufacture/geometry"
+	"github.com/janearc/slayer/manufacture/plants/grasses"
 	"github.com/janearc/slayer/maths"
 )
 
@@ -193,7 +194,7 @@ func (tree yoshinoCherry) made(from seed) (good, error) {
 // madeAt is the Yoshino at a detail: its bark, a leader with laterals and
 // their sprays, and on each spray what its row or stage carries.
 func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
-	plant := good{dressed: cherryFinishes()}
+	plant := good{framing: &yoshinoBox, dressed: cherryFinishes()}
 	bark := yoshinoBark{from.number}
 	plant.dressed[cherryBark].Texture = bark
 	plant.dressed[cherryBark].Finish = bark
@@ -290,16 +291,13 @@ func (tree yoshinoCherry) madeAt(from seed, detail string) (good, error) {
 					if tree.bare {
 						continue
 					}
-					detailed := detail == "demo" && k == 4 && spray == 1
-					// Screen-scale corollas take up the area of neighboring
-					// blooms between stageable umbels. Close anatomy keeps
-					// the measured flower diameter.
-					coverage := 2.24
+					// Every near spray draws its umbels in full anatomy at
+					// the measured flower diameter. Far flowers are smaller
+					// than a pixel, so a screen-scale corolla stands for them.
+					detailed := !far
+					coverage := 1.0
 					if far {
-						coverage = 2.65
-					}
-					if detailed {
-						coverage = 1
+						coverage = farCoverage
 					}
 					if tree.look != nil {
 						tree.stagedSpray(&flowers, leaves[:], sub.sprout(5, spray),
@@ -549,6 +547,11 @@ func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 	if detail == "hull" {
 		cells, width = 13, 5.4
 	}
+	// Use the authored tile width for camera framing so changing blade
+	// density does not shift the crop. Leave room for the blades' lean.
+	half := width/2 + .20
+	framing := basinBox(-half, meadowBox.Min.Y, -half, half, meadowBox.Max.Y, half)
+	plant.framing = &framing
 	spacing := width / float64(cells)
 	var sides [7]surface
 	for x := range cells {
@@ -565,7 +568,7 @@ func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 				mid := base.Add(dir.Scale(.026)).Add(maths.V(0, length*.64, 0))
 				tip := mid.Add(dir.Scale(.044 + .050*from.draw(2, index, blade+4))).Add(maths.V(0, length*.36, 0))
 				slot := min(2, int(from.draw(2, index, blade)*2.42))
-				sides[slot] = grassBlade(sides[slot], base, mid, tip, edge)
+				sides[slot] = grasses.Blade(sides[slot], base, mid, tip, edge)
 			}
 		}
 	}
@@ -579,11 +582,11 @@ func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 			head := root.Add(maths.V(.014, .116+.085*from.draw(7, i, 2), .012))
 			for j := range 8 {
 				out := gardenDirection(fullTurn * (float64(j) + .26*from.swing(8, i, j)) / 8)
-				sides[grassLeaves] = grassBlade(sides[grassLeaves], root,
+				sides[grassLeaves] = grasses.Blade(sides[grassLeaves], root,
 					root.Add(out.Scale(.047)).Add(maths.V(0, .028, 0)),
 					root.Add(out.Scale(.105)).Add(maths.V(0, .055, 0)), out.Cross(maths.YAxis).Scale(.011))
 			}
-			sides[grassLeaves] = grassBlade(sides[grassLeaves], root, root.Add(head).Scale(.5), head, maths.XAxis.Scale(.0027))
+			sides[grassLeaves] = grasses.Blade(sides[grassLeaves], root, root.Add(head).Scale(.5), head, maths.XAxis.Scale(.0027))
 			tilt := gardenDirection(fullTurn * from.draw(7, i, 3)).Scale(.45).Add(maths.YAxis).Unit()
 			sides[dandelionYellow] = gardenFlower(sides[dandelionYellow], head, tilt, .023, 13, 0)
 			sides[dandelionGold] = gardenFlower(sides[dandelionGold], head.Add(tilt.Scale(.003)), tilt, .010, 9, .25)
@@ -594,7 +597,7 @@ func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 		for i := range 4 {
 			root := centre.Add(gardenDirection(fullTurn * from.draw(10, i, 3)).Scale(.21 * from.draw(10, i, 4)))
 			head := root.Add(maths.V(.003, .077+.04*from.draw(10, i, 5), 0))
-			sides[grassLeaves] = grassBlade(sides[grassLeaves], root, root.Add(head).Scale(.5), head, maths.XAxis.Scale(.002))
+			sides[grassLeaves] = grasses.Blade(sides[grassLeaves], root, root.Add(head).Scale(.5), head, maths.XAxis.Scale(.002))
 			sides[cloverBloom] = gardenFlower(sides[cloverBloom], head, maths.YAxis, .011, 7, .12*float64(i))
 		}
 	}
@@ -604,16 +607,4 @@ func (basinMeadow) madeAt(from seed, detail string) (good, error) {
 		}
 	}
 	return plant, nil
-}
-
-// grassBlade is one blade lofted from its root through a bend to its
-// tip, narrowing as it goes, with a little thickness.
-func grassBlade(shapes surface, root, bend, tip, width maths.Vec) surface {
-	thick := width.Scale(.21)
-	up := width.Cross(tip.Sub(root)).Unit().Scale(thick.Len())
-	points := func(at, edge maths.Vec) []maths.Vec {
-		return []maths.Vec{at.Sub(edge), at.Add(up), at.Add(edge), at.Sub(up)}
-	}
-	rings := [][]maths.Vec{points(root, width), points(bend, width.Scale(.69)), points(tip, width.Scale(.07))}
-	return append(shapes, geometry.Loft[face](rings)...)
 }

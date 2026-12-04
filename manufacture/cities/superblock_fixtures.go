@@ -111,8 +111,7 @@ func (growing *accretion) span(at place, alley rect, axis int, floor,
 	if !growing.settle(volume) {
 		return
 	}
-	sheet := paint("box", drawing.pick("box-colour",
-		drawing.options("box-colour"), at))
+	sheet := paint("box", drawing.optionAt("box-colour", at))
 	growing.parts = append(growing.parts, put("bridge", size, sheet, corner))
 }
 
@@ -151,8 +150,7 @@ func (growing *accretion) mount(kind string, at place,
 func (growing *accretion) addition(at place, frame maths.Subspace, length,
 	floor float64) {
 	drawing := growing.drawing
-	kind := drawing.pick("addition-kind", drawing.options("addition-kind"),
-		at).Name
+	kind := drawing.optionAt("addition-kind", at).Name
 	size := Box{drawing.number(kind+"-width", at),
 		drawing.number(kind+"-height", at), drawing.number(kind+"-proud", at)}
 	volume, corner, fits := growing.mount(kind, at, frame, length, floor,
@@ -198,7 +196,7 @@ func (growing *accretion) sign(at place, frame maths.Subspace, length,
 	if !fits || !growing.settle(volume) {
 		return
 	}
-	lamp := drawing.pick("sign-colour", drawing.options("sign-colour"), at)
+	lamp := drawing.optionAt("sign-colour", at)
 	glowing := &thing.Material{Name: "cities sign " + lamp.Name,
 		Colour: colourOf(lamp), Gloss: lamp.Gloss,
 		Glow: colourOf(lamp).Scale(drawing.fixed("sign-glow"))}

@@ -18,6 +18,7 @@ type engineRotor struct {
 	motion thing.Motion
 }
 
+// rotors selects the rotating accessories included by the fully assembled view.
 func (row VEngineAssembly) rotors() []engineRotor {
 	if row.view != assembledEngine {
 		return nil
@@ -49,6 +50,7 @@ func (row VEngineAssembly) rotors() []engineRotor {
 	return rotors
 }
 
+// stationary selects the nonmoving layers for the requested engine view.
 func (row VEngineAssembly) stationary() []engineLayer {
 	var layers []engineLayer
 	if row.hasBlock() {
@@ -69,10 +71,12 @@ func (row VEngineAssembly) stationary() []engineLayer {
 	return layers
 }
 
+// crankOutputZ returns the axial position of the crank output past the block.
 func (row VEngineAssembly) crankOutputZ() float64 {
 	return row.layout.length()/2 + .62*row.layout.bore
 }
 
+// drawCrankshaft builds the crankshaft’s shaft, journals and throws in their local frames.
 func (row VEngineAssembly) drawCrankshaft(a *gadgetAssembly) {
 	e, b := row.layout, row.layout.bore
 	count, end := e.spec.Cylinders/2, e.length()/2
@@ -108,6 +112,7 @@ func (row VEngineAssembly) drawCrankshaft(a *gadgetAssembly) {
 	}
 }
 
+// drawCrankIn places one layer of crank geometry under the supplied frame.
 func drawCrankIn(a *gadgetAssembly, frame maths.Subspace, draw func(*gadgetAssembly)) {
 	layer := gadgetAssembly{instrumentAssembly: instrumentAssembly{fine: a.fine}}
 	draw(&layer)
@@ -145,6 +150,7 @@ func (row VEngineAssembly) drawSplitThrow(a *gadgetAssembly, pins [2]maths.Subsp
 	a.casing(frame, engineCrank, .31*b, link.Len()+.31*b, 2*webHalf, .007*b)
 }
 
+// drawBlock constructs the stationary crankcase and cylinder banks.
 func (row VEngineAssembly) drawBlock(a *gadgetAssembly) {
 	e, b := row.layout, row.layout.bore
 	axis, end := e.crankAxisY(), e.length()/2
@@ -178,6 +184,7 @@ func (row VEngineAssembly) drawBlock(a *gadgetAssembly) {
 // cutEngineLiner is a capped half liner for inspecting working pistons.
 type cutEngineLiner struct{ bore, bottom, top float64 }
 
+// skin makes the cutaway liner shell at the requested resolution.
 func (liner cutEngineLiner) skin(fine cut) surface {
 	b := liner.bore
 	profile := [][2]float64{{.5 * b, liner.bottom}, {.60 * b, liner.bottom}, {.63 * b, liner.top}, {.5 * b, liner.top}}
@@ -200,6 +207,7 @@ func (liner cutEngineLiner) skin(fine cut) surface {
 	return out
 }
 
+// drawAncillaries adds the ancillaries visible in the assembled display.
 func (row VEngineAssembly) drawAncillaries(a *gadgetAssembly) {
 	e := row.layout
 	e.frontDrive(a)

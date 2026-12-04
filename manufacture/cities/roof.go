@@ -142,11 +142,11 @@ func (roof roof) flat() []placedElement {
 	across := Box{wall, roof.Parapet, depth}
 	return append(parts,
 		put("parapet", along, roof.Cover, maths.Vec{}),
-		put("parapet", along, roof.Cover,
-			maths.V(0, 0, roof.Depth-wall)),
-		put("parapet", across, roof.Cover, maths.V(0, 0, wall)),
-		put("parapet", across, roof.Cover,
-			maths.V(roof.Width-wall, 0, wall)))
+		putAt("parapet", along, roof.Cover,
+			0, 0, roof.Depth-wall),
+		putAt("parapet", across, roof.Cover, 0, 0, wall),
+		putAt("parapet", across, roof.Cover,
+			roof.Width-wall, 0, wall))
 }
 
 // hip is a prism from the footprint, widened by the eave, to an outline
@@ -170,8 +170,8 @@ func (roof roof) mono() []placedElement {
 	}
 	form := extrusion{Section: section, Length: roof.Width + 2*roof.Eave,
 		Ridge: ridgeAlongX}
-	return []placedElement{put("roof", form, roof.Cover,
-		maths.V(-roof.Eave, 0, -roof.Eave))}
+	return []placedElement{putAt("roof", form, roof.Cover,
+		-roof.Eave, 0, -roof.Eave)}
 }
 
 // gable is the triangle of the gable end, in the wall's material, run

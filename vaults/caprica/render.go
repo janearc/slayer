@@ -17,13 +17,13 @@ func checkRenderSource(scene set.Set, camera string, native bool) error {
 	_, air := scene.GroundlessAir()
 	if native && !scene.InSpace() {
 		if !there || scene.InSpace() || !ground || planet || air || scene.Light() != "sun" {
-			return fmt.Errorf("Vaults native view needs terrain and a local daylight world")
+			return fmt.Errorf("native Vaults view needs terrain and a local daylight world")
 		}
 	} else if !there || !scene.InSpace() || ground || planet || air || scene.Light() != "none" {
-		return fmt.Errorf("Vaults draw requires a space world with light: none and no terrain, separate planet or groundless air")
+		return fmt.Errorf("draw with Vaults requires a space world with light: none and no terrain, separate planet or groundless air")
 	}
 	if _, hud := scene.HudOf(); hud || len(scene.Texts()) > 0 || len(scene.Stands()) > 0 {
-		return fmt.Errorf("Vaults draw does not support HUD themes, set text or stands")
+		return fmt.Errorf("draw with Vaults does not support HUD themes, set text or stands")
 	}
 	attached, local := false, false
 	for _, actor := range scene.Things() {
@@ -31,14 +31,14 @@ func checkRenderSource(scene set.Set, camera string, native bool) error {
 		local = local || actor.Body() == ""
 		recipe, _ := scene.Recipe(actor.Recipe())
 		if recipe.Script() != "" {
-			return fmt.Errorf("Vaults draw does not support scripted recipe %q", actor.Recipe())
+			return fmt.Errorf("draw with Vaults does not support scripted recipe %q", actor.Recipe())
 		}
 	}
 	if scene.InSpace() && attached && local {
-		return fmt.Errorf("Vaults draw cannot mix body-attached and local things")
+		return fmt.Errorf("draw with Vaults cannot mix body-attached and local things")
 	}
 	if !slices.Contains(scene.Cameras(), camera) {
-		return fmt.Errorf("Vaults draw view refers to absent set camera %q", camera)
+		return fmt.Errorf("draw with Vaults view refers to absent set camera %q", camera)
 	}
 	return nil
 }

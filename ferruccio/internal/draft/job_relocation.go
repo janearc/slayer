@@ -41,6 +41,7 @@ func (document *Document) RebasedJobText(text, from, to string) (string, error) 
 	return document.encodeRelocatedJob(tree)
 }
 
+// scenePath reads the scene reference through a YAML alias when present.
 func scenePath(node *yaml.Node) string {
 	if node != nil && node.Kind == yaml.AliasNode {
 		node = node.Alias
@@ -51,6 +52,7 @@ func scenePath(node *yaml.Node) string {
 	return node.Value
 }
 
+// replaceScenePath updates the scene reference while preserving other uses of its anchor.
 func replaceScenePath(tree, node *yaml.Node, value string) {
 	if node.Kind == yaml.AliasNode {
 		unlinkScenePath(node, node.Alias)
@@ -71,12 +73,14 @@ func retainScenePathAliases(tree, original *yaml.Node) {
 	}
 }
 
+// unlinkScenePath replaces a scene alias with an independent scalar of the same style.
 func unlinkScenePath(alias, original *yaml.Node) {
 	alias.Kind = yaml.ScalarNode
 	alias.Tag, alias.Style, alias.Value = original.Tag, original.Style, original.Value
 	alias.Alias = nil
 }
 
+// encodeRelocatedJob encodes and checks the relocated YAML before returning the copy.
 func (document *Document) encodeRelocatedJob(tree *yaml.Node) (string, error) {
 	var encoded bytes.Buffer
 	encoder := yaml.NewEncoder(&encoded)

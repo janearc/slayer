@@ -14,13 +14,15 @@ type Feature struct {
 	Points []maths.Vec
 }
 
-// FeatureSettings opts into geometric feature checks. Width and Height are
-// the rendered raster dimensions. MinSpan is a caller-chosen lower bound in
-// pixels on the larger axis of each feature's projected extent. MaxAngle is
-// the largest angle in radians away from the posed root's +z. These checks
-// measure projection and facing. MinVisibleFraction additionally requires
-// that fraction of each feature's samples to pass Pose.SurfaceSight and
-// applies MinSpan to those samples. Zero disables the surface check.
+// FeatureSettings opts into geometric feature checks. Width and Height
+// are the rendered raster dimensions. MinSpan is a caller-chosen lower
+// bound in pixels on the larger axis of each feature's projected
+// extent. MaxAngle is the largest angle in radians away from the posed
+// root's +z. These checks measure projection and facing.
+//
+// MinVisibleFraction additionally requires that fraction of each
+// feature's samples to pass Pose.SurfaceSight and applies MinSpan to
+// those samples. Zero disables the surface check.
 type FeatureSettings struct {
 	Width, Height      int
 	MinSpan, MaxAngle  float64
@@ -46,6 +48,7 @@ type FeatureVisibility struct {
 // FeatureVisibility reports per-feature results when visibility was required.
 func (shot Shot) FeatureVisibility() []FeatureVisibility { return slices.Clone(shot.visibility) }
 
+// check validates optional framing requirements and accepts the zero defaults.
 func (settings FeatureSettings) check() error {
 	if settings == (FeatureSettings{}) {
 		return nil
@@ -61,6 +64,7 @@ func (settings FeatureSettings) check() error {
 	return nil
 }
 
+// addFeatures adds named feature bounds after mapping them through the current pose.
 func (bounds *posedBounds) addFeatures(pose Pose) error {
 	if len(pose.Features) == 0 || pose.Root.Scale < 0 {
 		return fmt.Errorf("feature checks need posed features and a non-reflected root")
@@ -85,6 +89,7 @@ func (bounds *posedBounds) addFeatures(pose Pose) error {
 	return nil
 }
 
+// checkFeatures evaluates visibility and screen coverage for the requested features.
 func (tracking *tracker) checkFeatures(shot *Shot, bounds posedBounds) error {
 	settings := tracking.settings.Features
 	if settings == (FeatureSettings{}) {
@@ -114,6 +119,7 @@ func (tracking *tracker) checkFeatures(shot *Shot, bounds posedBounds) error {
 	return nil
 }
 
+// visibleFeature checks whether a feature has an unobstructed sample from this eye.
 func (tracking *tracker) visibleFeature(eye maths.Subspace, feature Feature,
 	sight func(eye, sample maths.Vec) bool) (FeatureVisibility, error) {
 	visible := Feature{Name: feature.Name, Points: make([]maths.Vec, 0, len(feature.Points))}
@@ -139,6 +145,7 @@ func (tracking *tracker) visibleFeature(eye maths.Subspace, feature Feature,
 	return FeatureVisibility{Span: span, Visible: count, Samples: total}, nil
 }
 
+// featureSpan projects the feature’s support points into a screen-space rectangle.
 func (tracking *tracker) featureSpan(eye maths.Subspace, feature Feature) (FeatureSpan, error) {
 	left, bottom := math.Inf(1), math.Inf(1)
 	right, top := math.Inf(-1), math.Inf(-1)

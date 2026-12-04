@@ -46,13 +46,14 @@ func (s Store) Tune(ctx context.Context, change Tuning) error {
 	})
 }
 
-// runtimeVitals overrides only the explicitly selected memory-pressure decision.
+// runtimeVitals overrides only the explicitly selected memory-pressure
+// decision: under observe, a memory hold or stop reads as ready.
 func (s Store) runtimeVitals(ctx context.Context, vitals Vitals) (Vitals, error) {
 	state, err := s.Status(ctx)
 	if err != nil {
 		return Vitals{}, err
 	}
-	if state.Tuning.Pressure == "observe" && vitals.Cause == budget.MemoryPressureStop && vitals.Stop {
+	if state.Tuning.Pressure == "observe" && vitals.Cause == budget.MemoryPressureStop {
 		vitals.Ready, vitals.Stop = true, false
 	}
 	return vitals, nil

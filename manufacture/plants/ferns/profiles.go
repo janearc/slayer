@@ -31,6 +31,7 @@ type Anatomy struct {
 	LeafletMinimum    float64 `yaml:"leaflet-minimum"`
 }
 
+// valid checks the finite authored ranges of the fern’s anatomical controls.
 func (a Anatomy) valid() bool {
 	between := func(n, low, high float64) bool { return n >= low && n <= high }
 	return between(a.CrownSpan, .001, 1) && between(a.CrownRadius, .001, 16) &&
@@ -76,6 +77,7 @@ func newBook(file string, rows []Profile) (*Book, error) {
 	return &Book{profiles: profiles}, nil
 }
 
+// validate checks a fern profile’s authorship, dimensions and supported form.
 func (profile Profile) validate() error {
 	if !profilecheck.Authored(profile.Kind, profile.Status, profile.By, profile.Date, profile.Source) {
 		return fmt.Errorf("invalid fern provenance for %q", profile.Kind)

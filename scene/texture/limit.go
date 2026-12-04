@@ -47,15 +47,6 @@ func (dusted Dusted) Within(point maths.Vec, footprint float64) maths.Light {
 	return kept(dusted.At(point), average, Detail(footprint, dusted.Patch))
 }
 
-// Within is the wood at the point for a pixel footprint wide: rings
-// narrower than a pixel fade to the average of early and late wood.
-func (wood Wood) Within(point maths.Vec, footprint float64) maths.Light {
-	share := wood.lateShare()
-	average := wood.Early.Scale(unity - share).Add(wood.Late.Scale(share))
-	shown := Detail(footprint, wood.ring())
-	return kept(wood.At(point), average, shown)
-}
-
 // lines is the share of a tiling's surface its lines cover on average.
 func (tiled Tiled) lines() float64 {
 	return math.Min(unity, lineCover*tiled.width()/tiled.Tiling.Spacing())

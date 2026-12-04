@@ -2785,6 +2785,16 @@ entries:
     references:
       - title: National Park Service cherry trees on the National Mall
         url: https://www.nps.gov/articles/000/cherry-trees-on-the-national-mall.htm
+  - kind: yoshino-cherry-autumn
+    group: Broadleaf trees
+    about: The Yoshino cherry in autumn leaf, without flowers.
+    notes: The spring tree's seeded branch shape, in autumn leaf.
+    details: [hull, quick, demo]
+  - kind: yoshino-cherry-bare
+    group: Broadleaf trees
+    about: The Yoshino cherry in winter, bare wood without leaves or flowers.
+    notes: The spring tree's seeded branch shape, leafless.
+    details: [hull, quick, demo]
   - kind: yoshino-blossom
     group: Flowers
     about: A Yoshino umbel with notched petals, calyces, and filaments.
@@ -2849,6 +2859,16 @@ entries:
     references:
       - title: USDA Forest Service, American elm
         url: https://research.fs.usda.gov/silvics/american-elm
+  - kind: american-elm-autumn
+    group: Broadleaf trees
+    about: The open-grown American elm in autumn leaf.
+    notes: The summer tree's arching crown, in autumn leaf.
+    details: [quick, demo, hull]
+  - kind: american-elm-bare
+    group: Broadleaf trees
+    about: The open-grown American elm in winter, bare wood without leaves.
+    notes: The summer tree's arching crown, leafless.
+    details: [quick, demo, hull]
   - kind: basin-meadow
     group: Ground cover
     about: A 2.4 metre lawn patch with individual grass blades and seeded dandelion colonies.
@@ -2877,6 +2897,12 @@ entries:
     references:
       - title: National Park Service, Washington Monument dimensions
         url: https://www.nps.gov/wamo/faqs.htm
+  - kind: washington-monument-lit
+    group: Buildings
+    family: Memorials
+    about: The Washington Monument with its red aircraft warning lights lit.
+    notes: The same shaft and pyramidion as the daytime monument.
+    details: [quick]
   - kind: mlk-memorial
     group: Buildings
     family: Memorials

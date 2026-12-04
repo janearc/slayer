@@ -37,6 +37,7 @@ func (spec HumanSpec) WithAreolarTone(tone AreolarTone) HumanSpec {
 	return spec
 }
 
+// valid checks the pigment controls independently on each side.
 func (tone AreolarTone) valid() bool {
 	for _, side := range [...]AreolarSideTone{tone.Left, tone.Right} {
 		if !between(side.EdgeFeather, -1, 1) {
@@ -77,6 +78,7 @@ func (s Torso) areolarAbsorption(tone AreolarSideTone, mask areolarMasks,
 	return melanin, blood
 }
 
+// chroma blends the authored pigment shifts using the two regional masks.
 func (tone AreolarSideTone) chroma(mask areolarMasks) Chroma {
 	areola := .72 * mask.areola
 	papilla := .56 * mask.papilla

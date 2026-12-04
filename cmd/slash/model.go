@@ -36,8 +36,10 @@ const profileBooks = "*profiles.yaml"
 func models(root, term string, names []string) ([]section, error) {
 	search := &finder{folder: filepath.Join(root, manufactureFolder),
 		term: term, names: names}
-	err := filepath.WalkDir(search.folder, search.visit)
-	return search.found, err
+	if err := filepath.WalkDir(search.folder, search.visit); err != nil {
+		return nil, err
+	}
+	return search.found, nil
 }
 
 // finder is a walk through the manufactory's folders collecting the
@@ -61,10 +63,13 @@ func (search *finder) visit(path string, entry fs.DirEntry,
 		return filepath.SkipDir
 	}
 	answer, answers, err := search.ask(path)
+	if err != nil {
+		return err
+	}
 	if answers {
 		search.found = append(search.found, answer)
 	}
-	return err
+	return nil
 }
 
 // ask is what the package in dir answers, and whether it does.
@@ -79,13 +84,16 @@ func (search *finder) ask(dir string) (section, bool, error) {
 		return section{}, false, nil
 	}
 	kinds, err := profileKinds(dir)
-	label, _ := filepath.Rel(search.folder, dir)
+	if err != nil {
+		return section{}, false, err
+	}
+	relative, _ := filepath.Rel(search.folder, dir)
+	label := filepath.ToSlash(relative)
 	chosen := matching(kinds, search.term)
 	if search.hits(doc) {
-		return section{filepath.ToSlash(label), kinds}, true, err
+		return section{label, kinds}, true, nil
 	}
-	return section{filepath.ToSlash(label), chosen},
-		len(chosen) > nothing, err
+	return section{label, chosen}, len(chosen) > nothing, nil
 }
 
 // hits is whether a document's title or search terms hold the term.

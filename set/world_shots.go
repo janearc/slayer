@@ -2,7 +2,6 @@ package set
 
 import (
 	"fmt"
-	"math"
 
 	"github.com/janearc/slayer/maths"
 )
@@ -23,6 +22,7 @@ func (s Set) FramedWorldShot(name string) (Shot, maths.Vec, bool, error) {
 	return Shot{}, maths.Vec{}, false, nil
 }
 
+// framedWorldShot resolves the camera’s body-relative origin and builds its orientation in world axes.
 func (s Set) framedWorldShot(camera camera) (Shot, maths.Vec, error) {
 	world, has := s.World()
 	if !has {
@@ -41,7 +41,7 @@ func (s Set) framedWorldShot(camera camera) (Shot, maths.Vec, error) {
 	focus := look.Sub(eye).Scale(1 / unit)
 	offset := eye.Scale(1 / unit)
 	origin := centre.Add(offset)
-	if !finiteWorldPoint(focus) || !finiteWorldPoint(origin) {
+	if !focus.Finite() || !origin.Finite() {
 		return Shot{}, maths.Vec{}, fmt.Errorf("body-local camera produces non-finite world coordinates")
 	}
 	// The world builder accepts one float64 translation. Refuse a
@@ -71,11 +71,6 @@ func (world World) FixedBodyCentre(name string) (maths.Vec, error) {
 		return body.Middle(), nil
 	}
 	return maths.Vec{}, fmt.Errorf("world has no body %q", name)
-}
-
-func finiteWorldPoint(point maths.Vec) bool {
-	return !math.IsNaN(point.X) && !math.IsNaN(point.Y) && !math.IsNaN(point.Z) &&
-		!math.IsInf(point.X, 0) && !math.IsInf(point.Y, 0) && !math.IsInf(point.Z, 0)
 }
 
 // AttachmentBodyCentre resolves a world-aligned frame at the authored

@@ -15,6 +15,7 @@ import (
 
 const surfaceRoles = query.Primary | query.Shadow | query.Secondary
 
+// payload resolves a declared entity into the data needed for selection and drawing.
 func (cat *Catalog) payload(definition scopedEntity) (Payload, error) {
 	entity := definition.entity
 	p := Payload{Kind: entity.Kind, Scale: entity.Scale, Selector: entity.Selector, Asset: entity.Asset, Roles: surfaceRoles}
@@ -65,7 +66,7 @@ func (cat *Catalog) payload(definition scopedEntity) (Payload, error) {
 			_, generated := body.Generated()
 			if (entity.Kind == "planet" && !generated && template != "hot-jupiter") ||
 				(entity.Kind != "planet" && !comet) {
-				return Payload{}, fmt.Errorf("Caprica entity %q (%s) cannot use body %q with template %q", definition.key, entity.Kind, name, template)
+				return Payload{}, fmt.Errorf("caprica: entity %q (%s) cannot use body %q with template %q", definition.key, entity.Kind, name, template)
 			}
 			position := body.Middle()
 			if body.Circles() != "" {
@@ -114,7 +115,7 @@ func (cat *Catalog) payload(definition scopedEntity) (Payload, error) {
 			if (entity.Kind == "city" && !actor.IsAttachmentCity()) ||
 				(entity.Kind == "school" && (family != "fish" || recipe.AnimalSchoolCount() == 0)) ||
 				(entity.Kind == "flyer" && (family != "reptile" || recipe.AnimalSpecies() != "hatzegopteryx")) {
-				return Payload{}, fmt.Errorf("Caprica entity %q (%s) cannot use actor %q of kind %q and family %q", definition.key, entity.Kind, name, actor.Kind(), family)
+				return Payload{}, fmt.Errorf("caprica: entity %q (%s) cannot use actor %q of kind %q and family %q", definition.key, entity.Kind, name, actor.Kind(), family)
 			}
 			center, err := cat.setWorld.AttachmentBodyCentre(actor.Body())
 			if err != nil {
@@ -158,26 +159,27 @@ func (cat *Catalog) payload(definition scopedEntity) (Payload, error) {
 			}
 		}
 	}
-	return Payload{}, fmt.Errorf("Caprica entity %q (%s) cannot resolve scene selector %q", definition.key, entity.Kind, name)
+	return Payload{}, fmt.Errorf("caprica: entity %q (%s) cannot resolve scene selector %q", definition.key, entity.Kind, name)
 }
 
+// addGenerated checks an authored generator against its parent before adding its entries.
 func (cat *Catalog) addGenerated(ctx context.Context, entries []vaults.Entry, parent vaults.ID,
 	generator scopedGenerator, version string) ([]vaults.Entry, error) {
 	spec := generator.spec
 	if version != spec.Version {
-		return nil, fmt.Errorf("Caprica cannot run generator %q (%s, %s)", generator.key, spec.Kind, version)
+		return nil, fmt.Errorf("caprica: cannot run generator %q (%s, %s)", generator.key, spec.Kind, version)
 	}
 	entities := cat.children[cat.parents[spec.Parent]]
 	index := slices.IndexFunc(entities, func(entity scopedEntity) bool { return entity.key == spec.Parent })
 	if index < 0 || cat.entityIDs[spec.Parent] != parent || entities[index].entity.Kind != "school" {
-		return nil, fmt.Errorf("Caprica generator %q needs an authored school parent", generator.key)
+		return nil, fmt.Errorf("caprica: generator %q needs an authored school parent", generator.key)
 	}
 	school, err := cat.payload(entities[index])
 	if err != nil {
 		return nil, err
 	}
 	if school.Species == "" || school.Seed != *spec.Seed || school.SchoolCount != int(*spec.Count) {
-		return nil, fmt.Errorf("Caprica generator %q does not match the authored school species, seed and count", generator.key)
+		return nil, fmt.Errorf("caprica: generator %q does not match the authored school species, seed and count", generator.key)
 	}
 	base := vaults.GeneratorSeed(cat.scope(parent), generator.key, version) ^ school.Seed
 	for index := uint32(1); index <= *spec.Count; index++ {
@@ -196,6 +198,7 @@ func (cat *Catalog) addGenerated(ctx context.Context, entries []vaults.Entry, pa
 	return entries, nil
 }
 
+// orbitingEntity uses the entity’s selector or key to find the corresponding orbiting body.
 func (cat *Catalog) orbitingEntity(key string) bool {
 	name := cat.authored[key].Selector
 	if name == "" {
@@ -204,6 +207,7 @@ func (cat *Catalog) orbitingEntity(key string) bool {
 	return cat.orbitingBody(name)
 }
 
+// orbitingBody reports whether the named body circles another body in the scene.
 func (cat *Catalog) orbitingBody(name string) bool {
 	for _, body := range cat.setWorld.Bodies() {
 		if body.Name() == name {

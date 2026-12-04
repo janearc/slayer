@@ -157,12 +157,14 @@ func manufacturedKind(given asked, row manufacture.Kind, pick int,
 }
 
 // keptOf is a made thing meshed where it stands at the origin, with the
-// faces it keeps and its lamps.
+// faces it keeps and its lamps, and its exposed glows at the picture's
+// exposure.
 func keptOf(given asked, one placement.Specimen) (kept, error) {
 	things, err := one.Things(maths.Local())
 	if err != nil {
 		return kept{}, err
 	}
+	things = exposedGlows(things, given.exposure)
 	lamps := localLamps{lights: one.Descriptions(),
 		exposure: given.exposure, moment: given.at}
 	var humanPose *primates.HumanPose

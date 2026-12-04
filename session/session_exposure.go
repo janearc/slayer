@@ -145,11 +145,12 @@ func (given asked) footprint(world *thing.World) {
 
 // placing tells a world where in a pixel its rays start: under the
 // filter the set's film has, or each at the middle of its own square of
-// the pixel where no set says. A draw with no world is left for its
-// tracer to refuse.
+// the pixel where no set says; and how many times its light bounces, as
+// the film says. A draw with no world is left for its tracer to refuse.
 func (given asked) placing(world *thing.World) {
 	if world != nil {
 		world.Filter = given.filter
+		world.Bounces = given.bounces
 	}
 }
 

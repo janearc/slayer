@@ -28,7 +28,8 @@ func TestQueueUsesPressureInsteadOfAccumulatedSwap(t *testing.T) {
 		binary.NativeEndian.PutUint32(level, pressure)
 		host.EXPECT().SysctlRaw("kern.memorystatus_vm_pressure_level").Return(level, nil)
 		observation, err := observeQueueHost(t.Context(), t.TempDir(), host)
-		if err != nil || observation.Ready != (pressure == 1) || observation.Stop != (pressure != 1) {
+		// Normal is ready; warning holds without a stop; critical stops.
+		if err != nil || observation.Ready != (pressure == 1) || observation.Stop != (pressure == 4) {
 			t.Fatal(pressure, observation, err)
 		}
 	}

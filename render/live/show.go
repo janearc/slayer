@@ -6,6 +6,8 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/image/draw"
+
 	"github.com/janearc/slayer/interfaces/terminal"
 	"github.com/janearc/slayer/render/finish"
 	"github.com/janearc/slayer/render/frame"
@@ -79,6 +81,7 @@ func (watching *Watcher) picture() (*image.RGBA, bool, error) {
 	if err != nil {
 		return nil, false, err
 	}
+	overlayEmoji(picture, watching.given.Emoji)
 	want.picture = picture
 	watching.developed = want
 	return picture, true, nil
@@ -112,8 +115,13 @@ func (watching *Watcher) show() {
 		watching.said(watching.given.Screen.Present(cells))
 	}
 	lines := watching.foot.lines()
-	if watching.view.mode == helping {
+	switch {
+	case watching.view.mode == helping && watching.given.Console:
+		lines = consoleHelp
+	case watching.view.mode == helping:
 		lines = helpLines
+	case watching.given.Console && watching.given.Caption != "":
+		lines[0] = watching.given.Caption
 	}
 	statusLine := watching.status(picture)
 	footLines := append(lines, statusLine)
@@ -148,6 +156,13 @@ func (watching *Watcher) status(picture *image.RGBA) string {
 	}
 	if watching.view.playing {
 		parts = append(parts, "playing")
+	}
+	if watching.given.Console {
+		controls := "WASD orbit  r reset  ? help  q quit"
+		if watching.view.orbit != (orbit{}) {
+			controls = fmt.Sprintf("orbit %+g° / %+g°  ", watching.view.orbit.yaw, watching.view.orbit.pitch) + controls
+		}
+		return controls + "  |  " + strings.Join(parts, "  ")
 	}
 	return strings.Join(append(parts, "? help  q quit"), "  ")
 }
@@ -190,4 +205,22 @@ func (watching *Watcher) cameraWords() string {
 	}
 	name, _ := lens.Name()
 	return name
+}
+
+// overlayEmoji composites the color strike inside the picture so its
+// alpha is resolved against the scene before the same sextant conversion.
+func overlayEmoji(picture *image.RGBA, emoji image.Image) {
+	if emoji == nil || emoji.Bounds().Empty() {
+		return
+	}
+	b, source := picture.Bounds(), emoji.Bounds()
+	side := min(b.Dx(), b.Dy()) / 4
+	if side < 2 {
+		return
+	}
+	wide := max(1, side*source.Dx()/max(source.Dx(), source.Dy()))
+	high := max(1, side*source.Dy()/max(source.Dx(), source.Dy()))
+	const inset = 1
+	target := image.Rect(b.Max.X-wide-inset, b.Min.Y+inset, b.Max.X-inset, b.Min.Y+inset+high)
+	draw.BiLinear.Scale(picture, target, emoji, source, draw.Over, nil)
 }

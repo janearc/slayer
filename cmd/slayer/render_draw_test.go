@@ -53,10 +53,12 @@ const treeAndBox = `scene:
           standoff_x: 0
           standoff_y: 0
           standoff_z: 2
+  recipes:
+    fixture-spruce: {plant: {family: conifer, file: "@builtin", species: spruce}}
   set:
     things:
       the tree:
-        kind: spruce
+        recipe: fixture-spruce
         seed: 3
         east: 1051.5
         north: 8955.25
@@ -86,7 +88,7 @@ const treeAndBox = `scene:
 
 // the pieces of the scene a test takes out to see the picture change.
 const (
-	theTree = "      the tree:\n        kind: spruce\n        seed: 3\n" +
+	theTree = "      the tree:\n        recipe: fixture-spruce\n        seed: 3\n" +
 		"        east: 1051.5\n        north: 8955.25\n        alight: true\n"
 	theWorld = "  world:"
 )
@@ -164,8 +166,11 @@ func TestRenderDrawsTheBoxAndTheTree(t *testing.T) {
 	if code != nothing {
 		t.Fatalf("render exited %d", code)
 	}
-	bare, _ := renders(t, lodge(t, theWorld), "")
-	felled, _ := renders(t, lodge(t, theTree), "")
+	bare, bareCode := renders(t, lodge(t, theWorld), "")
+	felled, felledCode := renders(t, lodge(t, theTree), "")
+	if bareCode != nothing || felledCode != nothing {
+		t.Fatalf("box-free render exited %d and tree-free render exited %d", bareCode, felledCode)
+	}
 	if bytes.Equal(whole, bare) {
 		t.Error("the box does not show in the picture")
 	}
@@ -175,7 +180,10 @@ func TestRenderDrawsTheBoxAndTheTree(t *testing.T) {
 	if bytes.Equal(bare, felled) {
 		t.Error("the picture with no box is the picture with no tree")
 	}
-	again, _ := renders(t, lodge(t), "")
+	again, code := renders(t, lodge(t), "")
+	if code != nothing {
+		t.Fatalf("repeated render exited %d", code)
+	}
 	if !bytes.Equal(whole, again) {
 		t.Error("the same set drew two pictures")
 	}

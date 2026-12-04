@@ -44,13 +44,15 @@ func (clouds Clouds) Bounds() maths.Box {
 	return cube(clouds.Radius + clouds.High)
 }
 
-// CloudPatches is how Density lays its patches, for a renderer that asks
-// the same density itself: the noise's frequency over the unit direction
-// and its octaves, how far either side of the cover's threshold an edge
-// is soft, how far up the layer a patch is whole, and the share of itself
-// it still is at the top. Billow is how much finer noise, Detail times
-// the frequency with DetailOctaves, breaks the patches up, and Reach how
-// far up the layer the thinnest patch reaches.
+// CloudPatches is how Density lays its patches, for a renderer that
+// asks the same density itself: the noise's frequency over the unit
+// direction and its octaves, how far either side of the cover's
+// threshold an edge is soft, how far up the layer a patch is whole, and
+// the share of itself it still is at the top.
+//
+// Billow is how much finer noise, Detail times the frequency with
+// DetailOctaves, breaks the patches up, and Reach how far up the layer
+// the thinnest patch reaches.
 type CloudPatches struct {
 	Frequency        float64
 	Octaves          int

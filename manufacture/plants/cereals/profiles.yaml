@@ -1,0 +1,217 @@
+# Cereal grasses of one stalk to a plant, sown in rows: each profile is one
+# species, its year by date, the sizes and counts of its parts and their
+# colours. Lengths are metres, angles degrees from straight up, shares
+# nought to one, colours reflectances in linear light.
+#
+# The sources, read on 2 December 2026, each cited below by its letter:
+# [R] Ritchie, Hanway and Benson, How a Corn Plant Develops, Iowa State
+#     University Special Report 48, reprinted June 1993 (the hypermedia
+#     edition mirrored at www-archiv.fdm.uni-hamburg.de, b-online/library/
+#     maize/www.ag.iastate.edu/departments/agronomy/corngrows.html). Its
+#     successor, PMR 1009 (2011), is sold, and was not read.
+# [W] University of Wisconsin Corn Agronomy, Corn Development
+#     (corn.agronomy.wisc.edu/Management/L011.aspx, updated 7 August 2016).
+# [M] Mississippi State University Extension, 2023 Extension Corn Hybrid
+#     Demonstration Program Results, P4015: plant and ear heights of the
+#     hybrids tried, measured after the tassel is out.
+# [P] US patent 6,137,038, inbred maize line SM4603, Table 1 and its text:
+#     an inbred, smaller than the hybrids it fathers.
+# A number marked picked has no source; a calendar day marked fiction is
+# placed for a field far north of the corn belt, the days between them
+# the sources'.
+---
+profiles:
+- kind: zea-mays
+  species: Zea mays
+  status: read
+  by: maize field study
+  date: '2026-12-02'
+  source: "Ritchie, Hanway and Benson, How a Corn Plant Develops, Iowa State SR-48 (1993); Wisconsin Corn Agronomy, Corn Development (2016); Mississippi State Extension P4015 (2023); US patent 6,137,038 (SM4603); the calendar's first day and its harvest fiction; leaf shape and colours as each line says"
+  # the year, month-day
+  calendar:
+    # fiction: stubble ploughed in, and the seed sown
+    tilled: 04-20
+    sown: 05-01
+    # fiction: emergence, VE, "within 4 to 5 days after planting" in warm
+    # soil [R]; slower in a cool northern spring
+    emerged: 05-12
+    # picked: about V8, a little over half a metre
+    knee-high: 06-15
+    # V12: "All leaves are full size by V12" [R]; V15 is "approximately
+    # 10-12 days (six V stages) away from the R1 (silking) stage" [R], so
+    # V12 about 18 days before silking
+    green: 06-28
+    # VT: silks about 65 days after emergence [R], "VT begins
+    # approximately 2-3 days before silk emergence" [R]
+    tasselled: 07-14
+    # R6, black layer: "55-65 days after silking" [R]; matures "about 125
+    # days after emergence" [R], 120 [W]
+    ripe: 09-14
+    # fiction: the field cut once it has dried
+    harvested: 10-10
+  # plant height after the tassel is out, trial average 9.2 ft, hybrids
+  # 8.8 to 9.7 ft [M]
+  height: 2.8
+  spread: 0.05
+  stalk:
+    # picked: a stalk about two and a half centimetres through at its foot
+    radius: 0.0125
+    # thickness at the top, as a share of the foot's; picked
+    top: 0.5
+    # how much thicker a node is than the stalk about it; picked
+    node-bulge: 0.12
+    # the top leaf's node, as a share of the stalk's height; picked
+    top-node: 0.9
+    # a node's height goes as its number to this power, worked so the ear
+    # node stands at the trial average ear height, 4.3 ft [M]
+    node-power: 1.45
+    # how tall and how thick, as a share of the grown foot, a seedling's
+    # stalk is as it comes up; picked
+    seedling-height: 0.04
+    seedling-radius: 0.25
+    # a plant's height goes as its share of the way from emerging to
+    # tasselling to this power, worked so a plant at V5 stands about 18
+    # cm: at V3 to V5 "total above-ground plant height is about 20 cm" [R]
+    height-power: 1.6
+    # the most a stalk leans from straight up, degrees; picked
+    lean: 4
+  leaves:
+    # "Each plant develops 20-21 total leaves" [R], "about 20-21" [W]
+    count: 20
+    # picked: leaves showing as the seedling comes up
+    seedling: 2
+    # the ear leaf's length: not found in a source read; picked. Its
+    # width: blade "very wide (about 10.5 cm)", ear leaf width 9 cm, in
+    # an inbred [P]; hybrids' ear leaves are not narrower
+    length: 0.85
+    width: 0.1
+    # the lowest and the top leaf's length as shares of the longest; picked
+    lowest: 0.35
+    topmost: 0.45
+    # where along a leaf it is widest, and its width at its collar, as
+    # shares: a broad strap most of its length; picked
+    widest-at: 0.5
+    collar: 0.55
+    # how far from straight up a leaf leaves the stalk, low and high on
+    # it, degrees; leaf angle "upright" in an inbred [P]. Then it bends on
+    # down by its tip, evenly along it (bend-power 1), so its outer half
+    # hangs below level, and further when ripe; and twists about its
+    # midrib by its tip, one way or the other; picked
+    rise-low: 50
+    rise-high: 30
+    bend: 120
+    bend-power: 1
+    roll: 70
+    ripe-bend: 25
+    # leaves alternate in two ranks; the most one strays from its rank,
+    # degrees; picked
+    twist: 12
+    # how deep the leaf folds along its midrib, and how far its edge
+    # waves, as shares of its width, and how many waves a leaf's edge has;
+    # picked
+    fold: 0.08
+    wave: 0.035
+    waves: 9
+    # a seedling's leaves, as shares of a grown leaf's length; picked
+    seedling-length: 0.2
+  tassel:
+    # tassel length 25-36 cm, 4-8 primary branches at 30-60 degrees, in
+    # an inbred [P]; branch length and bend picked
+    length: 0.35
+    branches: 8
+    branch-length: 0.2
+    branch-rise: 45
+    branch-bend: 55
+    # picked
+    radius: 0.004
+    # the spike and every branch bear the pollen spikelets, in pairs, each
+    # about a centimetre long and a few millimetres thick, pressed along
+    # the branch and leaning out from it as they open: recalled from
+    # Kiesselbach, The Structure and Reproduction of Corn, Nebraska
+    # Research Bulletin 161 (1949), not read here. A drawn spikelet stands
+    # for a few, so a branch is drawn with 16 of them, beaded all along it;
+    # the count and the lean picked
+    spikelets: 16
+    spikelet-length: 0.01
+    spikelet-radius: 0.0015
+    spikelet-rise: 25
+  ears:
+    # the ear node, counted from nought at the foot: the fourteenth leaf,
+    # about six leaves above the top ear [P]; "An ear shoot (potential
+    # ear) will develop from every above-ground node, except the last six
+    # to eight nodes below the tassel" [R]
+    node: 13
+    # "only the upper one or two ear shoots ever develop into a
+    # harvestable ear" [R]; the share of plants with a second is picked
+    second: 0.25
+    # the ear in its husk: an ear 15-23 cm long and 35 mm through, its
+    # shank 10-30 cm, in an inbred [P]; the husk about it picked
+    length: 0.25
+    radius: 0.025
+    shank: 0.15
+    # how far from straight up the ear points while green and once it
+    # hangs, degrees, and the share of the drying by which it has hung. A
+    # green ear stands close along the stalk, its husk leaves wrapping its
+    # shank from the node, and only shows its shank as it hangs: recalled
+    # from Kiesselbach (1949), not read; the angles picked
+    rise: 15
+    hung: 150
+    hang-by: 0.3
+    # the silks out of the husk's tip, how many are drawn; picked. "2-3
+    # days are required for all silks on a single ear to be exposed" [R];
+    # the share of the tasselled days by which they have browned picked.
+    # A silk is a fraction of a millimetre through, one to a kernel, so a
+    # drawn silk stands for a bunch: 24 bunches 5 mm through make a tuft
+    # about as wide as the husk's tip; picked
+    silk: 0.14
+    silks: 24
+    silk-radius: 0.0025
+    silk-brown: 0.35
+    # the flags: the free tips of the outer husk leaves, short narrow
+    # blades out of the husk's tip beside the silks, splayed either side
+    # of the ear's way by up to the spread, degrees: recalled from
+    # Kiesselbach (1949), not read; the count and sizes picked
+    flags: 3
+    flag-length: 0.1
+    flag-width: 0.02
+    flag-spread: 35
+  stubble:
+    # picked: the stalks cut about a third of a metre up, and a leaf or
+    # two left hanging
+    height: 0.3
+    leaves: 2
+    leaf-length: 0.25
+  stand:
+    # the share of places with a plant come up, and how far a plant strays
+    # along its row as a share of the spacing and across it as a share of
+    # the rows'; picked
+    kept: 0.95
+    stray-along: 0.25
+    stray-across: 0.04
+    # how far, degrees, a plant's ranks of leaves stray from square to its
+    # row; picked
+    heading-stray: 40
+  # the green colours are picked by eye. The dry ones are worked from the
+  # light measured on the September close picture's sunlit ripe leaves
+  # (the raw pfm of the distillery copy, 23 September 14:00, 540 by 480):
+  # the sun on them was 0.90, 0.78 and 0.71 in red, green and blue, and
+  # the display showed 5.04 times the linear light, so the old gold, 0.45,
+  # 0.36, 0.14, showed past white, as cream. Each dry colour is the
+  # reflectance whose sunlit leaf shows a named colour of CSS Color Module
+  # Level 4 in that light: gold-leaf a straw-gold halfway between
+  # goldenrod (#DAA520) and tan (#D2B48C), brown-leaf and dry-stalk tan,
+  # dry-husk burlywood (#DEB887); dry-tassel and stubble a fifth darker
+  # than tan, by eye.
+  colours:
+    stalk: [0.06, 0.12, 0.03]
+    dry-stalk: [0.142, 0.117, 0.074]
+    leaf: [0.05, 0.13, 0.025]
+    gold-leaf: [0.148, 0.105, 0.026]
+    brown-leaf: [0.142, 0.117, 0.074]
+    tassel: [0.4, 0.36, 0.14]
+    dry-tassel: [0.114, 0.094, 0.059]
+    husk: [0.14, 0.26, 0.06]
+    dry-husk: [0.16, 0.122, 0.068]
+    silk: [0.5, 0.55, 0.2]
+    dry-silk: [0.22, 0.1, 0.04]
+    stubble: [0.114, 0.094, 0.059]

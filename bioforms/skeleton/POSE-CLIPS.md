@@ -42,21 +42,22 @@ hold. Sampling holds the first or last pose outside the authored times
 and returns the authored pose at each key. `Duration` is the time of the
 last key. Use a single key for a still.
 
-Between keys, the clip interpolates each joint's rotation before applying
-the hierarchy. This keeps a bone at the same distance from any point it
-carries rigidly. Rotations, including the whole-body rotation set with
-`Pose.Carried`, follow the shortest arc. Add intermediate keys to control
-the direction of large turns and to author a spin. Root translation is
-along a straight line in the skeleton's placement space. The default
-samples each span at a constant fraction of elapsed time. Call
-`clip.WithSmoothTiming()` to ease each span with zero linear and angular
-velocity at its endpoints. Use it for gestures that settle at each key.
-Repeatable sampling lets a caller evaluate the same clip at frame times or at multiple shutter times.
+Between keys, the clip interpolates each joint's rotation before applying the hierarchy.
+This keeps a bone at the same distance from any point it carries rigidly. Rotations,
+including the whole-body rotation set with `Pose.Carried`, follow the shortest arc. Add
+intermediate keys to control the direction of large turns and to author a spin.
+
+Root translation is along a straight line in the skeleton's placement space. The default
+samples each span at a constant fraction of elapsed time. Call `clip.WithSmoothTiming()`
+to ease each span with zero linear and angular velocity at its endpoints. Use it for
+gestures that settle at each key. Repeatable sampling lets a caller evaluate the same
+clip at frame times or at multiple shutter times.
 
 `Sample(elapsed)` supplies named frames directly when the maker has no
 bound skin. `Frame.Apply` carries a point in the skeleton's rest space.
 `Frame.Direction` carries a direction, such as an aim vector.
 `Frame.Place` carries a rigid object placement and preserves its scale.
+
 `Skeleton.NewSocket` attaches a placement to a named bone using an
 offset from its rest head. `Socket.Place` reads the resulting placement
 from a sample's named bone frames. For a landmark attached to a deformed

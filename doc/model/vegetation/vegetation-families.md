@@ -112,7 +112,7 @@ without one shows none, as every other kind here does.
 
 ```yaml
 roots:
-  habit: pencil      # pencil or prop
+  habit: pencil      # pencil, prop or buttress
   count: {minimum: 40, maximum: 80}
   height: {minimum: 0.1, maximum: 0.3}   # metres above the ground
   radius: 0.007      # metres, at the foot
@@ -120,16 +120,43 @@ roots:
   spread: 0.4        # as a share of the tree's scale
 ```
 
-A `pencil` is an upright peg or cone, standing in a field about the trunk
-out to `spread` times the scale, each patch of that ground as likely as
-another, each leaning a little. Avicennia has pencils and sonneratia has
-taller, thicker cones, a `tip` near nought. A `prop` arches from the trunk
-at its `height`, out and down to the ground `spread` times the scale away,
-the props of a trunk spaced about it. Kandelia and bruguiera have them.
+A `pencil` is an upright peg or cone, standing in a field about the trunk out to
+`spread` times the scale, each patch of that ground as likely as another, each leaning a
+little. Avicennia has pencils and sonneratia has taller, thicker cones, a `tip` near
+nought. A `prop` arches from the trunk at its `height`, out and down to the ground
+`spread` times the scale away, the props of a trunk spaced about it.
 
-Every root starts a little below the ground, so it stands in it, and
+Kandelia and bruguiera have them. A `buttress` leaves the trunk inside its bark at its
+`height` and goes straight out and down into the ground `spread` times the scale past
+the bark, thinning to its `tip`, the buttresses of a trunk spaced about it, so that
+together they flare its foot. The weeping willow has them.
+
+Every root ends a little below the ground, so it stands in it, and
 every detail shows the same roots: only their roundness changes.
 Heights and radii are in metres and do not grow with the tree.
+
+A plant whose roots or hanging shoots reach the ground, placed as a thing founded on
+terrain, is drawn for the ground the picture draws under it: each stem's foot goes down
+to the lowest ground about it, each root goes into the ground under its end, and each
+hanging shoot stops its clearance over the ground under it, so a willow on a slope does
+not hang its curtain into the rising ground. Placed any other way, or in a stand, it
+stands on flat ground, as it always did.
+
+A profile may say how its branches fork, in a `forking` block:
+
+```yaml
+forking:
+  exponent: 2.5   # the pipe rule: children's radii to this power sum to
+                  # the parent's at its tip; from 2 to 3
+  stagger: 0.6    # share of the parent back from its end over which the
+                  # children after the first leave it
+  arching: 0.6    # how far the last order bends down; less before it
+```
+
+So no fork is a waist or a knot, and the limbs arch over. A profile
+without one forks as it always did. The weeping willow has one, and hangs
+its shoots in clumps, one to a tip, each clump hanging its own share of
+the drop under it, so its hem is ragged.
 
 Heights, leaf sizes and each kind's root habit are recalled from memory,
 not looked up and not measured, and each profile says so in its `by`.

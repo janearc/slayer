@@ -79,6 +79,7 @@ func WorkingGiantAtmospheres(world *thing.World) int {
 	return count
 }
 
+// volumeBoundKind labels a volume’s density model for the working-view overlay.
 func volumeBoundKind(field medium.Medium) string {
 	if cloud, ok := field.(medium.ClearCloud); ok {
 		field = cloud.DensityField()

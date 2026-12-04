@@ -2,3 +2,30 @@ allow README.md words paragraph rows
 
 # "concrete" there is the material a home is built of, not the buzzword
 allow manufacture/home.go words
+
+# and there, an assembly's concrete finish
+allow manufacture/gadget_mechanism.go words
+allow manufacture/gadget_mechanism_geometry.go words
+
+# The authored material, its catalogue keys, and its measured appearance.
+allow improv/searching/stage_rubin.go words
+allow manufacture/cities/facadesystem.go words
+allow manufacture/cities/slope.go words
+allow manufacture/cities/superblock_slab.go words
+allow manufacture/cities/towerconcrete.go words
+allow manufacture/cities/towerfasten.go words
+allow manufacture/cities/towerfine.go words
+allow manufacture/cities/towerskin.go words
+allow manufacture/cities/towerskins.go words
+allow manufacture/cities/towersurface.go words
+allow manufacture/cities/villagehouse.go words
+allow manufacture/gargoyle.go words
+allow manufacture/towergargoyle.go words
+allow scene/bay/facades.go words
+allow scene/bay/golden_gate.go words
+allow scene/bay/landmarks.go words
+allow scene/bay/piers.go words
+allow scene/texture/boards.go words
+
+# The warranty disclaimer must retain its upstream capitalization.
+allow oakland/internal/nanovdb/upstream/IMATH-LICENSE.md shout

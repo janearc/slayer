@@ -59,6 +59,7 @@ func (policy Policy) valid() error {
 // Embedded returns an independent copy of the default species book.
 func Embedded() []byte { return slices.Clone(profilesRaw) }
 
+// Read loads a checked cactus profile book with an independent construction policy.
 func Read(file string, raw []byte, policy Policy) (*Book, error) {
 	policy.Details = slices.Clone(policy.Details)
 	if err := policy.valid(); err != nil {
@@ -93,6 +94,7 @@ func Read(file string, raw []byte, policy Policy) (*Book, error) {
 	return book, nil
 }
 
+// New returns a cactus recipe for the requested profile name.
 func (book *Book) New(name string) (*Recipe, error) {
 	if book == nil {
 		return nil, fmt.Errorf("manufacture: no cactus book")
@@ -103,12 +105,16 @@ func (book *Book) New(name string) (*Recipe, error) {
 	}
 	return &Recipe{values: profile.Values, policy: book.policy}, nil
 }
+
+// Species returns the available cactus profile names.
 func (book *Book) Species() []string {
 	if book == nil {
 		return nil
 	}
 	return slices.Sorted(maps.Keys(book.profiles))
 }
+
+// Value reads a checked profile value or its configured default.
 func (plant *Recipe) Value(name string) float64 {
 	if value, ok := plant.values[name]; ok {
 		return value
@@ -128,10 +134,14 @@ func (plant *Recipe) Columns(from branching.Seed) []Column {
 	}
 	return columns
 }
+
+// pick draws a repeatable value from the named authored range.
 func (plant *Recipe) pick(from branching.Seed, name string, index int) float64 {
 	low, high := plant.Value(name+"-minimum"), plant.Value(name+"-maximum")
 	return low + (high-low)*from.Draw(0, index, 0)
 }
+
+// arm constructs one side column at its seeded location on the stem.
 func (plant *Recipe) arm(from branching.Seed, index, count int, height, radius float64) Column {
 	branch := from.Sprout(index, 1)
 	turn := 2 * math.Pi * (float64(index)/float64(count) + plant.Value("arm-turn-variation")*branch.Swing(1, index, 0))
@@ -154,6 +164,8 @@ func (plant *Recipe) Surface(column Column, detail string) (Stem, int) {
 	}
 	return stem, sides
 }
+
+// positive requires a positive finite cactus dimension.
 func positive(n float64) bool { return n > 0 && !math.IsInf(n, 0) }
 
 // validCactusChoices bounds private data edits before integer loops and sweeps.

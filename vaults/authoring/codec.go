@@ -2,18 +2,21 @@ package authoring
 
 import (
 	"bytes"
-	"compress/gzip"
 	"fmt"
 	"io"
+	"regexp"
+	"slices"
+	"strings"
 	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
 )
 
 const (
+	// MaxYAMLBytes bounds an authoring document, in YAML or as yaz.yaml.
 	MaxYAMLBytes = 8 << 20
-	MaxYAZBytes  = MaxYAMLBytes + (64 << 10)
-	maxRecords   = 1024
+	// maxRecords bounds every mapping and sequence in a document.
+	maxRecords = 1024
 )
 
 // DecodeYAML reads exactly one bounded authoring document.
@@ -25,6 +28,8 @@ func DecodeYAML(in io.Reader) (Document, error) {
 	return decodeYAML(data)
 }
 
+// decodeYAML reads one document from bytes: UTF-8, one YAML document,
+// the node checks, known fields only, and then Validate.
 func decodeYAML(data []byte) (Document, error) {
 	if !utf8.Valid(data) {
 		return Document{}, fmt.Errorf("authoring YAML must be UTF-8")
@@ -53,6 +58,9 @@ func decodeYAML(data []byte) (Document, error) {
 	return doc, nil
 }
 
+// checkNode refuses YAML the format does not take: deep nesting, anchors,
+// aliases, tags, merges and nulls, oversized groups, keys that are not
+// text, empty values, and scalars of a tag their key does not take.
 func checkNode(node *yaml.Node, depth int) error {
 	if depth > 8 {
 		return fmt.Errorf("YAML nesting exceeds the authoring format at line %d", node.Line)
@@ -72,16 +80,18 @@ func checkNode(node *yaml.Node, depth int) error {
 			}
 			value := node.Content[i+1]
 			if value.Kind == yaml.ScalarNode {
-				tag := "!!str"
-				if (depth == 1 && key.Value == "version") ||
-					(depth == 3 && (key.Value == "seed" || key.Value == "count")) {
-					tag = "!!int"
+				tags := scalarTags(depth, key.Value)
+				if !slices.Contains(tags, value.ShortTag()) {
+					return fmt.Errorf("expected %s for %q at line %d",
+						strings.Join(tags, " or "), key.Value, value.Line)
 				}
-				if value.ShortTag() != tag {
-					return fmt.Errorf("expected %s for %q at line %d", tag[2:], key.Value, value.Line)
-				}
-				if value.Value == "" && key.Value != "text" {
+				if value.Value == "" {
 					return fmt.Errorf("empty value for %q at line %d", key.Value, value.Line)
+				}
+				if depth == whenDepth && key.Value == "timeofday" &&
+					!plainClock.MatchString(value.Value) {
+					return fmt.Errorf("timeofday takes a plain integer, hhmm "+
+						"with no leading zero, not %q at line %d", value.Value, value.Line)
 				}
 			}
 		}
@@ -104,6 +114,39 @@ func checkNode(node *yaml.Node, depth int) error {
 	return nil
 }
 
+// The depths at which the document's numbered and dated keys sit: the
+// root mapping, a record within a group, a camera's when, and the offset
+// within a when.
+const (
+	rootDepth   = 1
+	recordDepth = 3
+	whenDepth   = 4
+	offsetDepth = 5
+)
+
+// plainClock is a when's clock time as a plain decimal integer: no
+// leading zero, which YAML reads as octal or as a float, no sign, no base.
+var plainClock = regexp.MustCompile(`^(0|[1-9][0-9]*)$`)
+
+// scalarTags are the YAML tags a scalar may carry under a key at a depth.
+// The version, a generator's seed and count, and a when's clock time are
+// integers. A when's offset value is a number and its date is text or a
+// timestamp, as the scene keys of those names take them. All else is text.
+func scalarTags(depth int, key string) []string {
+	switch {
+	case depth == rootDepth && key == "version",
+		depth == recordDepth && (key == "seed" || key == "count"):
+		return []string{"!!int"}
+	case depth == whenDepth && key == "timeofday":
+		return []string{"!!int"}
+	case depth == offsetDepth && key == "value":
+		return []string{"!!int", "!!float"}
+	case depth == whenDepth && key == "date":
+		return []string{"!!str", "!!timestamp"}
+	}
+	return []string{"!!str"}
+}
+
 // EncodeYAML writes a validated document with stable field and map order.
 func EncodeYAML(out io.Writer, doc Document) error {
 	data, err := encodeYAML(doc)
@@ -114,6 +157,7 @@ func EncodeYAML(out io.Writer, doc Document) error {
 	return err
 }
 
+// encodeYAML is a validated document as bounded YAML.
 func encodeYAML(doc Document) ([]byte, error) {
 	if err := doc.Validate(); err != nil {
 		return nil, err
@@ -128,55 +172,7 @@ func encodeYAML(doc Document) ([]byte, error) {
 	return data, nil
 }
 
-// DecodeYAZ reads one bounded gzip member containing one bounded YAML document.
-// It checks the gzip checksum and rejects trailing bytes and additional members.
-func DecodeYAZ(in io.Reader) (Document, error) {
-	data, err := readYAZ(in)
-	if err != nil {
-		return Document{}, err
-	}
-	return decodeYAML(data)
-}
-
-func readYAZ(in io.Reader) ([]byte, error) {
-	compressed, err := readBounded(in, MaxYAZBytes)
-	if err != nil {
-		return nil, fmt.Errorf("read YAZ: %w", err)
-	}
-	source := bytes.NewReader(compressed)
-	zip, err := gzip.NewReader(source)
-	if err != nil {
-		return nil, fmt.Errorf("open YAZ member: %w", err)
-	}
-	defer zip.Close()
-	zip.Multistream(false)
-	data, err := readBounded(zip, MaxYAMLBytes)
-	if err != nil {
-		return nil, fmt.Errorf("read YAZ member: %w", err)
-	}
-	if source.Len() != 0 {
-		return nil, fmt.Errorf("unexpected bytes after YAZ gzip member")
-	}
-	return data, nil
-}
-
-// EncodeYAZ writes one gzip member with no time, name or comment metadata.
-func EncodeYAZ(out io.Writer, doc Document) error {
-	data, err := encodeYAML(doc)
-	if err != nil {
-		return err
-	}
-	return writeYAZ(out, data)
-}
-
-func writeYAZ(out io.Writer, data []byte) error {
-	zip := gzip.NewWriter(out)
-	if _, err := zip.Write(data); err != nil {
-		return err
-	}
-	return zip.Close()
-}
-
+// readBounded reads all of in, refusing more than max bytes.
 func readBounded(in io.Reader, max int) ([]byte, error) {
 	data, err := io.ReadAll(io.LimitReader(in, int64(max)+1))
 	if err != nil {

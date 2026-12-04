@@ -13,6 +13,7 @@ const (
 	PurposeIllumination
 )
 
+// Valid recognizes the defined query purposes.
 func (p Purpose) Valid() bool { return p >= PurposePrimary && p <= PurposeIllumination }
 
 // Outcome applies only to the answer's scope and the originating query.
@@ -51,6 +52,7 @@ type Instant struct {
 	Nanoseconds uint32
 }
 
+// Valid requires a normalized fractional part, even before the Unix epoch.
 func (t Instant) Valid() bool { return t.Nanoseconds < 1_000_000_000 }
 
 // Before compares normalized instants without converting to total nanoseconds.
@@ -65,6 +67,7 @@ type TimeWindow struct {
 	PropModel  string
 }
 
+// Valid requires normalized endpoints in chronological order.
 func (w TimeWindow) Valid() bool {
 	return w.Start.Valid() && w.End.Valid() && !w.End.Before(w.Start)
 }
@@ -78,6 +81,7 @@ type Footprint struct {
 	MotionPx       float64
 }
 
+// Valid requires finite, ordered pixel bounds and nonnegative expansion.
 func (f Footprint) Valid() bool {
 	return finite(f.MinPxX) && finite(f.MinPxY) && finite(f.MaxPxX) && finite(f.MaxPxY) &&
 		f.MinPxX <= f.MaxPxX && f.MinPxY <= f.MaxPxY &&
@@ -94,6 +98,7 @@ type Tolerance struct {
 	MinTransmitted float64
 }
 
+// Valid checks the error limits and the minimum transmission fraction.
 func (t Tolerance) Valid() bool {
 	return finite(t.MaxRelErr) && t.MaxRelErr >= 0 &&
 		finite(t.MaxAbsErr) && t.MaxAbsErr >= 0 &&

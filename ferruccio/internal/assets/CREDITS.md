@@ -35,13 +35,11 @@ native `human-scale-2m` kind. `producer_contract_test.go` compares all six
 bundled contracts against their producer files; `SHA256SUMS` records the
 bundled bytes.
 
-The active Ferruccio package takes its renderer executables from this
-checkout's root `bin/slayer`, which carries the catalogue as
-`slayer catalogue`. It does not use the old
-private renderer checkpoints. Game records their actual build stamps and
-hashes inside the bundle. During development a dirty stamp describes a
-working tree; it is not release provenance. See
-[the build contract](../../../doc/applications/ferruccio/BUILD.md).
+The active Ferruccio package takes its renderer executables from this checkout's root
+`bin/slayer`, which carries the catalogue as `slayer catalogue`. It does not use the old
+private renderer checkpoints. Game records their actual build stamps and hashes inside
+the bundle. During development a dirty stamp describes a working tree; it is not release
+provenance. See [the build contract](../../../doc/applications/ferruccio/BUILD.md).
 
 The Subaru settings fixture is the existing authored night study from
 the shared renders collection, with its camera and local lights preserved.
@@ -57,6 +55,8 @@ Native construction disclosure copies producer data byte for byte:
 - native-human.yaml: manufacture/human-scale.yaml, authored scale figure.
 
 These are the current producer recipe data, not measured engineering claims.
-The producer-contract test compares each copy with its source. SHA256SUMS
-records the bundled bytes. The recipe files do not include all construction
+The native build regenerates the copies and SHA256SUMS. Use
+`game run ferruccio-assets` to refresh them after editing the producer.
+The producer-contract test compares each copy with its source.
+The recipe files do not include all construction
 algorithms, materials or runtime state; native manufacture remains authoritative.

@@ -13,14 +13,17 @@ type Sphere struct {
 	Radius float64
 }
 
+// valid requires a finite centre and a finite nonnegative radius.
 func (sphere Sphere) valid() bool {
 	return sphere.Radius >= 0 && finite(sphere.Radius) && validPoint(sphere.Center)
 }
 
+// validPoint checks all three coordinates before a point is projected.
 func validPoint(point maths.Vec) bool {
 	return finite(point.X) && finite(point.Y) && finite(point.Z)
 }
 
+// finite excludes infinities and NaN from projection arithmetic.
 func finite(value float64) bool { return !math.IsInf(value, 0) && !math.IsNaN(value) }
 
 // Footprint reports overlap with primary camera rays and the sphere's angular
@@ -71,10 +74,12 @@ func (cone Cone) Footprint(sphere Sphere) Footprint {
 	}
 }
 
+// length uses scaled hypotenuse operations to measure a vector’s length.
 func length(vector maths.Vec) float64 {
 	return math.Hypot(math.Hypot(vector.X, vector.Y), vector.Z)
 }
 
+// unit divides each component by the supplied positive length.
 func unit(vector maths.Vec, length float64) maths.Vec {
 	return maths.V(vector.X/length, vector.Y/length, vector.Z/length)
 }

@@ -98,6 +98,7 @@ func slabBand(absorption, backscatter float64) twoFlux {
 	return twoFlux{front: side, back: side, through: sech / denominator}
 }
 
+// addLayers combines the two flux responses, including reflections between the layers.
 func addLayers(first, second twoFlux) twoFlux {
 	// This is 1 - R_back(first) R_front(second), written as a sum of
 	// escape and absorption shares to retain precision near one.
@@ -122,4 +123,5 @@ func addLayers(first, second twoFlux) twoFlux {
 	}
 }
 
+// nonnegative requires a nonnegative finite optical quantity.
 func nonnegative(value float64) bool { return value >= 0 && value <= math.MaxFloat64 }

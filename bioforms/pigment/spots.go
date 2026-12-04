@@ -14,6 +14,7 @@ type Spots struct {
 	Spacing, Radius float64
 }
 
+// scramble mixes the seed bits for a repeatable pigment sample.
 func scramble(n uint64) uint64 {
 	n ^= n >> 30
 	n *= 0xbf58476d1ce4e5b9
@@ -21,6 +22,8 @@ func scramble(n uint64) uint64 {
 	n *= 0x94d049bb133111eb
 	return n ^ (n >> 31)
 }
+
+// fraction uses the high 53 bits of a sample as a fraction below one.
 func fraction(n uint64) float64 { return float64(n>>11) / 9007199254740992 }
 
 // At gives pigment coverage at a rest point, with a soft edge.

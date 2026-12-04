@@ -199,13 +199,13 @@ func GargoyleCornice(seed Seed, stone string) (Design, error) {
 	look := paint("wall", chosen)
 	left := -length / half
 	parts := []placedElement{
-		put("wall", Box{length, height, thick}, look, maths.V(left, 0, -thick)),
-		put("cornice course", Box{length, course,
+		putAt("wall", Box{length, height, thick}, look, left, 0, -thick),
+		putAt("cornice course", Box{length, course,
 			drawing.fixed("course-proud")}, look,
-			maths.V(left, height-course, 0)),
-		put("cornice moulding", Box{length, mould,
+			left, height-course, 0),
+		putAt("cornice moulding", Box{length, mould,
 			drawing.fixed("mould-proud")}, look,
-			maths.V(left, height-course-mould, 0)),
+			left, height-course-mould, 0),
 	}
 	standing := height - course - drawing.fixed("gargoyle-drop")
 	boss := drawing.fixed("boss-proud")

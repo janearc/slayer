@@ -14,6 +14,9 @@ const (
 	coverMiddle = 0.5 // defined: half
 	// coverLevel is the slope of ground that lies flat: rise over run.
 	coverLevel = 0 // defined: no rise
+	// mottleMean is the share of a mottle's alternate its grains are
+	// drawn about.
+	mottleMean = 0.5 // defined: the grains' middle
 )
 
 // Range is a stretch of one number, a height or a slope, with soft ends:
@@ -51,6 +54,7 @@ type coverLayer struct {
 	height, slope Range
 	mottle        Mottle
 	strips        coverStrips
+	hand          *handOff
 }
 
 // Mottle describes an optional alternative colour at several spatial scales.
@@ -74,6 +78,7 @@ type Cover struct {
 	base       maths.Light
 	layers     []coverLayer
 	baseMottle Mottle
+	baseHand   *handOff
 	datum      maths.Vec
 }
 
@@ -142,18 +147,50 @@ func leanOf(normal maths.Vec) float64 {
 func (cover Cover) paint(point maths.Vec, slope, footprint float64) maths.Light {
 	height := point.Y - cover.sea
 	place := point.Add(cover.datum)
-	colour := cover.baseMottle.colour(cover.base, place, footprint)
+	colour := cover.baseMottle.colour(cover.base, place, footprint,
+		cover.baseHand.rise(point))
 	for _, layer := range cover.layers {
-		weight := layer.height.Weight(height) * layer.slope.Weight(slope) * layer.strips.weight(place)
+		weight := layer.weight(height, slope, place)
 		if weight > 0 {
-			paint := layer.mottle.colour(layer.colour, place, footprint)
+			paint := layer.mottle.colour(layer.colour, place, footprint,
+				layer.hand.rise(point))
 			colour = colour.Scale(1 - weight).Add(paint.Scale(weight))
 		}
 	}
 	return colour
 }
 
-func (mottle Mottle) colour(base maths.Light, point maths.Vec, footprint float64) maths.Light {
+// weight is how much of what is under a layer it covers, at a height
+// above the sea, a slope and a place in the datum's terms: nought to one.
+func (layer coverLayer) weight(height, slope float64,
+	place maths.Vec) float64 {
+	return layer.height.Weight(height) * layer.slope.Weight(slope) *
+		layer.strips.weight(place)
+}
+
+// Share is how much of the cover at a point is one of its surfaces, on
+// ground whose unit normal is normal: nought the base, then each layer in
+// the order laid, which holds its weight less what later layers cover.
+// The shares at a point make one. surface is one the cover has.
+func (cover Cover) Share(surface int, point, normal maths.Vec) float64 {
+	height, slope := point.Y-cover.sea, leanOf(normal)
+	place := point.Add(cover.datum)
+	share := 1.0
+	for _, later := range cover.layers[surface:] {
+		share *= 1 - later.weight(height, slope, place)
+	}
+	if surface > 0 {
+		share *= cover.layers[surface-1].weight(height, slope, place)
+	}
+	return share
+}
+
+// colour is a surface's colour at a point: its base mixed toward the
+// mottle's alternate by grains at three scales, each as far as a ray's
+// footprint there resolves it, and as far as rise lets the grains show;
+// where they do not, the mix the grains are drawn about.
+func (mottle Mottle) colour(base maths.Light, point maths.Vec, footprint,
+	rise float64) maths.Light {
 	if mottle.Span <= 0 {
 		return base
 	}
@@ -161,9 +198,62 @@ func (mottle Mottle) colour(base maths.Light, point maths.Vec, footprint float64
 		.46*mottle.grain(point, footprint, 4.4*mottle.Span, 49) +
 		.32*mottle.grain(point, footprint, mottle.Span, 51)
 	share = min(1, max(0, share))
+	if rise < 1 {
+		share = mottleMean + rise*(share-mottleMean)
+	}
 	return base.Scale(1 - share).Add(mottle.Alternate.Scale(share))
 }
 
+// handOff is where a surface hands its grass from blades standing on it
+// to its mottle: none of the mottle's grains or relief within from metres
+// of the eye, all of them past until, eased between.
+type handOff struct {
+	eye         maths.Vec
+	from, until float64
+}
+
+// rise is how much of the mottle shows at a point: all of it where the
+// surface hands nothing off.
+func (hand *handOff) rise(point maths.Vec) float64 {
+	if hand == nil {
+		return 1
+	}
+	return maths.Smooth(hand.from, hand.until, point.Sub(hand.eye).Len())
+}
+
+// WithHandOff is the cover with one surface, nought the base and each
+// layer after in the order laid, handing its grass from blades within
+// from metres of an eye to its mottle past until: its grains and relief
+// rise across the band, from the mix they are drawn about.
+func (cover Cover) WithHandOff(surface int, eye maths.Vec, from,
+	until float64) Cover {
+	hand := &handOff{eye: eye, from: from, until: until}
+	cover.layers = append([]coverLayer(nil), cover.layers...)
+	if surface == 0 {
+		cover.baseHand = hand
+		return cover
+	}
+	cover.layers[surface-1].hand = hand
+	return cover
+}
+
+// HandOff is where one surface hands its grass off, numbered as
+// WithHandOff numbers it: the eye and the band's ends, in metres, and
+// whether the surface hands anything off.
+func (cover Cover) HandOff(surface int) (eye maths.Vec, from, until float64,
+	said bool) {
+	hand := cover.baseHand
+	if surface > 0 {
+		hand = cover.layers[surface-1].hand
+	}
+	if hand == nil {
+		return maths.Vec{}, 0, 0, false
+	}
+	return hand.eye, hand.from, hand.until, true
+}
+
+// grain is gradient noise of one scale, metres across, at a point, faded
+// to nothing where the footprint is too wide to resolve it.
 func (Mottle) grain(point maths.Vec, footprint, metres float64, seed uint64) float64 {
 	visible := Detail(footprint, metres)
 	if visible == 0 {
@@ -190,16 +280,30 @@ func (cover Cover) HasRelief() bool {
 func (cover Cover) FinishAt(point maths.Vec, footprint float64) (maths.Vec, float64) {
 	height := point.Y - cover.sea
 	place := point.Add(cover.datum)
-	slope := cover.baseMottle.slope(place, footprint)
+	slope := cover.baseHand.raised(cover.baseMottle.slope(place, footprint),
+		point)
 	for _, layer := range cover.layers {
 		weight := layer.height.Weight(height) * layer.strips.weight(place)
 		if weight > 0 {
-			slope = slope.Scale(1 - weight).Add(layer.mottle.slope(place, footprint).Scale(weight))
+			relief := layer.hand.raised(layer.mottle.slope(place, footprint),
+				point)
+			slope = slope.Scale(1 - weight).Add(relief.Scale(weight))
 		}
 	}
 	return slope, 0
 }
 
+// raised is a relief's slope at a point as far as the hand-off lets it
+// rise: the slope itself, untouched, where there is no hand-off.
+func (hand *handOff) raised(slope, point maths.Vec) maths.Vec {
+	if hand == nil {
+		return slope
+	}
+	return slope.Scale(hand.rise(point))
+}
+
+// slope is the gradient of the mottle's relief at a point: its finest
+// grain raised to the relief's height, read across a small step.
 func (mottle Mottle) slope(point maths.Vec, footprint float64) maths.Vec {
 	if mottle.ReliefM <= 0 || mottle.Span <= 0 {
 		return maths.Vec{}

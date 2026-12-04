@@ -25,7 +25,7 @@ import (
 // which its tests find, so making the book stops the program and says
 // which.
 var metals = readMetals("gold", "silver", "aluminium", "beryllium",
-	"titanium", "nickel-aluminium-bronze")
+	"titanium", "nickel-aluminium-bronze", "copper")
 
 // readMetals builds the book of the metals named from materials, before
 // any look is made.
@@ -77,6 +77,15 @@ func Gold() *Metal {
 // v2026-05-24.
 func Silver() *Metal {
 	return look("silver")
+}
+
+// Copper is Johnson and Christy's, at 617, 549 and 471 nm, at room
+// temperature: face on it mirrors 0.90 of red, 0.62 of green and 0.55
+// of blue, the shares worked with awk from its readings. materials holds
+// them in the rows 0.6168, 0.5486 and 0.4714 of main/Cu/nk/Johnson.yml,
+// from the refractiveindex.info database, downloaded 2026-12-02.
+func Copper() *Metal {
+	return look("copper")
 }
 
 // Aluminium is Rakic and others' Brendel-Bormann fit (Appl. Opt. 37,

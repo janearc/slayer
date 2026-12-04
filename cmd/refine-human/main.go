@@ -56,6 +56,7 @@ type runner struct {
 var fields = map[string]string{"shoulder_breadth_ratio": "shoulder-breadth", "hip_breadth_ratio": "hip-breadth"}
 var bounds = map[string][2]float64{"shoulder_breadth_ratio": {0.91, 1.10}, "hip_breadth_ratio": {0.94, 1.12}}
 
+// main registers the edit, probe and ablation commands for the human controls tool.
 func main() {
 	tool := pzm.New("refine-human", "verify and repair local human scene edits", pzm.Build(build), pzm.Built(built), pzm.Who(who), pzm.Sessions(sessions))
 	tool.Verb("run", verb.NoShort, "record one edit sequence from stdin",
@@ -69,6 +70,7 @@ func main() {
 	os.Exit(tool.Run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
+// readJSON decodes one JSON value with strict field handling.
 func readJSON(data []byte, destination any) error {
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
@@ -82,6 +84,7 @@ func readJSON(data []byte, destination any) error {
 	return nil
 }
 
+// verify checks a predicted patch against the requested edit and source controls.
 func verify(raw string, asked turn, source map[string]float64) (map[string]float64, error) {
 	patch, err := decodePatch(raw)
 	if err != nil {
@@ -107,6 +110,7 @@ func verify(raw string, asked turn, source map[string]float64) (map[string]float
 	return patch, nil
 }
 
+// writeJSON encodes a result with consistent indentation and a trailing newline.
 func writeJSON(name string, value any) error {
 	data, err := json.MarshalIndent(value, "", "  ")
 	if err != nil {
@@ -115,6 +119,7 @@ func writeJSON(name string, value any) error {
 	return os.WriteFile(name, append(data, '\n'), 0600)
 }
 
+// execute runs a backend command with a bounded execution time.
 func execute(name string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
@@ -124,6 +129,7 @@ func execute(name string, args ...string) (string, error) {
 	return string(output), err
 }
 
+// predict writes model input and captures the prediction for one edit attempt.
 func (run runner) predict(prompt, stem string, reasoning bool) (string, error) {
 	filename := filepath.Join(run.out, stem+".prompt.txt")
 	if err := os.WriteFile(filename, []byte(prompt), 0600); err != nil {
@@ -152,15 +158,19 @@ func (run runner) predict(prompt, stem string, reasoning bool) (string, error) {
 	return finalReply(tail[newline+1:], reasoning)
 }
 
+// promptFor builds the model prompt from current controls, the request and feedback.
 func promptFor(source map[string]float64, request, feedback string) string {
 	controls, _ := json.Marshal(source)
 	limits, _ := json.Marshal(bounds)
 	return "<|im_start|>system\nEdit adult human dimensions as one JSON object. Allowed fields are shoulder_breadth_ratio and hip_breadth_ratio. Return only changed fields as absolute factors relative to the reference. Preserve all other scene state. Current controls and supported bounds are supplied. Choose the magnitude for qualitative requests.\n<|im_end|>\n<|im_start|>user\nCurrent controls: " + string(controls) + "\nBounds: " + string(limits) + "\nRequest: " + request + feedback + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 }
 
+// human locates the human controls mapping in a checked scene.
 func human(scene map[string]any) map[string]any {
 	return scene["scene"].(map[string]any)["recipes"].(map[string]any)["specimen"].(map[string]any)["human"].(map[string]any)
 }
+
+// clone copies the scene mapping before applying edits.
 func clone(scene map[string]any) map[string]any {
 	data, _ := json.Marshal(scene)
 	var copied map[string]any
@@ -168,6 +178,7 @@ func clone(scene map[string]any) map[string]any {
 	return copied
 }
 
+// assess writes and checks the proposed scene with the Slayer executable.
 func (run runner) assess(scene map[string]any, stem string) error {
 	name := filepath.Join(run.out, stem+".set.yaml")
 	data, err := yaml.Marshal(scene)
@@ -188,12 +199,13 @@ func (run runner) assess(scene map[string]any, stem string) error {
 			return err
 		}
 		if assessErr != nil {
-			return fmt.Errorf("Slayer assess %s: %s", view, output)
+			return fmt.Errorf("slayer assess %s: %s", view, output)
 		}
 	}
 	return nil
 }
 
+// edit runs an edit attempt and uses validation feedback for a bounded retry.
 func (run runner) edit(scene map[string]any, asked turn, index int) (map[string]any, []attempt, error) {
 	source := map[string]float64{}
 	proportions := human(scene)["proportions"].(map[string]any)
@@ -271,6 +283,7 @@ func (run runner) edit(scene map[string]any, asked turn, index int) (map[string]
 	return nil, records, nil
 }
 
+// run parses refinement settings and runs the requested scene edits.
 func run(call pzm.Call) error {
 	for _, key := range []string{"tool", "base", "adapter", "scene", "slayer", "out"} {
 		if !filepath.IsAbs(call.Value(key)) {
@@ -341,6 +354,7 @@ func run(call pzm.Call) error {
 	return writeJSON(filepath.Join(run.out, "result.json"), map[string]any{"completed": completed, "total": len(workload.Turns), "attempts": records, "visual": "pending"})
 }
 
+// checkScene checks the source structure before direct access to its controls.
 func checkScene(scene map[string]any) (err error) {
 	defer func() {
 		if recover() != nil {

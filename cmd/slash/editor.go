@@ -18,7 +18,9 @@ package main
 
 import (
 	"errors"
+	"io"
 	"os"
+	"strings"
 
 	"github.com/reeflective/readline"
 )
@@ -44,11 +46,17 @@ func newReadline() *readline.Shell {
 	return editor
 }
 
+// guardedReadline also blocks the command that rereads the inputrc file.
+func guardedReadline() *readline.Shell {
+	editor := newReadline()
+	editor.Keymap.Register(map[string]func(){rereadInitFile: func() {}})
+	return editor
+}
+
 // editor is the line editor of this shell: emacs mode with the default
 // keys, no inputrc, and this shell's completion.
 func (inside *shell) editor() *readline.Shell {
-	editor := newReadline()
-	editor.Keymap.Register(map[string]func(){rereadInitFile: func() {}})
+	editor := guardedReadline()
 	editor.Completer = inside.completer().completions
 	return editor
 }
@@ -63,6 +71,42 @@ func readlineReader(editor *readline.Shell) reader {
 		line, err := editor.Readline()
 		if errors.Is(err, readline.ErrInterrupt) {
 			return "", nil
+		}
+		return line, err
+	}
+}
+
+// rashReader borrows Slash's editor for a nested prompt. The outer shell
+// resumes its usual completion as soon as the Rash read returns.
+func (inside *shell) rashReader(in io.Reader, out io.Writer, rash *rashCompleter) reader {
+	read, editor := inside.read, inside.terminalEditor
+	file, typed := terminalOf(in, out)
+	typed = typed && file == os.Stdin
+	if read == nil {
+		read = scripted(in, out)
+		if typed {
+			editor = guardedReadline()
+			read = readlineReader(editor)
+		}
+	}
+	if !typed || editor == nil {
+		return read
+	}
+	return func(prompt string) (string, error) {
+		// Show available phrases on the first Tab. With one match readline
+		// extends the input all the way to that match.
+		const showMatches = "menu-complete-display-prefix"
+		before := editor.Completer
+		displayPrefix := editor.Config.GetBool(showMatches)
+		editor.Completer = rash.complete
+		_ = editor.Config.Set(showMatches, true)
+		defer func() {
+			editor.Completer = before
+			_ = editor.Config.Set(showMatches, displayPrefix)
+		}()
+		line, err := read(prompt)
+		if err == nil && strings.TrimSpace(line) != "" {
+			rash.choices = nil
 		}
 		return line, err
 	}

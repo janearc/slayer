@@ -50,6 +50,7 @@ func (optics CameraOptics) Sensor(width, height int) film.Sensor {
 	return film.Pinhole{Wide: wide}
 }
 
+// opticsStep reads the authored lens settings and resolves any named optical gauge.
 func (reading reader) opticsStep(into *CameraOptics) step {
 	return func(_, block *yaml.Node) error {
 		var gauge string

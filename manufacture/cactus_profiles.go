@@ -14,6 +14,7 @@ type CactusProfiles struct {
 	spines sync.Map
 }
 
+// cactusPolicy supplies the number and seed policies used by the cactus profiles.
 func cactusPolicy() cacti.Policy {
 	lookup := func(name string) float64 {
 		switch name {
@@ -35,6 +36,7 @@ func ReadCactusProfiles(file string, raw []byte) (*CactusProfiles, error) {
 	return &CactusProfiles{book: book}, nil
 }
 
+// NewCactus constructs a named cactus recipe directly from the checked book.
 func (book *CactusProfiles) NewCactus(name string) (Kind, error) {
 	if book == nil {
 		return Kind{}, errKind
@@ -45,4 +47,6 @@ func (book *CactusProfiles) NewCactus(name string) (Kind, error) {
 	}
 	return Kind{name: name, how: columnarCactus{name: name, recipe: recipe, spinesCache: &book.spines}}, nil
 }
+
+// NewSaguaro constructs the saguaro recipe from this profile book.
 func (book *CactusProfiles) NewSaguaro() (Kind, error) { return book.NewCactus("saguaro") }

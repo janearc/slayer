@@ -31,6 +31,7 @@ func (spec HumanSpec) WithAuricles(form AuricleForm) HumanSpec {
 	return spec
 }
 
+// resolved fills omitted ear controls and checks the authored shape limits.
 func (form AuricleForm) resolved() (AuricleForm, error) {
 	for _, control := range [...]struct {
 		set                     *float64
@@ -52,6 +53,7 @@ func (form AuricleForm) resolved() (AuricleForm, error) {
 	return form, nil
 }
 
+// auricleSockets finds the head rows and columns used to attach the ear geometry.
 func auricleSockets(stations []float64) [2]socket {
 	bottom := sort.SearchFloat64s(stations, 1.539)
 	top := sort.SearchFloat64s(stations, 1.558)
@@ -71,6 +73,7 @@ type auricle struct {
 	halfHeight, halfWidth, tilt, lift float64
 }
 
+// auricle constructs the side’s ear dimensions from the resolved form and asymmetry.
 func (side humanSide) auricle(form AuricleForm) auricle {
 	scale := 1 + side.sign*form.Asymmetry
 	return auricle{side: side, halfHeight: .5 * form.Height * scale,
@@ -171,6 +174,7 @@ func (model *humanMesh) joinAuricleRoot(root, ring []int) {
 	}
 }
 
+// point maps a polar ear contour sample to a three-dimensional point.
 func (ear auricle) point(ray auricleRay, radius, depth float64) maths.Vec {
 	y := radius * ray.sine * ear.halfHeight
 	z := radius*ray.cosine*ear.halfWidth - ear.tilt*y
@@ -179,6 +183,7 @@ func (ear auricle) point(ray auricleRay, radius, depth float64) maths.Vec {
 	return ear.side.at(auricleWall(y, z)+gap+depth, y, z)
 }
 
+// auricleWall measures the head profile used by the ear attachment.
 func auricleWall(y, z float64) float64 {
 	pointAt := func(height float64) maths.Vec {
 		skull := headSection(height)
@@ -205,6 +210,7 @@ func auricleWall(y, z float64) float64 {
 	return wall.X
 }
 
+// thickness estimates the ear depth at a radial sample using regional contour weights.
 func (ray auricleRay) thickness(radius float64) float64 {
 	u, v := radius*ray.cosine, radius*ray.sine
 	margin := radius / ray.lip

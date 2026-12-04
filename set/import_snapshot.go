@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 )
 
-// ReadImported reads a set when it declares imports or a composition. The
+// ReadImported reads a set when it declares external assets or a composition. The
 // flag identifies the declaration even when validation or opening a source
 // fails, so callers cannot reuse a stale cached result.
 func ReadImported(file string, source []byte) (Set, bool, error) {
@@ -15,7 +15,7 @@ func ReadImported(file string, source []byte) (Set, bool, error) {
 		return Set{}, false, err
 	}
 	world := valueNode(valueNode(top, "scene"), "world")
-	if !says(world, "imports") && !hasStructureComposition(top) && !hasModelProfiles(top) {
+	if !says(world, "imports") && !says(world, "voxels") && !hasStructureComposition(top) && !hasModelProfiles(top) {
 		return Set{}, false, nil
 	}
 	read, err := Read(file, source)
@@ -89,7 +89,10 @@ func hasModelProfiles(top *yaml.Node) bool {
 		return false
 	}
 	for i := 1; i < len(recipes.Content); i += 2 {
-		if says(recipes.Content[i], "plant") || says(recipes.Content[i], "animal") || says(recipes.Content[i], "alga") || says(recipes.Content[i], "tree-profiles") || says(recipes.Content[i], "gadget-assembly") || says(recipes.Content[i], "vehicle") {
+		recipe := recipes.Content[i]
+		if says(recipe, "plant") || says(recipe, "animal") || says(recipe, "alga") ||
+			says(recipe, "tree-profiles") || says(recipe, "engine") ||
+			says(recipe, "gadget-assembly") || says(recipe, "vehicle") {
 			return true
 		}
 	}
@@ -132,6 +135,9 @@ func (made Set) BuiltinProfileSources() map[string][32]byte {
 	for _, recipe := range made.recipes {
 		if recipe.profileBuiltin != "" {
 			sources[recipe.profileBuiltin] = recipe.profileDigest
+			for _, library := range recipe.profileDependencies {
+				sources[library.path] = library.digest
+			}
 		}
 	}
 	return sources

@@ -45,12 +45,11 @@ The native suite covers the editor, working view and launch paths. The
 launcher run selects only the launcher tests.
 
 From a clean checkout, build the image and check it with
-`sh ferruccio/scripts/check-dmg.sh bin/Ferruccio.dmg MOUNTPOINT`. Supply an
-unused mountpoint. The checker mounts the image read-only, verifies the image
-digest and bundle checksums, checks the app, helper, Slayer and Azazel for
-the clean checkout revision, and verifies the Game pin and arm64 macOS
-deployment metadata. It also compares the packaged guide and Oakland study
-with their source files.
+`sh ferruccio/scripts/check-dmg.sh bin/Ferruccio.dmg MOUNTPOINT`. Supply an unused
+mountpoint. The checker mounts the image read-only, verifies the image digest and bundle
+checksums, checks the app, helper, Slayer and Azazel for the clean checkout revision,
+and verifies the Game pin and arm64 macOS deployment metadata. It also compares the
+packaged guide and Oakland study with their source files.
 
 The manual [GitHub Actions workflow](../../../.github/workflows/ferruccio-dmg.yml)
 builds and checks an image and uploads it as an Actions artifact.

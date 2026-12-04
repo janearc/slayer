@@ -9,9 +9,9 @@ import (
 	"time"
 )
 
-// MaximumMembers is the enumeration buffer size. A full buffer is refused
+// maximumMembers is the enumeration buffer size. A full buffer is refused
 // because it could have been truncated.
-const MaximumMembers = 4096
+const maximumMembers = 4096
 
 // Identity binds a PID to its kernel process group and creation time.
 type Identity struct {
@@ -35,8 +35,8 @@ type Source interface {
 	Footprint(int) (Reading, error)
 }
 
-// Member binds one footprint reading to its revalidated process identity.
-type Member struct {
+// member binds one footprint reading to its revalidated process identity.
+type member struct {
 	Identity Identity
 	Reading  Reading
 }
@@ -48,7 +48,7 @@ type Observation struct {
 	Started, Finished          time.Time
 	Complete                   bool
 	Reason                     string
-	Members                    []Member
+	members                    []member
 	GroupCurrentBytes          uint64
 	MemberLifetimePeakSumBytes uint64
 	LifetimePeakSumKnown       bool
@@ -75,7 +75,7 @@ func sample(group int, source Source, started time.Time) (out Observation) {
 		out.Reason = err.Error()
 		return
 	}
-	members := make([]Member, 0, len(before))
+	members := make([]member, 0, len(before))
 	var current, peaks uint64
 	peaksKnown := true
 	for _, pid := range before {
@@ -107,7 +107,7 @@ func sample(group int, source Source, started time.Time) (out Observation) {
 		} else {
 			peaks += reading.LifetimePeak
 		}
-		members = append(members, Member{Identity: identity, Reading: reading})
+		members = append(members, member{Identity: identity, Reading: reading})
 	}
 	after, err := checkedGroup(group, source)
 	if err != nil || !slices.Equal(before, after) {
@@ -121,7 +121,7 @@ func sample(group int, source Source, started time.Time) (out Observation) {
 			return
 		}
 	}
-	out.Complete, out.Members, out.GroupCurrentBytes = true, members, current
+	out.Complete, out.members, out.GroupCurrentBytes = true, members, current
 	out.LifetimePeakSumKnown = peaksKnown
 	if peaksKnown {
 		out.MemberLifetimePeakSumBytes = peaks
@@ -133,7 +133,7 @@ func sample(group int, source Source, started time.Time) (out Observation) {
 // full or invalid list, and a repeated process ID.
 func checkedGroup(group int, source Source) ([]int, error) {
 	pids, err := source.Group(group)
-	if err != nil || len(pids) == 0 || len(pids) >= MaximumMembers {
+	if err != nil || len(pids) == 0 || len(pids) >= maximumMembers {
 		return nil, fmt.Errorf("process group unavailable or unbounded")
 	}
 	pids = slices.Clone(pids)
@@ -152,16 +152,16 @@ func validIdentity(identity Identity, pid, group int) bool {
 	return identity.PID == pid && identity.Group == group && identity.StartSeconds > 0 && identity.StartMicroseconds < 1_000_000
 }
 
-// Window tracks observations but cannot prove an unsampled true maximum.
-type Window struct {
+// window tracks observations but cannot prove an unsampled true maximum.
+type window struct {
 	Samples, CompleteSamples, Gaps uint64
 	PeakObservedGroupBytes         uint64
-	MembershipChanged              bool
+	membershipChanged              bool
 	last                           []Identity
 }
 
-// Observe records a sample and marks gaps and changes in observed members.
-func (w *Window) Observe(observation Observation) {
+// observe records a sample and marks gaps and changes in observed members.
+func (w *window) observe(observation Observation) {
 	w.Samples++
 	if !observation.Complete {
 		w.Gaps++
@@ -169,12 +169,12 @@ func (w *Window) Observe(observation Observation) {
 	}
 	w.CompleteSamples++
 	w.PeakObservedGroupBytes = max(w.PeakObservedGroupBytes, observation.GroupCurrentBytes)
-	identities := make([]Identity, len(observation.Members))
-	for i, member := range observation.Members {
+	identities := make([]Identity, len(observation.members))
+	for i, member := range observation.members {
 		identities[i] = member.Identity
 	}
 	if w.last != nil && !slices.Equal(w.last, identities) {
-		w.MembershipChanged = true
+		w.membershipChanged = true
 	}
 	w.last = identities
 }

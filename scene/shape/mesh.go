@@ -54,6 +54,19 @@ type Mesh struct {
 // wound inside out beside an open one passes.
 func NewMesh(vertices []maths.Vec, faces [][3]int, normals []maths.Vec,
 	smooth bool) (*Mesh, error) {
+	return newMesh(vertices, faces, normals, smooth, true)
+}
+
+// NewSurfaceMesh makes an oriented triangle skin with interpolated normals.
+// It checks shared edges while allowing inward faces on cavity walls.
+func NewSurfaceMesh(vertices []maths.Vec, faces [][3]int,
+	normals []maths.Vec) (*Mesh, error) {
+	return newMesh(vertices, faces, normals, true, false)
+}
+
+// newMesh validates indexed triangles and builds a mesh with the requested closure and shading.
+func newMesh(vertices []maths.Vec, faces [][3]int, normals []maths.Vec,
+	smooth, solid bool) (*Mesh, error) {
 	if len(faces) == 0 {
 		return nil, errors.New("a mesh needs at least one triangle")
 	}
@@ -80,7 +93,7 @@ func NewMesh(vertices []maths.Vec, faces [][3]int, normals []maths.Vec,
 			return nil, err
 		}
 	}
-	if err := m.wind(); err != nil {
+	if err := m.wind(solid); err != nil {
 		return nil, err
 	}
 	m.build()
@@ -122,16 +135,15 @@ func (m *Mesh) check(i int) error {
 	ab, ac := b.Sub(a), c.Sub(a)
 	// measured at the edges' own size, so that no square below overflows
 	// or vanishes, from the nearest corners to the farthest
-	s := math.Max(math.Max(math.Abs(ab.X), math.Abs(ab.Y)),
-		math.Max(math.Max(math.Abs(ab.Z), math.Abs(ac.X)),
-			math.Max(math.Abs(ac.Y), math.Abs(ac.Z))))
-	ab = maths.V(ab.X/s, ab.Y/s, ab.Z/s)
-	ac = maths.V(ac.X/s, ac.Y/s, ac.Z/s)
+	edgeSize := max(math.Abs(ab.X), math.Abs(ab.Y), math.Abs(ab.Z),
+		math.Abs(ac.X), math.Abs(ac.Y), math.Abs(ac.Z))
+	ab = maths.V(ab.X/edgeSize, ab.Y/edgeSize, ab.Z/edgeSize)
+	ac = maths.V(ac.X/edgeSize, ac.Y/edgeSize, ac.Z/edgeSize)
 	// the cross's length is the sine of the angle between the edges,
 	// times their lengths. below a sine of 1e-12, a cutoff chosen and not
 	// rounding itself, rounding can turn the face's normal by as much as
 	// a few ten-thousandths of a radian, and the face is refused.
-	if area := ab.Cross(ac); s == 0 ||
+	if area := ab.Cross(ac); edgeSize == 0 ||
 		!(area.Dot(area) > 1e-24*ab.Dot(ab)*ac.Dot(ac)) {
 		return fmt.Errorf("triangle %d has no area to face a way by: "+
 			"its corners are in a line, or within 1e-12 of one", i)
@@ -156,7 +168,7 @@ func finite(v maths.Vec) bool {
 //
 // Each closed piece must turn counterclockwise seen from outside, which
 // is the same as enclosing a positive volume.
-func (m *Mesh) wind() error {
+func (m *Mesh) wind(solid bool) error {
 	at := make(map[maths.Vec]int32, len(m.Vertices))
 	id := make([]int32, len(m.Vertices))
 	for i, v := range m.Vertices {
@@ -182,6 +194,9 @@ func (m *Mesh) wind() error {
 			}
 			runs[e] = i
 		}
+	}
+	if !solid {
+		return nil
 	}
 	for e := range runs {
 		if _, ok := runs[edge{e.to, e.from}]; !ok {

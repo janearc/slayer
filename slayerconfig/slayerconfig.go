@@ -1,7 +1,7 @@
 // Package slayerconfig reads slayer's settings file, which slayer and slash
 // both use: ~/.config/slayer/config, or the absolute path in SLAYER_CONFIG.
 // An environment variable of the same setting always wins over the file;
-// that rule is kept by the callers, which know their variables.
+// Export keeps that rule for slayer and azazel alike.
 package slayerconfig
 
 import (
@@ -9,18 +9,25 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 
 	"github.com/janearc/puzzlemouth/config"
 )
 
 // Settings is every key the settings file may hold.
 type Settings struct {
-	Shelf   string `config:"shelf,1" help:"source shelf path"`
-	Cache   string `config:"cache,1" help:"renderer cache path"`
-	Renders string `config:"renders,1" help:"render output root"`
-	Team    string `config:"team,1" help:"render attribution"`
-	Data    string `config:"data,1" help:"data root"`
-	Sets    string `config:"sets,1" help:"sets folder or pinned repository"`
+	Shelf     string `config:"shelf,1" help:"source shelf path"`
+	Cache     string `config:"cache,1" help:"renderer cache path"`
+	Renders   string `config:"renders,1" help:"render output root"`
+	Queue     string `config:"queue,1" help:"shared Azazel queue path"`
+	AzazelBin string `config:"azazel-bin,1" help:"pinned Azazel client path"`
+	Team      string `config:"team,1" help:"render attribution"`
+	Data      string `config:"data,1" help:"data root"`
+	Sets      string `config:"sets,1" help:"sets folder or pinned repository"`
+
+	// AzazelCPUJobs is the azazel worker's ceiling on CPU renders at once;
+	// measured room governs below it. Zero means azazel's own ceiling.
+	AzazelCPUJobs int `config:"azazel-cpu-jobs,1" help:"azazel work: ceiling on CPU renders at once"`
 
 	// IncomingDays is how many days back slash's incoming lists branches
 	// whose tip moved.
@@ -29,6 +36,25 @@ type Settings struct {
 	// RashCrushConfig is the crush configuration file that slash's rash
 	// reads its local model from. Empty means crush's own lookup.
 	RashCrushConfig string `config:"rash-crush-config,1" help:"slash rash: crush configuration file to read the local model from"`
+
+	// RashLocalEndpoint and RashLocalModel configure local authoring.
+	RashLocalEndpoint string   `config:"rash-local-endpoint,1" help:"slash rash: standalone loopback model server"`
+	RashOllamaContext int      `config:"rash-ollama-context,1" help:"slash rash: Ollama context window in tokens, zero for server default"`
+	RashLocalModel    []string `config:"rash-local-model,1-2" help:"slash rash: local model ID or Crush provider and model ID"`
+
+	// Native scene planning uses a separate local planner and placement model.
+	RashPlannerMode     string `config:"rash-planner-mode,1" help:"slash rash: native planner mode auto, always or off"`
+	RashPlannerEndpoint string `config:"rash-planner-endpoint,1" help:"slash rash: loopback native planner endpoint"`
+	RashPlannerModel    string `config:"rash-planner-model,1" help:"slash rash: native planner model ID"`
+	RashLayoutEndpoint  string `config:"rash-layout-endpoint,1" help:"slash rash: loopback local placement endpoint"`
+	RashLayoutModel     string `config:"rash-layout-model,1" help:"slash rash: local placement model ID"`
+
+	// RashOpenAIModel and RashAnthropicModel are explicit cloud model IDs.
+	RashOpenAIModel    string `config:"rash-openai-model,1" help:"slash rash: OpenAI model ID for an explicit remote request"`
+	RashAnthropicModel string `config:"rash-anthropic-model,1" help:"slash rash: Anthropic model ID for an explicit remote request"`
+
+	// RashMCPServers are named external tool proxies on this machine.
+	RashMCPServers []MCPServer `config:"rash-mcp-server,2-3" help:"slash rash: MCP server name, loopback URL and optional transport"`
 
 	// RashCheckpoints are the manifests of the checkpoints slash's rash
 	// may be answered by, one line each, in the order they are written.
@@ -82,6 +108,54 @@ type DispatchTier struct {
 	Kinds []string `config:"kinds,1+" help:"action kinds this tier may take"`
 }
 
+// Variable is one setting as the environment variable it becomes.
+type Variable struct {
+	// Name is the variable, such as SLAYER_CACHE.
+	Name string
+	// Value is the setting; empty when the file does not name it.
+	Value string
+}
+
+// Variables are the settings the environment may also carry, each as the
+// SLAYER_* variable it becomes. slayer and azazel both read this list.
+func (settings Settings) Variables() []Variable {
+	cpuJobs := ""
+	if settings.AzazelCPUJobs != 0 {
+		cpuJobs = strconv.Itoa(settings.AzazelCPUJobs)
+	}
+	return []Variable{
+		{"SLAYER_SHELF", settings.Shelf}, {"SLAYER_CACHE", settings.Cache},
+		{"SLAYER_RENDERS", settings.Renders}, {"SLAYER_TEAM", settings.Team},
+		{"SLAYER_DATA", settings.Data}, {"SLAYER_SETS", settings.Sets},
+		{"SLAYER_QUEUE", settings.Queue},
+		{"SLAYER_AZAZEL_CPU_JOBS", cpuJobs},
+	}
+}
+
+// Export reads the settings file and sets each variable it names that the
+// environment does not hold. A variable already set, even to the empty
+// string, wins over the file. It gives the names it set, in list order.
+func Export() ([]string, error) {
+	settings, found, err := Read()
+	if err != nil || !found {
+		return nil, err
+	}
+	var exported []string
+	for _, variable := range settings.Variables() {
+		if variable.Value == "" {
+			continue
+		}
+		if _, set := os.LookupEnv(variable.Name); set {
+			continue
+		}
+		if err := os.Setenv(variable.Name, variable.Value); err != nil {
+			return exported, err
+		}
+		exported = append(exported, variable.Name)
+	}
+	return exported, nil
+}
+
 // DefaultIncomingDays is IncomingDays when the file does not say: a week,
 // the length of a working cycle.
 const DefaultIncomingDays = 7
@@ -131,6 +205,20 @@ func Read() (Settings, bool, error) {
 		return settings, true, fmt.Errorf("%s: incoming-days must be a "+
 			"whole number of days above zero, not %d", path,
 			settings.IncomingDays)
+	}
+	if settings.AzazelCPUJobs < 0 {
+		return settings, true, fmt.Errorf("%s: azazel-cpu-jobs is %d; it "+
+			"must not be below zero", path, settings.AzazelCPUJobs)
+	}
+	if settings.RashOllamaContext < 0 {
+		return settings, true, fmt.Errorf("%s: rash-ollama-context must be zero or a positive token count", path)
+	}
+	seen := make(map[string]bool)
+	for _, server := range settings.RashMCPServers {
+		if seen[server.Name] {
+			return settings, true, fmt.Errorf("%s: duplicate rash-mcp-server %q", path, server.Name)
+		}
+		seen[server.Name] = true
 	}
 	return settings, true, nil
 }

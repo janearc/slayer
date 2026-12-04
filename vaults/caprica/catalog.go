@@ -26,6 +26,7 @@ import (
 // authored metadata. The named view controls this catalogue's traversal.
 // For fish slots, Seed is a catalogue seed and RendererSeed is the
 // authored seed of the complete Slayer school.
+//
 // AttachmentBody explicitly associates Position with the named body's
 // world-aligned frame at the state tick for an orbital preview.
 type Payload struct {
@@ -48,15 +49,16 @@ type Payload struct {
 // authored scene epoch. It can be written with Vault.Put and Vault.Commit.
 func (p Payload) Entry(key string, at time.Duration) (vaults.Entry, error) {
 	if p.Kind == "" {
-		return vaults.Entry{}, fmt.Errorf("Caprica payload %q needs a kind", key)
+		return vaults.Entry{}, fmt.Errorf("caprica: payload %q needs a kind", key)
 	}
 	value, err := json.Marshal(p)
 	if err != nil {
-		return vaults.Entry{}, fmt.Errorf("Caprica payload %q: %w", key, err)
+		return vaults.Entry{}, fmt.Errorf("caprica: payload %q: %w", key, err)
 	}
 	return vaults.Entry{Key: key, State: vaults.TemporalState{Epoch: vaults.SceneTick(at), Value: value}}, nil
 }
 
+// positionAt returns a fixed position or evaluates the orbit at the requested time.
 func (p Payload) positionAt(epoch int64, at time.Duration) *maths.Vec {
 	if p.Orbit == nil {
 		return p.Position
@@ -106,7 +108,7 @@ func New(doc authoring.Document, scene set.Set, store vaults.Store) (*Catalog, e
 	}
 	sceneWorld, ok := scene.World()
 	if !ok || store == nil {
-		return nil, fmt.Errorf("Caprica catalogue needs a world set and vault store")
+		return nil, fmt.Errorf("caprica: catalogue needs a world set and vault store")
 	}
 	cat := &Catalog{
 		world: doc.World, scene: scene, setWorld: sceneWorld, store: store,
@@ -144,11 +146,11 @@ func New(doc authoring.Document, scene set.Set, store vaults.Store) (*Catalog, e
 		spec := doc.Generators[name]
 		const maxFishSlots = 5000
 		if spec.Kind != "fish" || spec.Seed == nil || spec.Count == nil || *spec.Count == 0 || *spec.Count > maxFishSlots {
-			return nil, fmt.Errorf("Caprica generator %q needs kind fish, a seed, and 1 to %d slots", name, maxFishSlots)
+			return nil, fmt.Errorf("caprica: generator %q needs kind fish, a seed, and 1 to %d slots", name, maxFishSlots)
 		}
 		parent := identify(spec.Parent)
 		if _, exists := cat.generators[parent]; exists {
-			return nil, fmt.Errorf("Caprica scope %q has more than one generator", spec.Parent)
+			return nil, fmt.Errorf("caprica: scope %q has more than one generator", spec.Parent)
 		}
 		seed, count := *spec.Seed, *spec.Count
 		spec.Seed, spec.Count = &seed, &count
@@ -157,7 +159,7 @@ func New(doc authoring.Document, scene set.Set, store vaults.Store) (*Catalog, e
 	names := scene.Cameras()
 	for name, camera := range cat.cameras {
 		if !slices.Contains(names, camera.Name) {
-			return nil, fmt.Errorf("Caprica view %q names absent set camera %q", name, camera.Name)
+			return nil, fmt.Errorf("caprica: view %q names absent set camera %q", name, camera.Name)
 		}
 		camera.Anchor = slices.Clone(camera.Anchor)
 		camera.Dependencies = slices.Clone(camera.Dependencies)
@@ -169,6 +171,7 @@ func New(doc authoring.Document, scene set.Set, store vaults.Store) (*Catalog, e
 	return cat, nil
 }
 
+// scope pairs the catalogue’s world with the given parent.
 func (cat *Catalog) scope(parent vaults.ID) vaults.Scope {
 	return vaults.Scope{World: cat.world, Parent: parent}
 }
@@ -238,7 +241,7 @@ func (cat *Catalog) OpenGadget(ctx context.Context, key string) (*gadget.Locket,
 func (cat *Catalog) CommitPin(ctx context.Context, name string) (vaults.ID, error) {
 	key, found := cat.pins[name]
 	if !found {
-		return "", fmt.Errorf("Caprica has no pin %q", name)
+		return "", fmt.Errorf("caprica: no pin %q", name)
 	}
 	handle, err := cat.OpenScope(ctx, cat.parents[key])
 	if err != nil {
@@ -249,7 +252,7 @@ func (cat *Catalog) CommitPin(ctx context.Context, name string) (vaults.ID, erro
 		return "", err
 	}
 	if !present {
-		return "", fmt.Errorf("Caprica pin %q refers to hidden entity %q", name, key)
+		return "", fmt.Errorf("caprica: pin %q refers to hidden entity %q", name, key)
 	}
 	if !child.Procedural {
 		return child.ID, nil
@@ -263,9 +266,10 @@ func (cat *Catalog) CommitPin(ctx context.Context, name string) (vaults.ID, erro
 	return child.ID, nil
 }
 
+// Generate produces defaults for a procedural parent in the catalogue’s own world.
 func (cat *Catalog) Generate(ctx context.Context, scope vaults.Scope, version string) ([]vaults.Entry, error) {
 	if scope.World != cat.world {
-		return nil, fmt.Errorf("Caprica generator received foreign world %q", scope.World)
+		return nil, fmt.Errorf("caprica: generator received foreign world %q", scope.World)
 	}
 	entities := cat.children[scope.Parent]
 	entries := make([]vaults.Entry, 0, len(entities))

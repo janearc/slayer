@@ -26,6 +26,7 @@ type engineGadget struct {
 	build                          func(*gadgetAssembly)
 }
 
+// gadgetEngineRows registers the checked embedded engine displays.
 func gadgetEngineRows() map[string]maker {
 	if wideV12Error != nil {
 		panic(wideV12Error)
@@ -52,6 +53,7 @@ func gadgetEngineRows() map[string]maker {
 	return rows
 }
 
+// extent returns the authored envelope of the engine display.
 func (row engineGadget) extent(_ seed) (maths.Box, error) {
 	return maths.Box{
 		Min: maths.V(-row.halfWidth, 0, row.front),
@@ -59,10 +61,12 @@ func (row engineGadget) extent(_ seed) (maths.Box, error) {
 	}, nil
 }
 
+// made builds the engine display at the default detail.
 func (row engineGadget) made(from seed) (good, error) {
 	return row.madeAt(from, "quick")
 }
 
+// madeAt assembles the engine display with the requested mesh detail.
 func (row engineGadget) madeAt(from seed, detail string) (good, error) {
 	if !from.made() {
 		return good{}, errGood
@@ -96,10 +100,12 @@ func gadgetFinishes() looks {
 
 type gadgetAssembly struct{ instrumentAssembly }
 
+// tint replaces one assembly finish’s linear-light colour.
 func (a *gadgetAssembly) tint(role slot, colour maths.Light) {
 	a.object.dressed[role].Colour = colour
 }
 
+// turned adds a turned radial profile using the requested local frame.
 func (a *gadgetAssembly) turned(frame maths.Subspace, role slot, profile ...[2]float64) {
 	a.add(roundProfile{turnedProfile{points: profile}}, frame, role)
 }
@@ -113,6 +119,7 @@ func (a *gadgetAssembly) axial(height float64, role slot, profile ...[2]float64)
 // A chamfered casing is lofted between the end sections of a low prism.
 type gadgetCasing struct{ width, height, depth, bevel float64 }
 
+// skin builds the casing faces and bevels from the authored dimensions.
 func (shape gadgetCasing) skin(cut) surface {
 	x, z := shape.width/2, shape.depth/2
 	// Keep the inset end ring's straight edges positive on thin parts.
@@ -132,10 +139,12 @@ func (shape gadgetCasing) skin(cut) surface {
 	})
 }
 
+// casing adds a bevelled casing at the supplied placement.
 func (a *gadgetAssembly) casing(pose maths.Subspace, material slot, width, height, depth, bevel float64) {
 	a.add(gadgetCasing{width, height, depth, bevel}, pose, material)
 }
 
+// gadgetAt gives a point an identity-oriented assembly frame.
 func gadgetAt(x, y, z float64) maths.Subspace {
 	return maths.NewSubspace(maths.V(x, y, z), maths.Identity, 1)
 }

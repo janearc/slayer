@@ -15,4 +15,4 @@ builds `process_fallback.go` does nothing.
 **Start reading at.** `process_darwin.go`; `process_fallback.go`.
 
 **Notes.** `go doc` shows only `Register` because the darwin file is
-build-tagged `darwin && !cgo`.
+built on Darwin when cgo is disabled.

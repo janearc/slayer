@@ -21,8 +21,9 @@ func Ringed(values []float64, n int) []float64 {
 	cells := float64(n) * float64(n)
 	for iy := range n {
 		for ix := range n {
-			ring := int(math.Round(math.Hypot(float64(wave(ix, n)),
-				float64(wave(iy, n)))))
+			xWave, yWave := float64(wave(ix, n)), float64(wave(iy, n))
+			radius := math.Hypot(xWave, yWave)
+			ring := int(math.Round(radius))
 			if ring >= len(rings) {
 				continue
 			}

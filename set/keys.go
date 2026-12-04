@@ -31,6 +31,8 @@ type Set struct {
 	film                 Film
 	things               []Thing
 	stands               []Stand
+	fields               []Field
+	clear                []Clearing
 	ecosystems           []Ecosystem
 	texts                []Text
 	moon                 *Moon
@@ -134,6 +136,7 @@ type camera struct {
 	alpha             float64 // degrees up from level
 	from              string
 	standoff          [3]float64 // metres from the asset it stands off
+	over              string     // what standoff_z is a height over
 	at, lookAt        *[3]float64
 	up                *[3]float64
 	wide              float64 // degrees its own lens sees across, or none
@@ -201,6 +204,7 @@ func ReadWithBundleAssets(file string, source []byte, load func(string) (string,
 	return readSet(file, source, load, true)
 }
 
+// readSet parses the document with the caller’s asset loader and import policy.
 func readSet(file string, source []byte, load func(string) (string, []byte, error), bundleImports bool) (Set, error) {
 	top, err := parse(file, source)
 	if err != nil {
@@ -222,6 +226,9 @@ func readSet(file string, source []byte, load func(string) (string, []byte, erro
 	}
 	if err == nil {
 		err = reading.found()
+	}
+	if err == nil {
+		err = reading.foundFields()
 	}
 	if err == nil {
 		err = reading.foundEcosystems()
@@ -249,6 +256,9 @@ func readSet(file string, source []byte, load func(string) (string, []byte, erro
 	}
 	if err == nil {
 		err = reading.imported()
+	}
+	if err == nil {
+		err = reading.voxelled()
 	}
 	return made, err
 }

@@ -3,6 +3,7 @@ package live
 import (
 	"context"
 	"errors"
+	"image"
 	"maps"
 	"os"
 	"path/filepath"
@@ -32,6 +33,12 @@ type Given struct {
 	// Folder is the status folder, written after each picture; nothing
 	// is written where it is empty.
 	Folder string
+	// Console gives the preview ephemeral orbit controls and disables save.
+	Console bool
+	// Caption is a terminal-font label, drawn above the status.
+	Caption string
+	// Emoji is an optional transparent bitmap to composite into the preview.
+	Emoji image.Image
 }
 
 // Watcher is a job drawn live in a terminal: made by New, run by Run.
@@ -203,7 +210,7 @@ func (watching *Watcher) launch() {
 	asked := plan{stage: watching.stage, wanted: watching.wanted,
 		restage: restage, index: watching.view.index,
 		screen: watching.given.Screen.Screen(), mode: watching.view.mode,
-		playing: watching.view.playing, fastest: watching.fastest()}
+		playing: watching.view.playing, fastest: watching.fastest(), orbit: watching.view.orbit}
 	watching.stage, watching.pending = nil, Unchanged
 	if restage {
 		watching.words = stagingWords

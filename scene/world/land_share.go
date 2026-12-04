@@ -2,13 +2,12 @@ package world
 
 import "github.com/janearc/slayer/maths"
 
-// LandShare is how much of the ground under a pixel is land at a point,
-// from nought (all sea) to one (all land), by the same reckoning the
-// ground is painted by: Scrooged's, the height read from the world's
-// tree down to the pixel. angle is the pixel's width as an angle at the
-// world's middle in radians, and nought is as fine as a point is read;
-// mix is the Scrooged mix, and a mix of nought is the coarse tiles' own
-// class, wholly land or wholly sea.
+// LandShare returns the fraction of land under a pixel. It samples the
+// same world-tree height as the ground renderer. Angle is the pixel's
+// angular width in radians at the world's centre. Zero samples a point.
+//
+// Mix selects the Scrooged blend. Zero reads the coarse tile's class as
+// wholly land or wholly sea.
 //
 // It is what a camera is found from, so that a coast stays where the
 // camera is whatever the terrain's numbers do.

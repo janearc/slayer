@@ -177,6 +177,7 @@ func (work *Workspace) previewProgressText() string {
 	return "Change pending · waiting for input to settle"
 }
 
+// cancellationRenderName selects the user-facing stage name for a cancelled render.
 func cancellationRenderName(full bool) string {
 	if full {
 		return "Full render"

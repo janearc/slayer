@@ -73,25 +73,26 @@ func dispatchCheck(call pzm.Call) error {
 	}
 	check := dispatch.Check{Words: words, Tiers: tiers,
 		Expect: call.Value(expectFlag)}
-	if check.Scene, err = sourceOf(call.Value(sceneFlag),
-		call.In()); err != nil {
+	scene, err := sourceOf(call.Value(sceneFlag), call.In())
+	if err != nil {
 		return err
 	}
+	check.Scene = *scene
 	for _, name := range call.Args() {
 		source, err := sourceOf(name, call.In())
 		if err != nil {
 			return err
 		}
-		check.Cases = append(check.Cases, source)
+		check.Cases = append(check.Cases, *source)
 	}
 	return check.Run(call.Out())
 }
 
 // sourceOf is the text of a file, or of the standard input for -, with
 // its name. An empty name is no source.
-func sourceOf(name string, input io.Reader) (dispatch.Source, error) {
+func sourceOf(name string, input io.Reader) (*dispatch.Source, error) {
 	if name == "" {
-		return dispatch.Source{}, nil
+		return &dispatch.Source{}, nil
 	}
 	var raw []byte
 	var err error
@@ -100,5 +101,8 @@ func sourceOf(name string, input io.Reader) (dispatch.Source, error) {
 	} else {
 		raw, err = os.ReadFile(name)
 	}
-	return dispatch.Source{Name: name, Raw: raw}, err
+	if err != nil {
+		return nil, err
+	}
+	return &dispatch.Source{Name: name, Raw: raw}, nil
 }

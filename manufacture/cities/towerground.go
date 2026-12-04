@@ -182,8 +182,7 @@ func (job faceJob) shopSign(at place, start, end, up float64) []placedElement {
 	drawing := job.drawing
 	middle := (start + end) / 2
 	wide := drawing.fixed("sign-width")
-	paint := paint("sign", drawing.pick("sign-colour",
-		drawing.options("sign-colour"), at))
+	paint := paint("sign", drawing.optionAt("sign-colour", at))
 	sign := *paint
 	sign.Name += " lit"
 	sign.Glow = paint.Colour.Scale(drawing.fixed("ground-sign-glow"))

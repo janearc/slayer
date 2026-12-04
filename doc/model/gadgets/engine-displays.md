@@ -6,31 +6,28 @@
 is 6.627 L. The head fittings show 60 hydraulic actuators, 36 plug caps and
 12 direct-injector caps.
 
-The studio assembly puts the centrifugal supercharger on the front drive.
-Its common charge duct forks to the two valley turbos. Each turbo leads to
-one structural air–water exchanger and then to the intake runners on its
-bank. The position, scale and strength suggested by the exchanger mounts
-are visual choices. The circuit also depicts a crank generator serving
-the electrohydraulic module and electric dry-sump pump. The reservoir,
-return lines and the air and propane manifold with pre- and post-turbine
-bosses are static geometry.
+The studio assembly puts the centrifugal supercharger on the front drive. Its common
+charge duct forks to the two valley turbos. Each turbo leads to one structural air–water
+exchanger and then to the intake runners on its bank.
+
+The position, scale and strength suggested by the exchanger mounts are visual choices.
+The circuit also depicts a crank generator serving the electrohydraulic module and
+electric dry-sump pump. The reservoir, return lines and the air and propane manifold
+with pre- and post-turbine bosses are static geometry.
 
 ## Assemble the whole Wide V12
 
 The assembled set (gadgets/wide-v12.yaml, in the slayer-sets repository) places the
-complete engine on its display feet. Its six split-pin throws and twelve
-crank-slider linkages share one scene-time drive. The short
-block slips seven main bearing bores and twelve staggered cylinder
-liners around the cranktrain. The long block mates the two revised
-heads to the deck datums. The outside uses the same authored front
-drive, turbo, exchanger, intake and service builders as the kit.
+complete engine on its display feet. Its six split-pin throws and twelve crank-slider
+linkages share one scene-time drive. The short block slips seven main bearing bores and
+twelve staggered cylinder liners around the cranktrain. The long block mates the two
+revised heads to the deck datums. The outside uses the same authored front drive, turbo,
+exchanger, intake and service builders as the kit.
 
-The assembly stages set (gadgets/wide-v12-assembly.yaml)
-has cameras for the rotating assembly, short block, long block and
-cutaway. The cutaway opens the right-bank liners and crankcase and
-shows the long block with the right head and external accessories
-removed. In an engine
-recipe, select `rotating-assembly`, `short-block`, `long-block`,
+The assembly stages set (gadgets/wide-v12-assembly.yaml) has cameras for the rotating
+assembly, short block, long block and cutaway. The cutaway opens the right-bank liners
+and crankcase and shows the long block with the right head and external accessories
+removed. In an engine recipe, select `rotating-assembly`, `short-block`, `long-block`,
 `assembled-engine` or `assembly-cutaway` as the component.
 
 The linkage moves at one turn per second for inspection. Valve faces,
@@ -49,6 +46,7 @@ compression top dead centre, at 60° intervals over a 720° cycle.
 In this 120° engine, the corresponding left and right cylinder
 axes are 120° apart. The left journal leads the right by 60° at
 each throw, so their top-dead-centre positions are 60° apart.
+
 `crank-phases-deg` provides the right-bank angles from front to
 rear, and `left-crankpin-lead-deg` gives the offset. The recipe
 reader checks the full `firing-order` against both banks' journal
@@ -133,6 +131,10 @@ with the same duct and envelope settings to reassemble the model. Use
 `exposed` to show the core at its installed positions and `exploded` to
 separate its sections along the engine axis.
 
+Use `lit-nozzle` to place the J58 outlet and the same display flame used
+by the A-12. The two volumes follow the engine's authored position and
+heading with the nozzle.
+
 ## Align the Wide V12 kit
 
 The [kit recipe](../../../manufacture/wide-v12.yaml) sets the turbo wheel
@@ -198,13 +200,12 @@ The jet engine studio (gadgets/jet-engines.yaml) shows
 the F110, YJ93, F119, XA102 and F135 in complete, exposed and exploded
 views. Each complete model also appears under **Gadgets → Engines**.
 
-A `jet-display` recipe takes a `kind` of `f110`, `yj93`, `f119`,
-`xa102` or `f135`. Leave out `component` for the complete assembly, or
-select `case`, `fan`, `compressor`, `combustor`, `turbine`, `exhaust`
-or `nozzle`. The YJ93 turbojet starts at the compressor. Put each
-component at the same world pose to show them in their installed
-positions. The `exposed` view omits the case and `exploded` spaces the
-same modules apart along the engine axis.
+A `jet-display` recipe takes a `kind` of `f110`, `yj93`, `f119`, `xa102` or `f135`.
+Leave out `component` for the complete assembly, or select `case`, `fan`, `compressor`,
+`combustor`, `turbine`, `exhaust` or `nozzle`. The YJ93 turbojet starts at the
+compressor. Put each component at the same world pose to show them in their installed
+positions. The `exposed` view omits the case and `exploded` spaces the same modules
+apart along the engine axis.
 
 ```yaml
 recipes:
@@ -229,10 +230,11 @@ shows the effect on the F110 turbofan, YJ93 turbojet and the early WS-110A
 exterior study. The aircraft carries four outlets and retains its
 floating wingtip panels. Its proportions are interpreted from
 [Exhibit 2 in North American Rockwell report SD72-SH-0003](https://ntrs.nasa.gov/api/citations/19950002359/downloads/19950002359.pdf).
+
 The plume is a visual effect inspired by
 [NASA's X-59 photography](https://www.nasa.gov/image-article/diamonds-from-nasas-x-59/).
 
-## A-12 OXCART flight study
+## A-12 Oxcart flight study
 
 The A-12 studio (gadgets/a12-oxcart.yaml) uses
 `jet-display: {kind: a12-oxcart}` for the complete aircraft. The
@@ -283,6 +285,7 @@ uses the same `gadget-engine` recipe for `rb26dett`, `sr20det`,
 `rotating-assembly`, individual `piston-N` and `rod-N` modules,
 `camshafts`, `cam-cover`, intake, exhaust and one or two turbo modules.
 The Mazda displays depict the 13B-REW and 20B three-rotor configurations.
+
 Their `rotor-stack` contains individual `chamber-N`, `housing-N`,
 `rotor-N` and intermediate plates. The `eccentric-shaft` is separate.
 

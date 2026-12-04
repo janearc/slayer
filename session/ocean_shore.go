@@ -14,9 +14,10 @@ import (
 )
 
 // shored puts the set's ground under a sea with no edge (arid.Sea.Surf,
-// Ashore with what the bottom does to the waves), and says in the tally
-// and the draw's notes what that changed. A sea with a square, a set with
-// no ground and a world half with no sea are left as they are.
+// Ashore with what the bottom does to the waves), with the grids of cubes
+// that stand through its level as rocks in it (footings), and says in the
+// tally and the draw's notes what that changed. A sea with a square, a set
+// with no ground and a world half with no sea are left as they are.
 //
 // The ground's first sample is at the world's origin, x east and z south,
 // its heights less the scene's lowest; the sea's middle is the ocean's
@@ -41,7 +42,8 @@ func (making *staging) shored(read set.Set) error {
 	}
 	middle := ocean.Mean
 	shored, surfline, err := sea.Surf(madeSea(read), making.ground,
-		-middle.X, -middle.Z, middle.Y+making.lowest)
+		-middle.X, -middle.Z, middle.Y+making.lowest,
+		footings(making.world, middle)...)
 	if err != nil {
 		return err
 	}

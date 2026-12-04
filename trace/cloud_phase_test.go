@@ -114,3 +114,15 @@ func TestClearCloudHGNearEndpointsStaysFiniteAndPositive(t *testing.T) {
 		}
 	}
 }
+
+// TestOrdinaryMediumKeepsInheritedPhase covers clear-water volume
+// scattering through a medium with no explicit phase law.
+func TestOrdinaryMediumKeepsInheritedPhase(t *testing.T) {
+	field := medium.Fizz{Radius: 1, Height: 1, Thick: 1}
+	const cosine, inherited = .5, .3
+	phase := clearCloudPhaseOf(field)
+	want := (gas.Gas{Phase: inherited}).PhaseAt(cosine)
+	if got := phase.at(cosine, inherited); phase.explicit || got != want {
+		t.Fatalf("ordinary medium chose phase %+v and evaluated to %g, want %g", phase, got, want)
+	}
+}

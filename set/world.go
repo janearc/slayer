@@ -45,6 +45,12 @@ type Terrain struct {
 	// one: nought is the sea.
 	sea     float64
 	watered bool
+	// bed is the deepest, in metres under the sea, a height at or below
+	// it is laid, and shelf the slope it falls at from the nearest land,
+	// for a model that holds the sea as a flat face with no bed under it;
+	// bedded is whether the set says one.
+	bed, shelf float64
+	bedded     bool
 	// near is a finer window cut from the same model about a place of its
 	// own inside this one, which the coarser window does not draw where
 	// the near window lies.
@@ -55,6 +61,12 @@ type Terrain struct {
 	// made is the ground the set asks made finer than a window's survey
 	// where its camera resolves finer, where it asks any.
 	made *Made
+	// strew is the stones lying on the ground, where the set says any.
+	strew *Strew
+	// terraces are the flights of terraces laid on the ground, by name.
+	terraces []Terraces
+	// plants are the plants grown over the ground, where the set says any.
+	plants *Plants
 }
 
 // Near is the finer window the terrain holds inside it, and whether the
@@ -73,6 +85,15 @@ func (ground Terrain) Near() (Terrain, bool) {
 // metres on the model's own datum, and whether the set says there is any.
 func (ground Terrain) Sea() (elevation float64, said bool) {
 	return ground.sea, ground.watered
+}
+
+// Bed is the shelf every height at or below the terrain's sea is laid on:
+// the deepest it goes under the sea, in metres, the slope it falls at
+// from the nearest land, rise over run, and whether the set says one. A
+// surface model holds the sea as a flat face at its nought with no bed
+// under it.
+func (ground Terrain) Bed() (depth, slope float64, said bool) {
+	return ground.bed, ground.shelf, ground.bedded
 }
 
 // Relief is the relief the detail asks of the ground made below the map:
@@ -100,6 +121,7 @@ const (
 	noLight     = 0    // defined: a ground that gives back none of a light
 	allLight    = 1    // defined: a ground that gives back all of it
 	flattest    = 0    // defined: a relief of no steepness
+	seaLevelBed = 0    // defined: a bed at the sea's level, refused after
 	steepest    = 10   // picked: past a cliff, so a typo is refused
 	// shortestRelief and longestRelief bound the longest edge a relief
 	// reaches, in metres: a centimetre, titan's finest, and the widest
@@ -160,16 +182,48 @@ func (ground Terrain) Window() (west, north, across, down, step float64) {
 // and a print, how the raw becomes a picture: the knee where its
 // shoulder starts, as a share of white, and its top, the brightest light
 // it holds, in whites, which lands on white.
+//
+// and a meter: the most times the picture meter may brighten a picture
+// past the sky meter's exposure, nought where the film does not say.
+//
+// and bounces: how many times light off one surface lights another,
+// none where the film does not say. One costs a picture four to five
+// times its time, indoors and out (the stillhouse, 2026-12-02), so a
+// set that wants it, a room lit through its windows, says so.
 type Film struct {
 	width, height, rays float64
 	filter              string
 	fps                 float64
 	exposure            float64
 	wide                float64
+	meterMost           float64
+	bounces             float64
 	rig                 *Rig
 	print               *[2]float64 // knee, top
 	sections            sectioning
 }
+
+// mostBounces is the most bounces a film may say: picked, as each bounce
+// costs a gathering at every surface the one before reached.
+const mostBounces = 4
+
+// Bounces is how many times light off one surface lights another in the
+// film's pictures: what the film says, or none.
+func (made Film) Bounces() int { return int(made.bounces) }
+
+const (
+	// leastMeterMost is the least most a film's meter may say: one, a
+	// meter that never brightens a picture and still darkens it. defined.
+	leastMeterMost = 1
+	// mostMeterMost is the largest: a million times, picked, far over the
+	// 1,700 times the glass studies of 2026-12-02 asked.
+	mostMeterMost = 1e6
+)
+
+// MeterMost is how many times past the sky meter's exposure the picture
+// meter may brighten a picture, or nought where the film does not say
+// and the meter's own limit holds.
+func (made Film) MeterMost() float64 { return made.meterMost }
 
 // sectioning is what a film says of drawing in sections: the width a
 // frame must be over, the side of a section, and whether it said keep,
@@ -560,9 +614,13 @@ func (reading reader) terrain(_, value *yaml.Node) error {
 			reading.three(&ground.reflectance, noLight, allLight)),
 		"sea": reading.noted(wrote, reading.quantity(&ground.sea, "m",
 			-deepestSea, highestSea)),
-		"near":  reading.nearer(ground),
-		"cover": reading.cover(ground),
-		"made":  reading.made(ground),
+		"bed":      reading.noted(wrote, reading.bedding(ground)),
+		"near":     reading.nearer(ground),
+		"cover":    reading.cover(ground),
+		"made":     reading.made(ground),
+		"strew":    reading.strewOf(ground),
+		"terraces": reading.terracesOf(ground),
+		"plants":   reading.plantsOf(ground),
 	}, nil)
 	reading.set.terrain = ground
 	if err != nil {
@@ -575,9 +633,12 @@ func (reading reader) terrain(_, value *yaml.Node) error {
 	}
 	ground.placed, ground.detailed = wrote["lat"] && wrote["lon"],
 		wrote["detail"]
-	ground.watered = wrote["sea"]
+	ground.watered, ground.bedded = wrote["sea"], wrote["bed"]
 	ground.reflected = wrote["reflectance"]
 	if err := reading.coverLevel(value, ground); err != nil {
+		return err
+	}
+	if err := reading.terrainBed(value, ground); err != nil {
 		return err
 	}
 	if err := reading.terrainPlace(value, wrote); err != nil {
@@ -586,7 +647,51 @@ func (reading reader) terrain(_, value *yaml.Node) error {
 	if err := reading.terrainNear(value, ground); err != nil {
 		return err
 	}
-	return reading.terrainMade(value, ground)
+	if err := reading.terrainMade(value, ground); err != nil {
+		return err
+	}
+	return reading.terrainTerraces(value, ground)
+}
+
+// bedding is a step that reads a terrain's bed: its depth under the sea
+// and the slope its shelf falls at from the shore, both said. No slope is
+// taken for granted: a shelf off a cliff and one off a sand beach differ
+// tenfold, and the model says nothing of either.
+func (reading reader) bedding(ground *Terrain) step {
+	return func(_, value *yaml.Node) error {
+		err := reading.keys(value, map[string]step{
+			"depth": reading.quantity(&ground.bed, "m", seaLevelBed,
+				deepestSea),
+			"slope": reading.number(&ground.shelf, flattest, steepest),
+		}, nil)
+		if err == nil {
+			err = reading.all(value, "a bed", "depth", "slope")
+		}
+		return err
+	}
+}
+
+// terrainBed refuses a bed with no sea to lay it under, a bed of no
+// depth, which lays the drowned ground at the sea's own level, where the
+// water and the ground are one face, and a shelf of no slope, which never
+// leaves that level.
+func (reading reader) terrainBed(at *yaml.Node, ground *Terrain) error {
+	switch {
+	case !ground.bedded:
+		return nil
+	case !ground.watered:
+		return reading.refuse(at, "a terrain says its bed and no sea: the "+
+			"bed is laid under the terrain's sea, so say its `sea`")
+	case !(ground.bed > 0):
+		return reading.refuse(at, "a terrain's bed of %g m lays the "+
+			"drowned ground at the sea's own level: say a depth above "+
+			"nought", ground.bed)
+	case !(ground.shelf > 0):
+		return reading.refuse(at, "a terrain's bed whose shelf falls at "+
+			"a slope of %g never leaves the sea's level: say a slope "+
+			"above nought, rise over run", ground.shelf)
+	}
+	return nil
 }
 
 // nearer is a step that reads the finer window a terrain holds: the place
@@ -702,6 +807,10 @@ func (reading reader) film(_, value *yaml.Node) error {
 			"grid"),
 		"exposure": reading.number(&made.exposure, 1e-12, 1e12),
 		"wide":     reading.number(&made.wide, 0.01, 179),
+		"meter": reading.block(map[string]step{
+			"most": reading.number(&made.meterMost, leastMeterMost,
+				mostMeterMost)}),
+		"bounces": reading.whole(&made.bounces, 0, mostBounces),
 		"frame": reading.block(map[string]step{
 			"width":  reading.number(&rig.width, 1, 1000),
 			"height": reading.number(&rig.height, 1, 1000)}),

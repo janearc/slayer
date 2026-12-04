@@ -154,3 +154,14 @@ func TestTheBoxOfNoEdgeReachesEveryWay(test *testing.T) {
 		test.Error("the corners are the wrong way round")
 	}
 }
+
+// TestEmptyBoundsStartsWithInvertedCorners checks the neutral bounds for
+// a union along all three axes.
+func TestEmptyBoundsStartsWithInvertedCorners(test *testing.T) {
+	box := maths.EmptyBounds()
+	minimum := maths.V(math.Inf(unity), math.Inf(unity), math.Inf(unity))
+	maximum := minimum.Neg()
+	if box.Min != minimum || box.Max != maximum {
+		test.Fatalf("empty bounds = %+v, want min %v and max %v", box, minimum, maximum)
+	}
+}

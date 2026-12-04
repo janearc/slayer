@@ -12,6 +12,7 @@ type inspectionCamera struct {
 	focus maths.Vec
 }
 
+// cameraInspectionOnly identifies working views where a gesture may inspect without editing source.
 func (work *Workspace) cameraInspectionOnly() bool {
 	return work.working.detail != "" || work.state.document.Kind() == "job" ||
 		work.working.cameraName != "" || work.working.cameraPath != ""
@@ -28,6 +29,7 @@ func (work *Workspace) withStagedCamera(scene *placement.DisplayScene) *placemen
 	return &staged
 }
 
+// finishCameraInspection keeps the inspected camera or restores its starting frame.
 func (work *Workspace) finishCameraInspection(keep bool) {
 	live := &work.working
 	base := live.gesture
@@ -47,6 +49,7 @@ func (work *Workspace) finishCameraInspection(keep bool) {
 	work.invalidate()
 }
 
+// resetCameraInspection restores the staged camera after a temporary inspection.
 func (work *Workspace) resetCameraInspection() {
 	live := &work.working
 	if live.inspection == nil || live.scene == nil {

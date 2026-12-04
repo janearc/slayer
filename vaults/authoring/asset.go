@@ -1,62 +1,29 @@
 package authoring
 
 import (
-	"bytes"
 	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
 	"os"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
-	"unicode/utf8"
 )
 
-const (
-	MaxInlineAssetBytes = 2 << 20
-	MaxInlineTotalBytes = 4 << 20
-	maxVirtualPathBytes = 4096
-)
+// maxVirtualPathBytes bounds one virtual path, as a filesystem bounds a
+// path: 4,096 bytes, Linux's PATH_MAX.
+const maxVirtualPathBytes = 4096
 
-// InlineAsset contains the exact UTF-8 contents of an asset and its SHA-256
-// digest encoded as lowercase hexadecimal.
-type InlineAsset struct {
+// digestPattern is a SHA-256 digest written as lowercase hexadecimal.
+var digestPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
+
+// BundledFile is one file a .yaz carries beside its document: the SHA-256
+// of its bytes, as lowercase hexadecimal. The bytes are in the archive.
+type BundledFile struct {
 	SHA256 string `yaml:"sha256"`
-	Text   string `yaml:"text,omitempty"`
-	Base64 string `yaml:"base64,omitempty"`
-}
-
-// NewInlineAsset builds an asset record with its content digest.
-func NewInlineAsset(text string) InlineAsset {
-	sum := sha256.Sum256([]byte(text))
-	return InlineAsset{SHA256: hex.EncodeToString(sum[:]), Text: text}
-}
-
-func (asset InlineAsset) decoded() ([]byte, error) {
-	data := []byte(asset.Text)
-	if asset.Base64 != "" {
-		if asset.Text != "" || len(asset.Base64) > base64.StdEncoding.EncodedLen(MaxInlineAssetBytes) {
-			return nil, fmt.Errorf("inline binary asset needs one bounded encoding")
-		}
-		var err error
-		data, err = base64.StdEncoding.Strict().DecodeString(asset.Base64)
-		if err != nil {
-			return nil, fmt.Errorf("inline asset base64: %w", err)
-		}
-	} else if !utf8.ValidString(asset.Text) {
-		return nil, fmt.Errorf("inline text asset must be UTF-8")
-	}
-	if len(data) > MaxInlineAssetBytes {
-		return nil, fmt.Errorf("inline asset exceeds %d bytes", MaxInlineAssetBytes)
-	}
-	sum := sha256.Sum256(data)
-	if asset.SHA256 != hex.EncodeToString(sum[:]) {
-		return nil, fmt.Errorf("inline asset SHA-256 mismatch")
-	}
-	return data, nil
 }
 
 // ResolveAsset resolves a nested file reference from the directory of base.
@@ -86,69 +53,116 @@ func ResolveAsset(base AssetPath, reference string) (AssetPath, error) {
 	return resolved, nil
 }
 
-// OpenAsset opens a clean path from the inline tree or from externalRoot.
-// A document with inline assets never falls back to the filesystem.
+// OpenAsset opens a clean path from the document's archive, or, for a
+// document that lists no files, from externalRoot. A document that lists
+// files never falls back to the filesystem. A bundled file is inflated
+// as it is read and its digest is checked when the read reaches its end.
 func (d Document) OpenAsset(path AssetPath, externalRoot *os.Root) (io.ReadCloser, error) {
-	if d.Assets == nil {
+	if d.Files == nil {
 		return path.Open(externalRoot)
 	}
 	if err := path.validate(); err != nil {
 		return nil, err
 	}
-	asset, ok := d.Assets[path]
-	if !ok {
-		return nil, fmt.Errorf("inline asset %q: %w", path, os.ErrNotExist)
+	file, listed := d.Files[path]
+	if !listed {
+		return nil, fmt.Errorf("bundled file %q: %w", path, os.ErrNotExist)
 	}
-	data, err := asset.decoded()
-	if err != nil {
-		return nil, fmt.Errorf("inline asset %q: %w", path, err)
+	if d.source == nil {
+		return nil, fmt.Errorf("bundled file %q: the document was not "+
+			"read from a .yaz or gathered from a folder", path)
 	}
-	return io.NopCloser(bytes.NewReader(data)), nil
+	return d.source.open(path, file.SHA256)
 }
 
-func (d Document) validateInlineAssets() error {
-	if d.Assets == nil {
+// fileSource is where a document's listed files are read from: the .yaz
+// it was decoded from, or the folder it was gathered from. Either holds
+// each file to the digest the document lists as it is read.
+type fileSource interface {
+	open(name AssetPath, digest string) (io.ReadCloser, error)
+}
+
+// folderSource is the folder a document was gathered from.
+type folderSource struct {
+	folder fs.FS
+}
+
+// open is a reader of one gathered file that holds its bytes to the
+// digest gathered, failing the read that reaches its end on a mismatch.
+func (source folderSource) open(name AssetPath, digest string) (io.ReadCloser, error) {
+	file, err := source.folder.Open(string(name))
+	if err != nil {
+		return nil, fmt.Errorf("bundled file %q: %w", name, err)
+	}
+	return &checkedReader{name: name, reader: file, sum: sha256.New(),
+		digest: digest}, nil
+}
+
+// foldCollision refuses two names, or two of their folders, that differ
+// only in case: a filesystem that folds case, as macOS's does by default,
+// holds them as one. Virtual paths are ASCII, so lower case is the fold.
+func foldCollision(names []string) error {
+	seen := make(map[string]string)
+	for _, name := range names {
+		for part := name; part != "."; part = path.Dir(part) {
+			folded := strings.ToLower(part)
+			if other, ok := seen[folded]; ok && other != part {
+				return fmt.Errorf("%q and %q differ only in case", other, part)
+			}
+			seen[folded] = part
+		}
+	}
+	return nil
+}
+
+// validateFiles checks the files list: at least one file, clean virtual
+// paths, none of them the document's own name, no two that differ only in
+// case, no file used as another's directory, and a well-formed digest.
+func (d Document) validateFiles() error {
+	if d.Files == nil {
 		return nil
 	}
-	if len(d.Assets) == 0 {
-		return fmt.Errorf("inline assets must contain at least one asset")
+	if len(d.Files) == 0 {
+		return fmt.Errorf("files must list at least one file")
 	}
-	if len(d.Assets) > maxRecords {
-		return fmt.Errorf("inline assets exceed %d entries", maxRecords)
+	if len(d.Files) > maxRecords {
+		return fmt.Errorf("files exceed %d entries", maxRecords)
 	}
-	total := 0
-	for _, key := range slices.Sorted(maps.Keys(d.Assets)) {
+	for _, key := range slices.Sorted(maps.Keys(d.Files)) {
 		if len(key) > maxVirtualPathBytes {
 			return fmt.Errorf("virtual asset path exceeds %d bytes", maxVirtualPathBytes)
 		}
 		if err := key.validate(); err != nil {
 			return err
 		}
+		if key == DocumentName {
+			return fmt.Errorf("files may not list the document %s", DocumentName)
+		}
 		for dir := path.Dir(string(key)); dir != "."; dir = path.Dir(dir) {
-			if _, exists := d.Assets[AssetPath(dir)]; exists {
-				return fmt.Errorf("inline path %q uses asset %q as a directory", key, dir)
+			if _, exists := d.Files[AssetPath(dir)]; exists {
+				return fmt.Errorf("file %q uses file %q as a directory", key, dir)
 			}
 		}
-		asset := d.Assets[key]
-		data, err := asset.decoded()
-		if err != nil {
-			return fmt.Errorf("inline asset %q: %w", key, err)
-		}
-		total += len(data)
-		if total > MaxInlineTotalBytes {
-			return fmt.Errorf("inline assets exceed %d bytes total", MaxInlineTotalBytes)
+		if !digestPattern.MatchString(d.Files[key].SHA256) {
+			return fmt.Errorf("file %q needs a lowercase hexadecimal SHA-256", key)
 		}
 	}
-	return nil
+	names := []string{DocumentName}
+	for _, key := range slices.Sorted(maps.Keys(d.Files)) {
+		names = append(names, string(key))
+	}
+	return foldCollision(names)
 }
 
+// validateAssetReference checks a reference's path, and, for a document
+// that lists files, that the reference is one of them.
 func (d Document) validateAssetReference(asset AssetPath) error {
 	if err := asset.validate(); err != nil {
 		return err
 	}
-	if d.Assets != nil {
-		if _, ok := d.Assets[asset]; !ok {
-			return fmt.Errorf("missing inline asset %q", asset)
+	if d.Files != nil {
+		if _, ok := d.Files[asset]; !ok {
+			return fmt.Errorf("missing bundled file %q", asset)
 		}
 	}
 	return nil

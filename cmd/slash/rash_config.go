@@ -72,13 +72,19 @@ type crushChoice struct {
 	Model    string `json:"model"`
 }
 
-// rashTarget is the local model server rash talks to and the model it
-// asks for.
+// rashTarget identifies the server and model. Its zero service is local.
 type rashTarget struct {
-	provider string
-	endpoint string
-	model    string
-	ollama   bool
+	service              rashProvider
+	provider             string
+	endpoint             string
+	model                string
+	ollama               bool
+	contextTokens        int
+	outputTokens         int
+	replySchema          map[string]any
+	rememberLocalRequest func([]byte)
+	// standalone targets work without a Crush provider or startup hook.
+	standalone bool
 	// hooks are the PreModelUse hooks crush would run before using this
 	// model, in the configuration's order.
 	hooks []crushHook
@@ -188,15 +194,18 @@ func (file *crushFile) lay(later crushFile) {
 	}
 }
 
-// isLocal is whether a base URL is on this machine: 127.0.0.1 or
-// localhost.
+// isLocal accepts a credential-free HTTP endpoint on loopback.
 func isLocal(base string) bool {
 	parsed, err := url.Parse(base)
-	if err != nil {
+	if err != nil || parsed.User != nil || parsed.RawQuery != "" ||
+		parsed.Fragment != "" || parsed.ForceQuery {
 		return false
 	}
-	host := parsed.Hostname()
-	return host == "127.0.0.1" || host == "localhost"
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
+		return false
+	}
+	host := strings.ToLower(parsed.Hostname())
+	return host == "127.0.0.1" || host == "localhost" || host == "::1"
 }
 
 // target is the local server and model to use: the large model crush
@@ -287,11 +296,20 @@ func crushTarget(dir string) (rashTarget, error) {
 	if err != nil {
 		return rashTarget{}, fmt.Errorf("rash: %w", err)
 	}
+	return configuredCrushTarget(dir, settings)
+}
+
+// configuredCrushTarget reads Crush and selects the requested local model,
+// or uses Crush's existing local model order.
+func configuredCrushTarget(dir string, settings slayerconfig.Settings) (rashTarget, error) {
+	if settings.RashLocalEndpoint != "" || len(settings.RashLocalModel) == 1 {
+		return standaloneTarget(settings)
+	}
 	home, _ := os.UserHomeDir()
 	paths := crushPaths(dir, home, os.Getenv)
 	where := userCrush(home, os.Getenv)
 	if named := settings.RashCrushConfig; named != "" {
-		if _, err = os.Stat(named); err != nil {
+		if _, err := os.Stat(named); err != nil {
 			return rashTarget{}, fmt.Errorf("rash: rash-crush-config "+
 				"names %s, which cannot be read", named)
 		}
@@ -301,17 +319,39 @@ func crushTarget(dir string) (rashTarget, error) {
 	if err != nil {
 		return rashTarget{}, fmt.Errorf("rash: %w", err)
 	}
+	return selectLocalModel(file, settings, where)
+}
+
+// selectLocalModel preserves configured Crush targets and uses standalone
+// Ollama when implicit discovery finds no local model.
+func selectLocalModel(file crushFile, settings slayerconfig.Settings,
+	where string) (rashTarget, error) {
+	const invalidLocal = "rash: rash-local-model needs an enabled loopback Crush provider and a model ID"
+	names := settings.RashLocalModel
+	if len(names) > nothing {
+		if len(names) != 2 || names[1] == "" {
+			return rashTarget{}, errors.New(invalidLocal)
+		}
+		target, found := file.local(names[nothing], names[1])
+		if !found {
+			return rashTarget{}, errors.New(invalidLocal)
+		}
+		return target, nil
+	}
 	target, found := file.target()
-	if !found {
+	if found {
+		return target, nil
+	}
+	if settings.RashCrushConfig != "" {
 		return rashTarget{}, noLocalProvider(where)
 	}
-	return target, nil
+	return standaloneTarget(settings)
 }
 
 // noLocalProvider is what rash says when crush names no local provider:
 // where crush looks, and what to put there.
 func noLocalProvider(user string) error {
-	return fmt.Errorf("rash: crush has no provider on 127.0.0.1 or "+
-		"localhost with a model; add one to %s, or to %s or %s in the "+
+	return fmt.Errorf("rash: crush has no provider on 127.0.0.1, localhost "+
+		"or ::1 with a model; add one to %s, or to %s or %s in the "+
 		"checkout", user, crushFileName, crushHiddenName)
 }

@@ -59,6 +59,7 @@ type sources struct {
 	decodeAlga func([]byte, *algaDocument) error
 }
 
+// embeddedSources uses the profile books and readers bundled with Slayer.
 func embeddedSources() sources {
 	return sources{
 		plant: manufacture.EmbeddedPlantBook,
@@ -89,6 +90,7 @@ func Profiles() ([]Specimen, error) {
 	return profiles(embeddedSources())
 }
 
+// profiles collects checked plant, animal and alga specimens from the supplied books.
 func profiles(input sources) ([]Specimen, error) {
 	var all []Specimen
 	for _, family := range []string{"seasonal", "conifer", "fern", "cactus"} {
@@ -273,6 +275,7 @@ type pinnipedVariant struct {
 	options      manufacture.AnimalOptions
 }
 
+// pinnipedVariants reads the supported pose and study variants of the selected pinniped.
 func pinnipedVariants(species, form string, studies map[string]yaml.Node) ([]pinnipedVariant, error) {
 	var variants []pinnipedVariant
 	pose := func(name, legacy string) {

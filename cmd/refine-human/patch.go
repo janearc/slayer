@@ -7,6 +7,7 @@ import (
 	"strings"
 )
 
+// decodePatch reads the prediction as a strict JSON mapping of controls to numbers.
 func decodePatch(raw string) (map[string]float64, error) {
 	decoder := json.NewDecoder(strings.NewReader(raw))
 	start, err := decoder.Token()

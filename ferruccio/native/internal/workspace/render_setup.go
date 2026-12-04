@@ -269,11 +269,13 @@ func (work *Workspace) chooseRenderFolder() {
 	work.setRenderFolder(paths[0])
 }
 
+// setRenderFolder updates the render destination and refreshes the available choices.
 func (work *Workspace) setRenderFolder(folder string) {
 	work.renderSetupFolder = folder
 	work.refreshRenderChoices()
 }
 
+// refreshRenderChoices invalidates the render settings display after an input changes.
 func (work *Workspace) refreshRenderChoices() {
 	work.renderSubmitError = ""
 	work.refreshLayout = true

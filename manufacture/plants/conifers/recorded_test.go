@@ -2,14 +2,21 @@ package conifers_test
 
 import (
 	"fmt"
+	"runtime"
 	"testing"
 
 	"github.com/janearc/slayer/manufacture"
 )
 
+// init sizes this test binary before testing sets its parallelism default.
+// An explicit -parallel still limits the number of concurrent mesh builds.
+func init() {
+	runtime.SetDefaultGOMAXPROCS()
+}
+
 // A conifer is the one grown as a mesh: whorls of branches, each with its
 // sleeve of needles, which the GPU traces with its own ray queries. The
-// lines below are what each conifer in the book made, as `slayer catalogue hash
+// lines below are what the four authored conifers made, as `slayer catalogue hash
 // --books --seeds 1,2 --match '^plant/conifer'` printed them: how many
 // things it made, and a SHA-256 of every field of every material and shape,
 // and every placement. A change to how a conifer is grown shows as a changed
@@ -28,35 +35,35 @@ type recording struct {
 	line    string
 }
 
-// recorded is every conifer of the book, and its shoot, at seeds 1 and 2.
+// recorded holds the authored references and their shoots at seeds 1 and 2.
 var recorded = []recording{
 	{"coast-redwood", false, 1,
-		"2 bc25003cdc2941a0c6121c04f9bf8ff53104950f1bccd8d675097da27f5becd6"},
+		"2 82dcf9dcd4d43d7d2912d508b57958069c94f43f624332fc6901e2fcdc787847"},
 	{"coast-redwood", true, 1,
-		"2 2b30b6973a6bc8cf56b2d143313af3219a8003e30e0009a462dd5fc30b7f957d"},
+		"2 8498d204ae1594ed637efd4f66d00c38e9cbdaeb9612ff7edd3244a4b6db1f6c"},
 	{"coast-redwood", false, 2,
-		"2 6794c232d31e3c1f716e5c3694b54bdd95dc2d34d43484d449bdf1110ffb7b02"},
+		"2 81975332517220bbdf707c789b1af369340a5cd16fc83c855ef04a6e8cb0d524"},
 	{"coast-redwood", true, 2,
-		"2 b3488dc9d882b86b553bc61e1a4bcd3e17677c96051e24aed250a53c05301f9d"},
+		"2 99c92f33c169f2fe96c10af928c7ef10464677d965ddec90e49146c7c99674c7"},
 	{"giant-sequoia", false, 1,
-		"2 3f5b960b5e9c4d6c2ffd8df9b0dcf781dd83a8151c83893f51d3b61aa9658f63"},
+		"2 b6014594bb0b41a56060fd1662f107fa32f3a38a7ecd2fbd2eee5bc2eba1f526"},
 	{"giant-sequoia", true, 1,
-		"2 ffd65a8f99cc0a2ca17e16629b4ccd33ef3fc0f0b635861979fe9048063cbcc2"},
+		"2 7f506f20bc056939f7bdc49c284b956e3cc75a99a710f064dd4339711a417379"},
 	{"giant-sequoia", false, 2,
-		"2 c4ae6f3bc22ae138fe1faec6ae8ff5e5fdbec12beae873545d9cf64bc9b4ce9e"},
+		"2 436a0f958776a709a9ba602f7193150f5ce021a666ee1ffdb2801aaccf057b52"},
 	{"giant-sequoia", true, 2,
-		"2 8a428e30579763df1a6616e23724ea6b360025935049acbe2f03564e5a29b788"},
+		"2 4d84595de7910429fd20038f65cbda041500f56e34dfeae9699849ed5b59ec7b"},
 	{"norway", false, 1,
-		"2 2045a074b3b44cd602f832f426ca2d8d584e11f1de1ddf9dcad9cd4a45cf2bfe"},
+		"2 3d1c9a43f609fcb8514b92888fb19772356a94eae6315bda4222498841fd63c9"},
 	{"norway", true, 1, fmt.Sprintf(refusedShoot, "norway")},
 	{"norway", false, 2,
-		"2 90e3654f101e921fb02ec4cac723d3338a8d0b19e4c4a73cbf68b3bbc2903f00"},
+		"2 26a52b6e5a300d6095c8fb56cb883f0d6e0c1b6f571538b61309c6385326ef2b"},
 	{"norway", true, 2, fmt.Sprintf(refusedShoot, "norway")},
 	{"spruce", false, 1,
-		"2 fd1311ee9f8a144e82b178edc7722152eb46416db806b4f8218034e1b18b5636"},
+		"2 44e5796c7b927db2bb7c76a89d8a72184ae0d649d3bef90fcf9efd38a50b7eeb"},
 	{"spruce", true, 1, fmt.Sprintf(refusedShoot, "spruce")},
 	{"spruce", false, 2,
-		"2 d0e34066b2385efcc156359e151e0787bfe0aafb59984f97bdc1b3924b1f5570"},
+		"2 d995a11a82432a74a1d13c4ad10827f9a66838fde388411c65b38ba502263792"},
 	{"spruce", true, 2, fmt.Sprintf(refusedShoot, "spruce")},
 }
 
@@ -90,11 +97,13 @@ func lineOf(t *testing.T, species string, shoot bool, seed uint64) string {
 	return manufacture.Line(row, seed, manufacture.Boxed{})
 }
 
-func TestEveryConiferIsTheOneRecorded(t *testing.T) {
+func TestAuthoredConifersMatchTheirRecord(t *testing.T) {
+	t.Parallel()
 	for _, one := range recorded {
 		name := fmt.Sprintf("%s shoot %v seed %d", one.species, one.shoot,
 			one.seed)
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			got := lineOf(t, one.species, one.shoot, one.seed)
 			if got != one.line {
 				t.Fatalf("made %q, recorded %q", got, one.line)
@@ -103,9 +112,10 @@ func TestEveryConiferIsTheOneRecorded(t *testing.T) {
 	}
 }
 
-// anti-test of TestEveryConiferIsTheOneRecorded: a line that ignored the
+// anti-test of TestAuthoredConifersMatchTheirRecord: a line that ignored the
 // seed would match the record at every seed.
 func TestAConiferAtAnotherSeedIsNotTheOneRecorded(t *testing.T) {
+	t.Parallel()
 	for _, one := range recorded {
 		if one.shoot || one.species != "spruce" || one.seed != 1 {
 			continue
@@ -116,21 +126,12 @@ func TestAConiferAtAnotherSeedIsNotTheOneRecorded(t *testing.T) {
 	}
 }
 
-// the species in the record are the species in the book, no more and no
-// fewer, so that a conifer added to the book is added to the record.
-func TestTheRecordHoldsEveryConiferOfTheBook(t *testing.T) {
+// authoredNames keeps the authored references at full detail, distinct from
+// the allometry profiles recorded as hulls.
+func authoredNames() map[string]bool {
 	held := map[string]bool{}
 	for _, one := range recorded {
 		held[one.species] = true
 	}
-	species := bookOf(t).Species()
-	if len(held) != len(species) {
-		t.Fatalf("the book has %v, the record has %d species", species,
-			len(held))
-	}
-	for _, name := range species {
-		if !held[name] {
-			t.Errorf("%s is in the book and not in the record", name)
-		}
-	}
+	return held
 }

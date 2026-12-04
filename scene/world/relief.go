@@ -103,6 +103,7 @@ func (relief *Relief) Normal(p maths.Vec) (maths.Vec, error) {
 		Sub(b.Scale((bhead - bback) / (2 * step * radius))).Unit(), nil
 }
 
+// directionOK requires a direction with finite coordinates and finite nonzero length.
 func directionOK(p maths.Vec) bool {
 	return !math.IsNaN(p.X) && !math.IsNaN(p.Y) && !math.IsNaN(p.Z) &&
 		!math.IsInf(p.X, 0) && !math.IsInf(p.Y, 0) && !math.IsInf(p.Z, 0) &&

@@ -923,6 +923,40 @@
           ],
           "additionalProperties": false
         },
+        "bed": {
+          "description": "The shelf every height at or below the terrain's sea is laid on, for a model that holds the sea as a flat face with no bed under it: falling at slope, rise over run, from the nearest land, to depth under the sea and no deeper.",
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 11000
+                },
+                "unit": {
+                  "const": "m"
+                }
+              },
+              "required": [
+                "value",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "slope": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "depth",
+            "slope"
+          ],
+          "additionalProperties": false
+        },
         "near": {
           "description": "A finer window cut from the same model about a place inside this one, which the terrain does not draw where it lies.",
           "type": "object",
@@ -965,6 +999,24 @@
                       "relief": {"type": "number", "minimum": 0, "maximum": 0.2}
                     },
                     "required": ["span", "alternate"],
+                    "additionalProperties": false
+                  },
+                  "sward": {
+                    "description": "Grass the surface grows as blades on the ground within near metres of the drawing camera, thinning where the surface thins; beyond near, the surface's reflectance and mottle carry it. Heights and widths in metres, shares nought to one.",
+                    "type": "object",
+                    "properties": {
+                      "height": {"description": "A blade's middle height.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.005, "maximum": 2}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                      "spread": {"description": "How far blade heights stray either side of the height, as a share of it.", "type": "number", "minimum": 0, "maximum": 0.9},
+                      "width": {"description": "A blade's middle width at its foot.", "type": "object", "properties": {"value": {"type": "number", "minimum": 0.0005, "maximum": 0.03}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                      "density": {"description": "Blades on a square metre of level map the surface wholly holds: one tuft of 24 blades (a tussock 72) a cell of 24/density square metres. With near it is capped: pi near squared density / 24 is at most 600000 tufts, refused by the reader past that.", "type": "number", "minimum": 1, "maximum": 40000},
+                      "bend": {"description": "The most a blade's tip leans out from over its root, as a share of its length.", "type": "number", "minimum": 0, "maximum": 1},
+                      "colours": {"description": "The living blades' reflectances in linear light, each drawn as often as the others.", "type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}},
+                      "dry": {"description": "The share of blades that are straw, and the straw's reflectance.", "type": "object", "properties": {"share": {"type": "number", "minimum": 0, "maximum": 1}, "reflectance": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}}, "required": ["share", "reflectance"], "additionalProperties": false},
+                      "tussocks": {"description": "The share of tufts that are tussocks, and a tussock's middle height.", "type": "object", "properties": {"share": {"type": "number", "minimum": 0, "maximum": 1}, "height": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.005, "maximum": 2}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}}, "required": ["share", "height"], "additionalProperties": false},
+                      "near": {"description": "How far from the drawing camera blades stand.", "type": "object", "properties": {"value": {"type": "number", "minimum": 1, "maximum": 60}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                      "seed": {"description": "The number every blade and every place is drawn from.", "type": "integer", "minimum": 0, "maximum": 9007199254740992}
+                    },
+                    "required": ["height", "width", "density", "colours", "near"],
                     "additionalProperties": false
                   },
                   "height": {
@@ -1015,6 +1067,74 @@
             }
           },
           "required": ["layers"],
+          "additionalProperties": false
+        },
+        "strew": {
+          "description": "Stones lying on the drawn ground about the drawing camera: as many of at least the smallest on a square metre of the steepest ground as density says, fewer with length by the power, a share flat of them on level ground eased up to whole across steep from and until (read where a stone lies and uphill metres above it), each laid as far as its length times reach, sunk by a share of its height, none in a clearing; and walls stacked whole along lines. Capped: refused past 400000 stones.",
+          "type": "object",
+          "properties": {
+            "density": {"description": "Stones of at least the smallest on a square metre of the steepest ground.", "type": "number", "minimum": 0.0001, "maximum": 100000},
+            "sizes": {
+              "description": "A stone's longest axis, from the smallest to the largest, and the power: as many stones are longer than a length as that length to minus the power.",
+              "type": "object",
+              "properties": {
+                "smallest": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.001, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "largest": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.001, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                "power": {"type": "number", "minimum": 0.5, "maximum": 5}
+              },
+              "required": ["smallest", "largest", "power"],
+              "additionalProperties": false
+            },
+            "steep": {
+              "description": "The share of the steepest ground's stones on level ground, the slopes (rise over run) it eases up to whole across, and how far uphill a face is read.",
+              "type": "object",
+              "properties": {
+                "flat": {"type": "number", "minimum": 0, "maximum": 1},
+                "from": {"type": "number", "minimum": 0, "maximum": 10},
+                "until": {"type": "number", "minimum": 0, "maximum": 10},
+                "uphill": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 100}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}
+              },
+              "required": ["flat", "from", "until", "uphill"],
+              "additionalProperties": false
+            },
+            "reach": {"description": "Metres from the camera a stone a metre long is laid; a stone of any length as far as its length times this.", "type": "number", "minimum": 1, "maximum": 5000},
+            "sink": {
+              "description": "The shares of its height the smallest and the largest stone sink into the ground; between, by the log of its length.",
+              "type": "object",
+              "properties": {
+                "least": {"type": "number", "minimum": 0, "maximum": 0.9},
+                "most": {"type": "number", "minimum": 0, "maximum": 0.9}
+              },
+              "required": ["least", "most"],
+              "additionalProperties": false
+            },
+            "colours": {"description": "The stones' reflectances in linear light, each drawn as often as the others.", "type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3}},
+            "source": {"description": "Where the stones' sizes and colours came from.", "type": "string"},
+            "clear": {
+              "description": "Outlines no stone lies in, by name, each three to 64 corners [east, north] in terrain-map metres.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "array", "minItems": 3, "maxItems": 64,
+                "items": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2}
+              }
+            },
+            "walls": {
+              "description": "Dry-stone walls, by name: a line of two to 64 corners [east, north] in terrain-map metres, a height, and the length of its stones.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "line": {"type": "array", "minItems": 2, "maxItems": 64, "items": {"type": "array", "items": {"type": "number", "minimum": -10000000000000, "maximum": 10000000000000}, "minItems": 2, "maxItems": 2}},
+                  "height": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.1, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+                  "stone": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0.001, "maximum": 10}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}
+                },
+                "required": ["line", "height", "stone"],
+                "additionalProperties": false
+              }
+            },
+            "seed": {"description": "The number every stone and every place is drawn from.", "type": "integer", "minimum": 0, "maximum": 9007199254740992}
+          },
+          "required": ["density", "sizes", "steep", "reach", "sink", "colours", "source"],
           "additionalProperties": false
         },
         "made": {
@@ -1263,7 +1383,7 @@
               "type": "object",
               "properties": {
                 "kind": {"enum": ["j58", "j58-test-stand"]},
-                "component": {"enum": ["case", "bypass-ducts", "compressor", "combustor-manifold", "turbine", "afterburner", "nozzle", "exposed", "exploded"]},
+                "component": {"enum": ["case", "bypass-ducts", "compressor", "combustor-manifold", "turbine", "afterburner", "nozzle", "lit-nozzle", "exposed", "exploded"]},
                 "bypass-diameter-m": {"type": "number", "exclusiveMinimum": 0, "maximum": 2},
                 "envelope-m": {"type": "number", "exclusiveMinimum": 0, "maximum": 5}
               },
@@ -3485,6 +3605,45 @@
             "additionalProperties": false
           }
         },
+        "voxels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "file": {"type": "string", "minLength": 1},
+              "spec": {"type": "string", "minLength": 1, "description": "Relative path to a voxel carve recipe."},
+              "detail": {
+                "type": "array", "minItems": 1, "maxItems": 8,
+                "description": "Levels in increasing projected pixels and decreasing cell size. The first level starts at zero pixels.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pixels": {"type": "number", "minimum": 0},
+                    "size": {"type": "object", "properties": {"value": {"type": "number", "minimum": 1e-6}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false}
+                  },
+                  "required": ["pixels", "size"], "additionalProperties": false
+                }
+              },
+              "model": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+              "at": {"$ref": "#/$defs/triple"},
+              "size": {"type": "object", "properties": {"value": {"type": "number", "minimum": 1e-6}, "unit": {"const": "m"}}, "required": ["value", "unit"], "additionalProperties": false},
+              "turn": {"type": "object", "properties": {"value": {"type": "number", "minimum": 0, "maximum": 360}, "unit": {"const": "deg"}}, "required": ["value", "unit"], "additionalProperties": false},
+              "material": {"type": "string", "minLength": 1},
+              "smooth": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 255}, "uniqueItems": true},
+              "mesh": {"type": "boolean", "description": "Wrap exposed voxel faces in renderable palette meshes. Use without smooth paints."},
+              "mesh-smoothing": {"type": "number", "minimum": 0, "maximum": 1, "description": "Round the voxel contour with a fitted triangle mesh. Positive values require mesh: true."},
+              "source": {"$ref": "#/$defs/source"}
+            },
+            "required": ["at", "size", "material", "source"],
+            "oneOf": [
+              {"required": ["file"], "not": {"anyOf": [{"required": ["spec"]}, {"required": ["detail"]}]}},
+              {"required": ["spec", "mesh"], "properties": {"mesh": {"const": true}}, "not": {"anyOf": [{"required": ["file"]}, {"required": ["model"]}]}}
+            ],
+            "if": {"required": ["mesh-smoothing"], "properties": {"mesh-smoothing": {"exclusiveMinimum": 0}}},
+            "then": {"required": ["mesh"], "properties": {"mesh": {"const": true}}},
+            "additionalProperties": false
+          }
+        },
         "unit": {
           "type": "number",
           "exclusiveMinimum": 0,
@@ -3952,6 +4111,7 @@
             "zenith": {
               "$ref": "#/$defs/colour"
             },
+            "zenith-altitude": {"type": "number", "minimum": 1, "maximum": 90, "description": "Elevation in degrees where the gradient reaches its zenith colour."},
             "ground": {
               "$ref": "#/$defs/colour"
             },
@@ -5389,6 +5549,11 @@
           "maximum": 10000
         },
         "depth": {
+          "type": "number",
+          "minimum": 0.0001,
+          "maximum": 10000
+        },
+        "voxel-pitch": {
           "type": "number",
           "minimum": 0.0001,
           "maximum": 10000

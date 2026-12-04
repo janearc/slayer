@@ -10,6 +10,7 @@ import (
 	"github.com/janearc/slayer/job"
 )
 
+// checkGIF checks animation settings only when a GIF destination is requested.
 func checkGIF(wanted job.Job, at places) error {
 	if at.gif == "" {
 		return nil

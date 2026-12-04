@@ -85,8 +85,8 @@ func (shared court) paving(drawing *drawer) []placedElement {
 	look := paint("paving", drawing.pick("paving-colour", slab, place{}))
 	form := Box{shared.width, drawing.fixed("paving-thickness"),
 		shared.depth}
-	paved := []placedElement{put("court", form, look,
-		maths.V(-shared.width/half, 0, -shared.depth/half))}
+	paved := []placedElement{putAt("court", form, look,
+		-shared.width/half, 0, -shared.depth/half)}
 	if drawing.homes {
 		paved = append(paved, shared.furnish(drawing)...)
 	}

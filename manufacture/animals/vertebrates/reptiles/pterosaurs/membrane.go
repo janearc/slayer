@@ -10,13 +10,14 @@ import (
 // one boundary (the leading edge: bones, or the body) the skin is fixed
 // to the skeleton. The other boundary is another set of pinned points
 // or the free trailing edge. Between a point of the first and its
-// partner on the second runs a chord of skin of fixed length, the length
-// it has in the glide pose plus a little slack. Where the pose brings the
-// two ends closer than that length, the chord does not shrink and does
-// not tear: it pleats out of the plane, with the arc length held, so the
-// skin's area survives a fold. Where the pose pulls the ends further
-// apart than the length, the chord goes straight and the stretch is a
-// number the caller can read.
+// partner on the second runs a chord of skin of fixed length, the
+// length it has in the glide pose plus a little slack.
+//
+// Where the pose brings the two ends closer than that length, the chord
+// does not shrink and does not tear: it pleats out of the plane, with
+// the arc length held, so the skin's area survives a fold. Where the
+// pose pulls the ends further apart than the length, the chord goes
+// straight and the stretch is a number the caller can read.
 
 // The numbers the membrane uses.
 const (

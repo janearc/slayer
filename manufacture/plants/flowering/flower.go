@@ -11,6 +11,7 @@ import (
 // Frame places a flower with its opening along Axis.
 type Frame struct{ Centre, Axis, Across, Side maths.Vec }
 
+// At builds the flower’s local frame from the centre, axis and spin.
 func At(centre, axis maths.Vec, spin float64) Frame {
 	axis = axis.Unit()
 	x := axis.Cross(maths.ZAxis)
@@ -23,10 +24,12 @@ func At(centre, axis maths.Vec, spin float64) Frame {
 	return Frame{centre, axis, x.Scale(c).Add(y.Scale(s)), y.Scale(c).Sub(x.Scale(s))}
 }
 
+// Point places a petal point using the flower’s lateral axes and depth.
 func (f Frame) Point(x, y, depth float64) maths.Vec {
 	return f.Centre.Add(f.Across.Scale(x)).Add(f.Side.Scale(y)).Add(f.Axis.Scale(depth))
 }
 
+// Radial places a point at a radius and angle in the flower frame.
 func (f Frame) Radial(radius, angle, depth float64) maths.Vec {
 	s, c := math.Sincos(angle)
 	return f.Point(radius*c, radius*s, depth)
@@ -38,11 +41,18 @@ func Petal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch flo
 	return petal(dst, f, length, width, curl, notch, 12)
 }
 
+// SimplePetal is a petal of eight border points, for a crown seen at a
+// distance of metres, where the margin and notch are not told apart.
+func SimplePetal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch float64) []F {
+	return petal(dst, f, length, width, curl, notch, 8)
+}
+
 // DetailedPetal resolves the rounded margin and apical notch in close views.
 func DetailedPetal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch float64) []F {
 	return petal(dst, f, length, width, curl, notch, 32)
 }
 
+// petal appends the curved, optionally notched petal surface.
 func petal[F geometry.Triangle](dst []F, f Frame, length, width, curl, notch float64, segments int) []F {
 	border := make([]maths.Vec, segments)
 	for i := range border {
@@ -67,6 +77,7 @@ func CompactCorolla[F geometry.Triangle](dst []F, f Frame, radius float64, lobes
 	return corolla(dst, f, radius, lobes, 2)
 }
 
+// corolla builds the lobed flower surface around its radial frame.
 func corolla[F geometry.Triangle](dst []F, f Frame, radius float64, lobes, segments int) []F {
 	border := make([]maths.Vec, segments*lobes)
 	for i := range border {
@@ -80,6 +91,7 @@ func corolla[F geometry.Triangle](dst []F, f Frame, radius float64, lobes, segme
 	return lens(dst, border, f.Centre, f.Axis.Scale(.034*radius))
 }
 
+// lens closes a petal border with a shallow inner and outer surface.
 func lens[F geometry.Triangle](dst []F, border []maths.Vec, middle, half maths.Vec) []F {
 	top, bottom := middle.Add(half), middle.Sub(half)
 	for i, p := range border {

@@ -19,9 +19,17 @@ func DecodeConstructionYAML(in io.Reader) (Construction, error) {
 	return decodeConstruction(data)
 }
 
-// DecodeConstructionYAZ reads one bounded gzip member of construction YAML.
-func DecodeConstructionYAZ(in io.Reader) (Construction, error) {
-	data, err := readYAZ(in)
+// DecodeConstructionYAZ reads a .yaz archive that holds one construction
+// document as its yaz.yaml and nothing else.
+func DecodeConstructionYAZ(source io.ReaderAt, size int64) (Construction, error) {
+	entries, err := openEntries(source, size)
+	if err != nil {
+		return Construction{}, err
+	}
+	if err := matchFiles(nil, entries); err != nil {
+		return Construction{}, err
+	}
+	data, err := readDocumentEntry(entries)
 	if err != nil {
 		return Construction{}, err
 	}
@@ -38,15 +46,22 @@ func EncodeConstructionYAML(out io.Writer, doc Construction) error {
 	return err
 }
 
-// EncodeConstructionYAZ writes deterministic gzip-compressed construction YAML.
+// EncodeConstructionYAZ writes a .yaz archive that holds the construction
+// document alone, as deterministically as EncodeYAZ.
 func EncodeConstructionYAZ(out io.Writer, doc Construction) error {
 	data, err := encodeConstruction(doc)
 	if err != nil {
 		return err
 	}
-	return writeYAZ(out, data)
+	writer := newArchiveWriter(out)
+	if err := writeDocumentEntry(writer, data); err != nil {
+		return err
+	}
+	return writer.Close()
 }
 
+// encodeConstruction is a validated construction document as bounded,
+// checked YAML.
 func encodeConstruction(doc Construction) ([]byte, error) {
 	if err := doc.Validate(); err != nil {
 		return nil, err
@@ -64,6 +79,7 @@ func encodeConstruction(doc Construction) ([]byte, error) {
 	return data, nil
 }
 
+// decodeConstruction reads one checked construction document from bytes.
 func decodeConstruction(data []byte) (Construction, error) {
 	if err := checkConstructionYAML(data); err != nil {
 		return Construction{}, err
@@ -80,6 +96,8 @@ func decodeConstruction(data []byte) (Construction, error) {
 	return doc, nil
 }
 
+// checkConstructionYAML refuses bytes that are not one UTF-8 YAML
+// document with a root mapping the node checks accept.
 func checkConstructionYAML(data []byte) error {
 	if !utf8.Valid(data) {
 		return fmt.Errorf("construction YAML must be UTF-8")
@@ -98,6 +116,9 @@ func checkConstructionYAML(data []byte) error {
 	return checkConstructionNode(doc.Content[0], nil)
 }
 
+// checkConstructionNode refuses deep nesting, anchors, aliases, tags,
+// repeated keys, a view without its anchor and tick, and scalars of a tag
+// their path does not take.
 func checkConstructionNode(node *yaml.Node, path []string) error {
 	if len(path) > 6 || node.Anchor != "" || node.Kind == yaml.AliasNode ||
 		node.Style&yaml.TaggedStyle != 0 {
@@ -147,6 +168,8 @@ func checkConstructionNode(node *yaml.Node, path []string) error {
 	return nil
 }
 
+// constructionScalarOK is whether a scalar at path may carry tag: numbers
+// for the version, ticks, seeds, counts and distances, text elsewhere.
 func constructionScalarOK(path []string, tag string) bool {
 	if slices.Equal(path, []string{"version"}) {
 		return tag == "!!int"

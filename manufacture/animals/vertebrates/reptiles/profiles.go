@@ -239,6 +239,7 @@ func Read(file string, raw []byte) (*Book, error) {
 	return book, nil
 }
 
+// validCage checks the authored anatomical landmarks used by the reptile mesh.
 func validCage(p Profile) bool {
 	var wing [3][3]float64
 	copy(wing[:], p.CageWing[:3])

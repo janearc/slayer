@@ -302,12 +302,16 @@ type staged struct {
 	oceanSunMiss       atomic.Pointer[oceanSunPathMiss]
 	oceanEventBoundary *thing.Thing
 	oceanEventLimit    int
+	// bounces is how many times light off one surface lights another,
+	// as the world says: nought for none (bounce.go)
+	bounces int
 }
 
 // lifted offsets a ray origin along the surface normal to avoid intersecting
 // the surface it just left.
 func (scene *staged) lifted(point, normal maths.Vec) maths.Vec {
-	return point.Add(normal.Scale(scene.lifting(point)))
+	distance := scene.lifting(point)
+	return point.Add(normal.Scale(distance))
 }
 
 // lifting computes the ray-origin offset as lift times the larger of scene
@@ -320,8 +324,8 @@ func (scene *staged) lifted(point, normal maths.Vec) maths.Vec {
 // Where a march draws a thing, the offset is no less than its marched
 // surface is cleared by, as marchedThings.clear has it.
 func (scene *staged) lifting(point maths.Vec) float64 {
-	return max(lift*max(scene.spread, point.Len()),
-		scene.marching.clear(point))
+	extent := max(scene.spread, point.Len())
+	return max(lift*extent, scene.marching.clear(point))
 }
 
 // liftedAlong is lifted with the asking ray's own travel as one more
@@ -329,7 +333,8 @@ func (scene *staged) lifting(point maths.Vec) float64 {
 // length scales with the scene when nothing else does.
 func (scene *staged) liftedAlong(point, normal, from maths.Vec) maths.Vec {
 	came := point.Sub(from).Len()
-	return point.Add(normal.Scale(max(scene.lifting(point), lift*came)))
+	distance := max(scene.lifting(point), lift*came)
+	return point.Add(normal.Scale(distance))
 }
 
 // Spread returns a declared ray-origin reference, or the legacy reflecting
@@ -366,7 +371,7 @@ func reflectingSpread(things []placedThing) float64 {
 
 // spreadOf returns the combined extent of bounded boxes, or zero if none exist.
 func spreadOf(boxes []maths.Box) float64 {
-	around := emptyBox()
+	around := maths.EmptyBounds()
 	for _, box := range boxes {
 		if edged(box) {
 			around = joined(around, box)
@@ -410,6 +415,7 @@ func stage(world *thing.World, moment time.Duration) *staged {
 		oceanSpotInscatter: world.OceanSurface != nil &&
 			world.OceanSurface.SpotInscatter,
 		seconds: moment.Seconds(),
+		bounces: max(world.Bounces, 0),
 	}
 	if len(lamps) > lampsEvery {
 		made.tree, made.others = treeOf(lamps)
@@ -483,16 +489,27 @@ func (scene *staged) reaching(lamp thing.Lamp, point,
 }
 
 // transmit returns per-channel transmission from a lamp far units along toward
-// to the point. Surfaces block the path; intervening volumes and gases
-// attenuate it.
+// to the point. Surfaces block the path, but for panes, which pass their
+// share of it; intervening volumes and gases attenuate it. A picture with
+// no pane asks only whether the path is blocked, as it always did.
 func (scene *staged) transmit(from, toward maths.Vec,
 	far float64) maths.Light {
-	if scene.crowd.blocked(maths.Ray{At: from, Dir: toward}, far) {
-		return maths.Light{}
+	ray := maths.Ray{At: from, Dir: toward}
+	if !scene.crowd.panes {
+		if scene.crowd.blocked(ray, far) {
+			return maths.Light{}
+		}
+		return scene.volumeTransmission(from, toward, far)
 	}
-	return scene.volumeTransmission(from, toward, far)
+	passed := scene.crowd.passing(ray, far)
+	if passed == (maths.Light{}) {
+		return passed
+	}
+	return passed.Times(scene.volumeTransmission(from, toward, far))
 }
 
+// volumeTransmission is what the painted volumes and, in a gassy picture,
+// the gases let by of each colour from far along toward to from.
 func (scene *staged) volumeTransmission(from, toward maths.Vec, far float64) maths.Light {
 	passed := paintedClear(scene.volumes, from, toward, far)
 	if !scene.gassy {

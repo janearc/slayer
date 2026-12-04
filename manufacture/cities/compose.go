@@ -35,8 +35,8 @@ func (design Design) extent(level Detail) (low, high maths.Vec, err error) {
 	if err != nil {
 		return maths.Vec{}, maths.Vec{}, err
 	}
-	low = maths.V(math.Inf(1), math.Inf(1), math.Inf(1))
-	high = maths.V(math.Inf(-1), math.Inf(-1), math.Inf(-1))
+	box := maths.EmptyBounds()
+	low, high = box.Min, box.Max
 	for _, one := range drawn {
 		for _, triangle := range one.Mesh.Triangles {
 			for _, corner := range triangle {

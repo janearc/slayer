@@ -20,6 +20,7 @@ func (document *Document) GroupArea(id string) ([4]float64, bool) {
 	return readGroupArea(groupAreaNode(tree, id))
 }
 
+// readGroupArea reads the four editable bounds of a stand area.
 func readGroupArea(area *yaml.Node) ([4]float64, bool) {
 	var values [4]float64
 	if area == nil {
@@ -86,6 +87,7 @@ func (document *Document) ShiftGroupArea(id string, east, north float64) error {
 	return document.setGroupArea(tree, area, values)
 }
 
+// setGroupArea checks edited group bounds and saves them in the draft tree.
 func (document *Document) setGroupArea(tree, area *yaml.Node, values [4]float64) error {
 	for _, value := range values {
 		if math.IsNaN(value) || math.IsInf(value, 0) || value < -1e7 || value > 1e7 {
@@ -104,6 +106,7 @@ func (document *Document) setGroupArea(tree, area *yaml.Node, values [4]float64)
 	return document.updateGroupArea(tree, area, values)
 }
 
+// updateGroupArea replaces the four coordinate nodes while retaining their YAML style.
 func (document *Document) updateGroupArea(tree, area *yaml.Node, values [4]float64) error {
 	for i, key := range []string{"west", "south", "east", "north"} {
 		node := member(area, key)

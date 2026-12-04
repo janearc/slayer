@@ -78,6 +78,7 @@ func (work *Workspace) shiftGroupArea(id string, east, north float64) error {
 	})
 }
 
+// applyGroupArea applies a stand-area edit through the workspace’s text history.
 func (work *Workspace) applyGroupArea(edit func() error) error {
 	before := work.state.document.Text()
 	if err := edit(); err != nil {

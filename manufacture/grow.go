@@ -44,6 +44,7 @@ type sleeve = branching.Sleeve
 
 var errSleeve = branching.ErrSleeve
 
+// newSleeve builds a branching sleeve with the selected radial resolution and finish.
 func newSleeve(joints []joint, fine cut, of slot) (sleeve, error) {
 	return branching.NewSleeve(joints, fine.around, int(of))
 }
@@ -97,6 +98,7 @@ type growth = branching.Growth
 var errGrowth = branching.ErrGrowth
 var newGrowth = branching.NewGrowth
 
+// grownParts converts a branching growth result into placed manufacture parts.
 func grownParts(grown growth, on place, from seed) ([]part, error) {
 	return branching.Parts(grown, on, from, limbAlong)
 }

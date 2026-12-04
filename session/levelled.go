@@ -32,26 +32,38 @@ func (stage *staging) seen() (strategies.Eye, error) {
 	if err != nil {
 		return strategies.Eye{}, fmt.Errorf("the leveller: %w", err)
 	}
-	given := stage.given.lensOf(shot)
+	eye, err := detailEye(stage.given, shot)
+	if err != nil {
+		return strategies.Eye{}, err
+	}
+	stage.sight = &eye
+	return eye, nil
+}
+
+// detailEye constructs the camera eye used to pick terrain detail levels.
+func detailEye(given asked, shot set.Shot) (strategies.Eye, error) {
+	given = given.lensOf(shot)
 	if err := given.withShotOptics(shot); err != nil {
 		return strategies.Eye{}, err
 	}
 	if given.shotOptics.Projection() == "equidistant" {
 		return strategies.Eye{}, fmt.Errorf("the leveller currently requires rectilinear camera optics")
 	}
-	eye := strategies.Eye{Place: shot.Eye(),
-		Wide:   given.wide * maths.Degree,
-		Across: stage.given.width, Down: stage.given.height}
-	stage.sight = &eye
-	return eye, nil
+	wide := given.wide
+	if wide == 0 {
+		wide = 60 // film uses a sixty-degree pinhole when no width is authored
+	}
+	return strategies.Eye{Place: shot.Eye(), Wide: wide * maths.Degree,
+		Across: given.width, Down: given.height}, nil
 }
 
 // levellingShot is the camera the job names, or the set's first.
 func (stage *staging) levellingShot() (set.Shot, error) {
 	if stage.given.camera != "" {
-		return namedShot(stage.recipes, stage.given.camera, stage.where)
+		return namedShot(stage.recipes, stage.given.camera, stage.where,
+			stage.groundHeight)
 	}
-	shots, err := stage.recipes.Shots(stage.where)
+	shots, err := stage.recipes.ShotsOver(stage.where, stage.groundHeight)
 	if err != nil {
 		return set.Shot{}, err
 	}

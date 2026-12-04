@@ -113,26 +113,60 @@ func madeRules(made set.Made, step float64, eye strategies.Eye) over.Rules {
 
 // groundSurface is the window's ground as a mesh: laid as the camera sees
 // it where the set asks made ground, which says what it made in the
-// tally, and otherwise the survey's own triangles.
+// tally, and otherwise the survey's own triangles; either with the flights
+// of terraces cut into it.
 func (stage *staging) groundSurface(hole *terrain.Hole) (*mesh.Mesh,
 	error) {
 	ground, _ := stage.recipes.Ground()
 	made, asked := ground.Made()
 	if !asked {
-		return stage.ground.GroundOn(0, 0, stage.lowest, hole)
+		built, err := stage.ground.GroundOn(0, 0, stage.lowest, hole)
+		if err != nil {
+			return nil, err
+		}
+		return stage.terracedGround(built)
 	}
 	eye, err := stage.seen()
 	if err != nil {
 		return nil, fmt.Errorf("made ground: %w", err)
 	}
-	_, _, step := stage.ground.Size()
-	built, receipt, err := over.Seen(stage.ground, stage.lowest,
-		sightOf(eye, step), madeRules(made, step, eye))
+	said := stage.made.ground
+	built, receipt, moved, err := stage.laidFor(made, eye)
 	if err != nil {
 		return nil, err
 	}
-	stage.made.ground = withReceipt(stage.made.ground, receipt)
+	notes := withSettled("", moved)
+	if moved.relay() {
+		built, receipt, moved, err = stage.laidFor(made, *stage.sight)
+		if err != nil {
+			return nil, err
+		}
+		notes += withRelaid(moved)
+	}
+	stage.made.ground = withReceipt(said, receipt) + notes
 	return built, nil
+}
+
+// laidFor is the made ground laid for an eye, with the flights of terraces
+// cut into it, the receipt of what was made, and how far the eye moved
+// once it stood over the ground laid.
+func (stage *staging) laidFor(made set.Made, eye strategies.Eye) (*mesh.Mesh,
+	over.Receipt, settling, error) {
+	_, _, step := stage.ground.Size()
+	built, receipt, err := over.Seen(stage.ground, stage.lowest,
+		sightOf(eye, step), madeRules(made, step, eye))
+	if err == nil {
+		built, err = stage.terracedGround(built)
+	}
+	if err != nil {
+		return nil, over.Receipt{}, settling{}, err
+	}
+	moved, err := stage.drawnOn(built, eye)
+	if err != nil {
+		return nil, over.Receipt{}, settling{},
+			fmt.Errorf("made ground: %w", err)
+	}
+	return built, receipt, moved, nil
 }
 
 // withReceipt is what the tally says of the ground with the made ground's

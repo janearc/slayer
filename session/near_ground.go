@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/mesh"
 	"github.com/janearc/slayer/scene/thing"
 	"github.com/janearc/slayer/set"
 	"github.com/janearc/slayer/terrain"
@@ -145,6 +146,7 @@ func (stage *staging) addGround(look *thing.Material) (maths.Box, error) {
 		return maths.Box{}, err
 	}
 	stage.world.Add(thing.Thing{Shape: surface, Material: look})
+	stage.grounds = []*mesh.Mesh{surface}
 	bounds := surface.Bounds()
 	if stage.near == nil {
 		return bounds, nil
@@ -155,6 +157,7 @@ func (stage *staging) addGround(look *thing.Material) (maths.Box, error) {
 		return maths.Box{}, err
 	}
 	stage.world.Add(thing.Thing{Shape: finer, Material: look})
+	stage.grounds = append(stage.grounds, finer)
 	return union(bounds, finer.Bounds()), nil
 }
 

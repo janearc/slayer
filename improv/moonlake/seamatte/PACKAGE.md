@@ -2,7 +2,7 @@
 
 rg search terms: seamatte, lay the water below the far shore, sea into
 raw units, moon irradiance, moon disc solid angle, moonradius, top bottom
-shore, FRONT, pfm raw sea out
+shore, `FRONT`, pfm raw sea out
 
 **What it is.** A command. Below the far shore, a raw becomes oceantex's
 water brought back into the raw's units by the moon: the water's units are

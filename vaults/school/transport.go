@@ -15,6 +15,7 @@ var ErrUnproven = errors.New("school transport is unproven")
 var ErrBudget = errors.New("school transport budget exceeded")
 
 // Transmission encloses the transmittance of every ray in a footprint.
+//
 // lengths must contain a certified per-layer path-length interval in meters
 // covering every ray in the footprint. The caller's transport legs must be
 // contained within this model; other media and geometry are outside this
@@ -57,6 +58,7 @@ func (s *School) Transmission(ctx context.Context, frame *Frame, lengths []Range
 	return Range{expBelow(maxDepth), expAbove(minDepth)}, nil
 }
 
+// pristine checks that the frame still uses the school’s unmodified procedural state.
 func (s *School) pristine(frame *Frame) bool {
 	if frame == nil || frame.school != s || frame.vault == nil {
 		return false
@@ -119,6 +121,7 @@ func (s *School) Observe(ctx context.Context, frame *Frame, q observe.Query, len
 	return answer
 }
 
+// down rounds a nonzero bound toward negative infinity and preserves exact zero.
 func down(x float64) float64 {
 	if x == 0 {
 		return 0
@@ -126,6 +129,7 @@ func down(x float64) float64 {
 	return math.Nextafter(x, math.Inf(-1))
 }
 
+// up rounds a bound toward positive infinity.
 func up(x float64) float64 {
 	return math.Nextafter(x, math.Inf(1))
 }
@@ -136,6 +140,7 @@ func up(x float64) float64 {
 // a particular libm accuracy.
 const expSteps = 14
 
+// expBelow computes a lower bound on exp(-x), preserving its exact value at zero.
 func expBelow(x float64) float64 {
 	if x == 0 {
 		return 1
@@ -150,6 +155,7 @@ func expBelow(x float64) float64 {
 	return factor
 }
 
+// expAbove computes an upper bound on exp(-x), preserving its exact value at zero.
 func expAbove(x float64) float64 {
 	if x == 0 {
 		return 1

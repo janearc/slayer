@@ -78,8 +78,11 @@ type Tree struct {
 
 type rangeValue struct{ least, most float64 }
 
+// positive requires a positive finite profile dimension.
 func positive(n float64) bool { return n > 0 && !math.IsInf(n, 0) }
-func finite(n float64) bool   { return !math.IsNaN(n) && !math.IsInf(n, 0) }
+
+// finite rejects infinities and NaN in a profile control.
+func finite(n float64) bool { return !math.IsNaN(n) && !math.IsInf(n, 0) }
 
 // Book owns checked conifer profiles and the caller's shared number policy.
 type Book struct {
@@ -162,6 +165,7 @@ func (book *Book) Select(name string) (Profile, Tree, error) {
 	return p, tree, nil
 }
 
+// make validates and converts the branching habit values.
 func (h HabitProfile) make(maximumPlantFigure float64) (branching.Habit, error) {
 	values := []float64{h.Turn, h.Start, h.Top, h.Thinning, h.Stray, h.Low, h.Lift, h.Sway, h.Reach, h.Shortening, h.Uneven, h.Girth, h.Least, h.Own}
 	for _, n := range values {
@@ -182,6 +186,7 @@ func (h HabitProfile) make(maximumPlantFigure float64) (branching.Habit, error) 
 	return made, nil
 }
 
+// make checks the ring resolution and ordered sleeve joints.
 func (s SleeveProfile) make(maximumPlantFigure float64) (Round, error) {
 	if s.Sides < 3 || s.Sides > 64 || len(s.Joints) < 2 || len(s.Joints) > 9 {
 		return Round{}, fmt.Errorf("invalid sleeve")
@@ -199,13 +204,15 @@ func (s SleeveProfile) make(maximumPlantFigure float64) (Round, error) {
 	return Round{Joints: joints, Sides: s.Sides}, nil
 }
 
+// make checks the conifer limb’s segmentation and bend values.
 func (l LimbProfile) make() (Limb, error) {
 	if l.Pieces < 1 || l.Pieces > 8 || !finite(l.Droop) || l.Droop < 0 || l.Droop > 10 || !finite(l.Wander) || l.Wander < 0 || l.Wander > 10 {
 		return Limb{}, fmt.Errorf("invalid limb")
 	}
-	return Limb{Pieces: l.Pieces, Droop: l.Droop, Wander: l.Wander}, nil
+	return Limb(l), nil
 }
 
+// coniferSpan validates a bounded positive range and any whole-number constraint.
 func coniferSpan(pair [2]float64, high float64, whole bool) (rangeValue, error) {
 	if !positive(pair[0]) || pair[0] < 1e-9 || !positive(pair[1]) || pair[1] < pair[0] || pair[1] > high || (whole && (math.Trunc(pair[0]) != pair[0] || math.Trunc(pair[1]) != pair[1])) {
 		return rangeValue{}, fmt.Errorf("invalid conifer range")
@@ -213,6 +220,7 @@ func coniferSpan(pair [2]float64, high float64, whole bool) (rangeValue, error) 
 	return rangeValue{least: pair[0], most: pair[1]}, nil
 }
 
+// tree builds the checked conifer form from the parsed profile.
 func (p Profile) tree(value func(string) float64, maximumPlantFigure float64) (Tree, error) {
 	height, e1 := coniferSpan(p.Height, 1000, false)
 	slender, e2 := coniferSpan(p.Slenderness, 1, false)
@@ -312,6 +320,7 @@ func (n NeedleProfile) Geometry() ShootProfile {
 		Rows: n.Rows, WoodSides: n.WoodSides}
 }
 
+// valid checks the needle profile’s declared dimensions and source policy.
 func (n NeedleProfile) valid(form string, value func(string) float64) error {
 	if n.LengthStatus != "picked" && n.LengthStatus != "read" && n.LengthStatus != "derived" {
 		return fmt.Errorf("invalid foliage provenance")
@@ -382,6 +391,7 @@ func (n NeedleProfile) verifiedReferences() ([]numbers.Number, error) {
 	return result, nil
 }
 
+// Notes returns independent lists of measured and picked profile numbers.
 func (p Profile) Notes() (measured, picked []numbers.Number) {
 	measured = append([]numbers.Number(nil), p.Needle.references...)
 	for i := range measured {

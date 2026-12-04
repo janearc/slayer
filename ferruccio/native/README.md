@@ -37,8 +37,7 @@ Azazel client.
 a native Metal window, exports its widgets to a PNG and closes its own window.
 This is a widget export. To exercise an actual queued still, add `--render`
 and the runtime flags above. `--full` goes through the full still action.
+
 `proof --help` lists gesture and capture options. See the
 [regression runner](../../doc/applications/ferruccio/REGRESSION.md) for
 serial evidence runs.
-
-The [validation notes](VALIDATION.md) retain dated build and test evidence.

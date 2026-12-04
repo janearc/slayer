@@ -8,6 +8,7 @@ IdentifiedSensor, RayKey, film gauge
 tracer: the sources of radiation and the rays used to record it.
 Lamps include sun, flood, spot, laser and radar; sensors include
 pinhole, lens, equidistant and physical focal lengths and gauges.
+
 `Look` makes a ray for a pixel. `IdentifiedSensor` gives a sensor a key
 so its rays can be cached. Its doc says it depends only on `maths` and
 libtheme, and a test holds that boundary.

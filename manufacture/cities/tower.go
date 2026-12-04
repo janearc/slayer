@@ -306,7 +306,7 @@ func (tower *Tower) planOf(pins Pins) Plan {
 	if !drawing.gate("plan-irregular", place{}, tower.Irregularity, nil) {
 		return planRectangle
 	}
-	return Plan(drawing.pick("plan", drawing.options("plan"), place{}).Name)
+	return Plan(drawing.optionAt("plan", place{}).Name)
 }
 
 // spanOf is what joins the shafts, which is nothing for a single shaft.

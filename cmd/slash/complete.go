@@ -65,12 +65,14 @@ type completer struct {
 	here  func() string
 	views func(dir string) (view, string, bool)
 	names func() []string
+	taxa  *taxaView
 	look  painter
 }
 
 // completer is the completer of this shell.
 func (inside *shell) completer() *completer {
-	return &completer{root: inside.root,
+	taxa, _ := inside.viewNamed(taxaWord).(*taxaView)
+	return &completer{root: inside.root, taxa: taxa,
 		here:  func() string { return inside.runner.Dir },
 		views: inside.viewAt, names: inside.commandNames,
 		look: inside.paint}
@@ -186,9 +188,13 @@ func (done *completer) commands(word string) []option {
 // view's folders, items and parameters inside a view, and paths in the
 // checkout anywhere else.
 func (done *completer) arguments(head, word string) []option {
+	words := commandWords(head)
+	if len(words) > 0 && words[0] == taxaWord && done.taxa != nil {
+		return done.taxa.arguments(words, word)
+	}
 	dir := done.here()
 	if shown, at, found := done.views(dir); found {
-		return viewOptions(shown, at, commandWords(head), word)
+		return viewOptions(shown, at, words, word)
 	}
 	return fileOptions(done.root, dir, word)
 }

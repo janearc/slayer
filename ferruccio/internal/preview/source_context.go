@@ -14,9 +14,22 @@ const sourceManifestLimit = 8 * 1024 * 1024
 // datasets continue to belong to the separately configured external shelf.
 // An existing destination must contain identical bytes and is never overwritten.
 func CopySourceManifest(sourceFile, destinationDirectory string) error {
+	raw, err := SourceManifest(sourceFile)
+	if err != nil || raw == nil {
+		return err
+	}
+	if err := retainSubmissionFile(filepath.Join(destinationDirectory, "sources.yaml"), raw); err != nil {
+		return fmt.Errorf("preserve source manifest: %w", err)
+	}
+	return nil
+}
+
+// SourceManifest returns the nearest manifest within the source checkout.
+// A nil slice means the source has no manifest.
+func SourceManifest(sourceFile string) ([]byte, error) {
 	absolute, err := filepath.Abs(sourceFile)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	top := manifestSearchTop(filepath.Dir(absolute))
 	for directory := filepath.Dir(absolute); ; directory = filepath.Dir(directory) {
@@ -24,22 +37,15 @@ func CopySourceManifest(sourceFile, destinationDirectory string) error {
 		info, err := os.Lstat(manifest)
 		if err == nil {
 			if !info.Mode().IsRegular() {
-				return fmt.Errorf("source manifest %q must be a regular file", manifest)
+				return nil, fmt.Errorf("source manifest %q must be a regular file", manifest)
 			}
-			raw, err := readSourceManifest(manifest)
-			if err != nil {
-				return err
-			}
-			if err := retainSubmissionFile(filepath.Join(destinationDirectory, "sources.yaml"), raw); err != nil {
-				return fmt.Errorf("preserve source manifest: %w", err)
-			}
-			return nil
+			return readSourceManifest(manifest)
 		}
 		if !os.IsNotExist(err) {
-			return err
+			return nil, err
 		}
 		if parent := filepath.Dir(directory); parent == directory || directory == top {
-			return nil
+			return nil, nil
 		}
 	}
 }

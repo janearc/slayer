@@ -153,6 +153,93 @@ func TestNoFileLeavesTheSettingsEmpty(t *testing.T) {
 	}
 }
 
+// TestExportSetsTheQueueTheFileNames: the queue key becomes SLAYER_QUEUE
+// when the environment does not hold it, and Export names it.
+func TestExportSetsTheQueueTheFileNames(t *testing.T) {
+	settingsFile(t, "queue /shared/queue\ncache /shared/cache\n")
+	t.Setenv("SLAYER_QUEUE", "restored after the test")
+	t.Setenv("SLAYER_CACHE", "restored after the test")
+	for _, name := range []string{"SLAYER_QUEUE", "SLAYER_CACHE"} {
+		if err := os.Unsetenv(name); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exported, err := Export()
+	if err != nil || os.Getenv("SLAYER_QUEUE") != "/shared/queue" ||
+		strings.Join(exported, " ") != "SLAYER_CACHE SLAYER_QUEUE" {
+		t.Errorf("exported %v, %v; SLAYER_QUEUE is %q", exported, err,
+			os.Getenv("SLAYER_QUEUE"))
+	}
+}
+
+// anti-test of TestExportSetsTheQueueTheFileNames: a variable already
+// set, even to the empty string, is left as it is and not named.
+func TestExportLeavesAVariableAlreadySet(t *testing.T) {
+	settingsFile(t, "queue /shared/queue\nrenders /shared/renders\n")
+	t.Setenv("SLAYER_QUEUE", "")
+	t.Setenv("SLAYER_RENDERS", "/mine/renders")
+	exported, err := Export()
+	if err != nil || len(exported) != 0 || os.Getenv("SLAYER_QUEUE") != "" ||
+		os.Getenv("SLAYER_RENDERS") != "/mine/renders" {
+		t.Errorf("exported %v, %v", exported, err)
+	}
+}
+
+// TestVariablesNameEachPathSetting: every variable slayer reads from the
+// file is in the one list, the queue among them.
+func TestVariablesNameEachPathSetting(t *testing.T) {
+	var names []string
+	for _, variable := range (Settings{Queue: "/q"}).Variables() {
+		names = append(names, variable.Name)
+	}
+	want := "SLAYER_SHELF SLAYER_CACHE SLAYER_RENDERS SLAYER_TEAM " +
+		"SLAYER_DATA SLAYER_SETS SLAYER_QUEUE SLAYER_AZAZEL_CPU_JOBS"
+	if strings.Join(names, " ") != want {
+		t.Errorf("variables are %v", names)
+	}
+}
+
+// TestAzazelCPUJobsBecomesItsVariable: the ceiling is read from the file
+// and exported as SLAYER_AZAZEL_CPU_JOBS.
+func TestAzazelCPUJobsBecomesItsVariable(t *testing.T) {
+	settingsFile(t, "azazel-cpu-jobs 24\n")
+	t.Setenv("SLAYER_AZAZEL_CPU_JOBS", "restored after the test")
+	if err := os.Unsetenv("SLAYER_AZAZEL_CPU_JOBS"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Export(); err != nil || os.Getenv("SLAYER_AZAZEL_CPU_JOBS") != "24" {
+		t.Errorf("exported %q, %v", os.Getenv("SLAYER_AZAZEL_CPU_JOBS"), err)
+	}
+}
+
+// anti-test of TestAzazelCPUJobsBecomesItsVariable: a negative ceiling
+// or a word is refused, naming the file; no line exports nothing.
+func TestABadAzazelCPUJobsIsRefused(t *testing.T) {
+	for _, text := range []string{"azazel-cpu-jobs -1\n", "azazel-cpu-jobs many\n"} {
+		path := settingsFile(t, text)
+		if _, _, err := Read(); err == nil || !strings.Contains(err.Error(), path) {
+			t.Errorf("%q: error is %v", text, err)
+		}
+	}
+	for _, variable := range (Settings{}).Variables() {
+		if variable.Name == "SLAYER_AZAZEL_CPU_JOBS" && variable.Value != "" {
+			t.Errorf("an unset ceiling became %q", variable.Value)
+		}
+	}
+}
+
+func TestRashOllamaContextIsATokenCount(t *testing.T) {
+	settingsFile(t, "rash-ollama-context 65536\n")
+	settings, _, err := Read()
+	if err != nil || settings.RashOllamaContext != 65536 {
+		t.Fatalf("configured context: %d, %v", settings.RashOllamaContext, err)
+	}
+	settingsFile(t, "rash-ollama-context -4\n")
+	if _, _, err = Read(); err == nil {
+		t.Fatal("negative context accepted")
+	}
+}
+
 func TestARelativeConfigPathIsRefused(t *testing.T) {
 	t.Setenv("SLAYER_CONFIG", "relative/config")
 	if _, err := Path(); err == nil {

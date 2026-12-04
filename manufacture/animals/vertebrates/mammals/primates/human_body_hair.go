@@ -27,6 +27,7 @@ type BodyHairRegions struct {
 	Arms, Legs, Torso, Axillae, Pubis float64
 }
 
+// layer checks body hair settings and builds a region-filtered groom layer.
 func (spec BodyHair) layer() (hair.Layer, error) {
 	if spec.Density == 0 {
 		spec.Density = 33_000
@@ -53,6 +54,7 @@ func (spec BodyHair) layer() (hair.Layer, error) {
 	}, nil
 }
 
+// bodyHairFace limits follicle sampling to the relevant body surface.
 func bodyHairFace(corners [3]maths.Vec) bool {
 	return max(corners[0].Y, corners[1].Y, corners[2].Y) >= .094 &&
 		min(corners[0].Y, corners[1].Y, corners[2].Y) <= 1.34
@@ -63,6 +65,7 @@ type bodyHairSite struct {
 	flow                                 maths.Vec
 }
 
+// strand evaluates the regional hair profile at a sampled body root.
 func (spec BodyHair) strand(site hair.Site) hair.Strand {
 	point := site.Chart
 	local := spec.Regions.at(point)
@@ -118,6 +121,7 @@ func (regions BodyHairRegions) at(point maths.Vec) bodyHairSite {
 	return strongest
 }
 
+// hairBand weights a body hair region with a smooth transition at each edge.
 func hairBand(point, low, high, feather float64) float64 {
 	return maths.Smooth(low, low+feather, point) * (1 - maths.Smooth(high-feather, high, point))
 }

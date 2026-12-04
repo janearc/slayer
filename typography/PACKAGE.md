@@ -18,3 +18,36 @@ confused with `hud`, which draws flat text over a picture.
 `extrude.go` for the solid.
 
 **Notes.** `typography/mocks` is the generated mock of `Metrics`.
+
+Scene text can set `voxel-pitch` under `scene.set.texts`. The pitch is the
+cube width in metres. Voxel text uses CPU rendering.
+
+```yaml
+texts:
+  sign:
+    words: OPEN
+    font: go-bold
+    size: 1
+    depth: 0.2
+    bevel: 0.02
+    voxel-pitch: 0.025
+    east: 2
+    north: 3
+    up: 1
+  marker:
+    words: "🌊"
+    font: system-emoji
+    size: 0.5
+    depth: 0.08
+    voxel-pitch: 0.02
+    east: 4
+    north: 3
+    up: 1
+```
+
+`VoxelText` samples closed letter outlines. `Emoji` reads a color glyph
+from an installed sbix font using the bitmap approach from Miami.
+`VoxelEmoji` extrudes the bitmap with an indexed color palette and empty
+cells where the source is transparent. The scene's `system-emoji` face uses
+the installed Apple Color Emoji font on macOS, with one code point per
+stamp. The font is supplied by the operating system.

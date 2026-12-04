@@ -1,12 +1,11 @@
 package workspace
 
 import (
+	"fmt"
 	"github.com/gogpu/ui/core/dropdown"
 	"github.com/gogpu/ui/widget"
-	"github.com/janearc/slayer/ferruccio/internal/draft"
 	"github.com/janearc/slayer/ferruccio/native/internal/appearance"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -15,18 +14,18 @@ import (
 const playgroundExample = "ferruccio-playground.yaml"
 const campExample = "larson-camp.yaml"
 
-type sceneEntry struct{ name, label string }
+type sceneEntry struct{ name, label, directory string }
 
-// scenePicker discovers the bundled library rather than maintaining a second catalogue.
+// scenePicker discovers the bundled and companion scene libraries.
 func (work *Workspace) scenePicker() widget.Widget {
 	if work.library == nil {
-		work.library = readSceneLibrary(work.examplesFolder())
+		work.library = readLibraries(work.examplesFolder(), work.options.Sets)
 	}
 	labels := make([]string, len(work.library))
 	selected := -1
 	for i, entry := range work.library {
 		labels[i] = entry.label
-		if work.currentLibraryEntry(entry.name) {
+		if work.currentLibraryEntry(entry) {
 			selected = i
 		}
 	}
@@ -43,7 +42,7 @@ func (work *Workspace) scenePicker() widget.Widget {
 		if i >= 0 && i < len(work.library) {
 			// Close first: upstream close removes overlays above the menu too.
 			control.Close(work.ui.Window().Context())
-			work.chooseExample(work.library[i].name)
+			work.chooseLibraryEntry(work.library[i], "")
 		}
 	}))
 	control.SetID("Scene library")
@@ -51,19 +50,64 @@ func (work *Workspace) scenePicker() widget.Widget {
 }
 
 // currentLibraryEntry recognizes both the bundled filename and its editable copy.
-func (work *Workspace) currentLibraryEntry(name string) bool {
+func (work *Workspace) currentLibraryEntry(entry sceneEntry) bool {
+	name := entry.name
+	if entry.directory != "" {
+		return work.state.path == filepath.Join(entry.directory, name)
+	}
 	if work.exampleDraft {
 		if study, ok := studyForExample(name); ok {
 			return work.study == study.id
 		}
-		return work.study == "" && work.state.path == filepath.Join(work.exampleFolder, name)
+		return work.study == "" && work.exampleFolder != "" &&
+			work.state.path == filepath.Join(work.exampleFolder, name)
 	}
 	return work.state.path != "" && filepath.Clean(work.state.path) == filepath.Join(work.examplesFolder(), name)
 }
 
+// readLibraries keeps the source directory of each companion entry.
+func readLibraries(examples, sets string) []sceneEntry {
+	if sets == "" || sets == examples {
+		return readSceneLibrary(examples)
+	}
+	bundled := scanSceneLibrary(examples, true)
+	companion := scanSceneLibrary(sets, false)
+	for index := range companion {
+		companion[index].directory = sets
+	}
+	return sortedLibrary(append(bundled, companion...))
+}
+
+// loadLibraryEntry retains the companion path for relative assets and recipes.
+func (work *Workspace) loadLibraryEntry(entry sceneEntry) error {
+	if entry.directory == "" {
+		return work.example(entry.name)
+	}
+	if !filepath.IsLocal(entry.name) {
+		return fmt.Errorf("example path escapes the companion library")
+	}
+	if err := work.state.load(filepath.Join(entry.directory, entry.name)); err != nil {
+		return err
+	}
+	work.releaseExample()
+	work.exampleDraft = true
+	work.study = ""
+	work.selectSpecimen()
+	return nil
+}
+
 // readSceneLibrary lists scenes and the manifest entry of the bundled study.
 func readSceneLibrary(directory string) []sceneEntry {
+	return sortedLibrary(scanSceneLibrary(directory, true))
+}
+
+// scanSceneLibrary lists scenes in one directory without changing their labels.
+func scanSceneLibrary(directory string, bundled bool) []sceneEntry {
 	entries := []sceneEntry{}
+	directory, err := filepath.EvalSymlinks(directory)
+	if err != nil {
+		return entries
+	}
 	studyPrefix := oaklandLarsonStudy.folder + string(filepath.Separator)
 	_ = filepath.WalkDir(directory, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
@@ -73,26 +117,26 @@ func readSceneLibrary(directory string) []sceneEntry {
 		if err != nil {
 			return nil
 		}
-		inStudy := strings.HasPrefix(relative, studyPrefix)
+		inStudy := bundled && strings.HasPrefix(relative, studyPrefix)
 		if entry.IsDir() {
-			if strings.HasPrefix(entry.Name(), ".") || inStudy {
+			if relative != "." && (strings.HasPrefix(entry.Name(), ".") || inStudy) {
 				return filepath.SkipDir
 			}
 			return nil
 		}
 		study, isStudy := studyForExample(relative)
-		if inStudy && (!isStudy || !entry.Type().IsRegular()) {
+		if !entry.Type().IsRegular() || (inStudy && !isStudy) {
 			return nil
 		}
 		if scene, ok := readSceneEntry(path, relative); ok {
-			if isStudy {
+			if bundled && isStudy {
 				scene.label = study.label
 			}
 			entries = append(entries, scene)
 		}
 		return nil
 	})
-	return sortedLibrary(entries)
+	return entries
 }
 
 // readSceneEntry reads the display name from a scene, with its filename as fallback.
@@ -102,11 +146,7 @@ func readSceneEntry(path, relative string) (sceneEntry, bool) {
 	if (ext != ".yaml" && ext != ".yml") || name == "sources.yaml" {
 		return sceneEntry{}, false
 	}
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return sceneEntry{}, false
-	}
-	document, err := draft.Open(name, raw)
+	document, _, err := ReadDocument(path)
 	if err != nil || document.Kind() == "catalogue" {
 		return sceneEntry{}, false
 	}
@@ -126,7 +166,11 @@ func sortedLibrary(entries []sceneEntry) []sceneEntry {
 	}
 	for index, entry := range entries {
 		if count[entry.label] > 1 {
-			entries[index].label = entry.label + " (" + filepath.ToSlash(entry.name) + ")"
+			name := filepath.ToSlash(entry.name)
+			if entry.directory != "" {
+				name = "slayer-sets/" + name
+			}
+			entries[index].label = entry.label + " (" + name + ")"
 		}
 	}
 	sort.SliceStable(entries, func(i, j int) bool {

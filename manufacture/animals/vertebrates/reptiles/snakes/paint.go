@@ -11,13 +11,16 @@ import (
 // Its profile is owned by the material and never mutates during rendering.
 type snakePaint struct{ profile Profile }
 
+// At samples the coat at a point with no filtering footprint.
 func (paint snakePaint) At(at maths.Vec) maths.Light { return paint.Within(at, 0) }
 
+// blend interpolates the coat colours by a clamped normalized share.
 func blend(a, b maths.Light, share float64) maths.Light {
 	share = math.Max(0, math.Min(1, share))
 	return a.Scale(1 - share).Add(b.Scale(share))
 }
 
+// smooth evaluates a bounded smoothstep between two authored positions.
 func smooth(a, b, x float64) float64 {
 	u := math.Max(0, math.Min(1, (x-a)/(b-a)))
 	return u * u * (3 - 2*u)

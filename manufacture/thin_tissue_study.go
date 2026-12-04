@@ -17,6 +17,7 @@ const (
 	tissueStudyHeight = .066
 )
 
+// tissueStudyRows registers the flat thin-tissue study variants.
 func tissueStudyRows() map[string]maker {
 	return map[string]maker{
 		"tissue-study-opaque": tissueStudy{depth: .002},
@@ -26,6 +27,7 @@ func tissueStudyRows() map[string]maker {
 	}
 }
 
+// extent returns the world bounds of the study’s slab and nearby geometry.
 func (row tissueStudy) extent(seed) (maths.Box, error) {
 	return maths.Box{
 		Min: maths.V(-tissueStudyWidth/2, 0, -row.depth/2),
@@ -33,6 +35,7 @@ func (row tissueStudy) extent(seed) (maths.Box, error) {
 	}, nil
 }
 
+// made constructs the thin-tissue study with its authored optical properties.
 func (row tissueStudy) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

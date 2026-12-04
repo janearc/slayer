@@ -41,9 +41,10 @@ func tool(env Env, shop workshop, programs programs) *pzm.Tool {
 	declareBeats(commands)
 	declareCapricaLookbook(commands)
 	declareWeatherLandmarks(commands)
-	declareVaults(commands)
+	declareVaults(commands, env)
 	declareDemo(commands, env)
 	declareCatalogue(commands, env)
+	declareVoxels(commands, env)
 	live := watching{env: env, stager: sessions{stamp: env.build.hillside()}}
 	interactive(commands, editing{env: env, machine: programs, watcher: live})
 	return made
@@ -58,7 +59,11 @@ func interactive(made guardedVerbs, editor editing) {
 		verb.ThisMachine, verb.NoOne, verb.FullGPU)
 	made.Verb("watch", verb.NoShort, "draw a job live in this terminal "+
 		"as it is edited", watchHelp, "Example_watch", watches,
-		live.watch, jobFlags()...)
+		live.watch, append(jobFlags(),
+			pzm.Switch("console", verb.NoShort, "console-only preview with keyboard orbit"),
+			pzm.Value("label", verb.NoShort, "caption below the console picture"),
+			pzm.Value("emoji", verb.NoShort, "color emoji in the picture, written as a hex code point"),
+			pzm.Value(sourcePathFlag, verb.NoShort, "original input path for a console working copy"))...)
 	edits := verb.NewFacts(verb.WritesTo("a new job, the agent's guides "+
 		"beside it, and the schema in the cache"), verb.LeavesAlone,
 		verb.ThisMachine, verb.NoOne, verb.FullGPU)
@@ -109,6 +114,8 @@ type guardedVerbs struct {
 	before func(string, bool) (func(), error)
 }
 
+// Verb declares a verb whose run is wrapped in the before guard, when
+// there is one, which may refuse the run or hand back what ends it.
 func (made guardedVerbs) Verb(name verb.Name, short verb.Short, help verb.Help,
 	page verb.Page, example verb.Example, facts verb.Facts, run pzm.Do,
 	flags ...pzm.Flag) {

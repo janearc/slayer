@@ -19,6 +19,7 @@ informed by Bruneton and Neyret, *Precomputed Atmospheric Scattering* (2008),
 DOI 10.1111/j.1467-8659.2008.01245.x, on the source shelf as
 `bruneton-neyret-2008-atmosphere`. This implementation is not their model;
 the profile, parameters and limits here are Slayer's existing artistic choices.
+
 For an image comparison, hold camera, geometry, lights, local wisps, print and
 seed fixed, then compare default opacity 40 with an explicitly authored lower
 positive value. An orbit view and a local view together reveal whether the

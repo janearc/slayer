@@ -9,7 +9,10 @@ import (
 // coat is defined in the unposed body's local coordinates and owns its profile.
 type coat struct{ profile Profile }
 
+// At samples the coat at a point without a filtering footprint.
 func (c coat) At(point maths.Vec) maths.Light { return c.Within(point, 0) }
+
+// Within samples the authored coat colours and markings at the supplied footprint.
 func (c coat) Within(point maths.Vec, footprint float64) maths.Light {
 	stations := c.profile.Stations
 	i := 0

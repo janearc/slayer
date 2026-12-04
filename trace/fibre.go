@@ -13,6 +13,7 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
+// prepareFibres checks the optical band and material combinations needed for fibre shading.
 func (scene *staged) prepareFibres(band maths.Band, inside bool) error {
 	found := false
 	for _, placed := range scene.crowd.things {
@@ -55,6 +56,7 @@ func (scene *staged) prepareFibres(band maths.Band, inside bool) error {
 	return nil
 }
 
+// standaloneFibre recognizes a material whose surface response is entirely supplied by the fibre model.
 func standaloneFibre(material *thing.Material) bool {
 	return material.Colour == (maths.Light{}) && material.Texture == nil &&
 		material.Shine == nil && material.Glow == (maths.Light{}) &&
@@ -77,6 +79,7 @@ type fibreSample struct {
 	event   fibre.Event
 }
 
+// fibreSurface evaluates the fibre hit and accumulates its lighting contributions.
 func fibreSurface(scene *staged, seen look, met hit, model *fibre.Model) frame.Pixel {
 	sample, ok := fibreAt(met, seen.ray.Dir.Neg(), model)
 	var sum maths.Light
@@ -91,6 +94,7 @@ func fibreSurface(scene *staged, seen look, met hit, model *fibre.Model) frame.P
 	return pixelOf(hazed, 1, float32(met.dist))
 }
 
+// fibreAt builds the local scattering frame from a mesh hit’s authored fibre tangent.
 func fibreAt(met hit, view maths.Vec, model *fibre.Model) (fibreSample, bool) {
 	if !met.on.meshed {
 		return fibreSample{}, false
@@ -110,10 +114,11 @@ func fibreAt(met hit, view maths.Vec, model *fibre.Model) (fibreSample, bool) {
 	}
 	across := projection.Unit()
 	side := tangent.Cross(across).Unit()
-	offset := max(-1, min(1, tangent.Dot(radial.Cross(across))))
-	event, err := model.At(fibre.View{
-		Elevation: math.Asin(max(-1, min(1, rise))), Offset: offset,
-	})
+	radialOffset := tangent.Dot(radial.Cross(across))
+	offset := max(-1, min(1, radialOffset))
+	clampedRise := max(-1, min(1, rise))
+	viewAngles := fibre.View{Elevation: math.Asin(clampedRise), Offset: offset}
+	event, err := model.At(viewAngles)
 	if err != nil {
 		return fibreSample{}, false
 	}
@@ -123,13 +128,17 @@ func fibreAt(met hit, view maths.Vec, model *fibre.Model) (fibreSample, bool) {
 	}, true
 }
 
+// angles projects a direction into the local fibre scattering angles.
 func (sample fibreSample) angles(direction maths.Vec) fibre.Light {
+	rise := sample.tangent.Dot(direction)
+	clamped := max(-1, min(1, rise))
 	return fibre.Light{
-		Elevation: math.Asin(max(-1, min(1, sample.tangent.Dot(direction)))),
+		Elevation: math.Asin(clamped),
 		Azimuth:   math.Atan2(sample.side.Dot(direction), sample.across.Dot(direction)),
 	}
 }
 
+// direction reconstructs a direction from the local scattering angles.
 func (sample fibreSample) direction(angles fibre.Light) maths.Vec {
 	elevation, flat := math.Sincos(angles.Elevation)
 	side, across := math.Sincos(angles.Azimuth)
@@ -138,6 +147,7 @@ func (sample fibreSample) direction(angles fibre.Light) maths.Vec {
 		Add(sample.side.Scale(flat * side)).Unit()
 }
 
+// lamps accumulates the direct contribution from the staged lamps.
 func (sample fibreSample) lamps(scene *staged) maths.Light {
 	var sum maths.Light
 	for _, lamp := range scene.lamps {
@@ -158,6 +168,7 @@ func (sample fibreSample) lamps(scene *staged) maths.Light {
 	return sum
 }
 
+// sun accumulates direct fibre illumination across the sun’s sample directions.
 func (sample fibreSample) sun(scene *staged, lamp film.Sun) maths.Light {
 	var sum maths.Light
 	directions := lamp.Spread()
@@ -168,6 +179,7 @@ func (sample fibreSample) sun(scene *staged, lamp film.Sun) maths.Light {
 	return sum
 }
 
+// direct weights incoming light by fibre scattering and visibility.
 func (sample fibreSample) direct(scene *staged, way maths.Vec, far float64,
 	light maths.Light,
 ) maths.Light {
@@ -200,6 +212,7 @@ func fibreFloodRadiance(flood film.Flood, direction maths.Vec) maths.Light {
 
 const fibreEnvironmentSamples = 8
 
+// environment samples environment illumination for the local fibre response.
 func (sample fibreSample) environment(scene *staged) maths.Light {
 	if scene.lighting == nil && len(scene.fibreFloods) == 0 {
 		return maths.Light{}
@@ -237,6 +250,7 @@ func (sample fibreSample) environment(scene *staged) maths.Light {
 	return sum.Scale(1.0 / fibreEnvironmentSamples)
 }
 
+// wrapUnit wraps a sample into the open interval used by the inverse CDF.
 func wrapUnit(value float64) float64 {
 	share := value - math.Floor(value)
 	if share == 0 {
@@ -245,6 +259,7 @@ func wrapUnit(value float64) float64 {
 	return share
 }
 
+// visibility measures the shadow transmittance from the fibre sample toward the light.
 func (sample fibreSample) visibility(scene *staged, way maths.Vec, far float64) maths.Light {
 	placed := sample.hit.thing
 	space := placed.at

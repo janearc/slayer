@@ -55,6 +55,7 @@ type squidKind struct {
 // owner is the package that builds the squid.
 func (squidKind) owner() string { return packagePath[squid.Recipe]() }
 
+// made builds the selected squid and its posed parts from the checked seed.
 func (row squidKind) made(from seed) (good, error) {
 	if !from.made() {
 		return good{}, errGood

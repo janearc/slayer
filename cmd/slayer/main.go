@@ -12,6 +12,7 @@
 //	slayer watch JOB [the draw flags]
 //	slayer edit [JOB] [the draw flags]
 //	slayer schema [--where]
+//	slayer voxels carve SPEC --out FILE.vox [--dry-run]
 //
 // Bare slayer at a terminal is slayer edit on the newest job here.
 //
@@ -133,11 +134,7 @@ func startObservability(wrong io.Writer) func() {
 	return stop
 }
 
-// front runs the door's tool on args and gives its exit number.
-func front(ctx context.Context, args []string, said, wrong io.Writer) int {
-	return frontWithSettings(ctx, args, said, wrong, nil, nil)
-}
-
+// frontWithSettings runs the door's tool with the resolved command settings.
 func frontWithSettings(ctx context.Context, args []string, said, wrong io.Writer, sources map[string]door.SettingSource, before func(string, bool) (func(), error)) int {
 	here, err := os.Getwd()
 	if err != nil {
@@ -154,6 +151,7 @@ func frontWithSettings(ctx context.Context, args []string, said, wrong io.Writer
 	return door.Tool(env).Run(args, said, wrong)
 }
 
+// commandSetup checks command prerequisites and starts process diagnostics when appropriate.
 func commandSetup(sources map[string]door.SettingSource, wrong io.Writer) func(string, bool) (func(), error) {
 	return func(name string, dry bool) (func(), error) {
 		if name == "pre-flight" || (name == "test-slay" && dry) {
@@ -168,6 +166,7 @@ func commandSetup(sources map[string]door.SettingSource, wrong io.Writer) func(s
 	}
 }
 
+// processDiagnostics starts optional profiling and returns its cleanup function.
 func processDiagnostics(wrong io.Writer) func() {
 	cpu := startProfile(wrong)
 	heap := startHeapProfile(wrong)

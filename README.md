@@ -26,8 +26,17 @@ from a checkout to a first picture. [Building Slayer](doc/building.md)
 covers the required tools, source shelf and Game workflow. Once built, the
 first picture needs no additional scene data.
 
+To direct a picture in words, open `slash rash` with a local Qwen server.
+Try “Create a scene with a blue gas giant orbiting very close to a star.”
+Rash saves a Slayer set you can inspect, renders a preview, and accepts
+revisions before the final draw. On Apple silicon, two downloadable Slayer
+models also propose checked edits to camera film and human dimensions.
+[Render with Rash](doc/slash-render-workflow.md) · [Camera film weights](https://huggingface.co/janemf/slayer-camera-film-qwen3-0.6b) · [Human dimension weights](https://huggingface.co/janemf/slayer-human-patch-qwen3.5-4b)
+
 ## Learn more
 
+- [Terminal tutorials](doc/slash-tutorials/README.md) for Slash, Rash, Code, and Taxa.
+- [Slash MCP guide](doc/slash-mcp.md) for editor and agent integration.
 - [How Slayer works](OPERATION.md): scenes, tracing, development and output.
 - [Examples](EXAMPLES.md) and the [visual guide](doc/visualguide/README.md):
   scenes and commands to try.

@@ -23,6 +23,7 @@ type limbSweep struct {
 	rows     int
 }
 
+// sweep lofts the limb from its attached rim through the authored sections.
 func (model *humanMesh) sweep(limb limbSweep) []int {
 	first := limb.stations[0]
 	angles := model.angles(limb.rim, model.centre(limb.rim), limb.across(first.bend),
@@ -51,6 +52,7 @@ func (model *humanMesh) sweep(limb limbSweep) []int {
 	return turnRim(previous, angles.front)
 }
 
+// point samples a limb cross section and applies its local detail.
 func (limb limbSweep) point(ring limbSection, angle float64) maths.Vec {
 	sine, cosine := math.Sincos(angle)
 	point := ring.centre.Add(limb.across(ring.bend).Scale(ring.width * sine)).
@@ -58,6 +60,7 @@ func (limb limbSweep) point(ring limbSection, angle float64) maths.Vec {
 	return limb.detail(point, ring.at, sine, cosine)
 }
 
+// hermite interpolates between endpoint values with the supplied slopes.
 func hermite(start, end, from, to, share float64) float64 {
 	square := share * share
 	cube := share * square
@@ -65,6 +68,7 @@ func hermite(start, end, from, to, share float64) float64 {
 		(-2*cube+3*square)*end + (cube-square)*to
 }
 
+// limbSectionAt interpolates dimensions and centre at a longitudinal station.
 func limbSectionAt(stations []limbSection, at float64) limbSection {
 	index := 0
 	for index < len(stations)-2 && at > stations[index+1].at {
@@ -88,6 +92,7 @@ func limbSectionAt(stations []limbSection, at float64) limbSection {
 			value(before.centre.Z, start.centre.Z, end.centre.Z, after.centre.Z))}
 }
 
+// arm builds the arm from shoulder to hand using the reference rig.
 func (anatomy humanAnatomy) arm(model *humanMesh, side humanSide, boundary skinBoundary) {
 	stations := []limbSection{
 		{0, .057, .055, 0, model.centre(boundary.rim)},
@@ -114,12 +119,14 @@ func (anatomy humanAnatomy) arm(model *humanMesh, side humanSide, boundary skinB
 	model.fan(end.rim, side.handDigits())
 }
 
+// armDetail shapes the arm cross section with local muscle and joint relief.
 func (side humanSide) armDetail(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	point.Z += .006 * bell((at-.29)/.12) * maths.Smooth(.14, .9, cosine)
 	point.Z -= .005 * bell((at-.48)/.035) * maths.Smooth(.22, .96, -cosine)
 	return side.handDetail(point, at, sine, cosine)
 }
 
+// handDetail adds the palm and knuckle relief to the local hand profile.
 func (side humanSide) handDetail(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	volar := maths.Smooth(.04, .88, side.sign*sine)
 	dorsal := maths.Smooth(.15, .95, -side.sign*sine)
@@ -145,6 +152,7 @@ func (side humanSide) handDetail(point maths.Vec, at, sine, cosine float64) math
 	return point
 }
 
+// armWeight blends arm vertices across shoulder, elbow and wrist joints.
 func (side humanSide) armWeight(at float64, point maths.Vec, root jointWeights) jointWeights {
 	switch {
 	case at < .24:
@@ -158,6 +166,7 @@ func (side humanSide) armWeight(at float64, point maths.Vec, root jointWeights) 
 	}
 }
 
+// leg builds the leg and foot from the fitted hip boundary.
 func (anatomy humanAnatomy) leg(model *humanMesh, side humanSide, boundary skinBoundary) {
 	stations := []limbSection{
 		{0, .087, .090, 0, side.at(.089, .787, -.010)},
@@ -198,6 +207,7 @@ func (anatomy humanAnatomy) leg(model *humanMesh, side humanSide, boundary skinB
 	model.fan(turnRim(end, len(end)/4), side.footDigits())
 }
 
+// legDetail adds local knee and lower-leg shape to the swept profile.
 func (side humanSide) legDetail(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	point.Z += .0095 * bell((at-.482)/.039) * bell(sine/.59) * maths.Smooth(.19, .90, cosine)
 	point.Z -= .0065 * bell((at-.632)/.074) * maths.Smooth(.25, .91, -cosine)
@@ -205,6 +215,7 @@ func (side humanSide) legDetail(point maths.Vec, at, sine, cosine float64) maths
 	return side.footDetail(point, at, sine, cosine)
 }
 
+// footDetail shapes the instep and sole from the medial and lateral sides.
 func (side humanSide) footDetail(point maths.Vec, at, sine, cosine float64) maths.Vec {
 	medialSide := side.sign * sine
 	medial := maths.Smooth(.03, .95, medialSide)
@@ -233,6 +244,7 @@ func (side humanSide) footDetail(point maths.Vec, at, sine, cosine float64) math
 	return point
 }
 
+// legWeight blends the skin between the leg’s hip, knee and ankle influences.
 func (side humanSide) legWeight(at float64, point maths.Vec, root jointWeights) jointWeights {
 	switch {
 	case at < .20:

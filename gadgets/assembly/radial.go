@@ -19,6 +19,7 @@ type RadialLinkage struct {
 	Rod           bool
 }
 
+// Validate checks the master linkage and the dimensions of the articulated rod.
 func (joint RadialLinkage) Validate() error {
 	if err := joint.Master.Validate(); err != nil {
 		return err
@@ -33,6 +34,7 @@ func (joint RadialLinkage) Validate() error {
 	return nil
 }
 
+// Pins solves a radial cylinder’s pin locations from the master crank linkage.
 func (joint RadialLinkage) Pins(at time.Duration) (big, small maths.Vec) {
 	crank, masterWrist := joint.Master.Pins(at)
 	if joint.ArticulationM == 0 {
@@ -49,6 +51,7 @@ func (joint RadialLinkage) Pins(at time.Duration) (big, small maths.Vec) {
 	return big, small
 }
 
+// At places the selected radial linkage part at the requested time.
 func (joint RadialLinkage) At(at time.Duration) maths.Subspace {
 	big, small := joint.Pins(at)
 	origin, axis := small, small.Unit()

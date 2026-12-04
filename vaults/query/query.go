@@ -62,12 +62,14 @@ type Source interface {
 }
 
 // Request describes one scene instant. Empty policies retain all candidates.
+//
 // A View must conservatively cover every primary ray, including lens and
 // pixel sampling. Affects may reject a role only if it can prove the sphere
 // does not contribute in that role anywhere in the frame. Global payloads
 // are always retained. At is elapsed time relative to the authored scene
 // epoch, using the renderer's time.Duration convention. Supply a request
 // for each shutter sample or bounds and a view covering the exposure.
+//
 // OmitDetail can omit optional primary payloads and leaves their child
 // traversal and independently required roles intact.
 type Request struct {
@@ -157,6 +159,7 @@ func Select(ctx context.Context, source Source, roots []Node, request Request) (
 	return plan, nil
 }
 
+// relevant keeps global contributors and filters spatial roles using the supplied bounds.
 func (request Request) relevant(roles Role, bounds BoundsAt) (Role, Footprint) {
 	var footprint Footprint
 	if roles&^Global == 0 || bounds == nil {

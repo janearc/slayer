@@ -18,6 +18,7 @@ var j58Display, j58DisplayError = j58Read.withBypass(J58BypassSpec{
 	DiameterM: .13, EnvelopeM: 1.58,
 })
 
+// withBypass validates and applies authored J58 bypass dimensions.
 func (size j58Sizes) withBypass(spec J58BypassSpec) (j58Sizes, error) {
 	size.Tubes.Across, size.Envelope = spec.DiameterM, spec.EnvelopeM
 	for _, check := range []func() error{size.sound, size.fits, size.tubesFit, size.coreFits, size.mountsFit} {
@@ -48,6 +49,7 @@ func J58Display(name string, spec J58BypassSpec) (Kind, error) {
 	}
 }
 
+// displaySize returns the configured J58 dimensions or the reference dimensions.
 func (row j58Engine) displaySize() j58Sizes {
 	if row.size != nil {
 		return *row.size
@@ -55,11 +57,13 @@ func (row j58Engine) displaySize() j58Sizes {
 	return j58Display
 }
 
+// extent bounds the engine with its configured display dimensions.
 func (row j58Engine) extent(_ seed) (maths.Box, error) {
 	size := row.displaySize()
 	return size.extentIn(size.lying()), nil
 }
 
+// displayEngine returns the configured engine size used by the stand.
 func (row j58Stand) displayEngine() j58Sizes {
 	if row.engine != nil {
 		return *row.engine
@@ -67,6 +71,7 @@ func (row j58Stand) displayEngine() j58Sizes {
 	return j58Display
 }
 
+// extent bounds the stand around its configured engine.
 func (row j58Stand) extent(_ seed) (maths.Box, error) {
 	return j58StandRead.extent(row.displayEngine()), nil
 }

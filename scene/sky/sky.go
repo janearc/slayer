@@ -26,6 +26,9 @@ type Gradient struct {
 	Horizon, Zenith, Ground maths.Light
 	// Up is where straight up is; zero means the world's own up.
 	Up maths.Vec
+	// ZenithAltitude is the angle in radians at which the zenith colour
+	// is reached. Zero keeps the full-hemisphere gradient.
+	ZenithAltitude float64
 }
 
 // Light is the light arriving from the direction toward.
@@ -44,6 +47,9 @@ func (g Gradient) Light(toward maths.Vec) maths.Light {
 	if h < 0 {
 		return g.Ground
 	}
+	if g.ZenithAltitude > 0 {
+		h = maths.Smooth(0, math.Sin(g.ZenithAltitude), h)
+	}
 	return g.Horizon.Scale(1 - h).Add(g.Zenith.Scale(h))
 }
 
@@ -53,6 +59,9 @@ func (g Gradient) unmeasured(toward, up maths.Vec) maths.Light {
 	h := direction(toward).Dot(direction(up))
 	if h < 0 {
 		return g.Ground
+	}
+	if g.ZenithAltitude > 0 {
+		h = maths.Smooth(0, math.Sin(g.ZenithAltitude), h)
 	}
 	return g.Horizon.Scale(1 - h).Add(g.Zenith.Scale(h))
 }

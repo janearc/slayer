@@ -7,6 +7,7 @@ Lambertian ground, photon walk, transmittance
 **What it is.** Works out the light in a planet's air at one wavelength: the
 sunlight that air and ground have scattered, by height, by the sun's angle from
 the local vertical and by the way an observer looks, for parallel solar rays.
+
 The caller gives spherical shells, each uniform within, and a Lambertian
 ground. `Solve` follows photons through them, scattering as often as the air
 asks, and returns a `Field`. The same code serves Earth's thin air and the air

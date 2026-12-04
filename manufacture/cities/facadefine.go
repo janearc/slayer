@@ -111,8 +111,8 @@ func (facade facade) frameDepth() float64 {
 
 // slab is the face at the hull: the wall in one box, with nothing cut.
 func (facade facade) slab() []placedElement {
-	return []placedElement{put("wall", Box{facade.Width, facade.Height,
-		facade.Recess}, facade.Wall, maths.V(0, 0, -facade.Recess))}
+	return []placedElement{putAt("wall", Box{facade.Width, facade.Height,
+		facade.Recess}, facade.Wall, 0, 0, -facade.Recess)}
 }
 
 // lights are a recessed window's panes at the demo level: the lights of
@@ -131,22 +131,22 @@ func (facade facade) lights(opening facadeOpening) []placedElement {
 		left := opening.Left + bar + float64(column)*(cell+fine.MuntinWidth)
 		for level := range up {
 			foot := opening.Sill + bar + float64(level)*(row+fine.MuntinWidth)
-			parts = append(parts, put("light", Box{cell, row,
-				facade.GlassThickness}, opening.Pane, maths.V(left, foot,
-				back)))
+			parts = append(parts, putAt("light", Box{cell, row,
+				facade.GlassThickness}, opening.Pane, left, foot,
+				back))
 		}
 		if column < across-1 {
-			parts = append(parts, put("muntin", Box{fine.MuntinWidth, height,
-				facade.Recess / half}, opening.Frame, maths.V(left+cell,
-				opening.Sill+bar, back)))
+			parts = append(parts, putAt("muntin", Box{fine.MuntinWidth, height,
+				facade.Recess / half}, opening.Frame, left+cell,
+				opening.Sill+bar, back))
 		}
 	}
 	for level := range up - 1 {
 		foot := opening.Sill + bar + row +
 			float64(level)*(row+fine.MuntinWidth)
-		parts = append(parts, put("muntin", Box{width, fine.MuntinWidth,
-			facade.Recess / half}, opening.Frame, maths.V(opening.Left+bar,
-			foot, back)))
+		parts = append(parts, putAt("muntin", Box{width, fine.MuntinWidth,
+			facade.Recess / half}, opening.Frame, opening.Left+bar,
+			foot, back))
 	}
 	return parts
 }
@@ -159,14 +159,14 @@ func (facade facade) surround(opening facadeOpening, storey float64) []placedEle
 	left, width := opening.Left-bar, opening.Width+2*bar
 	var parts []placedElement
 	if opening.Sill >= fine.SillThickness {
-		parts = append(parts, put("sill", Box{width, fine.SillThickness,
-			fine.SillDepth}, opening.Frame, maths.V(left,
-			opening.Sill-fine.SillThickness, 0)))
+		parts = append(parts, putAt("sill", Box{width, fine.SillThickness,
+			fine.SillDepth}, opening.Frame, left,
+			opening.Sill-fine.SillThickness, 0))
 	}
 	head := opening.Sill + opening.Height
 	if head+fine.HeadHeight <= storey {
-		parts = append(parts, put("head", Box{width, fine.HeadHeight,
-			fine.SillDepth}, opening.Frame, maths.V(left, head, 0)))
+		parts = append(parts, putAt("head", Box{width, fine.HeadHeight,
+			fine.SillDepth}, opening.Frame, left, head, 0))
 	}
 	return parts
 }
@@ -181,19 +181,19 @@ func (facade facade) leaf(opening facadeOpening) []placedElement {
 	panel := Box{width - 2*fine.PanelInset, height * doorPanelShare,
 		facade.GlassThickness / half}
 	parts := []placedElement{
-		put("door leaf", Box{width, height, facade.GlassThickness},
-			opening.Pane, maths.V(left, foot, back)),
-		put("door panel", panel, opening.Pane, maths.V(left+fine.PanelInset,
-			foot+fine.PanelInset, back+facade.GlassThickness)),
-		put("door panel", panel, opening.Pane, maths.V(left+fine.PanelInset,
+		putAt("door leaf", Box{width, height, facade.GlassThickness},
+			opening.Pane, left, foot, back),
+		putAt("door panel", panel, opening.Pane, left+fine.PanelInset,
+			foot+fine.PanelInset, back+facade.GlassThickness),
+		putAt("door panel", panel, opening.Pane, left+fine.PanelInset,
 			foot+height-fine.PanelInset-panel.Height,
-			back+facade.GlassThickness)),
-		put("handle", Box{fine.HandleSize, fine.HandleSize * half,
-			fine.HandleSize}, opening.Frame, maths.V(left+width-
+			back+facade.GlassThickness),
+		putAt("handle", Box{fine.HandleSize, fine.HandleSize * half,
+			fine.HandleSize}, opening.Frame, left+width-
 			fine.PanelInset-fine.HandleSize, foot+height/half,
-			back+facade.GlassThickness)),
-		put("step", Box{opening.Width, fine.StepHeight, fine.StepDepth},
-			opening.Frame, maths.V(opening.Left, 0, 0)),
+			back+facade.GlassThickness),
+		putAt("step", Box{opening.Width, fine.StepHeight, fine.StepDepth},
+			opening.Frame, opening.Left, 0, 0),
 	}
 	return append(parts, facade.stoop(opening)...)
 }
@@ -215,10 +215,10 @@ func (facade facade) spandrels(opening facadeOpening) []placedElement {
 			continue
 		}
 		parts = append(parts,
-			put("spandrel", Box{fill, slice, depth}, facade.Wall,
-				maths.V(opening.Left, foot, -depth)),
-			put("spandrel", Box{fill, slice, depth}, facade.Wall,
-				maths.V(opening.Left+opening.Width-fill, foot, -depth)))
+			putAt("spandrel", Box{fill, slice, depth}, facade.Wall,
+				opening.Left, foot, -depth),
+			putAt("spandrel", Box{fill, slice, depth}, facade.Wall,
+				opening.Left+opening.Width-fill, foot, -depth))
 	}
 	return parts
 }
@@ -244,14 +244,13 @@ func (facade facade) sectional(opening facadeOpening) []placedElement {
 	var parts []placedElement
 	for index := range count {
 		foot := opening.Sill + bar + float64(index)*(section+groove)
-		parts = append(parts, put("garage section", Box{width, section, glass},
-			opening.Pane, maths.V(opening.Left+bar, foot, back)))
+		parts = append(parts, putAt("garage section", Box{width, section, glass},
+			opening.Pane, opening.Left+bar, foot, back))
 		for _, side := range []float64{0, 1} {
 			wide := (width - 3*inset) / half
-			parts = append(parts, put("garage panel", Box{wide,
-				section - 2*inset, glass / half}, opening.Pane, maths.V(
-				opening.Left+bar+inset+side*(wide+inset), foot+inset,
-				back+glass)))
+			parts = append(parts, putAt("garage panel", Box{wide,
+				section - 2*inset, glass / half}, opening.Pane, opening.Left+bar+inset+side*(wide+inset), foot+inset,
+				back+glass))
 		}
 	}
 	return parts
@@ -261,9 +260,9 @@ func (facade facade) sectional(opening facadeOpening) []placedElement {
 // beyond its step.
 func (facade facade) stoop(opening facadeOpening) []placedElement {
 	fine, side := facade.Finish, facade.measured("stoop-side")
-	return []placedElement{put("stoop", Box{opening.Width + 2*side,
+	return []placedElement{putAt("stoop", Box{opening.Width + 2*side,
 		fine.StepHeight / half, fine.StepDepth}, opening.Frame,
-		maths.V(opening.Left-side, 0, fine.StepDepth))}
+		opening.Left-side, 0, fine.StepDepth)}
 }
 
 // doorPanelShare is the share of a door's height a raised panel takes.
@@ -277,16 +276,16 @@ func (facade facade) slatted(left, foot, height float64,
 	thick := facade.ShutterThickness
 	width := opening.ShutterWidth
 	parts := []placedElement{
-		put("stile", Box{fine.StileWidth, height, thick}, opening.Shutter,
-			maths.V(left, foot, 0)),
-		put("stile", Box{fine.StileWidth, height, thick}, opening.Shutter,
-			maths.V(left+width-fine.StileWidth, foot, 0)),
+		putAt("stile", Box{fine.StileWidth, height, thick}, opening.Shutter,
+			left, foot, 0),
+		putAt("stile", Box{fine.StileWidth, height, thick}, opening.Shutter,
+			left+width-fine.StileWidth, foot, 0),
 	}
 	middle := foot + (height-fine.RailHeight)/half
 	for _, rail := range []float64{foot, middle,
 		foot + height - fine.RailHeight} {
-		parts = append(parts, put("rail", Box{width, fine.RailHeight, thick},
-			opening.Shutter, maths.V(left, rail, 0)))
+		parts = append(parts, putAt("rail", Box{width, fine.RailHeight, thick},
+			opening.Shutter, left, rail, 0))
 	}
 	return append(parts, facade.louvres(left+fine.StileWidth, foot, height,
 		width-2*fine.StileWidth, opening)...)
@@ -318,7 +317,7 @@ func (facade facade) louvres(left, foot, height, across float64,
 // cornice is the band at the top of a face, standing out of the wall.
 func (facade facade) cornice() []placedElement {
 	fine := facade.Finish
-	return []placedElement{put("cornice", Box{facade.Width + 2*fine.CorniceProud,
+	return []placedElement{putAt("cornice", Box{facade.Width + 2*fine.CorniceProud,
 		fine.CorniceHeight, fine.CorniceProud}, facade.Wall,
-		maths.V(-fine.CorniceProud, facade.Height-fine.CorniceHeight, 0))}
+		-fine.CorniceProud, facade.Height-fine.CorniceHeight, 0)}
 }

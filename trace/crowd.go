@@ -27,6 +27,9 @@ type crowd struct {
 	order []int
 	// everywhere is the things with no edge, asked by every ray
 	everywhere []int
+	// panes is whether any thing is a pane, which a shadow ray goes on
+	// through; with none, a shadow ray asks only whether it is blocked
+	panes bool
 }
 
 // branch is a node of the tree: a box around everything under it, and either
@@ -57,6 +60,7 @@ func gathered(things []placedThing) crowd {
 	made := crowd{things: things, boxes: make([]maths.Box, len(things))}
 	for i := range things {
 		made.boxes[i] = worldBox(&things[i])
+		made.panes = made.panes || paned(&things[i])
 		if edged(made.boxes[i]) {
 			made.order = append(made.order, i)
 		} else {
@@ -100,7 +104,7 @@ func (made *crowd) build(from, to, depth int) int {
 
 // around is the box around the things of a run of the order.
 func (made *crowd) around(from, to int) maths.Box {
-	box := emptyBox()
+	box := maths.EmptyBounds()
 	for _, index := range made.order[from:to] {
 		box = joined(box, made.boxes[index])
 	}
@@ -119,7 +123,7 @@ func (made *crowd) shadowing(from, to int) bool {
 
 // middles is the box around the middles of the things of a run.
 func (made *crowd) middles(from, to int) maths.Box {
-	box := emptyBox()
+	box := maths.EmptyBounds()
 	for _, index := range made.order[from:to] {
 		around := made.boxes[index]
 		centre := around.Min.Add(around.Max).Scale(0.5)
@@ -140,23 +144,35 @@ type nearest struct {
 // first is the nearest thing the ray meets past near, and whether it
 // meets any.
 func (seen *crowd) first(ray maths.Ray, near float64) (hit, bool) {
-	best := nearest{index: -1, dist: nowhere}
-	for _, index := range seen.everywhere {
-		best = seen.closer(best, index, ray, near)
-	}
+	return seen.firstOf(ray, near, false)
+}
+
+// blocker is the nearest thing the ray meets that a shadow ray could not
+// pass: no clear thing, which casts no shadow, and no pane, which a
+// shadow ray goes on through; and whether it meets one.
+func (seen *crowd) blocker(ray maths.Ray) (hit, bool) {
+	return seen.firstOf(ray, 0, true)
+}
+
+// firstOf is first among every thing, or, solid, among only the things
+// that block a shadow ray, passing over a branch of only clear things.
+func (seen *crowd) firstOf(ray maths.Ray, near float64,
+	solid bool) (hit, bool) {
+	best := seen.closest(nearest{index: -1, dist: nowhere},
+		seen.everywhere, ray, near, solid)
 	var stack [deepest]int
 	top := seen.rooted(&stack)
 	inverse := ray.Dir.Inverse()
 	for top > 0 {
 		top--
 		node := &seen.nodes[stack[top]]
-		if !node.box.Meets(ray, inverse, near, best.dist) {
+		if solid && !node.shadows ||
+			!node.box.Meets(ray, inverse, near, best.dist) {
 			continue
 		}
 		if node.left == 0 {
-			for _, index := range seen.order[node.from:node.to] {
-				best = seen.closer(best, index, ray, near)
-			}
+			best = seen.closest(best, seen.order[node.from:node.to], ray,
+				near, solid)
 			continue
 		}
 		stack[top], stack[top+1] = node.right, node.left
@@ -167,6 +183,27 @@ func (seen *crowd) first(ray maths.Ray, near float64) (hit, bool) {
 	}
 	return hit{thing: seen.things[best.index], dist: best.dist,
 		on: best.on}, true
+}
+
+// closest is the nearer of the best so far and the nearest of some
+// things, or, solid, of those of them that block a shadow ray, each
+// asked in order as closer asks.
+func (seen *crowd) closest(best nearest, indices []int, ray maths.Ray,
+	near float64, solid bool) nearest {
+	for _, index := range indices {
+		if solid && !seen.blocks(index) {
+			continue
+		}
+		best = seen.closer(best, index, ray, near)
+	}
+	return best
+}
+
+// blocks is whether a thing stops a shadow ray: it is neither clear nor
+// a pane.
+func (seen *crowd) blocks(index int) bool {
+	placed := &seen.things[index]
+	return !placed.thing.Clear() && !paned(placed)
 }
 
 // rooted puts the root on a walk's stack, if there is a tree, and is

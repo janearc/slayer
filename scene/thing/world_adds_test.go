@@ -178,3 +178,40 @@ func TestSunIsAsWideAsTheSunLooks(t *testing.T) {
 			sun.Size, want, out)
 	}
 }
+
+// TestWorldCarriesAuthorshipWhenLampsAreFiltered checks the records keyed
+// by surfaces and the records that must follow lamps to new indices.
+func TestWorldCarriesAuthorshipWhenLampsAreFiltered(t *testing.T) {
+	world := NewWorld()
+	surface := world.Add(Thing{})
+	author := AuthorRef{Collection: "surfaces", Name: "reflector"}
+	world.RecordAuthor(surface, author)
+	if got, ok := world.AuthorOf(surface); !ok || got != author {
+		t.Errorf("stored surface author = %v, %t", got, ok)
+	}
+	for _, missing := range []*Thing{nil, new(Thing)} {
+		if got, ok := world.AuthorOf(missing); ok || got != (AuthorRef{}) {
+			t.Errorf("unknown surface author = %v, %t", got, ok)
+		}
+	}
+
+	removed := Sun(maths.Up, maths.Grey(1))
+	anonymous := Sun(maths.XAxis, maths.Grey(.25))
+	retained := Sun(maths.ZAxis, maths.Grey(.5))
+	world.AuthoredLamp(removed, AuthorRef{Collection: "lamps", Name: "removed"})
+	world.Lamp(anonymous)
+	tag := AuthorRef{Collection: "lamps", Name: "retained"}
+	world.AuthoredLamp(retained, tag)
+	if got := world.LampAuthor(2); got != tag {
+		t.Errorf("original lamp author = %v, want %v", got, tag)
+	}
+
+	world.KeepLamps(func(index int) bool { return index != 0 })
+	if len(world.Lamps) != 2 || world.Lamps[0] != anonymous || world.Lamps[1] != retained {
+		t.Fatalf("retained lamps lost their relative order: %v", world.Lamps)
+	}
+	if world.LampAuthor(0) != (AuthorRef{}) || world.LampAuthor(1) != tag ||
+		world.LampAuthor(2) != (AuthorRef{}) {
+		t.Error("retained lamps inherited a removed or stale author index")
+	}
+}

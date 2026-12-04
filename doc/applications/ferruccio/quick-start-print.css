@@ -20,6 +20,30 @@ h2 {
   padding-bottom: 0.05in;
 }
 
+h2#make-an-edit,
 h2#preview-and-render { break-before: page; }
 figure { margin: 0.1in 0; }
 figure img { max-height: 3.8in; }
+
+/* Enlarge the setup dialog by clipping the unused workspace around it. */
+h2#preview-and-render ~ figure {
+  position: relative;
+  overflow: hidden;
+  padding-top: 4.02in;
+}
+
+h2#preview-and-render ~ figure img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-left: -6in;
+  width: 12in;
+  max-width: none;
+  max-height: none;
+}
+
+h2#preview-and-render ~ figure figcaption {
+  position: relative;
+  z-index: 1;
+  background: var(--ground);
+}

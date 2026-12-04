@@ -15,13 +15,18 @@ import (
 //go:embed profiles.yaml
 var raw []byte
 
+// Embedded is a copy of the book built into the package.
 func Embedded() []byte { return append([]byte(nil), raw...) }
 
+// Policy is what a book reads its picked numbers through, by name, and
+// how it sows a seed from a number.
 type Policy struct {
 	Value func(string) float64
 	Sow   func(uint64) branching.Seed
 }
 
+// value is the picked number of a name, read through the profile's
+// policy.
 func (profile Profile) value(name string) float64 { return profile.policy.Value(name) }
 
 // Profile is a private, authored construction book, not a growth survey.
@@ -58,6 +63,21 @@ type Profile struct {
 	// Quercus lobata. It is empty where the row does not say which one
 	// species it is, and nothing in the plant's shape reads it.
 	Species string
+
+	// Bole is how the trunk leans and the burls it carries, where the row
+	// says; a row without one stands as it always did.
+	Bole *Bole
+
+	// Weeping is the shoots the crown lets hang, where the row says.
+	Weeping *Weeping
+
+	// Forking is how the branches divide and arch, where the row says; a
+	// row without one forks as it always did.
+	Forking *Forking
+
+	// Spring is the colour of leaves just opening, where the row says one;
+	// a row without one opens its leaves in its green.
+	Spring *maths.Light
 }
 
 // Book is a checked book of species profiles. Its data is private
@@ -115,6 +135,8 @@ func optionalPlantNumber(profile *yaml.Node, path string) bool {
 	return false
 }
 
+// Get is the profile of a name and whether the book has it, its roots its
+// own copy.
 func (book *Book) Get(name string) (Profile, bool) {
 	if book == nil {
 		return Profile{}, false
@@ -126,6 +148,8 @@ func (book *Book) Get(name string) (Profile, bool) {
 	}
 	return p, ok
 }
+
+// Species is the name of every profile in the book, in order.
 func (book *Book) Species() []string {
 	if book == nil {
 		return nil

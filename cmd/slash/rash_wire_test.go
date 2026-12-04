@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/janearc/slayer/slayerconfig"
 )
 
 // decoded is a request body as a mapping.
@@ -69,6 +71,26 @@ func TestOllamaIsAskedForPlainChatWithNoSchema(t *testing.T) {
 	noSchemaSent(t, body)
 	if decoded(t, body)["stream"] != false {
 		t.Errorf("stream was not turned off: %s", body)
+	}
+}
+
+func TestConfiguredOllamaContextReachesTheLocalChatRequest(t *testing.T) {
+	for _, tokens := range []int{0, 65536, 262144} {
+		target, err := authorTarget(t.TempDir(), rashLocal, slayerconfig.Settings{
+			RashLocalEndpoint: defaultLocalEndpoint, RashOllamaContext: tokens,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, body, err := chatRequest(target, "instruction", "request")
+		if err != nil {
+			t.Fatal(err)
+		}
+		options := decoded(t, body)["options"].(map[string]any)
+		seen, present := options["num_ctx"]
+		if (tokens == 0 && present) || (tokens != 0 && seen != float64(tokens)) {
+			t.Fatalf("context %d gave options %v", tokens, options)
+		}
 	}
 }
 

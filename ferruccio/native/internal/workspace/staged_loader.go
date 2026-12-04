@@ -52,6 +52,7 @@ func (loader *stageLoader) requestBuild(path, source, kind string, build stageBu
 	loader.requestPreparedBuild(path, source, kind, nil, build)
 }
 
+// requestPreparedBuild queues a staging request with optional preparation under the loader lock.
 func (loader *stageLoader) requestPreparedBuild(path, source, kind string, prepare stagePrepare, build stageBuild) {
 	loader.mu.Lock()
 	if loader.closed {

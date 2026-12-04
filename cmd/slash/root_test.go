@@ -86,3 +86,32 @@ func TestWithin(t *testing.T) {
 		}
 	}
 }
+
+func TestLocateCheckoutUsesTheExecutableAndAllowsAnOverride(t *testing.T) {
+	t.Setenv(checkoutEnvironment, "")
+	root := smallCheckout(t)
+	using := t.TempDir()
+	binary := filepath.Join(root, "bin", "slash")
+	put(t, root, "bin/slash", "")
+	link := filepath.Join(using, "slash")
+	if err := os.Symlink(binary, link); err != nil {
+		t.Fatal(err)
+	}
+	start := func() (string, error) { return link, nil }
+	resolved, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := locateCheckout(using, start); err != nil || got != resolved {
+		t.Fatalf("locateCheckout = %q, %v; want %s", got, err, resolved)
+	}
+	other := smallCheckout(t)
+	t.Setenv(checkoutEnvironment, other)
+	if got, err := locateCheckout(root, start); err != nil || got != other {
+		t.Fatalf("explicit checkout = %q, %v; want %s", got, err, other)
+	}
+	t.Setenv(checkoutEnvironment, using)
+	if _, err := locateCheckout(root, start); err == nil {
+		t.Fatal("an invalid explicit checkout was silently ignored")
+	}
+}

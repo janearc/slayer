@@ -37,6 +37,3 @@ source scenes, reference actions, predictions and states for replay.
 
 These tests cover sequential film settings. Object edits use the
 separate [object move fixture](../object-edits/README.md).
-
-See the [fixture brief](BRIEF.md) for the frozen corpus, local tuning runs,
-and instructions for handing the fixture to another Slayer process.

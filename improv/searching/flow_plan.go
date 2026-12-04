@@ -184,6 +184,11 @@ func (edit *Edit) checkFlow() error {
 	if err := edit.checkFlowTravel(); err != nil {
 		return err
 	}
+	return checkFlowGeometry(plan)
+}
+
+// checkFlowGeometry validates the shapes consumed by both flow renderers.
+func checkFlowGeometry(plan *FlowPlan) error {
 	for index, path := range plan.Paths {
 		if len(path.Points) < 2 || len(path.Points) > 128 ||
 			!bounded(path.Width, 0.001, 0.5) || !bounded(path.Delay, 0, 4) {

@@ -16,6 +16,7 @@ type Drive struct {
 	EpochMS  int64   `yaml:"epoch-ms,omitempty"`
 }
 
+// Validate requires a finite nonzero drive rate and a valid time reference.
 func (clock Drive) Validate() error {
 	if !finiteDrive(clock.Hertz) || clock.Hertz == 0 || math.Abs(clock.Hertz) > 100_000 ||
 		math.Abs(clock.PhaseDeg) > 1_000_000 || !finiteDrive(clock.PhaseDeg) || clock.EpochMS < -1_000_000_000 || clock.EpochMS > 1_000_000_000 {
@@ -24,8 +25,10 @@ func (clock Drive) Validate() error {
 	return nil
 }
 
+// finiteDrive excludes NaN and infinity from drive arithmetic.
 func finiteDrive(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 
+// angle converts elapsed drive time, ratio and phase into a repeating angle.
 func (clock Drive) angle(t time.Duration, ratio, phase float64) float64 {
 	turns := clock.Hertz * ratio * (t.Seconds() - float64(clock.EpochMS)/1000)
 	return 2 * math.Pi * math.Remainder(turns+(clock.PhaseDeg*ratio+phase)/360, 1)
@@ -37,6 +40,7 @@ type Spin struct {
 	Ratio, PhaseDeg float64
 }
 
+// At returns the spin around the joint’s local Z axis at the sample time.
 func (joint Spin) At(t time.Duration) maths.Subspace {
 	return maths.NewSubspace(maths.Vec{}, maths.Rotation(maths.ZAxis,
 		joint.Drive.angle(t, joint.Ratio, joint.PhaseDeg)), 1)
@@ -52,6 +56,7 @@ type SliderCrank struct {
 	Rod                                bool
 }
 
+// Validate checks the drive, crank radius and rod length before solving the linkage.
 func (joint SliderCrank) Validate() error {
 	if err := joint.Drive.Validate(); err != nil {
 		return err
@@ -64,6 +69,7 @@ func (joint SliderCrank) Validate() error {
 	return nil
 }
 
+// Pins solves the big and small pin locations of the slider crank.
 func (joint SliderCrank) Pins(t time.Duration) (big, small maths.Vec) {
 	sin, cos := math.Sincos(joint.Drive.angle(t, 1, joint.PhaseDeg))
 	big = maths.V(-sin*joint.ThrowM, cos*joint.ThrowM, 0)
@@ -76,6 +82,7 @@ func (joint SliderCrank) Pins(t time.Duration) (big, small maths.Vec) {
 	return big, axis.Scale(along + joint.LengthM*math.Sqrt(1-fraction*fraction))
 }
 
+// At places the requested slider-crank part from the solved pins.
 func (joint SliderCrank) At(t time.Duration) maths.Subspace {
 	big, small := joint.Pins(t)
 	origin, direction := small, small.Unit()
@@ -93,6 +100,7 @@ type Pulse struct {
 	Ratio, PhaseDeg, TravelM, WidthDeg float64
 }
 
+// Validate checks the drive and the allowed phase, ratio and stroke values.
 func (joint Pulse) Validate() error {
 	if err := joint.Drive.Validate(); err != nil {
 		return err
@@ -106,6 +114,7 @@ func (joint Pulse) Validate() error {
 	return nil
 }
 
+// At returns the pulse displacement at the requested time.
 func (joint Pulse) At(at time.Duration) maths.Subspace {
 	phase := joint.Drive.angle(at, joint.Ratio, joint.PhaseDeg)
 	half := joint.WidthDeg * maths.Degree / 2

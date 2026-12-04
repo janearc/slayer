@@ -51,7 +51,6 @@ type groundPart struct {
 // groundParts are the parts a set may say that a scene in space has no
 // ground for, in the order they are looked for.
 var groundParts = []groundPart{
-	{"texts", func(read set.Set) bool { return len(read.Texts()) > nothing }},
 	{"ecosystems", func(read set.Set) bool {
 		return len(read.Ecosystems()) > nothing
 	}},
@@ -135,7 +134,7 @@ func (stage *staging) afloat(read set.Set) error {
 		}
 		stage.recordAuthor(start, "scene.set.stands", each.Name())
 	}
-	return nil
+	return stage.flatLetters(read, 1)
 }
 
 // afloatThing stands one thing of a scene in space: built from its own

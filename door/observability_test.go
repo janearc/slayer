@@ -55,7 +55,7 @@ func TestFrameMetricsRecordDistinctPipelineStages(t *testing.T) {
 	developer.EXPECT().Develop(0, []*frame.Frame{light}).Return(picture, nil).Do(func(int, []*frame.Frame) { clock.on(2) })
 	drawn.EXPECT().Overlay(picture).Return(nil).Do(func(*image.RGBA) { clock.on(3) })
 	run := runner{ctx: context.Background(), now: clock.now}
-	if _, err := run.frame(kit{source: source, developer: developer}, 0, 0); err != nil {
+	if _, err := run.frame(&kit{source: source, developer: developer}, 0, 0); err != nil {
 		t.Fatal(err)
 	}
 	for i, want := range []float64{1, 2, 3, 1} {

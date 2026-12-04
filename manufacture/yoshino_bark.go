@@ -10,8 +10,10 @@ import (
 // horizontal lenticels. Noise is sampled in tree-local metres.
 type yoshinoBark struct{ seed uint64 }
 
+// At samples the bark colour at a point without filtering.
 func (b yoshinoBark) At(point maths.Vec) maths.Light { return b.Within(point, 0) }
 
+// Within filters the Yoshino’s grain and bark marks by the sample footprint.
 func (b yoshinoBark) Within(p maths.Vec, footprint float64) maths.Light {
 	grey := .5 + .8*noise.Gradient(b.seed, p.X*5, p.Y*2.8, p.Z*5)*texture.Detail(footprint, .19)
 	warm := maths.RGB(.185, .101, .075)
@@ -23,12 +25,14 @@ func (b yoshinoBark) Within(p maths.Vec, footprint float64) maths.Light {
 	return colour.Scale(.85 * (1 + .28*skin + .35*grain - .62*lenticel))
 }
 
+// lenticel combines the bark’s large and fine lenticel textures.
 func (b yoshinoBark) lenticel(p maths.Vec, footprint float64) float64 {
 	coarse := barkLenticels(b.seed+4, p, footprint, .012)
 	fine := barkLenticels(b.seed+19, p.Scale(1.9), footprint, .0065)
 	return coarse + .72*fine
 }
 
+// barkLenticels evaluates the scale and visibility of one lenticel pattern.
 func barkLenticels(seed uint64, p maths.Vec, footprint, feature float64) float64 {
 	visible := texture.Detail(footprint, feature)
 	if visible == 0 {
@@ -40,6 +44,7 @@ func barkLenticels(seed uint64, p maths.Vec, footprint, feature float64) float64
 	return visible * maths.Smooth(.14, .44, field)
 }
 
+// FinishAt returns the bark’s local shading normal and satin finish.
 func (b yoshinoBark) FinishAt(p maths.Vec, footprint float64) (maths.Vec, float64) {
 	const satin = .085
 	if footprint >= .012 {

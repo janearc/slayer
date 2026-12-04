@@ -12,6 +12,7 @@ type socket struct {
 	sign                        float64
 }
 
+// shoulderSockets places the two shoulder openings on the torso grid.
 func shoulderSockets(around, rows int) [2]socket {
 	row := func(y float64) int {
 		return int(math.Round((y - cage[0].y) / (cage[len(cage)-1].y - cage[0].y) * float64(rows)))
@@ -19,7 +20,11 @@ func shoulderSockets(around, rows int) [2]socket {
 	half := max(3, int(math.Round(.104*float64(around))))
 	return [2]socket{{around/4 - half, around/4 + half, row(1.264), row(1.369), around, 1}, {3*around/4 - half, 3*around/4 + half, row(1.264), row(1.369), around, -1}}
 }
+
+// covers reports whether the grid cell falls inside the shoulder opening.
 func (s socket) covers(i, j int) bool { return i >= s.lo && i < s.hi && j >= s.bottom && j < s.top }
+
+// rim returns the shoulder opening’s edge indices in winding order.
 func (s socket) rim() []int {
 	var loop []int
 	at := func(i, j int) { loop = append(loop, j*s.around+i) }
@@ -37,6 +42,8 @@ func (s socket) rim() []int {
 	}
 	return loop
 }
+
+// grow extends the shoulder rim with the authored proximal arm rings.
 func (s socket) grow(pts, rest *[]maths.Vec, faces *[][3]int) {
 	loop := s.rim()
 	first := append([]int(nil), loop...)

@@ -40,7 +40,7 @@ func TestStillFrameEventsCoverDrawnAndCached(t *testing.T) {
 	drawn.EXPECT().Overlay(gomock.Any()).Return(nil)
 	developer.EXPECT().Develop(0, []*frame.Frame{light}).Return(picture, nil)
 	run := runner{ctx: context.Background(), out: io.Discard, now: time.Now, wanted: wanted, at: places{picture: filepath.Join(directory, "drawn.png")}}
-	if err = run.still(kit{source: source, developer: developer}); err != nil {
+	if err = run.still(&kit{source: source, developer: developer}); err != nil {
 		t.Fatal(err)
 	}
 	event := nextFrameEvent(t, fd)

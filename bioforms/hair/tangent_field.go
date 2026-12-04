@@ -88,6 +88,7 @@ func NewTangentField(spec TangentFieldSpec) (*TangentField, error) {
 	return field, nil
 }
 
+// smooth blends guide directions along the graph while retaining authored weights.
 func (field *TangentField) smooth(graph [][]guideEdge, authored []maths.Vec, weights []float64) {
 	next := make([]maths.Vec, len(field.headings))
 	for range 28 {
@@ -111,10 +112,12 @@ func (field *TangentField) smooth(graph [][]guideEdge, authored []maths.Vec, wei
 	}
 }
 
+// tangentTo removes the component pointing out of the surface plane.
 func tangentTo(direction, normal maths.Vec) maths.Vec {
 	return direction.Sub(normal.Scale(direction.Dot(normal)))
 }
 
+// blocked checks the optional barrier along a candidate guide step.
 func (field *TangentField) blocked(from, to maths.Vec) bool {
 	return field.barrier != nil && field.barrier(from, to)
 }
@@ -141,6 +144,7 @@ func (field *TangentField) Heading(site Site) maths.Vec {
 	return field.direction(site, field.domain(site.Chart))
 }
 
+// direction interpolates the guide direction at a root in the chosen domain.
 func (field *TangentField) direction(site Site, domain int) maths.Vec {
 	var sum maths.Vec
 	total := 0.
@@ -159,6 +163,7 @@ func (field *TangentField) direction(site Site, domain int) maths.Vec {
 	return sum.Scale(1 / total)
 }
 
+// project finds a nearby guide-surface site within the selected domain and distance.
 func (field *TangentField) project(point maths.Vec, domain int, maxGap float64) (Site, bool) {
 	near, ok := field.pins.chart.SurfaceNear(point)
 	if !ok || field.domain(near.Point) != domain || near.Point.Sub(point).Len() > maxGap {

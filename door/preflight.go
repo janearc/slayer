@@ -95,6 +95,7 @@ func RunDrawChecks(given PreflightSettings, files FSProbe) PreflightReport {
 	})
 }
 
+// checkedSettings summarizes actionability from the individual setting checks.
 func checkedSettings(checks []CheckResult) PreflightReport {
 	report := PreflightReport{Checks: checks, OK: true}
 	for _, check := range checks {
@@ -103,6 +104,7 @@ func checkedSettings(checks []CheckResult) PreflightReport {
 	return report
 }
 
+// checkSetting validates one resolved setting and retains its source and repair guidance.
 func checkSetting(setting ResolvedSetting, fix string, validate func(string) bool) CheckResult {
 	if setting.Source == "" {
 		setting.Source = SourceUnset
@@ -120,6 +122,7 @@ func checkSetting(setting ResolvedSetting, fix string, validate func(string) boo
 	return result
 }
 
+// checkDirectory requires an absolute directory that passes any additional probe.
 func checkDirectory(files FSProbe, extra func(string) error) func(string) bool {
 	return func(path string) bool {
 		return filepath.IsAbs(path) && files.StatDir(path) == nil &&
@@ -127,6 +130,7 @@ func checkDirectory(files FSProbe, extra func(string) error) func(string) bool {
 	}
 }
 
+// checkSets accepts an existing absolute library directory or a checked pinned repository reference.
 func checkSets(files FSProbe) func(string) bool {
 	return func(value string) bool {
 		if filepath.IsAbs(value) {
@@ -136,6 +140,7 @@ func checkSets(files FSProbe) func(string) bool {
 	}
 }
 
+// validPinnedRepoRef checks the repository form and requires an explicit version reference.
 func validPinnedRepoRef(value string) bool {
 	repo, tag, pinned := strings.Cut(value, "@")
 	if !pinned || tag == "" || strings.ContainsAny(value, "\\?#") ||
@@ -152,17 +157,20 @@ func validPinnedRepoRef(value string) bool {
 	return split && repoPart(owner) && repoPart(name)
 }
 
+// repoPart rejects path separators, special segments and delimiters in a repository component.
 func repoPart(value string) bool {
 	return value != "" && value != "." && value != ".." &&
 		!strings.ContainsAny(value, "/\\@?#") &&
 		!strings.ContainsFunc(value, unicode.IsSpace)
 }
 
+// validTeam checks a single team directory name for use in path resolution.
 func validTeam(value string) bool {
 	return value != "." && value != ".." && !strings.ContainsAny(value, "/\\") &&
 		!strings.ContainsFunc(value, unicode.IsSpace)
 }
 
+// insideData compares the data and shelf paths after resolving available symlinks.
 func insideData(root, shelf string) bool {
 	if canonical, err := filepath.EvalSymlinks(root); err == nil {
 		root = canonical
@@ -198,6 +206,7 @@ func FormatPreflight(out io.Writer, report PreflightReport) error {
 	return err
 }
 
+// formatSettingChecks writes each setting’s preflight verdict and any repair guidance.
 func formatSettingChecks(out io.Writer, checks []CheckResult) error {
 	for _, check := range checks {
 		mark := "[ ]"
@@ -217,6 +226,7 @@ func formatSettingChecks(out io.Writer, checks []CheckResult) error {
 	return nil
 }
 
+// declarePreflight registers the preflight verb with its local file probes.
 func declarePreflight(made verbDeclarations, env Env) {
 	facts := verb.NewFacts(verb.WritesTo("temporary directory probes"),
 		verb.Changes, verb.ThisMachine, verb.NoOne, verb.Light)

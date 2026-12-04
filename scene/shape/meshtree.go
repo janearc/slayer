@@ -40,7 +40,7 @@ func (m *Mesh) build() {
 		mids:  make([]maths.Vec, n),
 		order: make([]int32, n),
 	}
-	m.box = empty()
+	m.box = maths.EmptyBounds()
 	for i, f := range m.Faces {
 		u, v, w := m.Vertices[f[0]], m.Vertices[f[1]], m.Vertices[f[2]]
 		b.boxes[i] = maths.Box{Min: least(u, least(v, w)),
@@ -71,7 +71,7 @@ func (m *Mesh) build() {
 func (b *builder) split(lo, hi, depth int) {
 	i := len(b.nodes)
 	b.nodes = append(b.nodes, node{})
-	box, mids := empty(), empty()
+	box, mids := maths.EmptyBounds(), maths.EmptyBounds()
 	for _, f := range b.order[lo:hi] {
 		box = join(box, b.boxes[f])
 		mids = join(mids, maths.Box{Min: b.mids[f], Max: b.mids[f]})
@@ -119,7 +119,7 @@ func (b *builder) cheapest(lo, hi, axis int, mids, box maths.Box) int {
 	var count [bins]int
 	var boxes [bins]maths.Box
 	for k := range boxes {
-		boxes[k] = empty()
+		boxes[k] = maths.EmptyBounds()
 	}
 	for _, f := range b.order[lo:hi] {
 		k := bin(f)
@@ -128,13 +128,13 @@ func (b *builder) cheapest(lo, hi, axis int, mids, box maths.Box) int {
 	}
 	var aboveArea [bins]float64
 	var above [bins]int
-	acc, c := empty(), 0
+	acc, c := maths.EmptyBounds(), 0
 	for k := bins - 1; k > 0; k-- {
 		acc, c = join(acc, boxes[k]), c+count[k]
 		aboveArea[k], above[k] = area(acc), c
 	}
 	best, at := math.Inf(1), 0
-	acc, c = empty(), 0
+	acc, c = maths.EmptyBounds(), 0
 	for k := 1; k < bins; k++ {
 		acc, c = join(acc, boxes[k-1]), c+count[k-1]
 		if c == 0 || above[k] == 0 {
@@ -158,12 +158,6 @@ func (b *builder) cheapest(lo, hi, axis int, mids, box maths.Box) int {
 		}
 	}
 	return lo + j
-}
-
-// empty is the box with nothing in it, which anything joined to it fills.
-func empty() maths.Box {
-	in, out := math.Inf(1), math.Inf(-1)
-	return maths.Box{Min: maths.V(in, in, in), Max: maths.V(out, out, out)}
 }
 
 // join is the box holding both.
@@ -350,11 +344,10 @@ func (m *Mesh) nearest(p maths.Vec) (int, [3]float64, float64) {
 
 // away is how far p is from box b, squared, and nothing inside it.
 func away(b maths.Box, p maths.Vec) float64 {
-	d := maths.V(
-		math.Max(0, math.Max(b.Min.X-p.X, p.X-b.Max.X)),
-		math.Max(0, math.Max(b.Min.Y-p.Y, p.Y-b.Max.Y)),
-		math.Max(0, math.Max(b.Min.Z-p.Z, p.Z-b.Max.Z)),
-	)
+	gapX := math.Max(b.Min.X-p.X, p.X-b.Max.X)
+	gapY := math.Max(b.Min.Y-p.Y, p.Y-b.Max.Y)
+	gapZ := math.Max(b.Min.Z-p.Z, p.Z-b.Max.Z)
+	d := maths.V(math.Max(0, gapX), math.Max(0, gapY), math.Max(0, gapZ))
 	return d.Dot(d)
 }
 

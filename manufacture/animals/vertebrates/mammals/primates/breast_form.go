@@ -33,6 +33,7 @@ type BreastSideForm struct {
 	WithoutAreola bool
 }
 
+// side selects the left or right form from the local side sign.
 func (form BreastForm) side(sign float64) BreastSideForm {
 	if sign > 0 {
 		return form.Left
@@ -40,6 +41,7 @@ func (form BreastForm) side(sign float64) BreastSideForm {
 	return form.Right
 }
 
+// valid checks every per-side shape control against its supported range.
 func (form BreastForm) valid() bool {
 	for _, side := range [...]BreastSideForm{form.Left, form.Right} {
 		if !between(side.RootOutward, -.024, .024) ||
@@ -60,6 +62,7 @@ func (form BreastSideForm) areolarChart(side Side, point maths.Vec, rootX, rootY
 		(point.Y - (rootY + form.AreolaUp) + .008) / (.93 * side.AreolaRadius)
 }
 
+// papillaLean converts the authored lean to a local offset relative to the surface normal.
 func (form BreastSideForm) papillaLean(side Side, across, normal maths.Vec, sign, relief float64) maths.Vec {
 	across = across.Unit()
 	up := normal.Cross(across)
