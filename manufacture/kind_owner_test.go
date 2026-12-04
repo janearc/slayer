@@ -50,14 +50,27 @@ func (unownedAnimal) made(seed) (good, error) { return good{}, nil }
 // path, which an unnamed maker type would give, and that no animal or human
 // kind answers with manufacture's own.
 func TestEveryKindHasAnOwner(t *testing.T) {
-	for _, name := range KindNames() {
-		got, ok := KindOwner(name)
-		if !ok || got == "" {
-			t.Errorf("%s: owner %q, %v", name, got, ok)
+	rows, owners := table(), KindOwners()
+	if len(owners) != len(rows) {
+		t.Fatalf("%d owners for %d kinds", len(owners), len(rows))
+	}
+	for name, how := range rows {
+		got := owners[name]
+		if got == "" || got != ownerOf(how) {
+			t.Errorf("%s: owner %q, want %q", name, got, ownerOf(how))
 		}
-		if ownedByManufacture(name, table()[name]) {
+		if ownedByManufacture(name, how) {
 			t.Errorf("%s is built by a family package, not %s", name, got)
 		}
+	}
+}
+
+func TestKindOwnersReturnsAnIndependentMap(t *testing.T) {
+	owners := KindOwners()
+	owners["log"] = "changed"
+	single, ok := KindOwner("log")
+	if got := KindOwners()["log"]; !ok || got != single {
+		t.Fatalf("log: owner %q, want %q", got, single)
 	}
 }
 

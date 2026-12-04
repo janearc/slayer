@@ -59,7 +59,7 @@ func TestSessionInspectSetSnapshotAndLifecycle(t *testing.T) {
 
 func TestSessionInspectNamedFilmUsesExactTimesWithoutDrawing(t *testing.T) {
 	t.Setenv("SLAYER_CACHE", t.TempDir())
-	wanted := jobFrom(t, "scene: {named: orbital, with: {far: true}}\nrenderer: cpu\n"+
+	wanted := jobFrom(t, "scene: {named: orbital, with: {far: true, floor-tiles: 16}}\nrenderer: cpu\n"+
 		"film: {width: 24, height: 14, rays: 1}\n"+
 		"fps: 2\nstart: {value: 0.5, unit: s}\n"+
 		"duration: {value: 1, unit: s}\n")
@@ -123,6 +123,20 @@ func valuesOf(things []*thing.Thing) []thing.Thing {
 		}
 	}
 	return values
+}
+
+// oceanInspectWitness captures the exact snapshot handed to Session.Inspect.
+type oceanInspectWitness struct {
+	stillFramer
+	at    time.Duration
+	world *thing.World
+}
+
+// inspect records the time and delegates to the normal still framer.
+func (probe *oceanInspectWitness) inspect(at time.Duration) (*thing.World, error) {
+	world, err := probe.stillFramer.inspect(at)
+	probe.at, probe.world = at, world
+	return world, err
 }
 
 func TestSceneClockOceanSnapshotsFollowAbsoluteFrameTimesAndInspect(t *testing.T) {
@@ -204,16 +218,18 @@ func TestSceneClockOceanSnapshotsFollowAbsoluteFrameTimesAndInspect(t *testing.T
 	if firstField.Normal(maths.V(0, 0, 0)).Y <= 0 {
 		t.Fatal("regenerated ocean normal does not face up")
 	}
+	probe := &oceanInspectWitness{stillFramer: source}
+	session.source = probe
 	for index, at := range session.Times() {
+		probe.world = nil
 		inspection, err := session.Inspect(index)
 		if err != nil {
 			t.Fatal(err)
 		}
-		inspected, err := source.inspect(at)
-		if err != nil {
-			t.Fatal(err)
+		if probe.world == nil || probe.at != at {
+			t.Fatalf("inspection did not stage the scene at %s", at)
 		}
-		field := inspected.OceanSurface.Boundary.Shape.(*shape.HeightField)
+		field := probe.world.OceanSurface.Boundary.Shape.(*shape.HeightField)
 		got, _, _, _, _, _ := field.Pack()
 		want := one
 		if index == 1 {

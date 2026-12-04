@@ -103,6 +103,9 @@ func FieldMeshGrid(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec
 		for j := 0; j < ny; j++ {
 			for k := 0; k < nz; k++ {
 				p := [8]int{index(i, j, k), index(i+1, j, k), index(i, j+1, k), index(i+1, j+1, k), index(i, j, k+1), index(i+1, j, k+1), index(i, j+1, k+1), index(i+1, j+1, k+1)}
+				if !fieldCellCrosses(val, p) {
+					continue
+				}
 				for _, q := range [][4]int{{0, 1, 3, 7}, {0, 3, 2, 7}, {0, 2, 6, 7}, {0, 6, 4, 7}, {0, 4, 5, 7}, {0, 5, 1, 7}} {
 					tetra([4]int{p[q[0]], p[q[1]], p[q[2]], p[q[3]]})
 				}
@@ -124,6 +127,18 @@ func FieldMeshGrid(field func(maths.Vec) float64, warp func(maths.Vec) maths.Vec
 		return nil, fmt.Errorf("implicit bioform skin is open")
 	}
 	return skin, nil
+}
+
+// fieldCellCrosses reports whether a cell has corners on both sides of
+// the tetrahedron classifier. Zero and NaN count as outside.
+func fieldCellCrosses(values []float64, corners [8]int) bool {
+	inside := values[corners[0]] < 0
+	for _, corner := range corners[1:] {
+		if (values[corner] < 0) != inside {
+			return true
+		}
+	}
+	return false
 }
 
 // Orient triangles by edge adjacency, then orient each closed component by

@@ -14,6 +14,7 @@ about a duplicate `-lobjc`; it is harmless.
 ```sh
 export SROOT="$PWD/out"
 export SLAYER_CACHE="${SROOT}/render/cache"
+export SLAYER_RENDERS="${SROOT}/render"
 mkdir -p "${SROOT}/render/cache" "${SROOT}/render/frames"
 game build slayer
 ```
@@ -37,20 +38,21 @@ for how to fetch it before drawing those.
 
 ## Check your installation
 
-After building, point `SLAYER_RENDERS` at an existing writable directory
-and run:
+After building, run:
 
 ```sh
-./bin/slayer pre-flight
 ./bin/slayer test-slay
 ```
 
-Pre-flight lists the active settings, their sources and a fix for each
-failed check. Set `SLAYER_DATA` to the root of your Slayer data and
-`SLAYER_SETS` to a sets directory or a repository pinned with `@tag`.
-Test-slay needs only a writable cache and render directory. It draws a
-clay ball, reports the PNG path and elapsed time, and uses the CPU if
-Metal has no device.
+Test-slay needs only the writable cache and render directory from setup.
+It draws a clay ball, reports the PNG path and elapsed time, and uses the
+CPU if Metal has no device.
+
+For a fuller installation check, run `./bin/slayer pre-flight`. It can
+report missing `SLAYER_SHELF`, `SLAYER_DATA` or `SLAYER_SETS` and exit
+with a nonzero status. The CPU first-picture job below runs with those
+three settings unset. For scenes that use external data, pre-flight
+shows which settings need attention.
 
 ## Your first picture
 

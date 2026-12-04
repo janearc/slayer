@@ -820,3 +820,23 @@ func TestCameraIsPatternedOnSlayers(t *testing.T) {
 		t.Errorf("looking at where you stand is a turn")
 	}
 }
+
+// TestFFT2AgreesWithShiftedImpulse checks phase across column blocks.
+func TestFFT2AgreesWithShiftedImpulse(t *testing.T) {
+	const n, px, py = 32, 29, 9
+	const impulse = 0.25 - 0.75i
+	for _, sign := range []float64{-1, 1} {
+		grid := make([]complex128, n*n)
+		grid[py*n+px] = impulse
+		fft2(grid, n, sign > 0)
+		for y := range n {
+			for x := range n {
+				angle := sign * 2 * math.Pi * float64(x*px+y*py) / n
+				want := impulse * cmplx.Rect(1, angle)
+				if got := grid[y*n+x]; cmplx.Abs(got-want) > 1e-9 {
+					t.Fatalf("direction %g at %d,%d: got %v, want %v", sign, x, y, got, want)
+				}
+			}
+		}
+	}
+}

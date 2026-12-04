@@ -9,9 +9,8 @@ import (
 	"github.com/janearc/slayer/mesh"
 )
 
-// cityLevelHashes are the hull and quick cities' geometry as next made
-// them at d0f70ff8, before the street level, measured by
-// TestCityDetailMeasures on seed 31.
+// cityLevelHashes record the hull and quick cities at d0f70ff8, before
+// the street level, using seed 31.
 var cityLevelHashes = map[string]string{
 	"grid hull":             "9536c80d4a8bc10c",
 	"grid quick":            "f3de34be159c6363",
@@ -32,23 +31,52 @@ const detailSeeds = 40
 // The street level is new; the levels scenes already use are the same
 // to the bit.
 func TestCityExistingLevelsKeepTheirGeometry(t *testing.T) {
-	night := DefaultClusteredCity()
-	night.Night = true
-	makers := map[string]cityLevelMaker{"grid": cityMaker{DefaultCityGrid()},
-		"clustered day":   clusteredCityMaker{DefaultClusteredCity()},
-		"clustered night": clusteredCityMaker{night}}
-	for name, row := range makers {
+	for _, example := range cityLevelCases() {
 		for _, detail := range []string{"hull", "quick"} {
-			made, err := row.madeAt(Sow(31), detail)
+			made, err := example.maker.madeAt(Sow(31), detail)
 			if err != nil {
-				t.Fatal(name, detail, err)
+				t.Fatal(example.name, detail, err)
 			}
-			key := name + " " + detail
+			key := example.name + " " + detail
 			if got := cityGeometryHash(made); got != cityLevelHashes[key] {
 				t.Errorf("%s changed: %s, was %s", key, got,
 					cityLevelHashes[key])
 			}
 		}
+	}
+}
+
+// TestCityStreetLevelBuilds checks full grid and clustered cities at street
+// detail, including the night window layout.
+func TestCityStreetLevelBuilds(t *testing.T) {
+	for _, example := range cityLevelCases() {
+		t.Run(example.name, func(t *testing.T) {
+			if _, err := example.maker.madeAt(Sow(31), cityStreetLevel); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+// cityLevelMaker builds a city at a selected level.
+type cityLevelMaker interface {
+	madeAt(seed, string) (good, error)
+}
+
+// cityLevelCase identifies a full-size city for geometry checks and measurement.
+type cityLevelCase struct {
+	name  string
+	maker cityLevelMaker
+}
+
+// cityLevelCases covers the grid and both clustered lighting modes.
+func cityLevelCases() []cityLevelCase {
+	night := DefaultClusteredCity()
+	night.Night = true
+	return []cityLevelCase{
+		{"grid", cityMaker{DefaultCityGrid()}},
+		{"clustered day", clusteredCityMaker{DefaultClusteredCity()}},
+		{"clustered night", clusteredCityMaker{night}},
 	}
 }
 

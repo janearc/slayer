@@ -3,7 +3,9 @@ package manufacture
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
+	"strings"
 	"sync"
 	"sync/atomic"
 
@@ -67,11 +69,17 @@ type Maturity struct {
 // The report watches every read in the process while it runs, so kinds
 // made elsewhere at the same moment would be counted with it. It is for
 // a report, not for a renderer's inner loop.
-func MaturityReport() ([]Maturity, error) { return maturityOf(table) }
+func MaturityReport() ([]Maturity, error) { return MaturityReportFor("", nil) }
 
-// maturityOf measures the kinds of a table. The table is built after
-// the watch is set, so that reads made in building it are seen.
-func maturityOf(build func() map[string]maker) ([]Maturity, error) {
+// MaturityReportFor measures the kinds matching the optional family and
+// names. It checks the selection before building geometry.
+func MaturityReportFor(family string, kinds []string) ([]Maturity, error) {
+	return maturityOf(table, family, kinds)
+}
+
+// maturityOf measures selected kinds. The table is built under the
+// watch so reads made in building it reach the report.
+func maturityOf(build func() map[string]maker, family string, kinds []string) ([]Maturity, error) {
 	reporting.Lock()
 	defer reporting.Unlock()
 	book := &ledger{read: map[string]map[string]numbers.Kind{}}
@@ -84,6 +92,10 @@ func maturityOf(build func() map[string]maker) ([]Maturity, error) {
 		names = append(names, name)
 	}
 	sort.Strings(names)
+	names, err := pickMaturity(rows, names, family, kinds)
+	if err != nil {
+		return nil, err
+	}
 	report := make([]Maturity, 0, len(names))
 	for _, name := range names {
 		row := kind{name: name, how: rows[name]}
@@ -107,6 +119,33 @@ func maturityOf(build func() map[string]maker) ([]Maturity, error) {
 		report = append(report, one)
 	}
 	return report, nil
+}
+
+// pickMaturity validates names against the entire table before selecting
+// their intersection with the family. It preserves catalogue order.
+func pickMaturity(rows map[string]maker, names []string, family string, kinds []string) ([]string, error) {
+	if family != "" {
+		var families []string
+		for _, how := range rows {
+			name := familyOf(how)
+			if !slices.Contains(families, name) {
+				families = append(families, name)
+			}
+		}
+		if !slices.Contains(families, family) {
+			slices.Sort(families)
+			return nil, fmt.Errorf("no family %q; there are %s", family, strings.Join(families, ", "))
+		}
+	}
+	for _, kind := range kinds {
+		if _, known := rows[kind]; !known {
+			return nil, fmt.Errorf("no kind %q; there are %s", kind, strings.Join(names, ", "))
+		}
+	}
+	return slices.DeleteFunc(names, func(name string) bool {
+		return family != "" && familyOf(rows[name]) != family ||
+			len(kinds) != 0 && !slices.Contains(kinds, name)
+	}), nil
 }
 
 // measure counts the geometry of one made specimen.

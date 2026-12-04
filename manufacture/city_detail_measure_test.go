@@ -113,54 +113,42 @@ func cityBuildingFaces(family string, number uint64,
 	return counted.single, counted.placed
 }
 
-// TestCityDetailMeasures logs faces per building and the whole city's
-// pooled and placed faces at every city level. It asserts nothing but
-// that each level makes; the numbers are the design note's evidence.
-func TestCityDetailMeasures(t *testing.T) {
-	if testing.Short() {
-		t.Skip("measures the whole city")
-	}
-	for _, family := range []string{"city-rowhouse", "city-apartment",
-		"city-tower"} {
-		for _, detail := range cityLevels() {
-			alone, total, most := 0, 0, 0
-			for number := range uint64(measuredSeeds) {
-				single, faces := cityBuildingFaces(family, number, detail)
-				alone += single
-				total += faces
-				most = max(most, faces)
+// BenchmarkCityDetailMeasures records the building and city face census.
+func BenchmarkCityDetailMeasures(b *testing.B) {
+	for b.Loop() {
+		for _, family := range []string{"city-rowhouse", "city-apartment",
+			"city-tower"} {
+			for _, detail := range cityLevels() {
+				alone, total, most := 0, 0, 0
+				for number := range uint64(measuredSeeds) {
+					single, faces := cityBuildingFaces(family, number, detail)
+					alone += single
+					total += faces
+					most = max(most, faces)
+				}
+				b.Logf("%s %s: mean %d faces its own, %d shown, most %d",
+					family, detail, alone/measuredSeeds, total/measuredSeeds, most)
 			}
-			t.Logf("%s %s: mean %d faces its own, %d shown, most %d",
-				family, detail, alone/measuredSeeds, total/measuredSeeds, most)
+		}
+		for _, detail := range cityLevels() {
+			for _, example := range cityLevelCases() {
+				measureCity(b, example.name+" "+detail, example.maker, detail)
+			}
 		}
 	}
-	night := DefaultClusteredCity()
-	night.Night = true
-	for _, detail := range cityLevels() {
-		measureCity(t, "grid "+detail, cityMaker{DefaultCityGrid()}, detail)
-		measureCity(t, "clustered day "+detail,
-			clusteredCityMaker{DefaultClusteredCity()}, detail)
-		measureCity(t, "clustered night "+detail,
-			clusteredCityMaker{night}, detail)
-	}
-}
-
-// cityLevelMaker is a city recipe that makes itself at a level.
-type cityLevelMaker interface {
-	madeAt(seed, string) (good, error)
 }
 
 // measureCity makes one city and logs its census and cost.
-func measureCity(t *testing.T, name string, row cityLevelMaker,
+func measureCity(b *testing.B, name string, row cityLevelMaker,
 	detail string) {
-	t.Helper()
+	b.Helper()
 	runtime.GC()
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
 	started := time.Now()
 	made, err := row.madeAt(Sow(31), detail)
 	if err != nil {
-		t.Fatalf("%s: %v", name, err)
+		b.Fatalf("%s: %v", name, err)
 	}
 	took := time.Since(started)
 	runtime.ReadMemStats(&after)
@@ -171,7 +159,7 @@ func measureCity(t *testing.T, name string, row cityLevelMaker,
 			panes += group.FaceCount() / facesPerPane
 		}
 	}
-	t.Logf("%s: %d members (%.0f MB placing them), %d unique meshes, "+
+	b.Logf("%s: %d members (%.0f MB placing them), %d unique meshes, "+
 		"%d pooled faces (%.0f MB), %d placed faces, %d panes, "+
 		"heap %+.0f MB, %v, hash %s", name, counted.members,
 		float64(counted.members*gpuInstanceBytes)/1e6, counted.unique,

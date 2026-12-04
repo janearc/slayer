@@ -46,6 +46,16 @@ func (row kind) Owner() string {
 	return ownerOf(row.how)
 }
 
+// KindOwners gives the owner of every registered kind in a fresh map.
+func KindOwners() map[string]string {
+	rows := table()
+	owners := make(map[string]string, len(rows))
+	for name, how := range rows {
+		owners[name] = ownerOf(how)
+	}
+	return owners
+}
+
 // KindOwner is the import path of the package that builds a kind, said from
 // the kind's own row in the table, and whether the table has the kind. A
 // kind with no family of its own is built by manufacture.

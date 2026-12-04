@@ -88,7 +88,7 @@ func lookSpectrum(fields *Fields, zenith float64,
 // reportAt logs the light at the ground with the sun at a zenith, in
 // degrees: what lands on it, in watts and lux; the share of the sun at
 // the top that reaches it and is absorbed by it; and the sky's colour.
-func reportAt(t *testing.T, plan Plan, fields *Fields, degrees float64) {
+func reportAt(t testing.TB, plan Plan, fields *Fields, degrees float64) {
 	zenith := degrees * degree
 	landing := fields.seen(func(wave int) float64 {
 		return fields.landing(wave, zenith)
@@ -115,7 +115,7 @@ func reportAt(t *testing.T, plan Plan, fields *Fields, degrees float64) {
 // reportSky logs the sky's colour at the zenith and just above the
 // horizon toward and away from the sun, at exposure one and as
 // chromaticity.
-func reportSky(t *testing.T, fields *Fields, zenith float64) {
+func reportSky(t testing.TB, fields *Fields, zenith float64) {
 	low := math.Acos(centre(fields.views/two, fields.views)*two - one)
 	for _, look := range []struct {
 		name string
@@ -133,7 +133,7 @@ func reportSky(t *testing.T, fields *Fields, zenith float64) {
 // reportCounts logs the mean count of the downward bins with the sun at
 // a zenith, in degrees, read between the zenith bins as the sky reads
 // them: the least and the most over the wavelengths.
-func reportCounts(t *testing.T, fields *Fields, degrees float64) {
+func reportCounts(t testing.TB, fields *Fields, degrees float64) {
 	at := axisOf(degrees*degree/math.Pi, fields.zeniths)
 	least, most := math.Inf(one), math.Inf(-one)
 	for wave := range fields.wavelengths {
@@ -161,7 +161,7 @@ const shelfEnding = ".csv" // defined: see above
 // shelfSun is the sun's spectrum read from the shelf SLAYER_SHELF names,
 // or the test skipped where none is named, as the tree's other tests
 // that read the shelf are.
-func shelfSun(t *testing.T) airs.Sun {
+func shelfSun(t testing.TB) airs.Sun {
 	t.Helper()
 	shelf := os.Getenv(sources.Placed)
 	if shelf == "" {
@@ -182,7 +182,7 @@ func shelfSun(t *testing.T) airs.Sun {
 // solvedAt is the fields of a named air under the shelf's sun, from a
 // ground so many metres up, and says what they were worked out from and
 // how long they took.
-func solvedAt(t *testing.T, name string, ground float64) (Plan, *Fields) {
+func solvedAt(t testing.TB, name string, ground float64) (Plan, *Fields) {
 	t.Helper()
 	known, err := Named(name, shelfSun(t))
 	if err != nil {
@@ -202,24 +202,22 @@ func solvedAt(t *testing.T, name string, ground float64) (Plan, *Fields) {
 	return plan, fields
 }
 
-// Venus's air at its mean radius, reported: what lands on the ground at
-// four sun zeniths beside what was measured, the sky's colour, the noise
-// behind the bins, and the ground's share of the sunlight on the planet.
-func TestVenusAtTheGroundIsReported(t *testing.T) {
-	if testing.Short() {
-		t.Skip("the Venus walk takes minutes")
+// BenchmarkVenusAtTheGround reports a full Venus walk at its mean radius.
+// It prints irradiance, sky colour, counts and the ground's absorption.
+func BenchmarkVenusAtTheGround(b *testing.B) {
+	for b.Loop() {
+		plan, fields := solvedAt(b, venusName, none)
+		for _, degrees := range reportedZeniths {
+			reportAt(b, plan, fields, degrees)
+		}
+		reportCounts(b, fields, setZenith)
+		planet := fields.seen(func(wave int) float64 {
+			return fields.absorbed[wave]
+		}).Total() / fields.seen(func(int) float64 { return one }).Total()
+		b.Logf("the ground absorbs %.3g%% of the sunlight on the whole planet "+
+			"from %d to %d nm; measured, about %.3g%% over the whole spectrum",
+			percent*planet, firstNanometre, lastNanometre, percent*groundShare)
 	}
-	plan, fields := solvedAt(t, venusName, none)
-	for _, degrees := range reportedZeniths {
-		reportAt(t, plan, fields, degrees)
-	}
-	reportCounts(t, fields, setZenith)
-	planet := fields.seen(func(wave int) float64 {
-		return fields.absorbed[wave]
-	}).Total() / fields.seen(func(int) float64 { return one }).Total()
-	t.Logf("the ground absorbs %.3g%% of the sunlight on the whole planet "+
-		"from %d to %d nm; measured, about %.3g%% over the whole spectrum",
-		percent*planet, firstNanometre, lastNanometre, percent*groundShare)
 }
 
 // What Earth's report is worked at.
@@ -252,7 +250,7 @@ func rowSpectrum(fields *Fields, zenith float64,
 
 // reportLanding logs the light on level ground with the sun at a zenith,
 // in degrees, from the sun and from the sky, and the sky's share.
-func reportLanding(t *testing.T, fields *Fields, degrees float64) {
+func reportLanding(t testing.TB, fields *Fields, degrees float64) {
 	zenith := degrees * degree
 	direct := fields.seen(func(wave int) float64 {
 		return fields.direct(wave, zenith)
@@ -269,7 +267,7 @@ func reportLanding(t *testing.T, fields *Fields, degrees float64) {
 // reportZenithAndHorizon logs the sky's colour and brightness at the
 // zenith and at the horizon, the lowest bin above it, the mean round
 // every azimuth; then the light of the lowest few bins.
-func reportZenithAndHorizon(t *testing.T, fields *Fields, degrees float64) {
+func reportZenithAndHorizon(t testing.TB, fields *Fields, degrees float64) {
 	zenith := degrees * degree
 	middle := fields.views / two
 	top := lookSpectrum(fields, zenith, straightUp)
@@ -288,19 +286,80 @@ func reportZenithAndHorizon(t *testing.T, fields *Fields, degrees float64) {
 	}
 }
 
-// Earth's air at sea level, reported: at two sun zeniths, the light on
-// level ground from the sun and from the sky, and the sky's colour and
-// brightness at the zenith and the horizon; and the counts behind the
-// bins with the sun 30 degrees from the zenith.
-func TestEarthAtSeaLevelIsReported(t *testing.T) {
-	if testing.Short() {
-		t.Skip("the Earth walk takes minutes")
+// BenchmarkEarthAtSeaLevel reports a full Earth walk at sea level.
+// It prints direct and diffuse light, sky colour and counts at the ground.
+func BenchmarkEarthAtSeaLevel(b *testing.B) {
+	for b.Loop() {
+		_, fields := solvedAt(b, earthName, none)
+		for _, degrees := range earthZeniths {
+			reportLanding(b, fields, degrees)
+			reportZenithAndHorizon(b, fields, degrees)
+			reportSky(b, fields, degrees*degree)
+		}
+		reportCounts(b, fields, earthCounted)
 	}
-	_, fields := solvedAt(t, earthName, none)
-	for _, degrees := range earthZeniths {
-		reportLanding(t, fields, degrees)
-		reportZenithAndHorizon(t, fields, degrees)
-		reportSky(t, fields, degrees*degree)
+}
+
+// groundWitnessPhotons keeps the named-atmosphere check bounded without
+// changing the production grid, wavelengths, solar input or sampler.
+const groundWitnessPhotons = 25_000
+
+// radialTolerance allows rounding in the spherical path calculation.
+const radialTolerance = 1e-9
+
+// TestNamedAtmospheresSolveAtGround walks the actual Earth and Venus
+// columns and checks their light against physical constraints.
+func TestNamedAtmospheresSolveAtGround(t *testing.T) {
+	sun := shelfSun(t)
+	transmission := make(map[string]float64, two)
+	for _, name := range []string{earthName, venusName} {
+		t.Run(name, func(t *testing.T) {
+			known, err := Named(name, sun)
+			if err != nil {
+				t.Fatal(err)
+			}
+			known.Photons = groundWitnessPhotons
+			plan, err := NewPlan(known, none)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fields, err := plan.Solve()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			middle := len(plan.wavelengths) / two
+			for wave, wavelength := range plan.wavelengths {
+				direct := fields.direct(wave, none)
+				want := slabOf(plan.columns[wave]).direct(one)
+				if !(math.Abs(direct-want) <= radialTolerance*want) {
+					t.Errorf("%d nm overhead transmission %g, want %g",
+						wavelength, direct, want)
+				}
+				diffuse := fields.diffuse(wave, earthCounted*degree)
+				if !(diffuse >= none && diffuse < math.Inf(one)) ||
+					wave == middle && diffuse == none {
+					t.Errorf("%d nm diffuse sky has %g irradiance",
+						wavelength, diffuse)
+				}
+			}
+			landing := fields.seen(func(wave int) float64 {
+				return fields.landing(wave, earthCounted*degree)
+			})
+			lux := luminousEfficacy * luminous(landing)
+			if !(lux > none && lux < math.Inf(one)) {
+				t.Errorf("the ground receives %g lux, want finite light", lux)
+			}
+			absorbed := fields.absorbed[middle]
+			if !(absorbed > none && absorbed <= one) {
+				t.Errorf("ground absorption %g is outside the sunlight budget",
+					absorbed)
+			}
+			transmission[name] = fields.direct(middle, none)
+		})
 	}
-	reportCounts(t, fields, earthCounted)
+	if !t.Failed() && !(transmission[venusName] < transmission[earthName]) {
+		t.Errorf("Venus transmits %g and Earth %g at the ground",
+			transmission[venusName], transmission[earthName])
+	}
 }

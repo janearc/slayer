@@ -44,14 +44,29 @@ func fft2(a []complex128, n int, inverse bool) {
 	for row := 0; row < n; row++ {
 		fft(a[row*n:(row+1)*n], inverse)
 	}
-	col := make([]complex128, n)
-	for x := 0; x < n; x++ {
-		for y := 0; y < n; y++ {
-			col[y] = a[y*n+x]
+	transformColumns(a, n, inverse)
+}
+
+// fftColumnBlock groups nearby columns so reads touch adjacent grid cells.
+const fftColumnBlock = 16
+
+// transformColumns transforms adjacent columns from one scratch buffer.
+func transformColumns(a []complex128, n int, inverse bool) {
+	width := min(n, fftColumnBlock)
+	block := make([]complex128, width*n)
+	for start := 0; start < n; start += width {
+		for y := range n {
+			for x := range width {
+				block[x*n+y] = a[y*n+start+x]
+			}
 		}
-		fft(col, inverse)
-		for y := 0; y < n; y++ {
-			a[y*n+x] = col[y]
+		for x := range width {
+			fft(block[x*n:(x+1)*n], inverse)
+		}
+		for y := range n {
+			for x := range width {
+				a[y*n+start+x] = block[x*n+y]
+			}
 		}
 	}
 }

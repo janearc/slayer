@@ -14,6 +14,12 @@ A set file asks for it per thing with `complexity: demo`. `hull` and
 ## What was measured first
 
 Measured on next at d0f70ff8 with `TestCityDetailMeasures`, seed 31.
+The census now runs on request from the repository root.
+
+```sh
+game test -- -run '^$' -bench '^BenchmarkCityDetailMeasures$' \
+  -benchtime=1x -v ./manufacture
+```
 
 - Faces per building, mean of 400 seeds: rowhouse 20 hull, 79 quick;
   apartment 24 and 96; tower 48 and 120.

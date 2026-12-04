@@ -77,9 +77,19 @@ func TestCatalogueReachesEachWord(t *testing.T) {
 	}
 }
 
-// TestCatalogueReachesMaturity checks that maturity reaches the report:
-// a family the report does not have is refused by the report, by name.
+// TestCatalogueReachesMaturity checks that the verb reports the named
+// kind and rejects a family that is missing from the catalogue.
 func TestCatalogueReachesMaturity(t *testing.T) {
+	selected := catalogueRan("maturity", "--family", "fire", "can")
+	lines := strings.Split(strings.TrimSpace(selected.said), "\n")
+	if selected.code != nothing || len(lines) != 2 {
+		t.Fatalf("maturity selection gave %d, said %q, wrong %q",
+			selected.code, selected.said, selected.wrongSaid)
+	}
+	fields := strings.Fields(lines[1])
+	if len(fields) < 2 || fields[0] != "can" || fields[1] != "fire" {
+		t.Fatalf("maturity selected %q", lines[1])
+	}
 	got := catalogueRan("maturity", "--family", "no-such-family")
 	if got.code == nothing || got.said != "" ||
 		!strings.Contains(got.wrongSaid, `no family "no-such-family"`) {

@@ -201,3 +201,33 @@ func TestAFieldNotInTheReadSetIsNotNamedAsThere(t *testing.T) {
 		t.Fatal("a field that is not there was found")
 	}
 }
+
+// TestDigestReplaysSharedMeshBytes checks that shared and independent meshes
+// have the same encoding while their individual placements still count.
+func TestDigestReplaysSharedMeshBytes(t *testing.T) {
+	triangle := digestTriangle(t, nil, false)
+	members := []shape.MeshMember{
+		{Mesh: triangle},
+		{Mesh: triangle, Space: maths.Subspace{Origin: maths.V(2, 0, 0)}},
+		{Mesh: triangle, Space: maths.Subspace{Origin: maths.V(4, 0, 0)}},
+	}
+	digest := func() string {
+		t.Helper()
+		group, err := shape.NewMeshGroup(members)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return digestOf(nil, group)
+	}
+	shared := digest()
+	for i := range members {
+		members[i].Mesh = digestTriangle(t, nil, false)
+	}
+	if got := digest(); got != shared {
+		t.Fatalf("sharing changed the digest: %s, want %s", got, shared)
+	}
+	members[2].Space.Origin.X++
+	if got := digest(); got == shared {
+		t.Fatal("moving the third member left the digest unchanged")
+	}
+}

@@ -181,7 +181,7 @@ func TestWalrusHauledOutRestsOnItsForeFlippers(t *testing.T) {
 }
 
 func TestWalrusUndersideIsFlat(t *testing.T) {
-	parts := testWalrusStudy(t, 0, 0)
+	parts := testRestWalrusStudy(t)
 	hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
 	lowest, resting := math.Inf(1), 0
 	for _, v := range hide {
@@ -258,7 +258,7 @@ func TestWalrusFaceOffTheOutlineIsRefused(t *testing.T) {
 }
 
 func TestWalrusVibrissaeInRows(t *testing.T) {
-	parts := testWalrusStudy(t, 0, 0)
+	parts := testRestWalrusStudy(t)
 	for side := 0; side < 2; side++ {
 		index := walrusPartIndex(side, walrusWhiskerPart)
 		_, faces, _ := testWalrusMesh(t, parts[index])
@@ -270,7 +270,7 @@ func TestWalrusVibrissaeInRows(t *testing.T) {
 }
 
 func TestWalrusTuskStandsInItsSocket(t *testing.T) {
-	parts := testWalrusStudy(t, 0, 0)
+	parts := testRestWalrusStudy(t)
 	hide, _, _ := testWalrusMesh(t, parts[walrusHidePart])
 	nearest := func(p maths.Vec) float64 {
 		best := math.Inf(1)

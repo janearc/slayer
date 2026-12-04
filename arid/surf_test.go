@@ -13,15 +13,15 @@ import (
 // east-north-east, onto a beach that rises eastward.
 var surfSea = oceantex.Sea{Wind: 9, Fetch: 500000, Depth: 0, Toward: 0.4}
 
+// fixtureSurfSea is the surf sea at time nought, seed 7.
+var fixtureSurfSea = seaFixture(surfSea)
+
 // surfed is the surf sea, at time nought, seed 7, over a ground whose
 // first sample is at the sea's middle and whose heights are counted from
 // its mean.
 func surfed(t *testing.T, ground Ground) (*Sea, *Sea, Surfline) {
 	t.Helper()
-	open, err := NewSea(surfSea, 0, 7)
-	if err != nil {
-		t.Fatal(err)
-	}
+	open := fixtureSurfSea(t)
 	shored, counted, err := open.Surf(surfSea, ground, 0, 0, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -248,10 +248,7 @@ func TestSurfWetsTheBeachUpToTheRunup(t *testing.T) {
 }
 
 func TestSurfOfACalmSeaIsTheShoredSea(t *testing.T) {
-	open, err := NewSea(surfSea, 0, 7)
-	if err != nil {
-		t.Fatal(err)
-	}
+	open := fixtureSurfSea(t)
 	shored, counted, err := open.Surf(oceantex.Sea{}, beach(), 0, 0, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -268,10 +265,7 @@ func TestSurfOfACalmSeaIsTheShoredSea(t *testing.T) {
 }
 
 func TestSurfRefusesWhatItCannotRead(t *testing.T) {
-	open, err := NewSea(surfSea, 0, 7)
-	if err != nil {
-		t.Fatal(err)
-	}
+	open := fixtureSurfSea(t)
 	for name, made := range map[string]oceantex.Sea{
 		"no wind":       {Wind: math.NaN(), Fetch: 1},
 		"endless fetch": {Wind: 5, Fetch: math.Inf(1)},
@@ -292,10 +286,7 @@ func TestSurfRefusesWhatItCannotRead(t *testing.T) {
 }
 
 func TestSurfHasNoFoamOrWetnessWithoutASurf(t *testing.T) {
-	open, err := NewSea(surfSea, 0, 7)
-	if err != nil {
-		t.Fatal(err)
-	}
+	open := fixtureSurfSea(t)
 	if cover, _ := open.Foam(maths.V(1, 0, 1)); cover != 0 {
 		t.Error("an open sea with no coast has surf foam")
 	}

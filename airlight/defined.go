@@ -81,7 +81,7 @@ const (
 	venusPhotons = 2_200_000 // picked: see above
 	// earthPhotons is how many photons each of Earth's wavelengths is
 	// walked with. Earth's thin air scatters few of them, so it takes
-	// more than Venus's for the same counts. TestEarthAtSeaLevelIsReported
+	// more than Venus's for the same counts. BenchmarkEarthAtSeaLevel
 	// found a mean of 136 to 668 counts a downward bin, sun 30 degrees off.
 	earthPhotons = 4_000_000 // picked: see above
 )

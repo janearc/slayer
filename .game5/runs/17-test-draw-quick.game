@@ -1,0 +1,3 @@
+# Small pixel goldens through the normal session draw.
+test-draw-quick . :: game lane tests -- go test -count=1 -tags draw ./session -run ^TestDrawFixtures$$ -v
+test-draw-quick-metal . :: game lane gpu -- go test -count=1 -tags draw ./session -run ^TestDrawFixturesMetal$$ -v

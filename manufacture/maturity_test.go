@@ -33,7 +33,7 @@ func quickTable() map[string]maker {
 // reportByName reports on quickTable and returns its rows by kind name.
 func reportByName(t *testing.T) map[string]Maturity {
 	t.Helper()
-	report, err := maturityOf(quickTable)
+	report, err := maturityOf(quickTable, "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func reportByName(t *testing.T) map[string]Maturity {
 // TestMaturityListsEveryKindOnceInOrder checks that the report has one row
 // for each kind of its table, in alphabetical order.
 func TestMaturityListsEveryKindOnceInOrder(t *testing.T) {
-	report, err := maturityOf(quickTable)
+	report, err := maturityOf(quickTable, "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,11 +197,11 @@ func TestMaturitySortsNumbersByWhereTheyCameFrom(t *testing.T) {
 // TestMaturityIsTheSameTwice checks that a second report equals the
 // first, so nothing is left over from one run to the next.
 func TestMaturityIsTheSameTwice(t *testing.T) {
-	first, err := maturityOf(quickTable)
+	first, err := maturityOf(quickTable, "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, err := maturityOf(quickTable)
+	second, err := maturityOf(quickTable, "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,7 +213,7 @@ func TestMaturityIsTheSameTwice(t *testing.T) {
 // TestMaturityStopsWatchingWhenItIsDone checks that after a report no
 // ledger is left set, so later reads are not recorded anywhere.
 func TestMaturityStopsWatchingWhenItIsDone(t *testing.T) {
-	if _, err := maturityOf(quickTable); err != nil {
+	if _, err := maturityOf(quickTable, "", nil); err != nil {
 		t.Fatal(err)
 	}
 	if watching.Load() != nil {
@@ -313,7 +313,7 @@ func (broken) made(seed) (good, error) { return good{}, errors.New("no such thin
 func TestMaturityRefusesAKindThatCannotBeMade(t *testing.T) {
 	report, err := maturityOf(func() map[string]maker {
 		return map[string]maker{"can": canRow(), "wreck": broken{}}
-	})
+	}, "", nil)
 	if err == nil || !strings.Contains(err.Error(), "wreck can be made at no detail") {
 		t.Fatalf("error %v", err)
 	}
@@ -322,6 +322,53 @@ func TestMaturityRefusesAKindThatCannotBeMade(t *testing.T) {
 	}
 	if watching.Load() != nil {
 		t.Error("a ledger is still set after a failed report")
+	}
+}
+
+func TestMaturitySelectsKindsBeforeMakingThem(t *testing.T) {
+	build := func() map[string]maker {
+		return map[string]maker{"can": canRow(), "log": logRow(), "wreck": broken{}}
+	}
+	for _, each := range []struct {
+		family string
+		kinds  []string
+		want   []string
+	}{
+		{family: "fire", want: []string{"can", "log"}},
+		{kinds: []string{"log", "can", "log"}, want: []string{"can", "log"}},
+		{family: "fire", kinds: []string{"wreck", "log"}, want: []string{"log"}},
+		{family: "other", kinds: []string{"can"}},
+	} {
+		rows, err := maturityOf(build, each.family, each.kinds)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, row := range rows {
+			names = append(names, row.Name)
+		}
+		if !slices.Equal(names, each.want) {
+			t.Errorf("%q %v selected %v, want %v", each.family, each.kinds, names, each.want)
+		}
+	}
+}
+
+func TestMaturityRefusesUnknownSelectionsBeforeMakingAnyKind(t *testing.T) {
+	build := func() map[string]maker {
+		return map[string]maker{"can": canRow(), "wreck": broken{}}
+	}
+	for _, each := range []struct {
+		family string
+		kinds  []string
+		want   string
+	}{
+		{family: "plane", kinds: []string{"missing"}, want: `no family "plane"; there are fire, other`},
+		{family: "fire", kinds: []string{"can", "missing"}, want: `no kind "missing"; there are can, wreck`},
+	} {
+		rows, err := maturityOf(build, each.family, each.kinds)
+		if err == nil || err.Error() != each.want || rows != nil {
+			t.Errorf("%q %v: rows %v, error %v, want %q", each.family, each.kinds, rows, err, each.want)
+		}
 	}
 }
 

@@ -61,7 +61,7 @@ func mustInspect(t *testing.T, session *Session) SceneComplexity {
 func TestTheCensusOfANamedFilmIsAtItsTime(t *testing.T) {
 	t.Setenv("SLAYER_CACHE", t.TempDir())
 	session, err := Open(context.Background(), jobFrom(t,
-		"scene: {named: orbital, with: {far: true}}\nrenderer: cpu\n"+
+		"scene: {named: orbital, with: {far: true, floor-tiles: 16}}\nrenderer: cpu\n"+
 			"film: {width: 24, height: 14, rays: 1}\nfps: 2\n"+
 			"start: {value: 0.5, unit: s}\n"+
 			"duration: {value: 1, unit: s}\n"), Stamp{})

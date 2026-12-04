@@ -3,6 +3,7 @@ package pinnipeds
 import (
 	"errors"
 	"math"
+	"sync"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
@@ -32,6 +33,21 @@ func testWalrusStudy(t *testing.T, yaw, phase float64) []thing.Thing {
 	parts, err := WalrusStudy(yaw, phase)
 	if err != nil {
 		t.Fatalf("walrus at yaw %g phase %g: %v", yaw, phase, err)
+	}
+	return parts
+}
+
+// walrusRestFixture builds the default pose for read-only geometry checks.
+var walrusRestFixture = sync.OnceValues(func() ([]thing.Thing, error) {
+	return WalrusStudy(0, 0)
+})
+
+// testRestWalrusStudy returns the read-only default rest pose.
+func testRestWalrusStudy(t *testing.T) []thing.Thing {
+	t.Helper()
+	parts, err := walrusRestFixture()
+	if err != nil {
+		t.Fatalf("walrus at rest: %v", err)
 	}
 	return parts
 }
@@ -78,11 +94,14 @@ func TestWalrusStudy(t *testing.T) {
 	stroke := pose{yaw: .28, phase: math.Pi / 2}
 	loop := pose{phase: 2 * math.Pi}
 
-	// Each subtest only reads the poses it requests. A selected subtest
-	// builds its own inputs, and a full run makes each pose just once.
+	// Only build poses requested by the selected subtests. Keep distinct
+	// non-rest poses local to this test.
 	poses := make(map[pose][]thing.Thing)
 	at := func(t *testing.T, p pose) []thing.Thing {
 		t.Helper()
+		if p == rest {
+			return testRestWalrusStudy(t)
+		}
 		parts, ok := poses[p]
 		if !ok {
 			parts = testWalrusStudy(t, p.yaw, p.phase)

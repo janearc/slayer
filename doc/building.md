@@ -11,7 +11,8 @@ Slayer needs to know which code produced an image and whether the published
 data behind its physical values are available and verified. Game makes
 those requirements part of ordinary work:
 
-- The `pre-build` target verifies the source shelf before compilation.
+- The `pre-build` target verifies the source shelf and runs the fast
+  [draw fixtures](draw-fixtures.md) before compilation.
 - Ordinary builds stamp binaries with revision and builder information.
 - Named runs provide shared entry points instead of private scripts.
 - Checks, coverage and lint enforce project gates.
@@ -173,7 +174,7 @@ Continue with [your first picture](getting-started.md).
 Use focused tests while developing:
 
 ```sh
-game test -- -count=1 ./job ./beats ./cuesheet
+game test -- ./job ./beats ./cuesheet
 ```
 
 Game coordinates tests and GPU access. Select a real GPU check with
@@ -185,6 +186,8 @@ machine, submit work through [Azazel](azazel.md).
 |---|---|
 | `game check` | formatting, vet and non-draw tests |
 | `game run test-hot` | host tests of selected hot-path packages |
+| `game run test-draw-quick` | small, deterministic CPU [image fixtures](draw-fixtures.md) |
+| `game run test-draw-quick-metal` | native Metal image fixtures in the GPU lane |
 | `game run test-draw` | the packages with draw tests, serial |
 | `game run test-all` | every test, including real draws |
 | `game cover` | instrumented tests and per-file coverage gate |

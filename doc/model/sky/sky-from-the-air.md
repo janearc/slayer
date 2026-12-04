@@ -138,6 +138,19 @@ hash of everything that decides it, as every other slayer cache is.
   field that lights the ground must give the planet's measured
   brightness from space. A painting cannot be held to both.
 
+## Reproduce the ground reports
+
+With the pinned solar spectrum available in `SLAYER_SHELF`, run these
+full photon walks from the repository root.
+
+```sh
+game test -- -run '^$' -bench '^Benchmark(VenusAtTheGround|EarthAtSeaLevel)$' \
+  -benchtime=1x -timeout=30m -v ./airlight
+```
+
+The reports record the original irradiance, colour and crossing counts.
+The regular checks use a smaller photon budget with both named atmospheres.
+
 ## Sources
 
 Venus's air: its structure by height (VIRA, Seiff and others 1985),

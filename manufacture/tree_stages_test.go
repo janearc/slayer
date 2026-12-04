@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/janearc/slayer/maths"
+	"github.com/janearc/slayer/scene/thing"
 )
 
 // stagedSeed is the seed the staged trees are made from in these tests.
@@ -25,9 +26,9 @@ func stagedTree(t *testing.T, species string, stage TreeStage) Kind {
 	return staged
 }
 
-// stagedDigest is the digest of a kind made at a detail from the
-// staged seed.
-func stagedDigest(t *testing.T, row Kind, detail string) string {
+// stagedThings builds a kind from the staged seed and checks that it
+// offers at least one drawable thing at the requested detail.
+func stagedThings(t *testing.T, row Kind, detail string) []thing.Thing {
 	t.Helper()
 	made, err := MakeWithComplexity(row, Sow(stagedSeed), detail)
 	if err != nil {
@@ -38,7 +39,7 @@ func stagedDigest(t *testing.T, row Kind, detail string) string {
 		t.Fatalf("%s at %s staged %d things, %v", row.name, detail,
 			len(things), err)
 	}
-	return Digest(things, nil)
+	return things
 }
 
 // bloomsOf is the bloom stages a species is drawn at.
@@ -58,8 +59,9 @@ func TestEveryStagedTreeBuildsAtEveryStage(t *testing.T) {
 		for _, leaves := range LeafStageNames() {
 			for _, bloom := range bloomsOf(species) {
 				stage := TreeStage{Leaves: leaves, Bloom: bloom}
-				digest := stagedDigest(t, stagedTree(t, species, stage),
+				drawn := stagedThings(t, stagedTree(t, species, stage),
 					"hull")
+				digest := Digest(drawn, nil)
 				if before, found := seen[digest]; found &&
 					!sameHull(species, stage, before) {
 					t.Errorf("%s: %v and %v are one tree", species,
@@ -99,7 +101,7 @@ func TestTheNewStagesBuildNear(t *testing.T) {
 			Bloom: BloomFallen}},
 		{yoshinoSpecies, TreeStage{Leaves: LeafFalling}},
 	} {
-		stagedDigest(t, stagedTree(t, row.species, row.stage), "quick")
+		stagedThings(t, stagedTree(t, row.species, row.stage), "quick")
 	}
 }
 

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -59,21 +60,16 @@ var _ view = (*taxaView)(nil)
 // the manufactory has and the species its embedded books make. A name in
 // both is the table's.
 func newTaxaView(root string) *taxaView {
-	species := set.SpeciesOwners()
-	names := manufacture.KindNames()
-	for name := range species {
-		if _, tabled := manufacture.KindOwner(name); !tabled {
-			names = append(names, name)
+	owners := manufacture.KindOwners()
+	for name, pkg := range set.SpeciesOwners() {
+		if _, tabled := owners[name]; !tabled {
+			owners[name] = pkg
 		}
 	}
-	owner := func(kind string) (string, bool) {
-		if pkg, tabled := manufacture.KindOwner(kind); tabled {
-			return pkg, true
-		}
-		pkg, made := species[kind]
-		return pkg, made
-	}
-	return taxaViewOf(root, names, owner)
+	return taxaViewOf(root, slices.Sorted(maps.Keys(owners)), func(kind string) (string, bool) {
+		pkg, known := owners[kind]
+		return pkg, known
+	})
 }
 
 // taxaViewOf is the taxon view of root over these kinds and the owner that

@@ -41,16 +41,19 @@ var solids = []string{"spruce", "norway", "fern", "pebble", "cobble",
 func TestEveryLookIsAShareOfTheLight(t *testing.T) {
 	t.Parallel()
 	for _, name := range kindNames() {
-		for _, look := range mustMake(t, name, 1).dressed {
-			colour := look.Colour
-			for _, share := range []float64{colour.R, colour.G, colour.B,
-				look.Gloss} {
-				if share < 0 || share > 1 || math.IsNaN(share) {
-					t.Errorf("%s's %s gives back %v of the light, "+
-						"glossed %v", name, look.Name, colour, look.Gloss)
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			for _, look := range mustMake(t, name, 1).dressed {
+				colour := look.Colour
+				for _, share := range []float64{colour.R, colour.G, colour.B,
+					look.Gloss} {
+					if share < 0 || share > 1 || math.IsNaN(share) {
+						t.Errorf("%s's %s gives back %v of the light, "+
+							"glossed %v", name, look.Name, colour, look.Gloss)
+					}
 				}
 			}
-		}
+		})
 	}
 }
 

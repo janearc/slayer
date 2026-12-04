@@ -26,3 +26,16 @@ func TestSpeciesOwnersNamesTheFamilyPackage(t *testing.T) {
 		t.Errorf("a species no book has is owned by %q", owner)
 	}
 }
+
+func TestSpeciesOwnersReturnsIndependentMaps(t *testing.T) {
+	first, second := SpeciesOwners(), SpeciesOwners()
+	orca := second["orca"]
+	first["orca"] = "changed"
+	if got := second["orca"]; got != orca {
+		t.Fatalf("changing one map changed another: %q, want %q", got, orca)
+	}
+	delete(second, "orca")
+	if got := SpeciesOwners()["orca"]; got != orca || got == "" {
+		t.Fatalf("changing a result changed the index: %q, want %q", got, orca)
+	}
+}

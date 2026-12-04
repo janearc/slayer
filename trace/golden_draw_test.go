@@ -26,7 +26,7 @@ import (
 // No gate passes it: a picture is moved by hand, by a change that meant
 // to move it.
 var update = flag.Bool("update", false,
-	"rewrite trace/testdata/golden from the pictures drawn now")
+	"rewrite the companion trace goldens under SLAYER_SETS/.goldens/trace")
 
 // goldenRelative and goldenAbsolute are how far a channel may be from
 // its golden value: a part in a hundred thousand of it, or a ten
@@ -300,18 +300,27 @@ func channelName(k int) string {
 // frozen. A refactor that moves a picture fails here, with the pixel
 // that moved most.
 func TestGoldenPictures(t *testing.T) {
+	root := os.Getenv("SLAYER_SETS")
+	if root == "" {
+		if *update {
+			t.Fatal("set SLAYER_SETS before updating the trace goldens")
+		}
+		t.Skip("SLAYER_SETS is not set; the linear trace goldens live in slayer-sets")
+	}
+	directory := filepath.Join(root, ".goldens", "trace")
 	for _, scene := range goldens() {
-		t.Run(scene.name, func(t *testing.T) { compare(t, scene) })
+		t.Run(scene.name, func(t *testing.T) {
+			compare(t, scene, filepath.Join(directory, scene.name+".txt"))
+		})
 	}
 }
 
 // compare draws one golden scene and holds it to its file, or with
 // -update writes the file.
-func compare(t *testing.T, scene golden) {
-	picture := scene.draw()
-	path := filepath.Join("testdata", "golden", scene.name+".txt")
+func compare(t *testing.T, scene golden, path string) {
+	t.Helper()
 	if *update {
-		text := []byte(written(picture))
+		text := []byte(written(scene.draw()))
 		if err := os.WriteFile(path, text, 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -319,8 +328,9 @@ func compare(t *testing.T, scene golden) {
 	}
 	pixels, err := read(path)
 	if err != nil {
-		t.Fatalf("%v; draw it once with -update", err)
+		t.Fatalf("read companion trace golden: %v", err)
 	}
+	picture := scene.draw()
 	if len(pixels) != len(picture.Pix) {
 		t.Fatalf("%s holds %d pixels, the picture %d", path,
 			len(pixels), len(picture.Pix))

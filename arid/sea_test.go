@@ -2,6 +2,8 @@ package arid
 
 import (
 	"math"
+	"slices"
+	"sync"
 	"testing"
 
 	"github.com/janearc/slayer/maths"
@@ -12,13 +14,52 @@ import (
 var windSea = oceantex.Sea{Wind: 7, Fetch: 500000, Depth: 0, Toward: 1.5708}
 
 // fixtureSea is the wind sea at time nought, seed 7.
-func fixtureSea(t *testing.T) *Sea {
-	t.Helper()
-	sea, err := NewSea(windSea, 0, 7)
-	if err != nil {
-		t.Fatal(err)
+var fixtureSea = seaFixture(windSea)
+
+// seaFixture builds the wave fields once. Each caller gets a new sea with
+// independent counters and band lists, sharing the read-only field data.
+func seaFixture(sea oceantex.Sea) func(*testing.T) *Sea {
+	base := sync.OnceValues(func() (*Sea, error) { return NewSea(sea, 0, 7) })
+	return func(t *testing.T) *Sea {
+		t.Helper()
+		source, err := base()
+		if err != nil {
+			t.Fatal(err)
+		}
+		open := source.meeting(nil)
+		open.bands = slices.Clone(open.bands)
+		open.slopes = slices.Clone(open.slopes)
+		return open
 	}
-	return sea
+}
+
+func TestSeaFixturesKeepDiagnosticsAndBandListsIndependent(t *testing.T) {
+	for _, fixture := range []struct {
+		name string
+		open func(*testing.T) *Sea
+	}{
+		{"wind", fixtureSea},
+		{"surf", fixtureSurfSea},
+	} {
+		t.Run(fixture.name, func(t *testing.T) {
+			first, second := fixture.open(t), fixture.open(t)
+			if first.bands[0] != second.bands[0] {
+				t.Fatal("the fixtures rebuilt their wave fields")
+			}
+			band, slope := second.bands[0], second.slopes[0]
+			first.onMean.Add(1)
+			first.leaning.Add(2)
+			first.bands[0], first.slopes[0] = nil, -1
+			fresh := fixture.open(t)
+			if second.Tally() != (SeaTally{}) || fresh.Tally() != (SeaTally{}) {
+				t.Fatal("a fixture kept another case's ray counts")
+			}
+			if second.bands[0] != band || fresh.bands[0] != band ||
+				second.slopes[0] != slope || fresh.slopes[0] != slope {
+				t.Fatal("a fixture kept another case's band list changes")
+			}
+		})
+	}
 }
 
 // brute is the first place a ray goes from above the surface to below it,

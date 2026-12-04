@@ -4,6 +4,7 @@ package terminal
 // tests are run from.
 
 import (
+	"bytes"
 	"os"
 	"runtime"
 	"strings"
@@ -406,11 +407,23 @@ func TestLiveGivesTheTerminalBackOnASignal(t *testing.T) {
 	}
 }
 
-// goroutinesIn is how many goroutines have name in their stacks.
-func goroutinesIn(name string) int {
+// awaitLiveWorkers checks both counts in the same stack snapshot.
+func awaitLiveWorkers(t *testing.T, want int) {
+	t.Helper()
 	buf := make([]byte, 1<<20)
-	used := runtime.Stack(buf, true)
-	return strings.Count(string(buf[:used]), name)
+	end := time.Now().Add(eventLimit)
+	for {
+		stack := buf[:runtime.Stack(buf, true)]
+		readers := bytes.Count(stack, []byte("(*Live).read"))
+		followers := bytes.Count(stack, []byte("(*Live).follow"))
+		if readers == want && followers == want {
+			return
+		}
+		if time.Now().After(end) {
+			t.Fatalf("saw %d readers and %d followers, want %d each", readers, followers, want)
+		}
+		time.Sleep(time.Millisecond)
+	}
 }
 
 // after Close the reader and the follower have ended and the events are
@@ -418,10 +431,7 @@ func goroutinesIn(name string) int {
 // not vacuous; and a caller that never read its events does not stop Close.
 func TestLiveLeavesNothingRunningAfterClose(t *testing.T) {
 	live, master, _, _ := liveOn(t, LiveHooks{})
-	if goroutinesIn("(*Live).read") != 1 || goroutinesIn("(*Live).follow") != 1 {
-		t.Fatalf("while open: %d readers, %d followers",
-			goroutinesIn("(*Live).read"), goroutinesIn("(*Live).follow"))
-	}
+	awaitLiveWorkers(t, 1)
 	for range 5 * eventRoom {
 		master.WriteString("k")
 	}
@@ -432,14 +442,7 @@ func TestLiveLeavesNothingRunningAfterClose(t *testing.T) {
 	case <-time.After(eventLimit):
 		t.Fatal("Close did not return with events unread")
 	}
-	end := time.Now().Add(eventLimit)
-	for goroutinesIn("(*Live).read")+goroutinesIn("(*Live).follow") != 0 &&
-		time.Now().Before(end) {
-		time.Sleep(time.Millisecond)
-	}
-	if count := goroutinesIn("(*Live).read") + goroutinesIn("(*Live).follow"); count != 0 {
-		t.Errorf("%d goroutines after Close", count)
-	}
+	awaitLiveWorkers(t, 0)
 	for range live.Events() {
 	}
 }

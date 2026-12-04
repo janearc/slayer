@@ -11,10 +11,7 @@ import (
 func rocked(t *testing.T, ground Ground, rocks ...Footing) (*Sea,
 	Surfline) {
 	t.Helper()
-	open, err := NewSea(surfSea, 0, 7)
-	if err != nil {
-		t.Fatal(err)
-	}
+	open := fixtureSurfSea(t)
 	shored, counted, err := open.Surf(surfSea, ground, 0, 0, 0, rocks...)
 	if err != nil {
 		t.Fatal(err)
@@ -92,10 +89,7 @@ func TestTwoRocksCollarsLayOverEachOther(t *testing.T) {
 }
 
 func TestSurfRefusesAFootingItCannotRead(t *testing.T) {
-	open, err := NewSea(surfSea, 0, 7)
-	if err != nil {
-		t.Fatal(err)
-	}
+	open := fixtureSurfSea(t)
 	bad := map[string]func(*Footing){
 		"no step":       func(footing *Footing) { footing.Step = 0 },
 		"no place":      func(footing *Footing) { footing.East = math.NaN() },

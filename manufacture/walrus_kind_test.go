@@ -10,7 +10,7 @@ import (
 	"github.com/janearc/slayer/scene/thing"
 )
 
-func TestWalrusSetKindIsTheWalrus(t *testing.T) {
+func TestWalrusSetKind(t *testing.T) {
 	kind, err := referencePinnipedKind("walrus-fresh-5")
 	if err != nil {
 		t.Fatal(err)
@@ -23,6 +23,17 @@ func TestWalrusSetKindIsTheWalrus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Run("matches-direct-build", func(t *testing.T) {
+		checkWalrusSetMatchesStudy(t, made, actual)
+	})
+	t.Run("extent-and-placement", func(t *testing.T) {
+		checkWalrusSetExtent(t, made, actual)
+	})
+}
+
+// checkWalrusSetMatchesStudy compares the placed set with the direct study.
+func checkWalrusSetMatchesStudy(t *testing.T, made good, actual []thing.Thing) {
+	t.Helper()
 	original := testWalrusStudy(t, 0, 0)
 	want := 9
 	if len(actual) != want || len(original) != want || made.PartCount() != want {
@@ -57,19 +68,9 @@ func TestWalrusSetKindIsTheWalrus(t *testing.T) {
 	}
 }
 
-func TestWalrusSetKindStaysInsideItsExtent(t *testing.T) {
-	kind, err := referencePinnipedKind("walrus-fresh-5")
-	if err != nil {
-		t.Fatal(err)
-	}
-	made, err := MakeWithComplexity(kind, Sow(17), "quick")
-	if err != nil {
-		t.Fatal(err)
-	}
-	actual, err := made.Things(maths.Local())
-	if err != nil {
-		t.Fatal(err)
-	}
+// checkWalrusSetExtent checks containment and how the parts move together.
+func checkWalrusSetExtent(t *testing.T, made good, actual []thing.Thing) {
+	t.Helper()
 	extent := made.Bounds()
 	for i, p := range actual {
 		b := transformed(p.Shape.Bounds(), p.At(0))
@@ -89,7 +90,7 @@ func TestWalrusSetKindStaysInsideItsExtent(t *testing.T) {
 			t.Fatalf("part %d misplaced", i)
 		}
 	}
-	if _, err = made.Things(maths.Subspace{Scale: -1}); err == nil {
+	if _, err := made.Things(maths.Subspace{Scale: -1}); err == nil {
 		t.Fatal("accepted invalid placement")
 	}
 }

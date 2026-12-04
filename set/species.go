@@ -1,13 +1,24 @@
 package set
 
-import "github.com/janearc/slayer/manufacture"
+import (
+	"maps"
+	"sync"
+
+	"github.com/janearc/slayer/manufacture"
+)
+
+// embeddedSpeciesOwners retains only the owner paths from the immutable books.
+var embeddedSpeciesOwners = sync.OnceValue(readEmbeddedSpeciesOwners)
 
 // SpeciesOwners are the species the embedded animal and plant books make,
 // each with the import path of the package that builds it, said by the
 // kind the book makes of it. A species a book cannot make at its defaults
 // is left out. A name two books both have is the first book's, animals
-// before plants, in family order.
-func SpeciesOwners() map[string]string {
+// before plants, in family order. The caller owns the returned map.
+func SpeciesOwners() map[string]string { return maps.Clone(embeddedSpeciesOwners()) }
+
+// readEmbeddedSpeciesOwners checks the embedded books in their family order.
+func readEmbeddedSpeciesOwners() map[string]string {
 	owners := map[string]string{}
 	for _, family := range animalFamilies {
 		name, raw, err := manufacture.EmbeddedAnimalBook(family)

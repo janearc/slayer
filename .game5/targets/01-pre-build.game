@@ -9,3 +9,8 @@
 # slayer is not built yet, so it is run from source: slayer sources
 # verify, the verify word of slayer's sources verb.
 pre-build . :: go run ./cmd/slayer sources verify
+
+# Game runs pre-build for check and release. Keep the render gate limited
+# to the small companion fixtures and their separate CPU and GPU lanes.
+pre-build . :: game run test-draw-quick
+pre-build . :: game run test-draw-quick-metal

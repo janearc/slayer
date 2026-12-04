@@ -26,3 +26,15 @@ which stages and calls it.
 
 **Notes.** Two study notes sit in the source folder
 (`clear-attenuation-distance-study.md`, `clear-medium-in-scattering.md`).
+
+## Linear render goldens
+
+The tracer's linear RGB, cover and depth references live in
+`.goldens/trace/` in the Slayer Sets checkout. Point `SLAYER_SETS` at
+that checkout and run the comparisons from the Slayer root.
+
+```sh
+game test -- -tags draw ./trace -run '^TestGoldenPictures$'
+```
+
+Use `-args -update` with a narrow subtest after an intentional change.

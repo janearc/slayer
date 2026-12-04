@@ -16,6 +16,47 @@ look for `out/first-picture.png`, `out/first-picture.pfm` and
 `out/first-film.mp4`. a PFM is a raw image that can be
 [developed again](door/README.md) with different print settings.
 
+## Develop one frame twice
+
+The [Caprica and Fresno set](doc/examples/system-book/caprica-fresno-pair-v1.yaml)
+places two fictional bodies in one frame. The set supplies the orbital
+inputs. Caprica’s clouds, atmospheric tint and the camera are authored
+choices. The renderer traces the illumination and writes its computed linear light to a PFM file.
+
+Start with the [build setup](doc/building.md) and run from the checkout
+root on a Mac that supports Slayer’s [native Metal backend](doc/renderer.md#backends).
+This traces the [released job](doc/examples/system-book/caprica-fresno-pair-v1-job.yaml)
+once at 800 × 800. The two `develop` commands reuse its raw output.
+
+```sh
+export SLAYER_CACHE="$PWD/out/cache"
+mkdir -p "$SLAYER_CACHE"
+book=doc/examples/system-book
+raw=out/2026-11-27-system-caprica-fresno-pair-v1/light.pfm
+
+./bin/slayer assess "$book/caprica-fresno-pair-v1-job.yaml"
+./bin/slayer draw "$book/caprica-fresno-pair-v1-job.yaml"
+./bin/slayer develop "$book/caprica-fresno-pair-print-minus2.yaml" "$raw" \
+    --out out/caprica-minus2.png
+./bin/slayer develop "$book/caprica-fresno-pair-print-plus2.yaml" "$raw" \
+    --out out/caprica-plus2.png
+```
+
+Both prints use the same tone curve. The [−2 stop job](doc/examples/system-book/caprica-fresno-pair-print-minus2.yaml)
+retains more cloud detail. The [+2 stop job](doc/examples/system-book/caprica-fresno-pair-print-plus2.yaml)
+lifts the faint stars and clips the brightest part of Caprica. The README
+comparison comes from this test view. The gallery opens with a
+different shot.
+
+The pair was traced with public [v0.1.10](https://github.com/janearc/slayer/releases/tag/v0.1.10),
+commit `d5a0b5b65`, on an Apple M3 Max. The raw SHA-256 stayed
+`73a21b2aca5993595a13e751ab973814191f57836dc3599e514502e7c932d735`
+after both developments. [The darkroom](door/README.md#develop)
+
+The [case studies](doc/case-studies/README.md) follow Caprica, the Tidal
+Basin, Futian and Bajor from their inputs to the published result or
+catalogue.
+
 ## scenes to try
 
 | scene | what it shows | input |

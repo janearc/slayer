@@ -1,4 +1,33 @@
-## slayer v0.1.11 'Trantor'
+## slayer v0.1.12 'Eris' 04 dec 2026 
+
+mostly unexpected release driven by external processes.
+
+- The public README and first-render guide now start with a rendered
+  example. New studies cover Caprica, the Tidal Basin, Futian and Bajor.
+  The Caprica example develops two exposures from the same raw frame.
+  [Scene studies](doc/case-studies/README.md)
+- Mesh digests reuse the encoded geometry of repeated meshes. The ocean
+  FFT processes neighboring columns together. Both produce the same
+  output as before.
+- Slash reuses the constructor-to-package index for catalogue lookups.
+  Maturity queries select the requested rows before building geometry.
+
+### testing
+
+slayer has historically used sets that have been authored with the express
+purpose of stretching the render engine in unit/integration tests. while this
+is a very honest means of testing, some of these renders take an extremely
+long time. in the interest of expediency, synthetic test renders have been
+created that fully exercise the render pipeline without taking the better part
+of a day.
+
+- Game checks and release preparation run 12 CPU and six native Metal
+  image fixtures against references in Slayer Sets. The fixtures check
+  plants, materials, optics, water, volumes, terrain and orbital scenes.
+  Set `SLAYER_SETS` to a companion checkout with the fixture collection.
+  [Draw fixtures](doc/draw-fixtures.md)
+
+## slayer v0.1.11 'Trantor' 04 dec 2026
 
                    yes, it is time, voxels are here.
                    _______           _______  _       _______
@@ -408,7 +437,7 @@ the delivered interface.
 
 - Added: the Caprica look-book inputs and planetary studies, including
   Azure's Hatzegopteryx flock. These are authored studies. The restored-scale
-  [binary system draft](sets/caprica-binary/README.md) remains unassessed;
+  binary system draft in Slayer Sets remains unassessed;
   its comet pieces, haze and illuminated polar crown are visual choices,
   not a simulation of comet deposition or atmospheric evolution.
 

@@ -60,11 +60,7 @@ type nativeCameraView struct {
 
 // discoverNativeEvidence collects usable local scenes and constructor evidence for native composition.
 func discoverNativeEvidence(ctx context.Context, checkout, configuredSets string) ([]nativeEvidence, error) {
-	kinds := map[string]string{}
-	for _, name := range manufacture.KindNames() {
-		owner, _ := manufacture.KindOwner(name)
-		kinds[name] = owner
-	}
+	kinds := manufacture.KindOwners()
 	for name, owner := range set.SpeciesOwners() {
 		if _, found := kinds[name]; !found {
 			kinds[name] = owner
