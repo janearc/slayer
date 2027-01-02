@@ -56,7 +56,10 @@ do not fetch, import or verify the source.
 
 Exactly one of:
 
-- `{set: PATH}`: a set file.
+- `{set: PATH}`: a set file (passing a `.yaz` bundle here is refused by name).
+- `{bundle: PATH, view: NAME}`: a `.yaz` Vaults bundle and one of its named
+  views, freezing the archive, embedded set, and asset digests; the view's
+  camera is used unless the job sets `camera`.
 - `{smoke: N}`: a numbered smoke.
 - `{named: NAME, with: {...}}`: a scene built in Go, by name, with its
   parameters. The parameters are checked by the scene, not by this schema.

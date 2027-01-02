@@ -62,6 +62,8 @@ func secondsOf(span time.Duration) *quantity {
 }
 
 type sceneWire struct {
+	Bundle string         `yaml:"bundle" json:"bundle,omitempty"`
+	View   string         `yaml:"view" json:"view,omitempty"`
 	Set    string         `yaml:"set" json:"set,omitempty"`
 	Smoke  int            `yaml:"smoke" json:"smoke,omitempty"`
 	Named  string         `yaml:"named" json:"named,omitempty"`

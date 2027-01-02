@@ -66,7 +66,7 @@ func placesOf(from placing) (places, error) {
 	}
 	if moves && made.folder != "" {
 		extension := jobExtension
-		if from.wanted.BundledSet() {
+		if isVaultDocument(from.given) {
 			extension = filepath.Ext(from.given)
 		}
 		made.copied = filepath.Join(home, made.folder, from.name()+extension)

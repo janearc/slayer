@@ -16,8 +16,9 @@ import (
 
 // The scene's forms a session opens, as job.Scene's Form names them.
 const (
-	sceneSet   = "set"   // defined: a set file
-	sceneSmoke = "smoke" // defined: a numbered smoke
+	sceneBundle = "bundle" // defined: a view of a Vaults bundle
+	sceneSet    = "set"    // defined: a set file
+	sceneSmoke  = "smoke"  // defined: a numbered smoke
 )
 
 // singleRay is defined as a single ray through the middle of a pixel.
@@ -28,8 +29,8 @@ const singleRay = 1
 type opener func(wanted job.Job, given asked) (*Session, error)
 
 // openers is the opener of each form a session draws.
-var openers = map[string]opener{sceneSet: openSet, sceneSmoke: openSmoke,
-	sceneNamed: openNamed}
+var openers = map[string]opener{sceneBundle: openSet, sceneSet: openSet,
+	sceneSmoke: openSmoke, sceneNamed: openNamed}
 
 // opened is Open: the stamp kept as Run keeps it, the shutter's glimpses
 // placed, what the job asks laid over the defaults, and its scene staged
@@ -45,7 +46,7 @@ func opened(ctx context.Context, wanted job.Job, stamp Stamp, detail *WorkingDet
 	open, known := openers[form]
 	if !known {
 		return nil, fmt.Errorf("hillside: a scene given as %s is not "+
-			"drawn by a session yet; a set, a smoke or a named scene is",
+			"drawn by a session yet; a bundle, a set, a smoke or a named scene is",
 			form)
 	}
 	offsets, share, err := shutterOffsets(wanted)
@@ -74,7 +75,7 @@ func opened(ctx context.Context, wanted job.Job, stamp Stamp, detail *WorkingDet
 		}
 	}
 	if box, said := wanted.Film().Region(); said {
-		if form != sceneSet || !wanted.Clock().Still() {
+		if (form != sceneSet && form != sceneBundle) || !wanted.Clock().Still() {
 			return nil, errors.Join(errors.New("region: only a set still is supported"), session.Close())
 		}
 		if session.given.faceFitted {
@@ -105,6 +106,9 @@ func opened(ctx context.Context, wanted job.Job, stamp Stamp, detail *WorkingDet
 func jobAsked(wanted job.Job) (asked, error) {
 	given := usualAsked()
 	given.set, _ = wanted.Scene().Set()
+	if given.set == "" {
+		given.set, _, _ = wanted.Scene().Bundle()
+	}
 	if prepared, has := wanted.ImportedSet(); has {
 		given.preparedSet = &prepared
 	}

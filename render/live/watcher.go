@@ -312,6 +312,9 @@ func (watching *Watcher) followed() []string {
 	if set, isSet := watching.base.Scene().Set(); isSet {
 		paths = append(paths, set)
 	}
+	if bundle, _, isBundle := watching.base.Scene().Bundle(); isBundle {
+		paths = append(paths, bundle)
+	}
 	if titles, has := watching.base.Titles(); has {
 		if theme, said := titles.Theme(); said {
 			paths = append(paths, theme)

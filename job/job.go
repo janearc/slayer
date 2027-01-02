@@ -7,10 +7,14 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
 
+	"github.com/janearc/slayer/vaults/authoring"
+	"github.com/janearc/slayer/vaults/caprica"
 	yaml "gopkg.in/yaml.v3"
 )
 
@@ -68,10 +72,19 @@ func ReadSource(path string, raw []byte) (Job, error) {
 	return admitted(from, raw)
 }
 
-// built is the job from its checked wire: the camera built, and the
-// canonical form written. Only the camera and a form that cannot be
-// written can still be refused here.
+// built is the job from its checked wire: its bundle read, the camera
+// built, and the canonical form written. Only the bundle, the camera and
+// a form that cannot be written can still be refused here.
 func built(from source, root *yaml.Node, wire document) (Job, error) {
+	inputs, imported := from.inputs, from.imported
+	if inputs == nil && wire.Scene.Bundle != "" {
+		inputs = &digested{paths: wire.inputs()}
+		var err error
+		imported, err = openBundle(from.name, root, &wire, inputs)
+		if err != nil {
+			return Job{}, err
+		}
+	}
 	var lens Camera
 	if wire.Camera != nil {
 		var where []string
@@ -86,7 +99,6 @@ func built(from source, root *yaml.Node, wire document) (Job, error) {
 		return Job{}, refuse(from.name, root, nil,
 			"the job cannot be written in its canonical form: "+err.Error())
 	}
-	inputs, imported := from.inputs, from.imported
 	if inputs == nil {
 		inputs = &digested{paths: wire.inputs()}
 		imported, err = freezeImported(wire.Scene.Set, inputs)
@@ -102,6 +114,46 @@ func built(from source, root *yaml.Node, wire document) (Job, error) {
 		outputForms: forms,
 		canonical:   canonical,
 		inputs:      inputs, imported: imported}, nil
+}
+
+// openBundle reads the view of the bundle the scene names, records the
+// bundle and its sources in inputs, and gives a job that says no camera
+// the view's own.
+func openBundle(name string, root *yaml.Node, wire *document,
+	inputs *digested) (*importSnapshot, error) {
+	path := wire.Scene.Bundle
+	doc, file, err := authoring.OpenYAZ(path)
+	if err != nil {
+		return nil, fmt.Errorf("%s: scene bundle: %w", name, err)
+	}
+	defer file.Close()
+	readSet, rawSet, viewCamera, err := caprica.RenderSource(doc, wire.Scene.View)
+	if err != nil {
+		return nil, refuse(name, root, []string{"scene", "view"},
+			fmt.Sprintf("%s: %v", path, err))
+	}
+	// the same open file is digested, held to the archive cap
+	bundle, err := io.ReadAll(io.NewSectionReader(file, nothing,
+		int64(authoring.MaxArchiveBytes+one)))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if len(bundle) > authoring.MaxArchiveBytes {
+		return nil, fmt.Errorf("%s: the archive grew past %d bytes as it "+
+			"was read", path, authoring.MaxArchiveBytes)
+	}
+	retained, err := freezeSet(readSet, rawSet, inputs, true)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(bundle)
+	inputs.paths[inputBundle] = path
+	inputs.fixed[inputBundle] = hex.EncodeToString(sum[:])
+	retained.bundle = bundle
+	if wire.Camera == nil {
+		wire.Camera = &cameraWire{Name: viewCamera}
+	}
+	return retained, nil
 }
 
 // Schema is the schema's bytes, for the editor.

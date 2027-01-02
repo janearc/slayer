@@ -35,9 +35,19 @@
       }
     },
     "scene": {
-      "description": "Which scene to render, in exactly one of four forms: set, smoke, named or frames. Required; for example {set: ../sets/moonlake.yaml}.",
+      "description": "Which scene to render, in exactly one of five forms: bundle (with its view), set, smoke, named or frames. Required; for example {set: ../sets/moonlake.yaml}.",
       "type": "object",
       "properties": {
+        "bundle": {
+          "description": "A Vaults bundle, a .yaz archive, its path relative to this job. Only beside view; for example ../vaults/city.yaz.",
+          "type": "string",
+          "minLength": 1
+        },
+        "view": {
+          "description": "The bundle's view to draw, by name: it picks the bundled scene, and the camera where the job says none. Only beside bundle; for example harbour.",
+          "type": "string",
+          "minLength": 1
+        },
         "set": {
           "description": "A set file, its path relative to this job. For example ../sets/moonlake.yaml.",
           "type": "string",
