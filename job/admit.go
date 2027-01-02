@@ -66,6 +66,12 @@ func admitted(from source, raw []byte) (Job, error) {
 	wire.resolve(from.base)
 	wire.preset()
 	root := node.Content[nothing]
+	if from.imported == nil {
+		// a still of a bundle already read names the bundle as its set
+		if where, why := bundleAsSet(wire); why != "" {
+			return Job{}, refuse(from.name, root, where, why)
+		}
+	}
 	for _, check := range checks {
 		if where, why := check(wire); why != "" {
 			return Job{}, refuse(from.name, root, where, why)
@@ -132,6 +138,7 @@ func (wire *document) resolve(base string) {
 			at(path)
 		}
 	}
+	at(&wire.Scene.Bundle)
 	at(&wire.Scene.Set)
 	at(&wire.Scene.Play)
 	at(&wire.Scene.Frames)

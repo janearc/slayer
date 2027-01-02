@@ -16,6 +16,7 @@ const halves = 2
 
 // The scene's forms, as the scene key writes them.
 const (
+	formBundle = "bundle"
 	formSet    = "set"
 	formSmoke  = "smoke"
 	formNamed  = "named"
@@ -43,6 +44,9 @@ const (
 // film's movie rather than its frames.
 const movieExtension = ".mp4"
 const gifExtension = ".gif"
+
+// bundleExtension is the extension of a Vaults bundle.
+const bundleExtension = ".yaz"
 
 // builtIn is what starts a tune or a voicing that names a built-in
 // rather than a file: it is left as written.

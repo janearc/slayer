@@ -76,7 +76,9 @@ type made struct {
 // beside its outputs only once the run is known to be that folder's.
 func (run runner) draw() error {
 	if _, region := run.wanted.Film().Region(); region {
-		if _, isSet := run.wanted.Scene().Set(); !isSet || !run.wanted.Clock().Still() {
+		_, isSet := run.wanted.Scene().Set()
+		_, _, isBundle := run.wanted.Scene().Bundle()
+		if (!isSet && !isBundle) || !run.wanted.Clock().Still() {
 			return errors.New("region: only a set still is supported")
 		}
 	}
@@ -213,8 +215,10 @@ func (run runner) unclaimed() error {
 	if _, err := os.Stat(run.at.picture); err != nil {
 		return nil
 	}
-	given := run.wanted.SetBundle()
-	if given == nil {
+	var given []byte
+	if isVaultDocument(run.given) {
+		given = run.wanted.SetBundle()
+	} else {
 		var err error
 		given, err = os.ReadFile(run.given)
 		if err != nil {
@@ -235,11 +239,11 @@ func (run runner) copied() error {
 	if run.at.copied == "" {
 		return nil
 	}
-	if bundled := run.wanted.SetBundle(); bundled != nil {
+	if isVaultDocument(run.given) {
 		if err := os.MkdirAll(filepath.Dir(run.at.copied), folderMode); err != nil {
 			return err
 		}
-		return replaced(run.at.copied, bundled)
+		return replaced(run.at.copied, run.wanted.SetBundle())
 	}
 	return copyFile(run.given, run.at.copied)
 }

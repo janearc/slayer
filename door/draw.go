@@ -23,7 +23,8 @@ bundle, a zip archive of its yaz.yaml and the files it lists; slayer
 vaults pack makes one from a folder. Give --camera with a Vaults view
 name: the view picks the bundled scene and its set camera, and a view's
 when draws the scene at that date, clock time and UTC offset, as the
-scene keys of those names would. Vaults anchors, dependencies, pins and
+scene keys of those names would. A job draws a view of a bundle with
+scene: {bundle: FILE.yaz, view: NAME}. Vaults anchors, dependencies, pins and
 generators remain catalogue metadata for this draw.
 
 The flags stand over the job: --out, --width, --height, --region, --rays, --spp, --at,
@@ -121,13 +122,22 @@ func (drawer drawing) draw(call pzm.Call) error {
 		return errors.New("--keep-frames with GIF output needs outputs.frames or SLAYER_CACHE")
 	}
 	if run.wanted.BundledSet() {
-		if err := refuseVaultOverwrite(run); err != nil {
+		// a .yaz given is the archive and --camera its view; a job names
+		// both itself
+		archive, view := run, call.Value("camera")
+		if !isVaultDocument(run.given) {
+			archive.given, view, _ = run.wanted.Scene().Bundle()
+		}
+		if err := refuseVaultOverwrite(archive); err != nil {
 			return err
 		}
 		camera, _ := run.wanted.Camera()
-		name, _ := camera.Name()
-		if _, err := fmt.Fprintf(call.Out(), "Vaults view %q uses set camera %q in the complete embedded scene\n",
-			call.Value("camera"), name); err != nil {
+		uses := "the job's camera path"
+		if name, named := camera.Name(); named {
+			uses = fmt.Sprintf("set camera %q", name)
+		}
+		if _, err := fmt.Fprintf(call.Out(), "Vaults view %q uses %s in the complete embedded scene\n",
+			view, uses); err != nil {
 			return err
 		}
 	}

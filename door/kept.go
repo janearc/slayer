@@ -62,13 +62,17 @@ func stillKey(key diskcache.Key, wanted job.Job) diskcache.Key {
 		mode = "on"
 	}
 	key = key.Text("scrooge", mode)
-	set, isSet := wanted.Scene().Set()
-	if !isSet || !wanted.Clock().Still() {
+	if !wanted.Clock().Still() {
 		return key.Text("kept", "only a set's still").
 			Text("kept", "is kept")
 	}
 	if wanted.BundledSet() {
 		return key.Text("sources", "embedded Vaults scene and profiles")
+	}
+	set, isSet := wanted.Scene().Set()
+	if !isSet {
+		return key.Text("kept", "only a set's still").
+			Text("kept", "is kept")
 	}
 	listed, err := nearestList(filepath.Dir(set))
 	if err != nil {

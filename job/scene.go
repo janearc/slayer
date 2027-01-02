@@ -3,8 +3,8 @@ package job
 import "encoding/json"
 
 // Scene is which scene the job renders, in exactly one of its forms: a
-// set file, a numbered smoke, a scene built in Go by name, or frames
-// already rendered.
+// view of a Vaults bundle, a set file, a numbered smoke, a scene built in
+// Go by name, or frames already rendered.
 type Scene struct {
 	wire sceneWire
 }
@@ -12,8 +12,14 @@ type Scene struct {
 // Scene is the job's scene.
 func (job Job) Scene() Scene { return Scene{job.wire.Scene} }
 
-// Form is the scene's form: set, smoke, named or frames.
+// Form is the scene's form: bundle, set, smoke, named or frames.
 func (scene Scene) Form() string { return scene.wire.forms()[nothing] }
+
+// Bundle is the Vaults bundle, absolute, and the view of it the scene
+// is, and whether the scene is one.
+func (scene Scene) Bundle() (bundle, view string, ok bool) {
+	return scene.wire.Bundle, scene.wire.View, scene.wire.Bundle != ""
+}
 
 // Set is the set file, absolute, and whether the scene is one.
 func (scene Scene) Set() (string, bool) {

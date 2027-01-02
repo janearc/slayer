@@ -12,7 +12,7 @@ type check func(wire document) (where []string, why string)
 
 // checks are every check, in the order a job is refused by them.
 var checks = []check{
-	knownPreset, sceneForm, sceneParameters, scenePlayed, stillOrFilm,
+	knownPreset, bundleView, sceneForm, sceneParameters, scenePlayed, stillOrFilm,
 	filmDuration,
 	filmRate, exactSamples, regionBounds, lensAngle, lensOpening, printOrStock, cameraForm, soundForm,
 	stillOutputs, filmOutputs, gifPath, stillShutter, stillSound, framesUntraced,
@@ -78,10 +78,34 @@ func knownPreset(wire document) ([]string, string) {
 		wire.Film.Preset)
 }
 
+// bundleAsSet refuses a Vaults bundle given as a set file.
+func bundleAsSet(wire document) ([]string, string) {
+	if !strings.EqualFold(filepath.Ext(wire.Scene.Set), bundleExtension) {
+		return nil, ""
+	}
+	return []string{"scene", "set"}, "scene set is a Vaults bundle, not " +
+		"a set file; say scene: {bundle, view}, the bundle's path and " +
+		"the name of one of its views"
+}
+
+// bundleView refuses a bundle with no view, and a view with no bundle.
+func bundleView(wire document) ([]string, string) {
+	scene := wire.Scene
+	switch {
+	case scene.Bundle != "" && scene.View == "":
+		return []string{"scene", "bundle"}, "scene bundle needs the " +
+			"view of it to draw; say view beside it"
+	case scene.View != "" && scene.Bundle == "":
+		return []string{"scene", "view"}, "scene view names a view of a " +
+			"bundle, and this scene says no bundle"
+	}
+	return nil, ""
+}
+
 // sceneForm refuses a scene of no form or of two.
 func sceneForm(wire document) ([]string, string) {
 	said := wire.Scene.forms()
-	const oneOf = "a scene is exactly one of set, smoke, named or frames"
+	const oneOf = "a scene is exactly one of bundle, set, smoke, named or frames"
 	switch len(said) {
 	case nothing:
 		return []string{"scene"}, "scene says no scene; " + oneOf
@@ -99,6 +123,7 @@ func (scene sceneWire) forms() []string {
 		name string
 		has  bool
 	}{
+		{formBundle, scene.Bundle != ""},
 		{formSet, scene.Set != ""},
 		{formSmoke, scene.Smoke != nothing},
 		{formNamed, scene.Named != ""},
